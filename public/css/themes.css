@@ -3016,3 +3016,600 @@ body[data-theme="christmas-festive"] .text-brand-700 { color: #b4202e !important
 body[data-theme="christmas-festive"] .bg-brand-50 { background-color: #edf7f1 !important; }
 body[data-theme="christmas-festive"] .border-brand-100 { border-color: rgba(21, 99, 67, 0.35) !important; }
 body[data-theme="christmas-festive"] .bg-brand-500 { background-color: #156343 !important; color: #ffffff !important; }
+
+
+/* =========================================================================
+   THEME 14: SPRING BLOSSOM (Sakura Pink + Fresh Mint Meadow + Warm Ivory)
+   ========================================================================= */
+body[data-theme="season-spring"] {
+    --bg-app: #fdf7f9;
+    --surface: #ffffff;
+    --surface-2: #fdf0f5;
+    --surface-hover: #fae4ee;
+    --surface-inset: #fff9fb;
+    --border-subtle: rgba(140, 45, 82, 0.14);
+    --border-strong: rgba(224, 90, 141, 0.42);
+    --text-primary: #3b1829;
+    --text-secondary: #69364f;
+    --text-muted: #8a5e73;
+    --accent-main: #db2777;
+    --accent-bright: #f472b6;
+    --accent-on: #ffffff;
+    --shadow-card: 0 10px 26px -14px rgba(140, 45, 82, 0.16), 0 0 0 1px rgba(244, 114, 182, 0.22);
+    --radius-card: 16px;
+    --radius-btn: 10px;
+    --scroll-track: #faeef3;
+    --scroll-thumb: #e79cbc;
+    --scroll-thumb-hover: #db2777;
+    background-color: #fdf7f9;
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='150' viewBox='0 0 170 150'%3E%3Cg fill='%23f472b6' fill-opacity='0.14'%3E%3Ccircle cx='36' cy='30' r='5'/%3E%3Ccircle cx='44' cy='35' r='5'/%3E%3Ccircle cx='41' cy='44' r='5'/%3E%3Ccircle cx='31' cy='44' r='5'/%3E%3Ccircle cx='28' cy='35' r='5'/%3E%3Ccircle cx='36' cy='38' r='2.8' fill='%23fbbf24' fill-opacity='0.22'/%3E%3Cellipse cx='126' cy='102' rx='6' ry='3' transform='rotate(-28 126 102)' fill='%2334d399' fill-opacity='0.16'/%3E%3Cellipse cx='138' cy='96' rx='5' ry='2.6' transform='rotate(24 138 96)' fill='%23f472b6' fill-opacity='0.16'/%3E%3C/g%3E%3C/svg%3E"),
+        radial-gradient(circle at 12% 0%, rgba(244, 114, 182, 0.12), transparent 46%),
+        radial-gradient(circle at 90% 100%, rgba(45, 138, 100, 0.09), transparent 50%);
+    background-size: 170px 150px, cover, cover;
+    color: var(--text-primary);
+}
+
+body[data-theme="season-spring"] .ewip-navbar { background: linear-gradient(90deg, #6e1f3e 0%, #963059 52%, #7d2448 100%); border-bottom: 2.5px solid #f9a8d4; box-shadow: 0 8px 24px -8px rgba(110, 31, 62, 0.45); color: #ffffff; }
+body[data-theme="season-spring"] .ewip-brand-title { color: #fce7f3; }
+body[data-theme="season-spring"] .ewip-brand-sub { color: #fbcfe8; }
+body[data-theme="season-spring"] .ewip-brand-badge { background: linear-gradient(135deg, #f472b6, #db2777); color: #ffffff; border-color: #fce7f3; }
+body[data-theme="season-spring"] .ewip-logo-wrap { background: rgba(255, 255, 255, 0.96); border: 1.5px solid #f9a8d4; }
+body[data-theme="season-spring"] .ewip-nav-divider { background: rgba(249, 168, 212, 0.42); }
+body[data-theme="season-spring"] .ewip-utility-btn { background: rgba(89, 24, 51, 0.72); border: 1px solid rgba(249, 168, 212, 0.5); color: #fce7f3; }
+body[data-theme="season-spring"] .ewip-utility-btn:hover { background: rgba(219, 39, 119, 0.72); color: #ffffff; }
+body[data-theme="season-spring"] .ewip-btn-chat { background: rgba(219, 39, 119, 0.85); border: 1px solid rgba(252, 231, 243, 0.75); color: #ffffff; }
+body[data-theme="season-spring"] .ewip-btn-theme { background: linear-gradient(135deg, rgba(244, 114, 182, 0.75), rgba(45, 138, 100, 0.45)); border: 1px solid rgba(252, 231, 243, 0.8); color: #ffffff; }
+
+body[data-theme="season-spring"] .ewip-global-bar { background: linear-gradient(90deg, #ffffff 0%, #fdf2f8 100%); border-bottom: 1px solid rgba(244, 114, 182, 0.35); }
+body[data-theme="season-spring"] .ewip-global-bar-icon { background: #fce7f3; border: 1px solid rgba(224, 90, 141, 0.42); color: #be185d; }
+body[data-theme="season-spring"] .ewip-global-bar-title { color: #8c2d52; }
+body[data-theme="season-spring"] .ewip-global-bar-sub { color: #7c5366; }
+body[data-theme="season-spring"] .ewip-global-bar-sep { background: rgba(140, 45, 82, 0.16); }
+body[data-theme="season-spring"] .ewip-global-bar-input,
+body[data-theme="season-spring"] .ewip-global-bar-select { background: #ffffff; border: 1px solid rgba(224, 90, 141, 0.35); color: #3b1829; }
+body[data-theme="season-spring"] .ewip-global-bar-pill-gold { background: #fef9e7; border: 1px solid rgba(245, 158, 11, 0.45); color: #92400e; }
+body[data-theme="season-spring"] .ewip-global-bar-pill-red { background: #fff1f5; border: 1px solid rgba(225, 29, 72, 0.38); color: #be123c; }
+
+body[data-theme="season-spring"] .ewip-btn-primary { background: linear-gradient(135deg, #ec4899 0%, #be185d 100%); color: #ffffff; border: 1px solid #fbcfe8; }
+body[data-theme="season-spring"] .ewip-btn-primary:hover { filter: brightness(1.07); }
+body[data-theme="season-spring"] .ewip-btn-secondary { background: #ffffff; color: #8c2d52; border: 1px solid rgba(224, 90, 141, 0.45); }
+body[data-theme="season-spring"] .ewip-btn-secondary:hover { background: #fdf2f8; }
+
+body[data-theme="season-spring"] .bento-card { background: rgba(255, 255, 255, 0.96); border: 1px solid rgba(224, 90, 141, 0.18); box-shadow: var(--shadow-card); }
+body[data-theme="season-spring"] .ewip-kpi-hero { background: linear-gradient(135deg, #782245 0%, #be3b6e 58%, #2d8a64 100%); border: 1.5px solid #f9a8d4; color: #ffffff; }
+body[data-theme="season-spring"] .ewip-kpi-hero .ewip-kpi-label { color: #fce7f3; }
+body[data-theme="season-spring"] .ewip-kpi-hero .ewip-kpi-value { color: #ffffff; }
+body[data-theme="season-spring"] .ewip-kpi-hero .ewip-kpi-sub { color: #fbcfe8; }
+body[data-theme="season-spring"] .ewip-kpi-hero .ewip-kpi-ghost { color: #fce7f3; opacity: 0.22; }
+
+body[data-theme="season-spring"] .ewip-kpi-label-onsched { color: #2d8a64; }
+body[data-theme="season-spring"] .ewip-kpi-val-onsched { color: #1a543c; }
+body[data-theme="season-spring"] .ewip-kpi-label-cnd2 { color: #d97706; }
+body[data-theme="season-spring"] .ewip-kpi-val-cnd2 { color: #92400e; }
+body[data-theme="season-spring"] .ewip-kpi-label-cnd3 { color: #e11d48; }
+body[data-theme="season-spring"] .ewip-kpi-val-cnd3 { color: #9f1239; }
+body[data-theme="season-spring"] .ewip-kpi-label-closed { color: #0d9488; }
+body[data-theme="season-spring"] .ewip-kpi-val-closed { color: #115e59; }
+body[data-theme="season-spring"] .ewip-kpi-sub { color: #8a5e73; }
+
+body[data-theme="season-spring"] .ewip-head-overdue { background: linear-gradient(90deg, #ffe4ec, #fff8fa); border-color: rgba(225, 29, 72, 0.25); }
+body[data-theme="season-spring"] .ewip-head-closed { background: linear-gradient(90deg, #e6f7ef, #f7fcf9); border-color: rgba(45, 138, 100, 0.24); }
+body[data-theme="season-spring"] .ewip-head-sh { background: linear-gradient(90deg, #fef3d6, #fffdf7); border-color: rgba(245, 158, 11, 0.35); }
+body[data-theme="season-spring"] .ewip-panel-title { color: #8c2d52; }
+body[data-theme="season-spring"] .ewip-panel-sub { color: #7c5366; }
+body[data-theme="season-spring"] .ewip-accent-text { color: #db2777; }
+body[data-theme="season-spring"] .ewip-accent-icon { color: #e05a8d; }
+
+body[data-theme="season-spring"] .ewip-mid-kpi-load { background: linear-gradient(135deg, #ffffff, #fdf2f8); border-color: rgba(224, 90, 141, 0.3); }
+body[data-theme="season-spring"] .ewip-mid-kpi-load .ewip-mid-label { color: #7c5366; }
+body[data-theme="season-spring"] .ewip-mid-kpi-load .ewip-mid-val { color: #8c2d52; }
+body[data-theme="season-spring"] .ewip-mid-kpi-onsched { background: linear-gradient(135deg, #ffffff, #ebf8f2); border-color: rgba(45, 138, 100, 0.34); }
+body[data-theme="season-spring"] .ewip-mid-kpi-onsched .ewip-mid-label { color: #2d8a64; }
+body[data-theme="season-spring"] .ewip-mid-kpi-onsched .ewip-mid-val { color: #164e37; }
+body[data-theme="season-spring"] .ewip-mid-kpi-delay { background: linear-gradient(135deg, #fffafa, #ffe4ec); border-color: rgba(225, 29, 72, 0.34); }
+body[data-theme="season-spring"] .ewip-mid-kpi-delay .ewip-mid-label { color: #e11d48; }
+body[data-theme="season-spring"] .ewip-mid-kpi-delay .ewip-mid-val { color: #881337; }
+body[data-theme="season-spring"] .ewip-mid-kpi-sh { background: linear-gradient(135deg, #fffdf7, #fef3c7); border-color: rgba(245, 158, 11, 0.48); }
+body[data-theme="season-spring"] .ewip-mid-kpi-sh .ewip-mid-label { color: #b45309; }
+body[data-theme="season-spring"] .ewip-mid-kpi-sh .ewip-mid-val { color: #78350f; }
+body[data-theme="season-spring"] .ewip-mid-kpi-paylater { background: linear-gradient(135deg, #fffafd, #fce7f3); border-color: rgba(219, 39, 119, 0.34); }
+body[data-theme="season-spring"] .ewip-mid-kpi-paylater .ewip-mid-label { color: #be185d; }
+body[data-theme="season-spring"] .ewip-mid-kpi-paylater .ewip-mid-val { color: #831843; }
+
+body[data-theme="season-spring"] .ewip-badge-overdue { background: #e11d48; color: #ffffff; border-color: #fda4af; }
+body[data-theme="season-spring"] .ewip-badge-closed { background: #2d8a64; color: #ffffff; border-color: #a7f3d0; }
+body[data-theme="season-spring"] .ewip-badge-sh { background: #db2777; color: #ffffff; border-color: #fbcfe8; }
+body[data-theme="season-spring"] .ewip-mini-export-red { background: #ffffff; color: #e11d48; border-color: rgba(225, 29, 72, 0.35); }
+body[data-theme="season-spring"] .ewip-mini-export-green { background: #ffffff; color: #2d8a64; border-color: rgba(45, 138, 100, 0.35); }
+body[data-theme="season-spring"] .ewip-cat-bar,
+body[data-theme="season-spring"] .ewip-subtab-bar { background: #faeef3; border-color: rgba(224, 90, 141, 0.25); }
+body[data-theme="season-spring"] .ewip-upload-icon { background: #fce7f3; border-color: rgba(224, 90, 141, 0.42); color: #db2777; }
+body[data-theme="season-spring"] .ewip-upload-strip { height: 3.5px; background: linear-gradient(90deg, #8c2d52, #f472b6, #34d399, #f472b6, #8c2d52); }
+body[data-theme="season-spring"] .ewip-section-divider { border-color: rgba(140, 45, 82, 0.14); }
+body[data-theme="season-spring"] .ewip-trend-select { background: #ffffff; color: #8c2d52; border-color: rgba(224, 90, 141, 0.42); }
+
+body[data-theme="season-spring"] .excel-table th { background: linear-gradient(180deg, #963059, #752142); color: #fce7f3; border-color: rgba(249, 168, 212, 0.35); }
+body[data-theme="season-spring"] .excel-table td { background: #ffffff; color: #3b1829; border-color: #f3dce6; }
+body[data-theme="season-spring"] .excel-table tbody tr:hover td { background: #fdf2f8; }
+body[data-theme="season-spring"] .excel-table .footer-row td { background: #faeef3; color: #8c2d52; border-top: 2px solid #db2777; }
+
+body[data-theme="season-spring"] .ewip-fifo-daily-scroll { background: #ffffff; border-color: rgba(224, 90, 141, 0.34); }
+body[data-theme="season-spring"] .ewip-fifo-daily-table th.ewip-fifo-sticky-col,
+body[data-theme="season-spring"] .ewip-fifo-daily-table th.ewip-fifo-date-col { background: linear-gradient(180deg, #963059, #752142); color: #fce7f3; border-color: rgba(249, 168, 212, 0.32); }
+body[data-theme="season-spring"] .ewip-fifo-daily-table th.ewip-fifo-today-col { background: linear-gradient(180deg, #ec4899, #be185d); color: #ffffff; box-shadow: inset 0 -2px 0 #fde047; }
+body[data-theme="season-spring"] .ewip-fifo-daily-table th.ewip-fifo-today-col .ewip-accent-text { color: #fef08a !important; }
+body[data-theme="season-spring"] .ewip-fifo-daily-table td.ewip-fifo-sticky-col { background: #fdf2f8; border-right-color: rgba(244, 114, 182, 0.5); }
+body[data-theme="season-spring"] .ewip-fifo-daily-table td.ewip-fifo-today-col { background: rgba(219, 39, 119, 0.08); font-weight: 800; }
+body[data-theme="season-spring"] .ewip-fifo-daily-table tbody tr:hover td { background: #fdf2f8; }
+
+body[data-theme="season-spring"] #theme-picker-popover { background: #ffffff; border: 1.5px solid #e05a8d; box-shadow: 0 22px 48px -12px rgba(140, 45, 82, 0.28); }
+body[data-theme="season-spring"] .theme-option-card { background: #fdf4f8; color: #3b1829; }
+body[data-theme="season-spring"] .theme-option-card:hover { background: #fce7f3; border-color: #f472b6; }
+body[data-theme="season-spring"] .theme-option-card.is-active { background: #ffffff; border-color: #db2777; box-shadow: 0 0 0 2px rgba(244, 114, 182, 0.42); }
+
+body[data-theme="season-spring"] #loading-overlay { background: radial-gradient(circle at 22% 20%, rgba(244, 114, 182, 0.32), transparent 48%), linear-gradient(135deg, #591833 0%, #8c2d52 55%, #1e5c42 100%); }
+body[data-theme="season-spring"] .ewip-loading-card { background: rgba(92, 26, 54, 0.9); border: 1.5px solid rgba(249, 168, 212, 0.6); color: #ffffff; }
+body[data-theme="season-spring"] .ewip-loading-accent { color: #fbcfe8; }
+body[data-theme="season-spring"] .ewip-loading-sub { color: #fce7f3; }
+body[data-theme="season-spring"] .ewip-loading-track { background: rgba(59, 16, 35, 0.78); border: 1px solid rgba(249, 168, 212, 0.42); }
+body[data-theme="season-spring"] #loading-bar { background: linear-gradient(90deg, #f472b6, #fbcfe8, #34d399); }
+body[data-theme="season-spring"] #loading-badge { background: #db2777; color: #ffffff; border: 1px solid #fbcfe8; }
+
+body[data-theme="season-spring"] .toast.success { background: #2d8a64; border: 1px solid #a7f3d0; color: #ffffff; }
+body[data-theme="season-spring"] .toast.error { background: #e11d48; border: 1px solid #fda4af; color: #ffffff; }
+body[data-theme="season-spring"] .toast.info { background: #8c2d52; border: 1px solid #f9a8d4; color: #fce7f3; }
+body[data-theme="season-spring"] .text-brand-500,
+body[data-theme="season-spring"] .text-brand-600,
+body[data-theme="season-spring"] .text-brand-700 { color: #db2777 !important; }
+body[data-theme="season-spring"] .bg-brand-50 { background-color: #fdf2f8 !important; }
+body[data-theme="season-spring"] .border-brand-100 { border-color: rgba(224, 90, 141, 0.35) !important; }
+body[data-theme="season-spring"] .bg-brand-500 { background-color: #db2777 !important; color: #ffffff !important; }
+
+
+/* =========================================================================
+   THEME 15: SUMMER TROPICS (Sunlit Sand + Lagoon Teal + Sunset Tangerine)
+   ========================================================================= */
+body[data-theme="season-summer"] {
+    --bg-app: #fffbf2;
+    --surface: #ffffff;
+    --surface-2: #f0fdfa;
+    --surface-hover: #e0f7f4;
+    --surface-inset: #fffdf7;
+    --border-subtle: rgba(8, 105, 114, 0.16);
+    --border-strong: rgba(249, 115, 22, 0.45);
+    --text-primary: #0f2f33;
+    --text-secondary: #2c595e;
+    --text-muted: #577c80;
+    --accent-main: #f97316;
+    --accent-bright: #fbbf24;
+    --accent-on: #ffffff;
+    --shadow-card: 0 10px 26px -14px rgba(8, 105, 114, 0.18), 0 0 0 1px rgba(249, 115, 22, 0.22);
+    --radius-card: 16px;
+    --radius-btn: 10px;
+    --scroll-track: #edf7f6;
+    --scroll-thumb: #67b7be;
+    --scroll-thumb-hover: #f97316;
+    background-color: #fffbf2;
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='140' viewBox='0 0 180 140'%3E%3Cg fill='none' stroke='%230d9488' stroke-opacity='0.13' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='M12 40 Q32 28 52 40 T92 40'/%3E%3Cpath d='M92 108 Q112 96 132 108 T172 108'/%3E%3Ccircle cx='144' cy='34' r='9' stroke='%23f97316' stroke-opacity='0.18'/%3E%3Cpath stroke='%23f59e0b' stroke-opacity='0.2' d='M144 19 V22 M144 46 V49 M129 34 H132 M156 34 H159'/%3E%3C/g%3E%3C/svg%3E"),
+        radial-gradient(circle at 88% 4%, rgba(251, 191, 36, 0.14), transparent 46%),
+        radial-gradient(circle at 12% 96%, rgba(13, 148, 136, 0.10), transparent 50%);
+    background-size: 180px 140px, cover, cover;
+    color: var(--text-primary);
+}
+
+body[data-theme="season-summer"] .ewip-navbar { background: linear-gradient(90deg, #064e55 0%, #086972 52%, #0c7e89 100%); border-bottom: 2.5px solid #fb923c; box-shadow: 0 8px 24px -8px rgba(6, 78, 85, 0.48); color: #ffffff; }
+body[data-theme="season-summer"] .ewip-brand-title { color: #fef08a; }
+body[data-theme="season-summer"] .ewip-brand-sub { color: #ccfbf1; }
+body[data-theme="season-summer"] .ewip-brand-badge { background: linear-gradient(135deg, #fb923c, #ea580c); color: #ffffff; border-color: #fef08a; }
+body[data-theme="season-summer"] .ewip-logo-wrap { background: rgba(255, 255, 255, 0.96); border: 1.5px solid #fb923c; }
+body[data-theme="season-summer"] .ewip-nav-divider { background: rgba(254, 240, 138, 0.4); }
+body[data-theme="season-summer"] .ewip-utility-btn { background: rgba(4, 57, 62, 0.72); border: 1px solid rgba(251, 146, 60, 0.55); color: #fef08a; }
+body[data-theme="season-summer"] .ewip-utility-btn:hover { background: rgba(249, 115, 22, 0.78); color: #ffffff; }
+body[data-theme="season-summer"] .ewip-btn-chat { background: rgba(249, 115, 22, 0.88); border: 1px solid rgba(254, 240, 138, 0.78); color: #ffffff; }
+body[data-theme="season-summer"] .ewip-btn-theme { background: linear-gradient(135deg, rgba(249, 115, 22, 0.8), rgba(250, 204, 21, 0.45)); border: 1px solid rgba(254, 240, 138, 0.82); color: #ffffff; }
+
+body[data-theme="season-summer"] .ewip-global-bar { background: linear-gradient(90deg, #ffffff 0%, #f0fdfa 100%); border-bottom: 1px solid rgba(249, 115, 22, 0.35); }
+body[data-theme="season-summer"] .ewip-global-bar-icon { background: #fff7ed; border: 1px solid rgba(249, 115, 22, 0.42); color: #ea580c; }
+body[data-theme="season-summer"] .ewip-global-bar-title { color: #086972; }
+body[data-theme="season-summer"] .ewip-global-bar-sub { color: #476b6d; }
+body[data-theme="season-summer"] .ewip-global-bar-sep { background: rgba(8, 105, 114, 0.16); }
+body[data-theme="season-summer"] .ewip-global-bar-input,
+body[data-theme="season-summer"] .ewip-global-bar-select { background: #ffffff; border: 1px solid rgba(8, 105, 114, 0.34); color: #0f2f33; }
+body[data-theme="season-summer"] .ewip-global-bar-pill-gold { background: #fefce8; border: 1px solid rgba(245, 158, 11, 0.5); color: #92400e; }
+body[data-theme="season-summer"] .ewip-global-bar-pill-red { background: #fff7ed; border: 1px solid rgba(234, 88, 12, 0.4); color: #c2410c; }
+
+body[data-theme="season-summer"] .ewip-btn-primary { background: linear-gradient(135deg, #fb923c 0%, #ea580c 100%); color: #ffffff; border: 1px solid #fef08a; }
+body[data-theme="season-summer"] .ewip-btn-primary:hover { filter: brightness(1.07); }
+body[data-theme="season-summer"] .ewip-btn-secondary { background: #ffffff; color: #086972; border: 1px solid rgba(13, 148, 136, 0.42); }
+body[data-theme="season-summer"] .ewip-btn-secondary:hover { background: #f0fdfa; }
+
+body[data-theme="season-summer"] .bento-card { background: rgba(255, 255, 255, 0.96); border: 1px solid rgba(8, 105, 114, 0.16); box-shadow: var(--shadow-card); }
+body[data-theme="season-summer"] .ewip-kpi-hero { background: linear-gradient(135deg, #064e55 0%, #0d9488 55%, #ea580c 100%); border: 1.5px solid #fbbf24; color: #ffffff; }
+body[data-theme="season-summer"] .ewip-kpi-hero .ewip-kpi-label { color: #fef08a; }
+body[data-theme="season-summer"] .ewip-kpi-hero .ewip-kpi-value { color: #ffffff; }
+body[data-theme="season-summer"] .ewip-kpi-hero .ewip-kpi-sub { color: #ccfbf1; }
+body[data-theme="season-summer"] .ewip-kpi-hero .ewip-kpi-ghost { color: #fef08a; opacity: 0.22; }
+
+body[data-theme="season-summer"] .ewip-kpi-label-onsched { color: #0d9488; }
+body[data-theme="season-summer"] .ewip-kpi-val-onsched { color: #064e55; }
+body[data-theme="season-summer"] .ewip-kpi-label-cnd2 { color: #d97706; }
+body[data-theme="season-summer"] .ewip-kpi-val-cnd2 { color: #92400e; }
+body[data-theme="season-summer"] .ewip-kpi-label-cnd3 { color: #ea580c; }
+body[data-theme="season-summer"] .ewip-kpi-val-cnd3 { color: #9a3412; }
+body[data-theme="season-summer"] .ewip-kpi-label-closed { color: #0284c7; }
+body[data-theme="season-summer"] .ewip-kpi-val-closed { color: #075985; }
+body[data-theme="season-summer"] .ewip-kpi-sub { color: #577c80; }
+
+body[data-theme="season-summer"] .ewip-head-overdue { background: linear-gradient(90deg, #ffedd5, #fffaf5); border-color: rgba(234, 88, 12, 0.28); }
+body[data-theme="season-summer"] .ewip-head-closed { background: linear-gradient(90deg, #ccfbf1, #f0fdfa); border-color: rgba(13, 148, 136, 0.26); }
+body[data-theme="season-summer"] .ewip-head-sh { background: linear-gradient(90deg, #fef3c7, #fffdf5); border-color: rgba(245, 158, 11, 0.38); }
+body[data-theme="season-summer"] .ewip-panel-title { color: #086972; }
+body[data-theme="season-summer"] .ewip-panel-sub { color: #476b6d; }
+body[data-theme="season-summer"] .ewip-accent-text { color: #ea580c; }
+body[data-theme="season-summer"] .ewip-accent-icon { color: #f97316; }
+
+body[data-theme="season-summer"] .ewip-mid-kpi-load { background: linear-gradient(135deg, #ffffff, #f0fdfa); border-color: rgba(8, 105, 114, 0.28); }
+body[data-theme="season-summer"] .ewip-mid-kpi-load .ewip-mid-label { color: #2c595e; }
+body[data-theme="season-summer"] .ewip-mid-kpi-load .ewip-mid-val { color: #086972; }
+body[data-theme="season-summer"] .ewip-mid-kpi-onsched { background: linear-gradient(135deg, #ffffff, #e6fbf8); border-color: rgba(13, 148, 136, 0.36); }
+body[data-theme="season-summer"] .ewip-mid-kpi-onsched .ewip-mid-label { color: #0d9488; }
+body[data-theme="season-summer"] .ewip-mid-kpi-onsched .ewip-mid-val { color: #064e55; }
+body[data-theme="season-summer"] .ewip-mid-kpi-delay { background: linear-gradient(135deg, #fffaf5, #ffedd5); border-color: rgba(234, 88, 12, 0.36); }
+body[data-theme="season-summer"] .ewip-mid-kpi-delay .ewip-mid-label { color: #ea580c; }
+body[data-theme="season-summer"] .ewip-mid-kpi-delay .ewip-mid-val { color: #9a3412; }
+body[data-theme="season-summer"] .ewip-mid-kpi-sh { background: linear-gradient(135deg, #fffdf5, #fef3c7); border-color: rgba(245, 158, 11, 0.5); }
+body[data-theme="season-summer"] .ewip-mid-kpi-sh .ewip-mid-label { color: #b45309; }
+body[data-theme="season-summer"] .ewip-mid-kpi-sh .ewip-mid-val { color: #78350f; }
+body[data-theme="season-summer"] .ewip-mid-kpi-paylater { background: linear-gradient(135deg, #f0f9ff, #e0f2fe); border-color: rgba(2, 132, 199, 0.34); }
+body[data-theme="season-summer"] .ewip-mid-kpi-paylater .ewip-mid-label { color: #0284c7; }
+body[data-theme="season-summer"] .ewip-mid-kpi-paylater .ewip-mid-val { color: #0c4a6e; }
+
+body[data-theme="season-summer"] .ewip-badge-overdue { background: #ea580c; color: #ffffff; border-color: #fed7aa; }
+body[data-theme="season-summer"] .ewip-badge-closed { background: #0d9488; color: #ffffff; border-color: #99f6e4; }
+body[data-theme="season-summer"] .ewip-badge-sh { background: #f59e0b; color: #0f2f33; border-color: #fef08a; }
+body[data-theme="season-summer"] .ewip-mini-export-red { background: #ffffff; color: #ea580c; border-color: rgba(234, 88, 12, 0.38); }
+body[data-theme="season-summer"] .ewip-mini-export-green { background: #ffffff; color: #0d9488; border-color: rgba(13, 148, 136, 0.38); }
+body[data-theme="season-summer"] .ewip-cat-bar,
+body[data-theme="season-summer"] .ewip-subtab-bar { background: #e8f7f5; border-color: rgba(13, 148, 136, 0.25); }
+body[data-theme="season-summer"] .ewip-upload-icon { background: #fff7ed; border-color: rgba(249, 115, 22, 0.45); color: #ea580c; }
+body[data-theme="season-summer"] .ewip-upload-strip { height: 3.5px; background: linear-gradient(90deg, #086972, #38bdf8, #fbbf24, #f97316, #086972); }
+body[data-theme="season-summer"] .ewip-section-divider { border-color: rgba(8, 105, 114, 0.15); }
+body[data-theme="season-summer"] .ewip-trend-select { background: #ffffff; color: #086972; border-color: rgba(13, 148, 136, 0.42); }
+
+body[data-theme="season-summer"] .excel-table th { background: linear-gradient(180deg, #0a7a85, #064e55); color: #fef08a; border-color: rgba(251, 146, 60, 0.35); }
+body[data-theme="season-summer"] .excel-table td { background: #ffffff; color: #0f2f33; border-color: #d0eae8; }
+body[data-theme="season-summer"] .excel-table tbody tr:hover td { background: #f0fdfa; }
+body[data-theme="season-summer"] .excel-table .footer-row td { background: #e6f7f5; color: #086972; border-top: 2px solid #f97316; }
+
+body[data-theme="season-summer"] .ewip-fifo-daily-scroll { background: #ffffff; border-color: rgba(13, 148, 136, 0.34); }
+body[data-theme="season-summer"] .ewip-fifo-daily-table th.ewip-fifo-sticky-col,
+body[data-theme="season-summer"] .ewip-fifo-daily-table th.ewip-fifo-date-col { background: linear-gradient(180deg, #0a7a85, #064e55); color: #fef08a; border-color: rgba(251, 146, 60, 0.32); }
+body[data-theme="season-summer"] .ewip-fifo-daily-table th.ewip-fifo-today-col { background: linear-gradient(180deg, #fb923c, #ea580c); color: #ffffff; box-shadow: inset 0 -2px 0 #fef08a; }
+body[data-theme="season-summer"] .ewip-fifo-daily-table th.ewip-fifo-today-col .ewip-accent-text { color: #fef08a !important; }
+body[data-theme="season-summer"] .ewip-fifo-daily-table td.ewip-fifo-sticky-col { background: #ecfaf8; border-right-color: rgba(249, 115, 22, 0.48); }
+body[data-theme="season-summer"] .ewip-fifo-daily-table td.ewip-fifo-today-col { background: rgba(249, 115, 22, 0.08); font-weight: 800; }
+body[data-theme="season-summer"] .ewip-fifo-daily-table tbody tr:hover td { background: #f0fdfa; }
+
+body[data-theme="season-summer"] #theme-picker-popover { background: #ffffff; border: 1.5px solid #0d9488; box-shadow: 0 22px 48px -12px rgba(8, 105, 114, 0.3); }
+body[data-theme="season-summer"] .theme-option-card { background: #f3fbfa; color: #0f2f33; }
+body[data-theme="season-summer"] .theme-option-card:hover { background: #e2f7f4; border-color: #fb923c; }
+body[data-theme="season-summer"] .theme-option-card.is-active { background: #fffdf7; border-color: #f97316; box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.45); }
+
+body[data-theme="season-summer"] #loading-overlay { background: radial-gradient(circle at 22% 20%, rgba(251, 191, 36, 0.3), transparent 48%), linear-gradient(135deg, #053e44 0%, #086972 55%, #0c7e89 100%); }
+body[data-theme="season-summer"] .ewip-loading-card { background: rgba(6, 70, 77, 0.9); border: 1.5px solid rgba(251, 191, 36, 0.6); color: #ffffff; }
+body[data-theme="season-summer"] .ewip-loading-accent { color: #fef08a; }
+body[data-theme="season-summer"] .ewip-loading-sub { color: #ccfbf1; }
+body[data-theme="season-summer"] .ewip-loading-track { background: rgba(4, 48, 52, 0.78); border: 1px solid rgba(251, 191, 36, 0.42); }
+body[data-theme="season-summer"] #loading-bar { background: linear-gradient(90deg, #38bdf8, #fbbf24, #f97316); }
+body[data-theme="season-summer"] #loading-badge { background: #f97316; color: #ffffff; border: 1px solid #fef08a; }
+
+body[data-theme="season-summer"] .toast.success { background: #0d9488; border: 1px solid #99f6e4; color: #ffffff; }
+body[data-theme="season-summer"] .toast.error { background: #ea580c; border: 1px solid #fef08a; color: #ffffff; }
+body[data-theme="season-summer"] .toast.info { background: #086972; border: 1px solid #fb923c; color: #fef08a; }
+body[data-theme="season-summer"] .text-brand-500,
+body[data-theme="season-summer"] .text-brand-600,
+body[data-theme="season-summer"] .text-brand-700 { color: #ea580c !important; }
+body[data-theme="season-summer"] .bg-brand-50 { background-color: #f0fdfa !important; }
+body[data-theme="season-summer"] .border-brand-100 { border-color: rgba(13, 148, 136, 0.35) !important; }
+body[data-theme="season-summer"] .bg-brand-500 { background-color: #0d9488 !important; color: #ffffff !important; }
+
+
+/* =========================================================================
+   THEME 16: AUTUMN MAPLE (Harvest Cream + Roasted Espresso + Maple Terracotta)
+   ========================================================================= */
+body[data-theme="season-fall"] {
+    --bg-app: #fcf6ee;
+    --surface: #ffffff;
+    --surface-2: #f7ede1;
+    --surface-hover: #efe0ce;
+    --surface-inset: #fdf9f3;
+    --border-subtle: rgba(92, 36, 20, 0.16);
+    --border-strong: rgba(200, 81, 27, 0.44);
+    --text-primary: #33170d;
+    --text-secondary: #633824;
+    --text-muted: #8a624c;
+    --accent-main: #c8511b;
+    --accent-bright: #d99220;
+    --accent-on: #ffffff;
+    --shadow-card: 0 10px 26px -14px rgba(92, 36, 20, 0.2), 0 0 0 1px rgba(217, 146, 32, 0.24);
+    --radius-card: 16px;
+    --radius-btn: 10px;
+    --scroll-track: #f3e8db;
+    --scroll-thumb: #c49272;
+    --scroll-thumb-hover: #c8511b;
+    background-color: #fcf6ee;
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='176' height='154' viewBox='0 0 176 154'%3E%3Cg fill='none' stroke='%23c8511b' stroke-opacity='0.14' stroke-width='1.15' stroke-linejoin='round'%3E%3Cpath d='M36 22 L42 32 L51 30 L45 40 L52 46 L40 46 L36 54 L32 46 L20 46 L27 40 L21 30 L30 32 Z'/%3E%3Cpath stroke='%23d99220' stroke-opacity='0.18' d='M132 94 Q146 98 142 114 Q128 110 132 94 Z M132 94 L142 114'/%3E%3C/g%3E%3C/svg%3E"),
+        radial-gradient(circle at 12% 0%, rgba(200, 81, 27, 0.09), transparent 46%),
+        radial-gradient(circle at 88% 100%, rgba(217, 146, 32, 0.10), transparent 50%);
+    background-size: 176px 154px, cover, cover;
+    color: var(--text-primary);
+}
+
+body[data-theme="season-fall"] .ewip-navbar { background: linear-gradient(90deg, #3e160a 0%, #642614 52%, #4c1b0d 100%); border-bottom: 2.5px solid #d99220; box-shadow: 0 8px 24px -8px rgba(62, 22, 10, 0.52); color: #ffffff; }
+body[data-theme="season-fall"] .ewip-brand-title { color: #fde68a; }
+body[data-theme="season-fall"] .ewip-brand-sub { color: #f3d9c6; }
+body[data-theme="season-fall"] .ewip-brand-badge { background: linear-gradient(135deg, #d96126, #a83c10); color: #ffffff; border-color: #fde68a; }
+body[data-theme="season-fall"] .ewip-logo-wrap { background: rgba(255, 252, 245, 0.96); border: 1.5px solid #d99220; }
+body[data-theme="season-fall"] .ewip-nav-divider { background: rgba(217, 146, 32, 0.42); }
+body[data-theme="season-fall"] .ewip-utility-btn { background: rgba(46, 15, 7, 0.72); border: 1px solid rgba(217, 146, 32, 0.52); color: #fde68a; }
+body[data-theme="season-fall"] .ewip-utility-btn:hover { background: rgba(200, 81, 27, 0.75); color: #ffffff; }
+body[data-theme="season-fall"] .ewip-btn-chat { background: rgba(200, 81, 27, 0.88); border: 1px solid rgba(253, 230, 138, 0.72); color: #ffffff; }
+body[data-theme="season-fall"] .ewip-btn-theme { background: linear-gradient(135deg, rgba(200, 81, 27, 0.8), rgba(217, 146, 32, 0.42)); border: 1px solid rgba(253, 230, 138, 0.78); color: #fde68a; }
+
+body[data-theme="season-fall"] .ewip-global-bar { background: linear-gradient(90deg, #ffffff 0%, #faf1e6 100%); border-bottom: 1px solid rgba(217, 146, 32, 0.42); }
+body[data-theme="season-fall"] .ewip-global-bar-icon { background: #fdf1eb; border: 1px solid rgba(200, 81, 27, 0.42); color: #c8511b; }
+body[data-theme="season-fall"] .ewip-global-bar-title { color: #5c2414; }
+body[data-theme="season-fall"] .ewip-global-bar-sub { color: #7c5540; }
+body[data-theme="season-fall"] .ewip-global-bar-sep { background: rgba(92, 36, 20, 0.16); }
+body[data-theme="season-fall"] .ewip-global-bar-input,
+body[data-theme="season-fall"] .ewip-global-bar-select { background: #ffffff; border: 1px solid rgba(200, 81, 27, 0.34); color: #33170d; }
+body[data-theme="season-fall"] .ewip-global-bar-pill-gold { background: #fef5e2; border: 1px solid rgba(217, 146, 32, 0.5); color: #8a570a; }
+body[data-theme="season-fall"] .ewip-global-bar-pill-red { background: #fdf1eb; border: 1px solid rgba(200, 81, 27, 0.4); color: #9a3810; }
+
+body[data-theme="season-fall"] .ewip-btn-primary { background: linear-gradient(135deg, #d96126 0%, #a83c10 100%); color: #ffffff; border: 1px solid #d99220; }
+body[data-theme="season-fall"] .ewip-btn-primary:hover { filter: brightness(1.07); }
+body[data-theme="season-fall"] .ewip-btn-secondary { background: #ffffff; color: #5c2414; border: 1px solid rgba(200, 81, 27, 0.42); }
+body[data-theme="season-fall"] .ewip-btn-secondary:hover { background: #faf1e6; }
+
+body[data-theme="season-fall"] .bento-card { background: rgba(255, 255, 255, 0.96); border: 1px solid rgba(92, 36, 20, 0.14); box-shadow: var(--shadow-card); }
+body[data-theme="season-fall"] .ewip-kpi-hero { background: linear-gradient(135deg, #45190d 0%, #9a3810 58%, #c87a19 100%); border: 1.5px solid #e5a93b; color: #ffffff; }
+body[data-theme="season-fall"] .ewip-kpi-hero .ewip-kpi-label { color: #fde68a; }
+body[data-theme="season-fall"] .ewip-kpi-hero .ewip-kpi-value { color: #ffffff; }
+body[data-theme="season-fall"] .ewip-kpi-hero .ewip-kpi-sub { color: #f6dfd0; }
+body[data-theme="season-fall"] .ewip-kpi-hero .ewip-kpi-ghost { color: #fde68a; opacity: 0.22; }
+
+body[data-theme="season-fall"] .ewip-kpi-label-onsched { color: #4d7c4f; }
+body[data-theme="season-fall"] .ewip-kpi-val-onsched { color: #2d4f2f; }
+body[data-theme="season-fall"] .ewip-kpi-label-cnd2 { color: #c2780e; }
+body[data-theme="season-fall"] .ewip-kpi-val-cnd2 { color: #854d0e; }
+body[data-theme="season-fall"] .ewip-kpi-label-cnd3 { color: #c8511b; }
+body[data-theme="season-fall"] .ewip-kpi-val-cnd3 { color: #7f2b0b; }
+body[data-theme="season-fall"] .ewip-kpi-label-closed { color: #3f6b42; }
+body[data-theme="season-fall"] .ewip-kpi-val-closed { color: #254027; }
+body[data-theme="season-fall"] .ewip-kpi-sub { color: #8a624c; }
+
+body[data-theme="season-fall"] .ewip-head-overdue { background: linear-gradient(90deg, #fbe8de, #fff8f5); border-color: rgba(200, 81, 27, 0.28); }
+body[data-theme="season-fall"] .ewip-head-closed { background: linear-gradient(90deg, #e8f2e7, #f7fbf6); border-color: rgba(77, 124, 79, 0.25); }
+body[data-theme="season-fall"] .ewip-head-sh { background: linear-gradient(90deg, #faeacc, #fffdf6); border-color: rgba(217, 146, 32, 0.38); }
+body[data-theme="season-fall"] .ewip-panel-title { color: #5c2414; }
+body[data-theme="season-fall"] .ewip-panel-sub { color: #7c5540; }
+body[data-theme="season-fall"] .ewip-accent-text { color: #c8511b; }
+body[data-theme="season-fall"] .ewip-accent-icon { color: #d99220; }
+
+body[data-theme="season-fall"] .ewip-mid-kpi-load { background: linear-gradient(135deg, #ffffff, #f8efe4); border-color: rgba(92, 36, 20, 0.28); }
+body[data-theme="season-fall"] .ewip-mid-kpi-load .ewip-mid-label { color: #633824; }
+body[data-theme="season-fall"] .ewip-mid-kpi-load .ewip-mid-val { color: #5c2414; }
+body[data-theme="season-fall"] .ewip-mid-kpi-onsched { background: linear-gradient(135deg, #ffffff, #ebf4ea); border-color: rgba(77, 124, 79, 0.36); }
+body[data-theme="season-fall"] .ewip-mid-kpi-onsched .ewip-mid-label { color: #4d7c4f; }
+body[data-theme="season-fall"] .ewip-mid-kpi-onsched .ewip-mid-val { color: #254027; }
+body[data-theme="season-fall"] .ewip-mid-kpi-delay { background: linear-gradient(135deg, #fff9f6, #fbe8de); border-color: rgba(200, 81, 27, 0.36); }
+body[data-theme="season-fall"] .ewip-mid-kpi-delay .ewip-mid-label { color: #c8511b; }
+body[data-theme="season-fall"] .ewip-mid-kpi-delay .ewip-mid-val { color: #7f2b0b; }
+body[data-theme="season-fall"] .ewip-mid-kpi-sh { background: linear-gradient(135deg, #fffdf6, #faeacc); border-color: rgba(217, 146, 32, 0.5); }
+body[data-theme="season-fall"] .ewip-mid-kpi-sh .ewip-mid-label { color: #9c6510; }
+body[data-theme="season-fall"] .ewip-mid-kpi-sh .ewip-mid-val { color: #6b4205; }
+body[data-theme="season-fall"] .ewip-mid-kpi-paylater { background: linear-gradient(135deg, #fffaf8, #f5e2d8); border-color: rgba(127, 29, 29, 0.3); }
+body[data-theme="season-fall"] .ewip-mid-kpi-paylater .ewip-mid-label { color: #991b1b; }
+body[data-theme="season-fall"] .ewip-mid-kpi-paylater .ewip-mid-val { color: #5c1010; }
+
+body[data-theme="season-fall"] .ewip-badge-overdue { background: #c8511b; color: #ffffff; border-color: #fde68a; }
+body[data-theme="season-fall"] .ewip-badge-closed { background: #4d7c4f; color: #ffffff; border-color: #bbf7d0; }
+body[data-theme="season-fall"] .ewip-badge-sh { background: #d99220; color: #33170d; border-color: #fde68a; }
+body[data-theme="season-fall"] .ewip-mini-export-red { background: #ffffff; color: #c8511b; border-color: rgba(200, 81, 27, 0.38); }
+body[data-theme="season-fall"] .ewip-mini-export-green { background: #ffffff; color: #4d7c4f; border-color: rgba(77, 124, 79, 0.38); }
+body[data-theme="season-fall"] .ewip-cat-bar,
+body[data-theme="season-fall"] .ewip-subtab-bar { background: #f5eadc; border-color: rgba(200, 81, 27, 0.24); }
+body[data-theme="season-fall"] .ewip-upload-icon { background: #fdf1eb; border-color: rgba(200, 81, 27, 0.42); color: #c8511b; }
+body[data-theme="season-fall"] .ewip-upload-strip { height: 3.5px; background: linear-gradient(90deg, #5c2414, #d99220, #c8511b, #4d7c4f, #5c2414); }
+body[data-theme="season-fall"] .ewip-section-divider { border-color: rgba(92, 36, 20, 0.16); }
+body[data-theme="season-fall"] .ewip-trend-select { background: #ffffff; color: #5c2414; border-color: rgba(200, 81, 27, 0.42); }
+
+body[data-theme="season-fall"] .excel-table th { background: linear-gradient(180deg, #642614, #45190d); color: #fde68a; border-color: rgba(217, 146, 32, 0.36); }
+body[data-theme="season-fall"] .excel-table td { background: #ffffff; color: #33170d; border-color: #e8d8c9; }
+body[data-theme="season-fall"] .excel-table tbody tr:hover td { background: #fbf4ec; }
+body[data-theme="season-fall"] .excel-table .footer-row td { background: #f6eadc; color: #5c2414; border-top: 2px solid #c8511b; }
+
+body[data-theme="season-fall"] .ewip-fifo-daily-scroll { background: #ffffff; border-color: rgba(200, 81, 27, 0.34); }
+body[data-theme="season-fall"] .ewip-fifo-daily-table th.ewip-fifo-sticky-col,
+body[data-theme="season-fall"] .ewip-fifo-daily-table th.ewip-fifo-date-col { background: linear-gradient(180deg, #642614, #45190d); color: #fde68a; border-color: rgba(217, 146, 32, 0.32); }
+body[data-theme="season-fall"] .ewip-fifo-daily-table th.ewip-fifo-today-col { background: linear-gradient(180deg, #d96126, #a83c10); color: #ffffff; box-shadow: inset 0 -2px 0 #fde68a; }
+body[data-theme="season-fall"] .ewip-fifo-daily-table th.ewip-fifo-today-col .ewip-accent-text { color: #fde68a !important; }
+body[data-theme="season-fall"] .ewip-fifo-daily-table td.ewip-fifo-sticky-col { background: #f8efe4; border-right-color: rgba(217, 146, 32, 0.55); }
+body[data-theme="season-fall"] .ewip-fifo-daily-table td.ewip-fifo-today-col { background: rgba(200, 81, 27, 0.08); font-weight: 800; }
+body[data-theme="season-fall"] .ewip-fifo-daily-table tbody tr:hover td { background: #fbf4ec; }
+
+body[data-theme="season-fall"] #theme-picker-popover { background: #ffffff; border: 1.5px solid #c8511b; box-shadow: 0 22px 48px -12px rgba(92, 36, 20, 0.32); }
+body[data-theme="season-fall"] .theme-option-card { background: #faf2e8; color: #33170d; }
+body[data-theme="season-fall"] .theme-option-card:hover { background: #f3e4d3; border-color: #d99220; }
+body[data-theme="season-fall"] .theme-option-card.is-active { background: #fffdf8; border-color: #c8511b; box-shadow: 0 0 0 2px rgba(217, 146, 32, 0.44); }
+
+body[data-theme="season-fall"] #loading-overlay { background: radial-gradient(circle at 22% 20%, rgba(217, 146, 32, 0.28), transparent 48%), linear-gradient(135deg, #331107 0%, #642614 55%, #45190d 100%); }
+body[data-theme="season-fall"] .ewip-loading-card { background: rgba(62, 22, 10, 0.9); border: 1.5px solid rgba(217, 146, 32, 0.6); color: #ffffff; }
+body[data-theme="season-fall"] .ewip-loading-accent { color: #fde68a; }
+body[data-theme="season-fall"] .ewip-loading-sub { color: #f3d9c6; }
+body[data-theme="season-fall"] .ewip-loading-track { background: rgba(38, 12, 5, 0.78); border: 1px solid rgba(217, 146, 32, 0.42); }
+body[data-theme="season-fall"] #loading-bar { background: linear-gradient(90deg, #c8511b, #d99220, #fde68a); }
+body[data-theme="season-fall"] #loading-badge { background: #c8511b; color: #fde68a; border: 1px solid #d99220; }
+
+body[data-theme="season-fall"] .toast.success { background: #4d7c4f; border: 1px solid #bbf7d0; color: #ffffff; }
+body[data-theme="season-fall"] .toast.error { background: #b91c1c; border: 1px solid #fde68a; color: #ffffff; }
+body[data-theme="season-fall"] .toast.info { background: #5c2414; border: 1px solid #d99220; color: #fde68a; }
+body[data-theme="season-fall"] .text-brand-500,
+body[data-theme="season-fall"] .text-brand-600,
+body[data-theme="season-fall"] .text-brand-700 { color: #c8511b !important; }
+body[data-theme="season-fall"] .bg-brand-50 { background-color: #fbf3ea !important; }
+body[data-theme="season-fall"] .border-brand-100 { border-color: rgba(200, 81, 27, 0.35) !important; }
+body[data-theme="season-fall"] .bg-brand-500 { background-color: #c8511b !important; color: #ffffff !important; }
+
+
+/* =========================================================================
+   THEME 17: WINTER FROST (Glacial Ice White-Blue + Arctic Navy + Frost Cyan)
+   ========================================================================= */
+body[data-theme="season-winter"] {
+    --bg-app: #f2f7fc;
+    --surface: #ffffff;
+    --surface-2: #e9f2fb;
+    --surface-hover: #dbeaf8;
+    --surface-inset: #f7fbff;
+    --border-subtle: rgba(19, 42, 74, 0.14);
+    --border-strong: rgba(2, 132, 199, 0.42);
+    --text-primary: #0f1f38;
+    --text-secondary: #2e4a70;
+    --text-muted: #587294;
+    --accent-main: #0284c7;
+    --accent-bright: #38bdf8;
+    --accent-on: #ffffff;
+    --shadow-card: 0 10px 26px -14px rgba(19, 42, 74, 0.18), 0 0 0 1px rgba(125, 211, 252, 0.32);
+    --radius-card: 16px;
+    --radius-btn: 10px;
+    --scroll-track: #e6f0fa;
+    --scroll-thumb: #7db4de;
+    --scroll-thumb-hover: #0284c7;
+    background-color: #f2f7fc;
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='150' viewBox='0 0 170 150'%3E%3Cg fill='none' stroke='%230284c7' stroke-opacity='0.13' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M36 22 V46 M25.6 28 L46.4 40 M46.4 28 L25.6 40'/%3E%3Cpath stroke='%236366f1' stroke-opacity='0.14' d='M128 92 V116 M117.6 98 L138.4 110 M138.4 98 L117.6 110'/%3E%3Ccircle cx='90' cy='50' r='2' fill='%2338bdf8' fill-opacity='0.2' stroke='none'/%3E%3Ccircle cx='144' cy='38' r='1.6' fill='%237dd3fc' fill-opacity='0.26' stroke='none'/%3E%3C/g%3E%3C/svg%3E"),
+        radial-gradient(circle at 14% 0%, rgba(56, 189, 248, 0.12), transparent 46%),
+        radial-gradient(circle at 88% 100%, rgba(99, 102, 241, 0.08), transparent 50%);
+    background-size: 170px 150px, cover, cover;
+    color: var(--text-primary);
+}
+
+body[data-theme="season-winter"] .ewip-navbar { background: linear-gradient(90deg, #0b1c36 0%, #15345e 52%, #102849 100%); border-bottom: 2.5px solid #7dd3fc; box-shadow: 0 8px 24px -8px rgba(11, 28, 54, 0.52); color: #ffffff; }
+body[data-theme="season-winter"] .ewip-brand-title { color: #e0f2fe; }
+body[data-theme="season-winter"] .ewip-brand-sub { color: #bae6fd; }
+body[data-theme="season-winter"] .ewip-brand-badge { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #ffffff; border-color: #e0f2fe; }
+body[data-theme="season-winter"] .ewip-logo-wrap { background: rgba(255, 255, 255, 0.96); border: 1.5px solid #7dd3fc; }
+body[data-theme="season-winter"] .ewip-nav-divider { background: rgba(125, 211, 252, 0.42); }
+body[data-theme="season-winter"] .ewip-utility-btn { background: rgba(8, 21, 41, 0.72); border: 1px solid rgba(125, 211, 252, 0.52); color: #e0f2fe; }
+body[data-theme="season-winter"] .ewip-utility-btn:hover { background: rgba(2, 132, 199, 0.72); color: #ffffff; }
+body[data-theme="season-winter"] .ewip-btn-chat { background: rgba(2, 132, 199, 0.85); border: 1px solid rgba(224, 242, 254, 0.78); color: #ffffff; }
+body[data-theme="season-winter"] .ewip-btn-theme { background: linear-gradient(135deg, rgba(2, 132, 199, 0.78), rgba(99, 102, 241, 0.48)); border: 1px solid rgba(224, 242, 254, 0.82); color: #e0f2fe; }
+
+body[data-theme="season-winter"] .ewip-global-bar { background: linear-gradient(90deg, #ffffff 0%, #edf6fe 100%); border-bottom: 1px solid rgba(125, 211, 252, 0.48); }
+body[data-theme="season-winter"] .ewip-global-bar-icon { background: #e0f2fe; border: 1px solid rgba(2, 132, 199, 0.4); color: #0284c7; }
+body[data-theme="season-winter"] .ewip-global-bar-title { color: #132a4a; }
+body[data-theme="season-winter"] .ewip-global-bar-sub { color: #4c6584; }
+body[data-theme="season-winter"] .ewip-global-bar-sep { background: rgba(19, 42, 74, 0.16); }
+body[data-theme="season-winter"] .ewip-global-bar-input,
+body[data-theme="season-winter"] .ewip-global-bar-select { background: #ffffff; border: 1px solid rgba(2, 132, 199, 0.34); color: #0f1f38; }
+body[data-theme="season-winter"] .ewip-global-bar-pill-gold { background: #eef2ff; border: 1px solid rgba(99, 102, 241, 0.45); color: #3730a3; }
+body[data-theme="season-winter"] .ewip-global-bar-pill-red { background: #fff1f4; border: 1px solid rgba(190, 18, 60, 0.38); color: #9f1239; }
+
+body[data-theme="season-winter"] .ewip-btn-primary { background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%); color: #ffffff; border: 1px solid #bae6fd; }
+body[data-theme="season-winter"] .ewip-btn-primary:hover { filter: brightness(1.07); }
+body[data-theme="season-winter"] .ewip-btn-secondary { background: #ffffff; color: #132a4a; border: 1px solid rgba(2, 132, 199, 0.42); }
+body[data-theme="season-winter"] .ewip-btn-secondary:hover { background: #f0f9ff; }
+
+body[data-theme="season-winter"] .bento-card { background: rgba(255, 255, 255, 0.96); border: 1px solid rgba(2, 132, 199, 0.16); box-shadow: var(--shadow-card); }
+body[data-theme="season-winter"] .ewip-kpi-hero { background: linear-gradient(135deg, #0d1f3a 0%, #15467d 56%, #0284c7 100%); border: 1.5px solid #7dd3fc; color: #ffffff; }
+body[data-theme="season-winter"] .ewip-kpi-hero .ewip-kpi-label { color: #bae6fd; }
+body[data-theme="season-winter"] .ewip-kpi-hero .ewip-kpi-value { color: #ffffff; }
+body[data-theme="season-winter"] .ewip-kpi-hero .ewip-kpi-sub { color: #e0f2fe; }
+body[data-theme="season-winter"] .ewip-kpi-hero .ewip-kpi-ghost { color: #bae6fd; opacity: 0.22; }
+
+body[data-theme="season-winter"] .ewip-kpi-label-onsched { color: #0284c7; }
+body[data-theme="season-winter"] .ewip-kpi-val-onsched { color: #0c4a6e; }
+body[data-theme="season-winter"] .ewip-kpi-label-cnd2 { color: #4f46e5; }
+body[data-theme="season-winter"] .ewip-kpi-val-cnd2 { color: #312e81; }
+body[data-theme="season-winter"] .ewip-kpi-label-cnd3 { color: #be123c; }
+body[data-theme="season-winter"] .ewip-kpi-val-cnd3 { color: #881337; }
+body[data-theme="season-winter"] .ewip-kpi-label-closed { color: #0e7490; }
+body[data-theme="season-winter"] .ewip-kpi-val-closed { color: #164e63; }
+body[data-theme="season-winter"] .ewip-kpi-sub { color: #587294; }
+
+body[data-theme="season-winter"] .ewip-head-overdue { background: linear-gradient(90deg, #ffe4ec, #fff8fa); border-color: rgba(190, 18, 60, 0.24); }
+body[data-theme="season-winter"] .ewip-head-closed { background: linear-gradient(90deg, #e0f2fe, #f5fbff); border-color: rgba(2, 132, 199, 0.26); }
+body[data-theme="season-winter"] .ewip-head-sh { background: linear-gradient(90deg, #e0e7ff, #f7f9ff); border-color: rgba(99, 102, 241, 0.32); }
+body[data-theme="season-winter"] .ewip-panel-title { color: #132a4a; }
+body[data-theme="season-winter"] .ewip-panel-sub { color: #4c6584; }
+body[data-theme="season-winter"] .ewip-accent-text { color: #0284c7; }
+body[data-theme="season-winter"] .ewip-accent-icon { color: #38bdf8; }
+
+body[data-theme="season-winter"] .ewip-mid-kpi-load { background: linear-gradient(135deg, #ffffff, #edf5fc); border-color: rgba(19, 42, 74, 0.24); }
+body[data-theme="season-winter"] .ewip-mid-kpi-load .ewip-mid-label { color: #2e4a70; }
+body[data-theme="season-winter"] .ewip-mid-kpi-load .ewip-mid-val { color: #132a4a; }
+body[data-theme="season-winter"] .ewip-mid-kpi-onsched { background: linear-gradient(135deg, #ffffff, #e6f4fe); border-color: rgba(2, 132, 199, 0.35); }
+body[data-theme="season-winter"] .ewip-mid-kpi-onsched .ewip-mid-label { color: #0284c7; }
+body[data-theme="season-winter"] .ewip-mid-kpi-onsched .ewip-mid-val { color: #0c4a6e; }
+body[data-theme="season-winter"] .ewip-mid-kpi-delay { background: linear-gradient(135deg, #fffafa, #ffe4ec); border-color: rgba(190, 18, 60, 0.34); }
+body[data-theme="season-winter"] .ewip-mid-kpi-delay .ewip-mid-label { color: #be123c; }
+body[data-theme="season-winter"] .ewip-mid-kpi-delay .ewip-mid-val { color: #881337; }
+body[data-theme="season-winter"] .ewip-mid-kpi-sh { background: linear-gradient(135deg, #f8faff, #e0e7ff); border-color: rgba(99, 102, 241, 0.45); }
+body[data-theme="season-winter"] .ewip-mid-kpi-sh .ewip-mid-label { color: #4338ca; }
+body[data-theme="season-winter"] .ewip-mid-kpi-sh .ewip-mid-val { color: #312e81; }
+body[data-theme="season-winter"] .ewip-mid-kpi-paylater { background: linear-gradient(135deg, #faf8ff, #ede9fe); border-color: rgba(109, 40, 217, 0.32); }
+body[data-theme="season-winter"] .ewip-mid-kpi-paylater .ewip-mid-label { color: #6d28d9; }
+body[data-theme="season-winter"] .ewip-mid-kpi-paylater .ewip-mid-val { color: #4c1d95; }
+
+body[data-theme="season-winter"] .ewip-badge-overdue { background: #be123c; color: #ffffff; border-color: #fda4af; }
+body[data-theme="season-winter"] .ewip-badge-closed { background: #0284c7; color: #ffffff; border-color: #bae6fd; }
+body[data-theme="season-winter"] .ewip-badge-sh { background: #4f46e5; color: #ffffff; border-color: #c7d2fe; }
+body[data-theme="season-winter"] .ewip-mini-export-red { background: #ffffff; color: #be123c; border-color: rgba(190, 18, 60, 0.35); }
+body[data-theme="season-winter"] .ewip-mini-export-green { background: #ffffff; color: #0284c7; border-color: rgba(2, 132, 199, 0.38); }
+body[data-theme="season-winter"] .ewip-cat-bar,
+body[data-theme="season-winter"] .ewip-subtab-bar { background: #e7f2fb; border-color: rgba(2, 132, 199, 0.24); }
+body[data-theme="season-winter"] .ewip-upload-icon { background: #e0f2fe; border-color: rgba(2, 132, 199, 0.42); color: #0284c7; }
+body[data-theme="season-winter"] .ewip-upload-strip { height: 3.5px; background: linear-gradient(90deg, #132a4a, #38bdf8, #818cf8, #38bdf8, #132a4a); }
+body[data-theme="season-winter"] .ewip-section-divider { border-color: rgba(19, 42, 74, 0.14); }
+body[data-theme="season-winter"] .ewip-trend-select { background: #ffffff; color: #132a4a; border-color: rgba(2, 132, 199, 0.42); }
+
+body[data-theme="season-winter"] .excel-table th { background: linear-gradient(180deg, #16345c, #0e2340); color: #bae6fd; border-color: rgba(125, 211, 252, 0.35); }
+body[data-theme="season-winter"] .excel-table td { background: #ffffff; color: #0f1f38; border-color: #d2e2f2; }
+body[data-theme="season-winter"] .excel-table tbody tr:hover td { background: #f0f9ff; }
+body[data-theme="season-winter"] .excel-table .footer-row td { background: #e8f3fc; color: #132a4a; border-top: 2px solid #0284c7; }
+
+body[data-theme="season-winter"] .ewip-fifo-daily-scroll { background: #ffffff; border-color: rgba(2, 132, 199, 0.34); }
+body[data-theme="season-winter"] .ewip-fifo-daily-table th.ewip-fifo-sticky-col,
+body[data-theme="season-winter"] .ewip-fifo-daily-table th.ewip-fifo-date-col { background: linear-gradient(180deg, #16345c, #0e2340); color: #bae6fd; border-color: rgba(125, 211, 252, 0.32); }
+body[data-theme="season-winter"] .ewip-fifo-daily-table th.ewip-fifo-today-col { background: linear-gradient(180deg, #0ea5e9, #0369a1); color: #ffffff; box-shadow: inset 0 -2px 0 #e0f2fe; }
+body[data-theme="season-winter"] .ewip-fifo-daily-table th.ewip-fifo-today-col .ewip-accent-text { color: #e0f2fe !important; }
+body[data-theme="season-winter"] .ewip-fifo-daily-table td.ewip-fifo-sticky-col { background: #edf6fe; border-right-color: rgba(56, 189, 248, 0.55); }
+body[data-theme="season-winter"] .ewip-fifo-daily-table td.ewip-fifo-today-col { background: rgba(2, 132, 199, 0.08); font-weight: 800; }
+body[data-theme="season-winter"] .ewip-fifo-daily-table tbody tr:hover td { background: #f0f9ff; }
+
+body[data-theme="season-winter"] #theme-picker-popover { background: #ffffff; border: 1.5px solid #0284c7; box-shadow: 0 22px 48px -12px rgba(19, 42, 74, 0.3); }
+body[data-theme="season-winter"] .theme-option-card { background: #f0f7fd; color: #0f1f38; }
+body[data-theme="season-winter"] .theme-option-card:hover { background: #e0f2fe; border-color: #38bdf8; }
+body[data-theme="season-winter"] .theme-option-card.is-active { background: #ffffff; border-color: #0284c7; box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.45); }
+
+body[data-theme="season-winter"] #loading-overlay { background: radial-gradient(circle at 22% 20%, rgba(56, 189, 248, 0.32), transparent 48%), linear-gradient(135deg, #081529 0%, #132a4a 55%, #0c355c 100%); }
+body[data-theme="season-winter"] .ewip-loading-card { background: rgba(13, 31, 58, 0.9); border: 1.5px solid rgba(125, 211, 252, 0.6); color: #ffffff; }
+body[data-theme="season-winter"] .ewip-loading-accent { color: #bae6fd; }
+body[data-theme="season-winter"] .ewip-loading-sub { color: #dbeafe; }
+body[data-theme="season-winter"] .ewip-loading-track { background: rgba(6, 16, 32, 0.78); border: 1px solid rgba(125, 211, 252, 0.42); }
+body[data-theme="season-winter"] #loading-bar { background: linear-gradient(90deg, #38bdf8, #818cf8, #e0f2fe); }
+body[data-theme="season-winter"] #loading-badge { background: #0284c7; color: #ffffff; border: 1px solid #bae6fd; }
+
+body[data-theme="season-winter"] .toast.success { background: #0e7490; border: 1px solid #a5f3fc; color: #ffffff; }
+body[data-theme="season-winter"] .toast.error { background: #be123c; border: 1px solid #fda4af; color: #ffffff; }
+body[data-theme="season-winter"] .toast.info { background: #132a4a; border: 1px solid #7dd3fc; color: #e0f2fe; }
+body[data-theme="season-winter"] .text-brand-500,
+body[data-theme="season-winter"] .text-brand-600,
+body[data-theme="season-winter"] .text-brand-700 { color: #0284c7 !important; }
+body[data-theme="season-winter"] .bg-brand-50 { background-color: #f0f9ff !important; }
+body[data-theme="season-winter"] .border-brand-100 { border-color: rgba(2, 132, 199, 0.35) !important; }
+body[data-theme="season-winter"] .bg-brand-500 { background-color: #0284c7 !important; color: #ffffff !important; }
+

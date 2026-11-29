@@ -107,7 +107,8 @@ const REALTIME_KEY_LABELS = {
     global_cutoff_key: 'Batas Cut-Off Periode diperbarui',
     global_delay_key: 'Batas Zona Delay diperbarui',
     master_headers: 'Struktur Header Master diperbarui',
-    last_wip_date: 'Tanggal Sync WIP diperbarui'
+    last_wip_date: 'Tanggal Sync WIP diperbarui',
+    last_wip_periode_wpp: 'Referensi Rentang WIP diperbarui'
 };
 
 function getDefaultChangeLabelForKey(key) {
@@ -137,6 +138,7 @@ function buildRealtimeToastMessage(changedKeys, metaMap) {
 
     const effectiveKeys = changedKeys.filter(k => {
         if (k === 'last_wip_date' && hasPrimaryWip) return false;
+        if (k === 'last_wip_periode_wpp' && (hasPrimaryWip || changedKeys.length > 1)) return false;
         if (k === 'daily_history' && (hasPrimaryWip || hasPrimaryDomain)) return false;
         if (k === 'master_headers' && (hasPrimaryMaster || hasPrimaryWip)) return false;
         if (k === 'consolidated_master' && keySet.has('uploaded_wip_files')) return false;
@@ -271,7 +273,8 @@ const REALTIME_SYNC_KEYS = [
     'global_cutoff_key',
     'global_delay_key',
     'master_headers',
-    'last_wip_date'
+    'last_wip_date',
+    'last_wip_periode_wpp'
 ];
 
 function refreshOpenModalsOnRealtimeSync(changedKeys) {
@@ -420,7 +423,12 @@ async function applyRemoteKeySync(key) {
             masterHeadersSet.clear();
             masterHeaders.forEach(h => masterHeadersSet.add(h));
         } else if (key === 'last_wip_date') {
+            window.lastWipUpdateDate = val || null;
             safeSetText('info-last-sync', val ? val : '-');
+            if (typeof updateStaleWipBanner === 'function') updateStaleWipBanner();
+        } else if (key === 'last_wip_periode_wpp') {
+            globalLastUniquePeriodeWPP = Array.isArray(val) ? val : [];
+            saveCachedLastPeriodeWpp(globalLastUniquePeriodeWPP);
         }
 
         realtimePendingKeys.add(key);
@@ -694,6 +702,42 @@ function getDuckParadeThemeStyle(themeId) {
             scarf: '#dc2626',
             accessory: 'santa-hat',
             winTitlebar: false
+        },
+        'season-spring': {
+            boardStyle: 'background:linear-gradient(135deg,#8c2d52,#be3b6e);color:#ffffff;border:2px solid #fbcfe8;border-radius:12px;box-shadow:0 8px 18px rgba(140,45,82,0.34);',
+            pctColor: '#fde047',
+            poleStyle: 'background:linear-gradient(90deg,#2d8a64,#52b788,#1e6346);border:1px solid #14532d;',
+            finialStyle: 'background:#f472b6;border:1.5px solid #fde047;',
+            scarf: '#f472b6',
+            accessory: 'spring-flower',
+            winTitlebar: false
+        },
+        'season-summer': {
+            boardStyle: 'background:linear-gradient(135deg,#086972,#0d9488);color:#ffffff;border:2px solid #fbbf24;border-radius:12px;box-shadow:0 8px 18px rgba(8,105,114,0.34);',
+            pctColor: '#fef08a',
+            poleStyle: 'background:linear-gradient(90deg,#d97706,#fbbf24,#b45309);border:1px solid #92400e;',
+            finialStyle: 'background:#f97316;border:1.5px solid #fef08a;',
+            scarf: '#0ea5e9',
+            accessory: 'summer-sunhat',
+            winTitlebar: false
+        },
+        'season-fall': {
+            boardStyle: 'background:linear-gradient(135deg,#5c2414,#8a351c);color:#fff8ef;border:2px solid #d99220;border-radius:10px;box-shadow:0 8px 18px rgba(92,36,20,0.38);',
+            pctColor: '#fde68a',
+            poleStyle: 'background:linear-gradient(90deg,#6b3b20,#a66336,#4a2512);border:1px solid #3e160a;',
+            finialStyle: 'background:#c8511b;border:1.5px solid #fde68a;',
+            scarf: '#c8511b',
+            accessory: 'fall-beanie',
+            winTitlebar: false
+        },
+        'season-winter': {
+            boardStyle: 'background:linear-gradient(135deg,#132a4a,#1e467a);color:#f0f9ff;border:2px solid #7dd3fc;border-radius:12px;box-shadow:0 8px 18px rgba(19,42,74,0.36);',
+            pctColor: '#7dd3fc',
+            poleStyle: 'background:linear-gradient(90deg,#38bdf8,#e0f2fe,#0284c7);border:1px solid #0369a1;',
+            finialStyle: 'background:#e0f2fe;border:1.5px solid #38bdf8;',
+            scarf: '#38bdf8',
+            accessory: 'winter-earmuffs',
+            winTitlebar: false
         }
     };
     return styles[themeId] || styles['default'];
@@ -754,6 +798,28 @@ function buildDuckAccessorySvg(accessoryType) {
                     <path d="M51 20 C48 16 45 17 44 21" fill="none" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
                     <circle cx="43.5" cy="21" r="3.2" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.9"/>
                     <rect x="50" y="19" width="26" height="4.2" rx="2.1" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.8"/>`;
+        case 'spring-flower':
+            return `<path d="M51 21 Q63 17 75 21" fill="none" stroke="#2d8a64" stroke-width="2.6" stroke-linecap="round"/>
+                    <circle cx="56" cy="18.5" r="3.3" fill="#f9a8d4" stroke="#db2777" stroke-width="0.9"/>
+                    <circle cx="56" cy="18.5" r="1.2" fill="#fde047"/>
+                    <circle cx="63.5" cy="16.8" r="3.8" fill="#fbcfe8" stroke="#ec4899" stroke-width="0.9"/>
+                    <circle cx="63.5" cy="16.8" r="1.4" fill="#fbbf24"/>
+                    <circle cx="71" cy="18.8" r="3.1" fill="#f9a8d4" stroke="#db2777" stroke-width="0.9"/>
+                    <circle cx="71" cy="18.8" r="1.1" fill="#fde047"/>`;
+        case 'summer-sunhat':
+            return `<ellipse cx="63" cy="20.5" rx="17" ry="3.6" fill="#fde68a" stroke="#d97706" stroke-width="1.3"/>
+                    <path d="M53 20 C54 11 72 11 73 20 Z" fill="#fcd34d" stroke="#d97706" stroke-width="1.3"/>
+                    <path d="M53.5 18.5 Q63 20.5 72.5 18.5" fill="none" stroke="#0d9488" stroke-width="2.4"/>
+                    <rect x="61" y="24.5" width="11.5" height="4.4" rx="2" fill="#0f172a" stroke="#fb923c" stroke-width="1"/>`;
+        case 'fall-beanie':
+            return `<path d="M51.5 21 C52 10.5 74 10.5 74.5 21 Z" fill="#c8511b" stroke="#7c2d12" stroke-width="1.4"/>
+                    <path d="M57 12.5 V20 M63 11.5 V20 M69 12.5 V20" stroke="#9a3412" stroke-width="1.1"/>
+                    <rect x="50" y="19" width="26" height="4.2" rx="2" fill="#d99220" stroke="#7c2d12" stroke-width="1.1"/>
+                    <circle cx="63" cy="9.5" r="3.3" fill="#fde68a" stroke="#b45309" stroke-width="1.1"/>`;
+        case 'winter-earmuffs':
+            return `<path d="M53 24 C53 10.5 73 10.5 73 24" fill="none" stroke="#1e467a" stroke-width="2.6" stroke-linecap="round"/>
+                    <circle cx="56" cy="26.5" r="5" fill="#bae6fd" stroke="#0284c7" stroke-width="1.4"/>
+                    <circle cx="56" cy="26.5" r="2.2" fill="#ffffff" opacity="0.8"/>`;
         default:
             return '';
     }
@@ -1040,8 +1106,58 @@ let dailyHistory = [];
 let controlFilters = {};
 
 let globalUniquePeriodeWPP = []; 
+let globalLastUniquePeriodeWPP = [];
 let globalCutoffPWKey = null; 
-let globalDelayPWKey = null;  
+let globalDelayPWKey = null;
+
+function loadCachedLastPeriodeWpp() {
+    try {
+        const raw = localStorage.getItem('ewip_last_wip_periode_wpp');
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed.filter(Boolean) : [];
+    } catch (e) {
+        return [];
+    }
+}
+
+function saveCachedLastPeriodeWpp(list) {
+    try {
+        const clean = Array.isArray(list) ? list.filter(Boolean) : [];
+        localStorage.setItem('ewip_last_wip_periode_wpp', JSON.stringify(clean));
+    } catch (e) {}
+}
+
+function extractUniquePeriodeWppFromRows(rows) {
+    let uniqueSet = new Set();
+    (rows || []).forEach(r => {
+        let periode = String(r['PERIODE'] || '').trim();
+        let wppVal = getWPP(r['WP']);
+        if (periode && periode !== '-' && wppVal && wppVal !== '-') {
+            uniqueSet.add(periode + '_' + wppVal);
+        }
+    });
+    return Array.from(uniqueSet).sort((a, b) => {
+        let [perA, wpA] = a.split('_');
+        let [perB, wpB] = b.split('_');
+        if (perA !== perB) return perA.localeCompare(perB);
+        return parseInt(wpA) - parseInt(wpB);
+    });
+}
+
+function getAvailableShPeriodeWPP() {
+    if (globalUniquePeriodeWPP && globalUniquePeriodeWPP.length > 0) {
+        return globalUniquePeriodeWPP;
+    }
+    if (globalLastUniquePeriodeWPP && globalLastUniquePeriodeWPP.length > 0) {
+        return globalLastUniquePeriodeWPP;
+    }
+    if (globalMasterData && globalMasterData.length > 0) {
+        let openRows = globalMasterData.filter(m => m._status !== 'CLOSED');
+        let fromMaster = extractUniquePeriodeWppFromRows(openRows.length > 0 ? openRows : globalMasterData);
+        if (fromMaster.length > 0) return fromMaster;
+    }
+    return [];
+}
 
 	let globalChatData = [];
 let lastReadChatCount = 0;
@@ -1068,8 +1184,13 @@ function initIdleDetection() {
         if (idleMinutes >= IDLE_LIMIT) {
             clearInterval(idleInterval);
             isFirebaseActive = false; // Putus paksa koneksi Firebase agar tidak error di background
-            document.getElementById('idle-modal').classList.remove('hidden');
-            lucide.createIcons();
+            const idleModal = document.getElementById('idle-modal');
+            if (idleModal) {
+                idleModal.classList.remove('hidden');
+            } else if (typeof showToast === 'function') {
+                showToast("Sesi tidak aktif selama 30 menit. Silakan segarkan halaman untuk sinkronisasi ulang.", "warning");
+            }
+            if (window.lucide) lucide.createIcons();
         }
     }, 60000); // Berdetak setiap 1 menit (60.000 ms)
 }
@@ -1392,6 +1513,48 @@ const batikChartPlugin = {
                                 ctx.lineTo(ex, ey);
                                 ctx.stroke();
                             }
+                        }
+                    }
+                } else if (ct.plotWatermarkStyle === 'petals') {
+                    // Spring 5-petal sakura blossom outline
+                    const stepX = 74;
+                    const stepY = 62;
+                    for (let x = left + 22; x < right + stepX; x += stepX) {
+                        for (let y = top + 22; y < bottom + stepY; y += stepY) {
+                            for (let p = 0; p < 5; p++) {
+                                const ang = (p * Math.PI * 2) / 5;
+                                ctx.beginPath();
+                                ctx.arc(x + Math.cos(ang) * 5.2, y + Math.sin(ang) * 5.2, 3.6, 0, Math.PI * 2);
+                                ctx.stroke();
+                            }
+                        }
+                    }
+                } else if (ct.plotWatermarkStyle === 'waves') {
+                    // Summer coastal wave arcs & sunlit halo
+                    const stepX = 76;
+                    const stepY = 58;
+                    for (let x = left + 16; x < right + stepX; x += stepX) {
+                        for (let y = top + 22; y < bottom + stepY; y += stepY) {
+                            ctx.beginPath();
+                            ctx.moveTo(x - 16, y);
+                            ctx.quadraticCurveTo(x - 8, y - 7, x, y);
+                            ctx.quadraticCurveTo(x + 8, y + 7, x + 16, y);
+                            ctx.stroke();
+                        }
+                    }
+                } else if (ct.plotWatermarkStyle === 'leaves') {
+                    // Autumn leaf silhouette & central vein
+                    const stepX = 74;
+                    const stepY = 62;
+                    for (let x = left + 22; x < right + stepX; x += stepX) {
+                        for (let y = top + 22; y < bottom + stepY; y += stepY) {
+                            ctx.beginPath();
+                            ctx.moveTo(x - 8, y + 6);
+                            ctx.quadraticCurveTo(x - 6, y - 8, x + 9, y - 6);
+                            ctx.quadraticCurveTo(x + 6, y + 8, x - 8, y + 6);
+                            ctx.moveTo(x - 8, y + 6);
+                            ctx.lineTo(x + 8, y - 5);
+                            ctx.stroke();
                         }
                     }
                 } else {
@@ -2138,7 +2301,8 @@ window.executeSilentCRUD = async function(crudCallback, successMsg, btnElement =
 };
 
 window.dismissIdleModal = function() {
-    document.getElementById('idle-modal').classList.add('hidden');
+    const idleModal = document.getElementById('idle-modal');
+    if (idleModal) idleModal.classList.add('hidden');
     showToast("Mode Read-Only. Data mungkin usang, silakan Segarkan Data jika ingin input.", "warning");
 };
 
@@ -2150,7 +2314,8 @@ window.tempBatchShExcelData = [];
 
 window.openBatchShModal = function() {
     let optHtml = '';
-    globalUniquePeriodeWPP.forEach(pwKey => {
+    const shPeriodeList = getAvailableShPeriodeWPP();
+    shPeriodeList.forEach(pwKey => {
         let [per, wp] = pwKey.split('_');
         optHtml += `<option value="${pwKey}">${per} - WP ${wp}</option>`;
     });
@@ -2242,10 +2407,11 @@ window.validateBatchSh = function() {
     window.tempBatchShValidated = [];
     let wipMap = new Map(); globalWipData.forEach(w => wipMap.set(w._uid, w));
 
+    const shPeriodeList = getAvailableShPeriodeWPP();
     let findIdx = (val) => {
         let v = String(val).trim();
-        let idx = globalUniquePeriodeWPP.indexOf(v);
-        if(idx === -1 && !v.includes('_')) idx = globalUniquePeriodeWPP.findIndex(k => k.startsWith(v));
+        let idx = shPeriodeList.indexOf(v);
+        if(idx === -1 && !v.includes('_')) idx = shPeriodeList.findIndex(k => k.startsWith(v));
         return idx;
     };
 
@@ -2253,10 +2419,10 @@ window.validateBatchSh = function() {
         let sIdx = findIdx(formPart.pStart);
         let validKeys = [];
         if (formPart.pEnd === 'Sekarang') {
-            validKeys = sIdx !== -1 ? globalUniquePeriodeWPP.slice(sIdx) : [];
+            validKeys = sIdx !== -1 ? shPeriodeList.slice(sIdx) : [];
         } else {
             let eIdx = findIdx(formPart.pEnd);
-            if(sIdx !== -1 && eIdx !== -1) validKeys = globalUniquePeriodeWPP.slice(sIdx, eIdx + 1);
+            if(sIdx !== -1 && eIdx !== -1) validKeys = shPeriodeList.slice(sIdx, eIdx + 1);
         }
 
         let excelRows = window.tempBatchShExcelData.filter(x => x.part.toUpperCase() === formPart.part.toUpperCase());
@@ -2401,10 +2567,11 @@ window.refreshAllOpenShImpact = async function() {
     
     await executeSilentCRUD(async () => {
         let wipMapTemp = new Map(); globalWipData.forEach(w => wipMapTemp.set(w._uid, w));
+        const shPeriodeList = getAvailableShPeriodeWPP();
         let findIdx = (val) => {
             let v = String(val).trim();
-            let idx = globalUniquePeriodeWPP.indexOf(v);
-            if(idx === -1 && !v.includes('_')) idx = globalUniquePeriodeWPP.findIndex(k => k.startsWith(v));
+            let idx = shPeriodeList.indexOf(v);
+            if(idx === -1 && !v.includes('_')) idx = shPeriodeList.findIndex(k => k.startsWith(v));
             return idx;
         };
 
@@ -2413,10 +2580,10 @@ window.refreshAllOpenShImpact = async function() {
                 let startIndex = findIdx(sh.startPeriod);
                 let validPwKeys = [];
                 if (sh.endPeriod === 'Sekarang') {
-                    if(startIndex !== -1) validPwKeys = globalUniquePeriodeWPP.slice(startIndex);
+                    if(startIndex !== -1) validPwKeys = shPeriodeList.slice(startIndex);
                 } else {
                     let endIndex = findIdx(sh.endPeriod);
-                    if(startIndex !== -1 && endIndex !== -1) validPwKeys = globalUniquePeriodeWPP.slice(startIndex, endIndex + 1);
+                    if(startIndex !== -1 && endIndex !== -1) validPwKeys = shPeriodeList.slice(startIndex, endIndex + 1);
                 }
                 
                 if(validPwKeys.length > 0) {
@@ -2570,18 +2737,18 @@ window.onload = async function() {
     lastReadChatCount = readChat ? parseInt(readChat) : 0;
     initChatListener();
 
-    setLoaderState('Validasi Harian...', 'Memeriksa siklus harian 07:00 pagi', 90, 'Checking Cycle');
+    let savedLastPeriodeWpp = await loadDB('last_wip_periode_wpp');
+    globalLastUniquePeriodeWPP = (Array.isArray(savedLastPeriodeWpp) && savedLastPeriodeWpp.length > 0)
+        ? savedLastPeriodeWpp
+        : loadCachedLastPeriodeWpp();
+    if (globalLastUniquePeriodeWPP.length > 0) saveCachedLastPeriodeWpp(globalLastUniquePeriodeWPP);
+
+    setLoaderState('Memeriksa Sinkronisasi...', 'Memeriksa tanggal pembaruan WIP terakhir', 90, 'Checking Sync');
     let lastWipDate = await loadDB('last_wip_date');
     let wipCycleStr = getWipCycleDateStr();
     window.currentActiveWipCycleDate = wipCycleStr;
-
-    if (lastWipDate && lastWipDate !== wipCycleStr && globalWipData.length > 0) {
-        globalWipData = []; uploadedWipFiles = [];
-        await saveDB('uploaded_wip_files', [], null, 'Report WIP Harian direset otomatis (07:00)');
-        await saveDB('last_wip_date', null);
-        safeSetText('info-last-sync', '-');
-        showToast("Siklus 07:00 pagi dimulai! Report WIP kemarin telah direset otomatis.", "warning");
-    }
+    window.lastWipUpdateDate = lastWipDate || null;
+    safeSetText('info-last-sync', lastWipDate ? lastWipDate : '-');
 
     setLoaderState('Menyiapkan Dashboard...', 'Merender antarmuka pengguna', 98, 'Finishing up');
     
@@ -2592,6 +2759,7 @@ window.onload = async function() {
         switchTab('overview');
     } else { switchTab('master'); }
     
+    updateStaleWipBanner();
     await window.checkWeeklyConsolidation();
     initRealtimeSyncListeners();
     initDailyWipResetWatcher();
@@ -2603,47 +2771,26 @@ window.onload = async function() {
 let wipDailyResetIntervalId = null;
 function initDailyWipResetWatcher() {
     if (wipDailyResetIntervalId) clearInterval(wipDailyResetIntervalId);
-    wipDailyResetIntervalId = setInterval(async () => {
+    wipDailyResetIntervalId = setInterval(() => {
         const nextCycleStr = getWipCycleDateStr();
         if (!window.currentActiveWipCycleDate) {
             window.currentActiveWipCycleDate = nextCycleStr;
+            updateStaleWipBanner();
             return;
         }
         if (nextCycleStr !== window.currentActiveWipCycleDate) {
             window.currentActiveWipCycleDate = nextCycleStr;
-            if (globalWipData.length > 0 || uploadedWipFiles.length > 0) {
-                globalWipData = [];
-                uploadedWipFiles = [];
-                try {
-                    if (isFirebaseActive) {
-                        await saveDB('uploaded_wip_files', [], null, 'Report WIP Harian direset otomatis (07:00)');
-                        await saveDB('last_wip_date', null);
-                    }
-                } catch (e) {}
-                safeSetText('info-last-sync', '-');
-                updateWipDependencies();
-                updateInputStats();
-                renderUploadedFiles();
-                renderOverviewDashboard();
-                renderReportWIP();
-                showToast("Pukul 07:00 pagi — Report WIP harian telah direset otomatis.", "warning");
-            } else {
-                renderOverviewDashboard();
-            }
+            updateStaleWipBanner();
         }
     }, 30000);
 }
 
 function updateWipDependencies() {
-    let uniqueSet = new Set();
-    globalWipData.forEach(r => {
-        let periode = String(r['PERIODE'] || '').trim(); let wppVal = getWPP(r['WP']);
-        if(periode && wppVal && wppVal !== '-') uniqueSet.add(periode + '_' + wppVal);
-    });
-    globalUniquePeriodeWPP = Array.from(uniqueSet).sort((a,b) => {
-        let [perA, wpA] = a.split('_'); let [perB, wpB] = b.split('_');
-        if (perA !== perB) return perA.localeCompare(perB); return parseInt(wpA) - parseInt(wpB);
-    });
+    globalUniquePeriodeWPP = extractUniquePeriodeWppFromRows(globalWipData);
+    if (globalUniquePeriodeWPP.length > 0) {
+        globalLastUniquePeriodeWPP = [...globalUniquePeriodeWPP];
+        saveCachedLastPeriodeWpp(globalLastUniquePeriodeWPP);
+    }
     if(!globalCutoffPWKey && globalUniquePeriodeWPP.length > 0) globalCutoffPWKey = globalUniquePeriodeWPP[0];
     if(!globalDelayPWKey && globalUniquePeriodeWPP.length > 0) globalDelayPWKey = globalUniquePeriodeWPP[0];
 
@@ -2716,7 +2863,8 @@ function switchTab(tabId) {
 
 async function resetData() {
     if(confirm("Yakin melakukan Factory Reset? Seluruh Data Master, WIP, dan SH Material akan dihapus permanen di Server Cloud.")) {
-        globalMasterData = []; globalWipData = []; globalUniquePeriodeWPP = []; dailyHistory = []; globalSTWCSettings = {};
+        globalMasterData = []; globalWipData = []; globalUniquePeriodeWPP = []; globalLastUniquePeriodeWPP = []; dailyHistory = []; globalSTWCSettings = {};
+        saveCachedLastPeriodeWpp([]);
         globalCutoffPWKey = null; globalDelayPWKey = null; masterHeaders = []; activePeriodeTab = 'ALL'; activeOverviewCat = 'ALL'; activeOverdueWP = 'ALL'; activeClosedWP = 'ALL';
         uploadedMasterFiles = []; uploadedWipFiles = []; masterHeadersSet.clear();
         
@@ -2724,6 +2872,7 @@ async function resetData() {
             await saveDB('daily_history', []); await saveDB('stwc_settings', {});
             await saveDB('global_cutoff_key', null); await saveDB('global_delay_key', null); await saveDB('master_headers', []);
             await saveDB('uploaded_master_files', []); await saveDB('uploaded_wip_files', []);
+            await saveDB('last_wip_periode_wpp', []);
             await saveDB('last_wip_consolidate', null);
             
             document.getElementById('nav-center-menus').classList.remove('flex'); document.getElementById('nav-center-menus').classList.add('hidden');
@@ -2748,11 +2897,21 @@ async function resetMasterData() {
 
 async function resetWipData() {
     if(confirm("Hapus Data WIP Harian dari Server? Ini akan mengosongkan matriks Resume Analisis.")) {
+        let prevPeriodeWpp = globalUniquePeriodeWPP.length > 0 ? [...globalUniquePeriodeWPP] : extractUniquePeriodeWppFromRows(globalWipData);
+        if (prevPeriodeWpp.length > 0) {
+            globalLastUniquePeriodeWPP = prevPeriodeWpp;
+            saveCachedLastPeriodeWpp(globalLastUniquePeriodeWPP);
+        }
         globalWipData = []; uploadedWipFiles = [];
         try {
+            if (globalLastUniquePeriodeWPP.length > 0) {
+                await saveDB('last_wip_periode_wpp', globalLastUniquePeriodeWPP);
+            }
             await saveDB('last_wip_date', null); await saveDB('uploaded_wip_files', [], null, 'Data WIP Harian dikosongkan');
             await saveDB('last_wip_consolidate', null);
+            window.lastWipUpdateDate = null;
             safeSetText('info-last-sync', '-');
+            updateStaleWipBanner();
             updateWipDependencies(); renderUploadedFiles(); renderOverviewDashboard(); renderReportWIP();
             showToast('Data WIP Harian telah dikosongkan.', 'success');
         } catch(e) {}
@@ -3194,11 +3353,16 @@ async function processWIPFiles(files) {
         syncWipToCloud(); 
         
         await saveDB('last_wip_date', wipCycleStr);
+        window.lastWipUpdateDate = wipCycleStr;
         safeSetText('info-last-sync', wipCycleStr);
+        updateStaleWipBanner();
         
         updateInputStats(); renderUploadedFiles();
         
-        updateWipDependencies(); 
+        updateWipDependencies();
+        if (globalUniquePeriodeWPP.length > 0) {
+            await saveDB('last_wip_periode_wpp', globalUniquePeriodeWPP);
+        }
         updateGlobalThresholdUI(); 
         
         await recalculateValidation();
@@ -4347,7 +4511,10 @@ function renderOverviewDashboard() {
         });
 
         let wipCycleStr = getWipCycleDateStr();
-        let existingHistoryIdx = dailyHistory.findIndex(h => h.dateKey === wipCycleStr);
+        let historyDateKey = (window.lastWipUpdateDate && /^\d{4}-\d{2}-\d{2}$/.test(window.lastWipUpdateDate))
+            ? window.lastWipUpdateDate
+            : wipCycleStr;
+        let existingHistoryIdx = dailyHistory.findIndex(h => h.dateKey === historyDateKey);
         let nextMetrics = {
             pct: Number(currentGlobalPct.toFixed(2)),
             catPct: currentCatPct,
@@ -4379,8 +4546,8 @@ function renderOverviewDashboard() {
             }
         } else {
             dailyHistory.push(Object.assign({
-                dateKey: wipCycleStr,
-                label: formatWipCycleLabel(wipCycleStr),
+                dateKey: historyDateKey,
+                label: formatWipCycleLabel(historyDateKey),
                 cnd3: tCnd3 + tCnd2,
                 open: tOpen,
                 closed: tClosed
@@ -4480,6 +4647,16 @@ function renderOverviewDashboard() {
     animateOverviewNumber('ov-kpi-paylater', kpiPaylater);
     animateOverviewNumber('ov-kpi-delay', kpiDelay);
     animateOverviewNumber('ov-kpi-onsched', kpiOnSched);
+
+    if (typeof renderOverviewKpiSparklines === 'function') {
+        renderOverviewKpiSparklines({
+            load: kpiTotalLoad,
+            onsched: kpiOnSched,
+            delay: kpiDelay,
+            sh: kpiSH,
+            paylater: kpiPaylater
+        });
+    }
 
     if(globalWipData.length === 0) {
         safeSetHTML('overview-charts-container', '');
@@ -5824,7 +6001,8 @@ window.openShInputModal = function() {
     if(document.getElementById('sh-estimasi-input')) document.getElementById('sh-estimasi-input').value = '';
     
     let optHtml = '';
-    globalUniquePeriodeWPP.forEach(pwKey => {
+    const shPeriodeList = getAvailableShPeriodeWPP();
+    shPeriodeList.forEach(pwKey => {
         let [per, wp] = pwKey.split('_');
         optHtml += `<option value="${pwKey}">${per} - WP ${wp}</option>`;
     });
@@ -5939,10 +6117,11 @@ window.validateShData = function() {
         showToast("Pilih Rentang Periode terlebih dahulu.", "warning"); return;
     }
 
+    const shPeriodeList = getAvailableShPeriodeWPP();
     let findIdx = (val) => {
         let v = String(val).trim();
-        let idx = globalUniquePeriodeWPP.indexOf(v);
-        if(idx === -1 && !v.includes('_')) idx = globalUniquePeriodeWPP.findIndex(k => k.startsWith(v));
+        let idx = shPeriodeList.indexOf(v);
+        if(idx === -1 && !v.includes('_')) idx = shPeriodeList.findIndex(k => k.startsWith(v));
         return idx;
     };
 
@@ -5951,13 +6130,13 @@ window.validateShData = function() {
 
     if (pEnd === 'Sekarang') {
         if (startIndex === -1) { showToast("Rentang Periode-WPP Tidak Valid.", "warning"); return; }
-        validPwKeys = globalUniquePeriodeWPP.slice(startIndex);
+        validPwKeys = shPeriodeList.slice(startIndex);
     } else {
         let endIndex = findIdx(pEnd);
         if (startIndex === -1 || endIndex === -1 || startIndex > endIndex) { 
             showToast("Rentang Periode-WPP Tidak Valid.", "warning"); return; 
         }
-        validPwKeys = globalUniquePeriodeWPP.slice(startIndex, endIndex + 1);
+        validPwKeys = shPeriodeList.slice(startIndex, endIndex + 1);
     }
 
     if(!window.tempShAssyUsageMap) window.tempShAssyUsageMap = {};
@@ -6751,10 +6930,11 @@ window.refreshShImpact = async function(id) {
     if (shIndex === -1) return;
     let sh = globalShMaterials[shIndex];
     
+    const shPeriodeList = getAvailableShPeriodeWPP();
     let findIdx = (val) => {
         let v = String(val).trim();
-        let idx = globalUniquePeriodeWPP.indexOf(v);
-        if(idx === -1 && !v.includes('_')) idx = globalUniquePeriodeWPP.findIndex(k => k.startsWith(v));
+        let idx = shPeriodeList.indexOf(v);
+        if(idx === -1 && !v.includes('_')) idx = shPeriodeList.findIndex(k => k.startsWith(v));
         return idx;
     };
     
@@ -6762,10 +6942,10 @@ window.refreshShImpact = async function(id) {
     let validPwKeys = [];
     
     if (sh.endPeriod === 'Sekarang') {
-        if(startIndex !== -1) validPwKeys = globalUniquePeriodeWPP.slice(startIndex);
+        if(startIndex !== -1) validPwKeys = shPeriodeList.slice(startIndex);
     } else {
         let endIndex = findIdx(sh.endPeriod);
-        if(startIndex !== -1 && endIndex !== -1) validPwKeys = globalUniquePeriodeWPP.slice(startIndex, endIndex + 1);
+        if(startIndex !== -1 && endIndex !== -1) validPwKeys = shPeriodeList.slice(startIndex, endIndex + 1);
     }
 
     if(validPwKeys.length > 0) {
@@ -6893,6 +7073,7 @@ window.copyReportText = function() {
 };
 
 window.renderShMaterials = function() {
+    if (typeof updateShSummaryDashboard === 'function') updateShSummaryDashboard();
     const tbody = document.getElementById('sh-table-body');
     if(!tbody) return;
 
@@ -6916,7 +7097,7 @@ window.renderShMaterials = function() {
     if(filterStatus !== 'ALL') {
         filteredSh = filteredSh.filter(sh => {
             if (filterStatus === 'ARRIVED') return sh.tanggalKedatangan !== null;
-            if (filterStatus === 'OPEN') return sh.tanggalKedatangan === null;
+            if (filterStatus === 'OPEN' || filterStatus === 'CND 1') return sh.tanggalKedatangan === null;
             return true;
         });
     }
@@ -7184,6 +7365,7 @@ window.executeDeleteRocket = async function(id) {
 }
 
 window.renderRocketTable = function() {
+    if (typeof updateRocketSummaryDashboard === 'function') updateRocketSummaryDashboard();
     let html = '';
     let filterVal = document.getElementById('filter-rocket-status').value;
     let filterWip = document.getElementById('filter-rocket-wip') ? document.getElementById('filter-rocket-wip').value : 'ALL';
@@ -7380,6 +7562,7 @@ window.renderPaylaterTable = function() {
     let countClosed = globalAssyPaylater.filter(r => r.dorongDate !== null).length;
     safeSetText('py-count-open', `Belum Dorong: ${countOpen}`);
     safeSetText('py-count-closed', `Sudah Dorong: ${countClosed}`);
+    if (typeof updatePaylaterSummaryDashboard === 'function') updatePaylaterSummaryDashboard();
 
     let activePy = globalAssyPaylater;
     if (filterWip === 'OPEN') activePy = activePy.filter(r => r.dorongDate === null);
@@ -8373,3 +8556,553 @@ window.exportFifoDailyToExcel = function() {
         showToast('Gagal mengekspor data Trend FIFO Daily.', 'error');
     }
 };
+
+// ==========================================
+// 7-DAY SPARKLINES FOR TOP-LEVEL KPI CARDS
+// ==========================================
+function buildKpiSparklineSvg(points, strokeColor, gradId) {
+    const W = 140;
+    const H = 30;
+    const padX = 4;
+    const padY = 4;
+    const n = points.length;
+    if (n === 0) return '';
+
+    const vals = points.map(p => Number(p.value || 0));
+    const minV = Math.min(...vals);
+    const maxV = Math.max(...vals);
+    const span = maxV - minV;
+
+    const coords = points.map((p, idx) => {
+        const x = n === 1 ? W / 2 : padX + (idx / (n - 1)) * (W - padX * 2);
+        const norm = span === 0 ? 0.5 : (Number(p.value || 0) - minV) / span;
+        const y = H - padY - norm * (H - padY * 2);
+        return { x: Number(x.toFixed(2)), y: Number(y.toFixed(2)), p };
+    });
+
+    // Smooth quadratic path
+    let linePath = `M ${coords[0].x} ${coords[0].y}`;
+    for (let i = 1; i < coords.length; i++) {
+        const prev = coords[i - 1];
+        const curr = coords[i];
+        const midX = ((prev.x + curr.x) / 2).toFixed(2);
+        const midY = ((prev.y + curr.y) / 2).toFixed(2);
+        linePath += ` Q ${prev.x} ${prev.y}, ${midX} ${midY}`;
+    }
+    const last = coords[coords.length - 1];
+    if (coords.length > 1) {
+        linePath += ` T ${last.x} ${last.y}`;
+    }
+
+    const areaPath = `${linePath} L ${last.x} ${H} L ${coords[0].x} ${H} Z`;
+    const dotsSvg = coords.map((c, idx) => {
+        const isLast = idx === coords.length - 1;
+        const valText = Math.round(Number(c.p.value || 0)).toLocaleString('id-ID');
+        const label = c.p.label || c.p.dateKey || `H-${coords.length - 1 - idx}`;
+        const r = isLast ? 2.6 : 1.7;
+        const opacity = isLast ? 1 : (c.p.hasInput ? 0.65 : 0.3);
+        return `<circle class="kpi-sparkline-dot" cx="${c.x}" cy="${c.y}" r="${r}" fill="${strokeColor}" fill-opacity="${opacity}"><title>${label}: ${valText}</title></circle>`;
+    }).join('');
+
+    const firstLbl = points[0] ? (points[0].dayName || '') : '';
+    const lastLbl = points[n - 1] ? (points[n - 1].dayName || 'Hari ini') : '';
+
+    return `
+        <svg class="kpi-sparkline-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+                <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="${strokeColor}" stop-opacity="0.32" />
+                    <stop offset="100%" stop-color="${strokeColor}" stop-opacity="0.02" />
+                </linearGradient>
+            </defs>
+            <path d="${areaPath}" fill="url(#${gradId})" stroke="none" />
+            <path d="${linePath}" fill="none" stroke="${strokeColor}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+            ${dotsSvg}
+        </svg>
+        <div class="kpi-sparkline-caption">
+            <span>${firstLbl}</span>
+            <span>7 Hari</span>
+            <span>${lastLbl}</span>
+        </div>
+    `;
+}
+
+function renderOverviewKpiSparklines(liveValues) {
+    const fullSeries = typeof buildContinuousDailySeries === 'function' ? buildContinuousDailySeries() : [];
+    const last7 = fullSeries.slice(-7).map(d => ({ ...d }));
+
+    // Sinkronkan titik hari ini dengan nilai live terbaru saat WIP aktif
+    if (last7.length > 0 && liveValues && globalWipData && globalWipData.length > 0) {
+        const lastEntry = last7[last7.length - 1];
+        lastEntry.totalLoad = Math.round(Number(liveValues.load || 0));
+        lastEntry.onSched = Math.round(Number(liveValues.onsched || 0));
+        lastEntry.delay = Math.round(Number(liveValues.delay || 0));
+        lastEntry.sh = Math.round(Number(liveValues.sh || 0));
+        lastEntry.paylater = Math.round(Number(liveValues.paylater || 0));
+        lastEntry.hasInput = true;
+    }
+
+    const themeCfg = typeof window.getThemeConfig === 'function' ? window.getThemeConfig() : null;
+    const ct = themeCfg && themeCfg.chart ? themeCfg.chart : {};
+
+    const specs = [
+        { key: 'totalLoad', sparkId: 'ov-spark-load', deltaId: 'ov-delta-load', color: ct.trendLine || '#d4a843', higherIsGood: null },
+        { key: 'onSched', sparkId: 'ov-spark-onsched', deltaId: 'ov-delta-onsched', color: ct.onSched || '#10b981', higherIsGood: true },
+        { key: 'delay', sparkId: 'ov-spark-delay', deltaId: 'ov-delta-delay', color: ct.delay || '#ef4444', higherIsGood: false },
+        { key: 'sh', sparkId: 'ov-spark-sh', deltaId: 'ov-delta-sh', color: ct.sh || '#f59e0b', higherIsGood: false },
+        { key: 'paylater', sparkId: 'ov-spark-paylater', deltaId: 'ov-delta-paylater', color: ct.paylater || '#a855f7', higherIsGood: false }
+    ];
+
+    specs.forEach(spec => {
+        const wrap = document.getElementById(spec.sparkId);
+        const deltaEl = document.getElementById(spec.deltaId);
+        const pts = last7.map(d => ({
+            dateKey: d.dateKey,
+            label: d.label || d.dateKey,
+            dayName: d.dayName || '',
+            hasInput: !!d.hasInput,
+            value: Number(d[spec.key] || 0)
+        }));
+
+        if (wrap) {
+            wrap.innerHTML = buildKpiSparklineSvg(pts, spec.color, `grad-${spec.sparkId}`);
+        }
+
+        if (deltaEl) {
+            const validPts = pts.filter(p => p.hasInput);
+            if (validPts.length >= 2) {
+                const prevVal = validPts[0].value;
+                const currVal = validPts[validPts.length - 1].value;
+                const diff = currVal - prevVal;
+                let text = '0%';
+                if (prevVal > 0) {
+                    const pct = ((diff / prevVal) * 100);
+                    const sign = pct > 0 ? '+' : '';
+                    text = `${sign}${Math.abs(pct) >= 100 ? Math.round(pct) : pct.toFixed(1)}%`;
+                } else if (diff !== 0) {
+                    text = `${diff > 0 ? '+' : ''}${Math.round(diff).toLocaleString('id-ID')}`;
+                }
+
+                deltaEl.classList.remove('is-good', 'is-bad', 'is-neutral');
+                if (diff === 0 || spec.higherIsGood === null) {
+                    deltaEl.classList.add('is-neutral');
+                } else {
+                    const isGood = spec.higherIsGood ? diff > 0 : diff < 0;
+                    deltaEl.classList.add(isGood ? 'is-good' : 'is-bad');
+                }
+                const arrow = diff > 0 ? '▲' : (diff < 0 ? '▼' : '•');
+                deltaEl.textContent = `${arrow} ${text}`;
+                deltaEl.title = `Perbandingan 7 hari: ${Math.round(prevVal).toLocaleString('id-ID')} → ${Math.round(currVal).toLocaleString('id-ID')}`;
+            } else {
+                deltaEl.classList.remove('is-good', 'is-bad');
+                deltaEl.classList.add('is-neutral');
+                deltaEl.textContent = '7H';
+                deltaEl.title = 'Menunggu minimal 2 hari riwayat untuk perbandingan';
+            }
+        }
+    });
+}
+
+// ==========================================
+// RINGKASAN DASHBOARD TAB SH, PAYLATER, ROCKET
+// ==========================================
+function updateShSummaryDashboard() {
+    const list = Array.isArray(globalShMaterials) ? globalShMaterials : [];
+    const total = list.length;
+    const openList = list.filter(sh => sh.tanggalKedatangan === null);
+    const closedList = list.filter(sh => sh.tanggalKedatangan !== null);
+    const openCount = openList.length;
+    const closedCount = closedList.length;
+
+    const closedRate = total > 0 ? Math.round((closedCount / total) * 100) : 0;
+    const openRate = total > 0 ? Math.round((openCount / total) * 100) : 0;
+
+    const todayIso = getTodayDateStr();
+    const todayIndo = todayIso.split('-').reverse().join('-');
+    const closedToday = closedList.filter(sh => {
+        const d = String(sh.tanggalKedatangan || '').trim();
+        return d === todayIso || d === todayIndo;
+    }).length;
+
+    const impactedUidSet = new Set();
+    let totalOpenCct = 0;
+    let noEtaCount = 0;
+    let noMclCount = 0;
+
+    openList.forEach(sh => {
+        if (Array.isArray(sh.targetUids)) sh.targetUids.forEach(u => impactedUidSet.add(u));
+        totalOpenCct += Number(sh.totalCct || 0);
+        if (!sh.estimasiKedatangan || String(sh.estimasiKedatangan).trim() === '') noEtaCount++;
+        if (!sh.konfirmasiMcl || String(sh.konfirmasiMcl).trim() === '') noMclCount++;
+    });
+
+    safeSetText('sh-sum-total', total.toLocaleString('id-ID'));
+    safeSetText('sh-sum-rate', `${closedRate}% Arrived`);
+    const barEl = document.getElementById('sh-sum-bar');
+    if (barEl) barEl.style.width = `${closedRate}%`;
+
+    safeSetText('sh-sum-open', openCount.toLocaleString('id-ID'));
+    safeSetText('sh-sum-open-pct', `${openRate}%`);
+    safeSetText('sh-sum-closed', closedCount.toLocaleString('id-ID'));
+    safeSetText('sh-sum-closed-today', `Hari ini: ${closedToday}`);
+    safeSetText('sh-sum-impact-assy', impactedUidSet.size.toLocaleString('id-ID'));
+    safeSetText('sh-sum-impact-cct', `Total CCT: ${Math.round(totalOpenCct).toLocaleString('id-ID')}`);
+    safeSetText('sh-sum-no-eta', noEtaCount.toLocaleString('id-ID'));
+    safeSetText('sh-sum-no-mcl', `Belum Konfirm. MCL: ${noMclCount.toLocaleString('id-ID')}`);
+}
+
+window.quickFilterShStatus = function(status) {
+    const sel = document.getElementById('filter-sh-status');
+    if (!sel) return;
+    if (status === 'OPEN') {
+        sel.value = Array.from(sel.options).some(o => o.value === 'OPEN') ? 'OPEN' : 'CND 1';
+    } else {
+        sel.value = status;
+    }
+    if (typeof renderShMaterials === 'function') renderShMaterials();
+};
+
+function updatePaylaterSummaryDashboard() {
+    const list = Array.isArray(globalAssyPaylater) ? globalAssyPaylater : [];
+    const total = list.length;
+    const openList = list.filter(r => r.dorongDate === null);
+    const closedList = list.filter(r => r.dorongDate !== null);
+    const openCount = openList.length;
+    const closedCount = closedList.length;
+
+    const closedRate = total > 0 ? Math.round((closedCount / total) * 100) : 0;
+    const openRate = total > 0 ? Math.round((openCount / total) * 100) : 0;
+
+    const todayIso = getTodayDateStr();
+    const todayIndo = todayIso.split('-').reverse().join('-');
+    const closedToday = closedList.filter(r => {
+        const d = String(r.dorongDate || '').trim();
+        return d === todayIso || d === todayIndo;
+    }).length;
+
+    const masterMap = new Map();
+    (globalMasterData || []).forEach(m => masterMap.set(m._uid, m));
+
+    const nowMs = Date.now();
+    let totalOpenQty = 0;
+    let totalOpenCct = 0;
+    let agingCount = 0;
+
+    openList.forEach(r => {
+        const m = masterMap.get(r.uid);
+        if (m) {
+            totalOpenQty += parseFloat(m['QTY'] || 0) || 0;
+            totalOpenCct += parseFloat(m['TOTAL CCT'] || 0) || 0;
+        }
+        if (r.scanoutDate) {
+            let regMs = NaN;
+            if (/^\d{4}-\d{2}-\d{2}$/.test(r.scanoutDate)) {
+                regMs = new Date(r.scanoutDate + 'T00:00:00').getTime();
+            } else if (/^\d{2}-\d{2}-\d{4}$/.test(r.scanoutDate)) {
+                const p = r.scanoutDate.split('-');
+                regMs = new Date(`${p[2]}-${p[1]}-${p[0]}T00:00:00`).getTime();
+            }
+            if (!isNaN(regMs) && (nowMs - regMs) > 2 * 86400000) {
+                agingCount++;
+            }
+        }
+    });
+
+    safeSetText('py-sum-total', total.toLocaleString('id-ID'));
+    safeSetText('py-sum-rate', `${closedRate}% Dorong`);
+    const barEl = document.getElementById('py-sum-bar');
+    if (barEl) barEl.style.width = `${closedRate}%`;
+
+    safeSetText('py-sum-open', openCount.toLocaleString('id-ID'));
+    safeSetText('py-sum-open-pct', `${openRate}%`);
+    safeSetText('py-sum-closed', closedCount.toLocaleString('id-ID'));
+    safeSetText('py-sum-closed-today', `Hari ini: ${closedToday}`);
+    safeSetText('py-sum-open-qty', Math.round(totalOpenQty).toLocaleString('id-ID'));
+    safeSetText('py-sum-open-cct', `Total CCT: ${Math.round(totalOpenCct).toLocaleString('id-ID')}`);
+    safeSetText('py-sum-aging', agingCount.toLocaleString('id-ID'));
+}
+
+window.quickFilterPaylaterStatus = function(status) {
+    const sel = document.getElementById('filter-paylater-wip');
+    if (!sel) return;
+    sel.value = status;
+    if (typeof renderPaylaterTable === 'function') renderPaylaterTable();
+};
+
+function updateRocketSummaryDashboard() {
+    const list = Array.isArray(globalAssyRocket) ? globalAssyRocket : [];
+    const total = list.length;
+
+    const todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
+    const todayMs = todayStart.getTime();
+
+    let openCount = 0;
+    let closedCount = 0;
+    let openQty = 0;
+    let prioRocket = 0;
+    let prioTop = 0;
+    let prioUrgent = 0;
+    let overdueCount = 0;
+
+    list.forEach(r => {
+        const mMatch = (globalMasterData || []).find(
+            m => superCleanAssy(m.ASSY) === r.assy && superCleanAssy(m.WP) === r.wp && m.PERIODE === r.periode
+        );
+        const isClosed = mMatch ? mMatch._status === 'CLOSED' : false;
+        if (isClosed) {
+            closedCount++;
+        } else {
+            openCount++;
+            if (mMatch) openQty += parseFloat(mMatch.QTY || 0) || 0;
+            if (r.prioritas === 'Rocket') prioRocket++;
+            else if (r.prioritas === 'Top Urgent') prioTop++;
+            else prioUrgent++;
+
+            if (r.stwc && typeof parseIndoDate === 'function') {
+                const targetTs = parseIndoDate(r.stwc);
+                if (targetTs && !isNaN(targetTs) && targetTs < todayMs) overdueCount++;
+            }
+        }
+    });
+
+    const closedRate = total > 0 ? Math.round((closedCount / total) * 100) : 0;
+    const openRate = total > 0 ? Math.round((openCount / total) * 100) : 0;
+
+    safeSetText('rk-sum-total', total.toLocaleString('id-ID'));
+    safeSetText('rk-sum-rate', `${closedRate}% Closed`);
+    const barEl = document.getElementById('rk-sum-bar');
+    if (barEl) barEl.style.width = `${closedRate}%`;
+
+    safeSetText('rk-sum-open', openCount.toLocaleString('id-ID'));
+    safeSetText('rk-sum-open-pct', `${openRate}%`);
+    safeSetText('rk-sum-closed', closedCount.toLocaleString('id-ID'));
+    safeSetText('rk-sum-closed-pct', `${closedRate}%`);
+    safeSetText('rk-sum-prio-rocket', `Rocket: ${prioRocket}`);
+    safeSetText('rk-sum-prio-top', `Top: ${prioTop}`);
+    safeSetText('rk-sum-prio-urgent', `Urgent: ${prioUrgent}`);
+    safeSetText('rk-sum-open-qty', Math.round(openQty).toLocaleString('id-ID'));
+    safeSetText('rk-sum-overdue', `Lewat target tgl: ${overdueCount}`);
+}
+
+window.quickFilterRocketWip = function(status) {
+    const sel = document.getElementById('filter-rocket-wip');
+    if (!sel) return;
+    sel.value = status;
+    if (typeof renderRocketTable === 'function') renderRocketTable();
+};
+
+window.exportRocketToExcel = function() {
+    if (!globalAssyRocket || globalAssyRocket.length === 0) {
+        showToast('Tidak ada data Assy Rocket untuk di-export.', 'warning');
+        return;
+    }
+    try {
+        const rows = globalAssyRocket.map(r => {
+            const mMatch = (globalMasterData || []).find(
+                m => superCleanAssy(m.ASSY) === r.assy && superCleanAssy(m.WP) === r.wp && m.PERIODE === r.periode
+            );
+            return {
+                'Prioritas': r.prioritas || 'Urgent',
+                'Target Rocket': r.stwc || '-',
+                'Periode': r.periode || '-',
+                'Assy No': mMatch ? mMatch.ASSY : r.assy,
+                'WP': mMatch ? mMatch.WP : r.wp,
+                'Sisa Qty DB': mMatch ? (mMatch.QTY || 0) : 0,
+                'Status WIP': mMatch ? mMatch._status : 'UNKNOWN',
+                'Remarks': r.remarks || '-'
+            };
+        });
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.json_to_sheet(rows);
+        XLSX.utils.book_append_sheet(wb, ws, 'ASSY_ROCKET');
+        XLSX.writeFile(wb, `Assy_Rocket_${getTodayDateStr()}.xlsx`);
+        showToast('Data Assy Rocket berhasil di-export ke Excel!', 'success');
+    } catch (e) {
+        console.error(e);
+        showToast('Gagal mengekspor data Assy Rocket.', 'error');
+    }
+};
+
+// ==========================================
+// QUICK ACTIONS RADIAL MENU (BOTTOM-RIGHT)
+// ==========================================
+window.toggleQuickActionsMenu = function(forceState) {
+    const root = document.getElementById('qa-radial-root');
+    const btn = document.getElementById('qa-radial-toggle');
+    if (!root || !btn) return;
+    const nextOpen = typeof forceState === 'boolean' ? forceState : !root.classList.contains('is-open');
+    root.classList.toggle('is-open', nextOpen);
+    btn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+};
+
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        const root = document.getElementById('qa-radial-root');
+        if (root && root.classList.contains('is-open')) {
+            window.toggleQuickActionsMenu(false);
+        }
+    }
+});
+
+window.qaActionCreateSh = function() {
+    window.toggleQuickActionsMenu(false);
+    if (typeof requireAccess === 'function' && typeof openShInputModal === 'function') {
+        requireAccess(['110603', '111111'], openShInputModal);
+    } else if (typeof openShInputModal === 'function') {
+        openShInputModal();
+    }
+};
+
+window.qaActionExportView = function() {
+    window.toggleQuickActionsMenu(false);
+    const tab = window.currentActiveTab || 'overview';
+    if (tab === 'overview') {
+        if (window.activeOverviewSubTab === 'trend-daily' && typeof window.exportFifoDailyToExcel === 'function') {
+            window.exportFifoDailyToExcel();
+        } else if (typeof downloadOverviewImage === 'function') {
+            downloadOverviewImage();
+        }
+    } else if (tab === 'report' && typeof downloadResumeImage === 'function') {
+        downloadResumeImage();
+    } else if (tab === 'control' && typeof window.exportControlDataXLSX === 'function') {
+        window.exportControlDataXLSX();
+    } else if (tab === 'sh' && typeof window.exportTabShToExcel === 'function') {
+        window.exportTabShToExcel();
+    } else if (tab === 'paylater' && typeof window.exportPaylaterToExcel === 'function') {
+        window.exportPaylaterToExcel();
+    } else if (tab === 'rocket' && typeof window.exportRocketToExcel === 'function') {
+        window.exportRocketToExcel();
+    } else if (typeof window.exportControlDataXLSX === 'function') {
+        window.exportControlDataXLSX();
+    } else {
+        showToast('Tidak ada fitur export untuk tampilan ini.', 'info');
+    }
+};
+
+window.qaActionRefreshDatabase = async function() {
+    window.toggleQuickActionsMenu(false);
+    const iconEl = document.getElementById('qa-refresh-icon');
+    if (iconEl) iconEl.classList.add('qa-spinning');
+
+    try {
+        showToast('Menyegarkan database dari Server Cloud...', 'info');
+        const [
+            consolidatedMaster,
+            upMasterFiles,
+            upWipFiles,
+            stwc,
+            shMat,
+            hist,
+            paylater,
+            rocket,
+            cutoffKey,
+            delayKey,
+            lastWipDate,
+            lastWipPeriodeWpp
+        ] = await Promise.all([
+            loadDB('consolidated_master'),
+            loadDB('uploaded_master_files'),
+            loadDB('uploaded_wip_files'),
+            loadDB('stwc_settings'),
+            loadDB('sh_materials'),
+            loadDB('daily_history'),
+            loadDB('assy_paylater'),
+            loadDB('assy_rocket'),
+            loadDB('global_cutoff_key'),
+            loadDB('global_delay_key'),
+            loadDB('last_wip_date'),
+            loadDB('last_wip_periode_wpp')
+        ]);
+
+        if (Array.isArray(consolidatedMaster) && consolidatedMaster.length > 0) {
+            globalMasterData = consolidatedMaster;
+        }
+        uploadedMasterFiles = Array.isArray(upMasterFiles) ? upMasterFiles : uploadedMasterFiles;
+        uploadedWipFiles = Array.isArray(upWipFiles) ? upWipFiles : [];
+
+        if (uploadedWipFiles.length > 0) {
+            const lastFile = uploadedWipFiles[uploadedWipFiles.length - 1];
+            const wipLoaded = await loadDB('wip_file_' + lastFile);
+            globalWipData = Array.isArray(wipLoaded) ? wipLoaded : [];
+        } else {
+            globalWipData = [];
+        }
+
+        globalSTWCSettings = stwc || {};
+        globalShMaterials = Array.isArray(shMat) ? shMat : [];
+        dailyHistory = Array.isArray(hist) ? hist : [];
+        globalAssyPaylater = Array.isArray(paylater) ? paylater : [];
+        globalAssyRocket = Array.isArray(rocket) ? rocket : [];
+        globalCutoffPWKey = cutoffKey || globalCutoffPWKey;
+        globalDelayPWKey = delayKey || globalDelayPWKey;
+
+        if (Array.isArray(lastWipPeriodeWpp) && lastWipPeriodeWpp.length > 0) {
+            globalLastUniquePeriodeWPP = lastWipPeriodeWpp;
+            saveCachedLastPeriodeWpp(globalLastUniquePeriodeWPP);
+        }
+
+        window.lastWipUpdateDate = lastWipDate || null;
+        safeSetText('info-last-sync', lastWipDate ? lastWipDate : '-');
+        updateStaleWipBanner();
+
+        updateWipDependencies();
+        updateInputStats();
+        updateGlobalThresholdUI();
+        renderUploadedFiles();
+
+        if (typeof renderOverviewDashboard === 'function') renderOverviewDashboard();
+        if (typeof renderReportWIP === 'function') renderReportWIP();
+        if (typeof renderControlOutstanding === 'function') renderControlOutstanding();
+        if (typeof renderShMaterials === 'function') renderShMaterials();
+        if (typeof renderPaylaterTable === 'function') renderPaylaterTable();
+        if (typeof renderRocketTable === 'function') renderRocketTable();
+
+        showToast('Database berhasil disegarkan!', 'success');
+    } catch (err) {
+        console.error('Refresh database failed:', err);
+        showToast('Gagal menyegarkan database dari server.', 'error');
+    } finally {
+        if (iconEl) iconEl.classList.remove('qa-spinning');
+    }
+};
+
+// ==========================================
+// INDIKATOR TERAKHIR DIPERBAHARUI (GRADASI BAWAH LAYAR)
+// ==========================================
+function formatIndonesianLongDate(dateStr) {
+    if (!dateStr || typeof dateStr !== 'string') return '-';
+    const parts = dateStr.trim().split('-');
+    if (parts.length === 3) {
+        const dt = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+        if (!isNaN(dt.getTime())) {
+            return dt.toLocaleDateString('id-ID', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            });
+        }
+    }
+    return dateStr;
+}
+
+function updateStaleWipBanner() {
+    const footerEl = document.getElementById('ewip-stale-wip-footer');
+    const dateEl = document.getElementById('ewip-stale-wip-date');
+    if (!footerEl || !dateEl) return;
+
+    const currentCycle = getWipCycleDateStr();
+    const lastDate = window.lastWipUpdateDate ? String(window.lastWipUpdateDate).trim() : '';
+    const hasWip = Array.isArray(globalWipData) && globalWipData.length > 0;
+
+    // Tampil HANYA jika ada data WIP dari hari sebelumnya yang belum diperbarui hari ini
+    if (hasWip && lastDate && lastDate !== currentCycle) {
+        dateEl.textContent = formatIndonesianLongDate(lastDate);
+        footerEl.classList.remove('hidden');
+    } else {
+        footerEl.classList.add('hidden');
+    }
+}
+
+

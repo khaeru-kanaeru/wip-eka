@@ -485,25 +485,45 @@
                     </div>
 
                     <div class="flex flex-wrap lg:flex-nowrap gap-3.5 mb-2 shrink-0">
-                        <div class="ewip-mid-kpi-load flex-1 flex flex-col border px-5 py-3 rounded-xl shadow-inner cursor-pointer hover:scale-[1.015] transition" onclick="openAdvancedDrilldown('MID_KPI', 'ALL')">
-                            <span class="ewip-mid-label text-[10px] font-bold uppercase tracking-wider mb-1">Total Load Aktif</span>
-                            <span id="ov-kpi-load" class="ewip-mid-val font-mono tabular-nums text-3xl font-black">0</span>
+                        <div class="ewip-mid-kpi-load flex-1 min-w-[160px] flex flex-col border px-4 py-3 rounded-xl shadow-inner cursor-pointer hover:scale-[1.015] transition" onclick="openAdvancedDrilldown('MID_KPI', 'ALL')">
+                            <div class="kpi-sparkline-header">
+                                <span class="ewip-mid-label text-[10px] font-bold uppercase tracking-wider">Total Load Aktif</span>
+                                <span id="ov-delta-load" class="kpi-sparkline-delta is-neutral">7H</span>
+                            </div>
+                            <span id="ov-kpi-load" class="ewip-mid-val font-mono tabular-nums text-3xl font-black leading-tight">0</span>
+                            <div id="ov-spark-load" class="kpi-sparkline-wrap" title="Trend 7 hari terakhir"></div>
                         </div>
-                        <div class="ewip-mid-kpi-onsched flex-1 flex flex-col border px-5 py-3 rounded-xl shadow-inner cursor-pointer hover:scale-[1.015] transition" onclick="openAdvancedDrilldown('MID_KPI', 'ONSCHED')">
-                            <span class="ewip-mid-label text-[10px] font-bold uppercase tracking-wider mb-1">On Schedule</span>
-                            <span id="ov-kpi-onsched" class="ewip-mid-val font-mono tabular-nums text-3xl font-black">0</span>
+                        <div class="ewip-mid-kpi-onsched flex-1 min-w-[160px] flex flex-col border px-4 py-3 rounded-xl shadow-inner cursor-pointer hover:scale-[1.015] transition" onclick="openAdvancedDrilldown('MID_KPI', 'ONSCHED')">
+                            <div class="kpi-sparkline-header">
+                                <span class="ewip-mid-label text-[10px] font-bold uppercase tracking-wider">On Schedule</span>
+                                <span id="ov-delta-onsched" class="kpi-sparkline-delta is-neutral">7H</span>
+                            </div>
+                            <span id="ov-kpi-onsched" class="ewip-mid-val font-mono tabular-nums text-3xl font-black leading-tight">0</span>
+                            <div id="ov-spark-onsched" class="kpi-sparkline-wrap" title="Trend 7 hari terakhir"></div>
                         </div>
-                        <div class="ewip-mid-kpi-delay flex-1 flex flex-col border px-5 py-3 rounded-xl shadow-inner cursor-pointer hover:scale-[1.015] transition" onclick="openAdvancedDrilldown('MID_KPI', 'DELAY')">
-                            <span class="ewip-mid-label text-[10px] font-bold uppercase tracking-wider mb-1">Total Delay</span>
-                            <span id="ov-kpi-delay" class="ewip-mid-val font-mono tabular-nums text-3xl font-black">0</span>
+                        <div class="ewip-mid-kpi-delay flex-1 min-w-[160px] flex flex-col border px-4 py-3 rounded-xl shadow-inner cursor-pointer hover:scale-[1.015] transition" onclick="openAdvancedDrilldown('MID_KPI', 'DELAY')">
+                            <div class="kpi-sparkline-header">
+                                <span class="ewip-mid-label text-[10px] font-bold uppercase tracking-wider">Total Delay</span>
+                                <span id="ov-delta-delay" class="kpi-sparkline-delta is-neutral">7H</span>
+                            </div>
+                            <span id="ov-kpi-delay" class="ewip-mid-val font-mono tabular-nums text-3xl font-black leading-tight">0</span>
+                            <div id="ov-spark-delay" class="kpi-sparkline-wrap" title="Trend 7 hari terakhir"></div>
                         </div>
-                        <div class="ewip-mid-kpi-sh flex-1 flex flex-col border px-5 py-3 rounded-xl shadow-inner cursor-pointer hover:scale-[1.015] transition" onclick="openAdvancedDrilldown('MID_KPI', 'SH')">
-                            <span class="ewip-mid-label text-[10px] font-bold uppercase tracking-wider mb-1">Shortage (SH)</span>
-                            <span id="ov-kpi-sh" class="ewip-mid-val font-mono tabular-nums text-3xl font-black">0</span>
+                        <div class="ewip-mid-kpi-sh flex-1 min-w-[160px] flex flex-col border px-4 py-3 rounded-xl shadow-inner cursor-pointer hover:scale-[1.015] transition" onclick="openAdvancedDrilldown('MID_KPI', 'SH')">
+                            <div class="kpi-sparkline-header">
+                                <span class="ewip-mid-label text-[10px] font-bold uppercase tracking-wider">Shortage (SH)</span>
+                                <span id="ov-delta-sh" class="kpi-sparkline-delta is-neutral">7H</span>
+                            </div>
+                            <span id="ov-kpi-sh" class="ewip-mid-val font-mono tabular-nums text-3xl font-black leading-tight">0</span>
+                            <div id="ov-spark-sh" class="kpi-sparkline-wrap" title="Trend 7 hari terakhir"></div>
                         </div>
-                        <div class="ewip-mid-kpi-paylater flex-1 flex flex-col border px-5 py-3 rounded-xl shadow-inner cursor-pointer hover:scale-[1.015] transition" onclick="openAdvancedDrilldown('MID_KPI', 'PAYLATER')">
-                            <span class="ewip-mid-label text-[10px] font-bold uppercase tracking-wider mb-1">Paylater (Py)</span>
-                            <span id="ov-kpi-paylater" class="ewip-mid-val font-mono tabular-nums text-3xl font-black">0</span>
+                        <div class="ewip-mid-kpi-paylater flex-1 min-w-[160px] flex flex-col border px-4 py-3 rounded-xl shadow-inner cursor-pointer hover:scale-[1.015] transition" onclick="openAdvancedDrilldown('MID_KPI', 'PAYLATER')">
+                            <div class="kpi-sparkline-header">
+                                <span class="ewip-mid-label text-[10px] font-bold uppercase tracking-wider">Paylater (Py)</span>
+                                <span id="ov-delta-paylater" class="kpi-sparkline-delta is-neutral">7H</span>
+                            </div>
+                            <span id="ov-kpi-paylater" class="ewip-mid-val font-mono tabular-nums text-3xl font-black leading-tight">0</span>
+                            <div id="ov-spark-paylater" class="kpi-sparkline-wrap" title="Trend 7 hari terakhir"></div>
                         </div>
                     </div>
                 </div>
@@ -795,6 +815,64 @@
                     </button>
                 </div>
             </div>
+            <!-- RINGKASAN DASHBOARD SH -->
+            <div id="sh-summary-dashboard" class="tab-summary-grid shrink-0 px-2">
+                <div class="tab-summary-card is-clickable" style="--tsc-accent: #6366f1;" onclick="quickFilterShStatus('ALL')" title="Tampilkan semua data SH">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-gray-500">Total Material SH</span>
+                        <i data-lucide="package" class="w-3.5 h-3.5 text-indigo-500"></i>
+                    </div>
+                    <div class="flex items-baseline justify-between gap-2">
+                        <span id="sh-sum-total" class="font-mono tabular-nums text-2xl font-black text-gray-800">0</span>
+                        <span id="sh-sum-rate" class="text-[10px] font-extrabold text-emerald-600 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">0% Arrived</span>
+                    </div>
+                    <div class="tab-summary-bar-track"><div id="sh-sum-bar" class="tab-summary-bar-fill" style="width: 0%; background: #10b981;"></div></div>
+                </div>
+                <div class="tab-summary-card is-clickable" style="--tsc-accent: #ef4444;" onclick="quickFilterShStatus('OPEN')" title="Filter SH berstatus OPEN">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-red-600">SH Open (Aktif)</span>
+                        <i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-red-500"></i>
+                    </div>
+                    <div class="flex items-baseline justify-between gap-2">
+                        <span id="sh-sum-open" class="font-mono tabular-nums text-2xl font-black text-red-600">0</span>
+                        <span id="sh-sum-open-pct" class="text-[10px] font-bold text-red-500">0%</span>
+                    </div>
+                    <span class="text-[9px] text-gray-400 font-semibold">Belum datang / masih shortage</span>
+                </div>
+                <div class="tab-summary-card is-clickable" style="--tsc-accent: #10b981;" onclick="quickFilterShStatus('ARRIVED')" title="Filter SH berstatus ARRIVED (Closed)">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-600">SH Closed (Arrived)</span>
+                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-500"></i>
+                    </div>
+                    <div class="flex items-baseline justify-between gap-2">
+                        <span id="sh-sum-closed" class="font-mono tabular-nums text-2xl font-black text-emerald-600">0</span>
+                        <span id="sh-sum-closed-today" class="text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">Hari ini: 0</span>
+                    </div>
+                    <span class="text-[9px] text-gray-400 font-semibold">Material sudah dikonfirmasi datang</span>
+                </div>
+                <div class="tab-summary-card" style="--tsc-accent: #f59e0b;">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-600">Dampak Aktif (Open)</span>
+                        <i data-lucide="layers" class="w-3.5 h-3.5 text-amber-500"></i>
+                    </div>
+                    <div class="flex items-baseline justify-between gap-2">
+                        <span id="sh-sum-impact-assy" class="font-mono tabular-nums text-2xl font-black text-amber-700">0</span>
+                        <span class="text-[10px] font-bold text-gray-500">Assy</span>
+                    </div>
+                    <span id="sh-sum-impact-cct" class="text-[9px] text-gray-500 font-bold">Total CCT: 0</span>
+                </div>
+                <div class="tab-summary-card" style="--tsc-accent: #8b5cf6;">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-violet-600">Perlu Follow-Up</span>
+                        <i data-lucide="clock" class="w-3.5 h-3.5 text-violet-500"></i>
+                    </div>
+                    <div class="flex items-baseline justify-between gap-2">
+                        <span id="sh-sum-no-eta" class="font-mono tabular-nums text-2xl font-black text-violet-700">0</span>
+                        <span class="text-[9px] font-bold text-violet-600">Tanpa ETA</span>
+                    </div>
+                    <span id="sh-sum-no-mcl" class="text-[9px] text-gray-500 font-bold">Belum Konfirm. MCL: 0</span>
+                </div>
+            </div>
             <div class="flex-1 overflow-auto bg-gray-50/30 p-2 mx-2 border border-gray-200 rounded-lg shadow-sm">
                 <table class="w-full text-xs whitespace-nowrap border-collapse text-left">
                     <thead class="bg-gray-100 text-gray-600 sticky top-0 shadow-sm z-10 font-bold uppercase tracking-wider text-[10px]">
@@ -875,6 +953,64 @@
                     <button onclick="requireAccess(['110603', '050205', '010625', '111111'], openPaylaterModal)" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition shadow-sm">
                         <i data-lucide="plus-circle" class="w-4 h-4"></i> Input Paylater
                     </button>
+                </div>
+            </div>
+            <!-- RINGKASAN DASHBOARD PAYLATER -->
+            <div id="paylater-summary-dashboard" class="tab-summary-grid shrink-0 px-2">
+                <div class="tab-summary-card is-clickable" style="--tsc-accent: #7c3aed;" onclick="quickFilterPaylaterStatus('ALL')" title="Tampilkan semua data Paylater">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-gray-500">Total Paylater</span>
+                        <i data-lucide="truck" class="w-3.5 h-3.5 text-purple-600"></i>
+                    </div>
+                    <div class="flex items-baseline justify-between gap-2">
+                        <span id="py-sum-total" class="font-mono tabular-nums text-2xl font-black text-gray-800">0</span>
+                        <span id="py-sum-rate" class="text-[10px] font-extrabold text-emerald-600 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">0% Dorong</span>
+                    </div>
+                    <div class="tab-summary-bar-track"><div id="py-sum-bar" class="tab-summary-bar-fill" style="width: 0%; background: #10b981;"></div></div>
+                </div>
+                <div class="tab-summary-card is-clickable" style="--tsc-accent: #a855f7;" onclick="quickFilterPaylaterStatus('OPEN')" title="Filter Paylater Belum Dorong (Open)">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-purple-700">Open (Belum Dorong)</span>
+                        <i data-lucide="hourglass" class="w-3.5 h-3.5 text-purple-600"></i>
+                    </div>
+                    <div class="flex items-baseline justify-between gap-2">
+                        <span id="py-sum-open" class="font-mono tabular-nums text-2xl font-black text-purple-700">0</span>
+                        <span id="py-sum-open-pct" class="text-[10px] font-bold text-purple-500">0%</span>
+                    </div>
+                    <span class="text-[9px] text-gray-400 font-semibold">Menunggu serah terima fisik</span>
+                </div>
+                <div class="tab-summary-card is-clickable" style="--tsc-accent: #10b981;" onclick="quickFilterPaylaterStatus('CLOSED')" title="Filter Paylater Sudah Dorong (Closed)">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-600">Closed (Sudah Dorong)</span>
+                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-500"></i>
+                    </div>
+                    <div class="flex items-baseline justify-between gap-2">
+                        <span id="py-sum-closed" class="font-mono tabular-nums text-2xl font-black text-emerald-600">0</span>
+                        <span id="py-sum-closed-today" class="text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">Hari ini: 0</span>
+                    </div>
+                    <span class="text-[9px] text-gray-400 font-semibold">Sudah selesai didorong</span>
+                </div>
+                <div class="tab-summary-card" style="--tsc-accent: #4f46e5;">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-600">Total Qty DB (Open)</span>
+                        <i data-lucide="boxes" class="w-3.5 h-3.5 text-indigo-500"></i>
+                    </div>
+                    <div class="flex items-baseline justify-between gap-2">
+                        <span id="py-sum-open-qty" class="font-mono tabular-nums text-2xl font-black text-indigo-700">0</span>
+                        <span class="text-[10px] font-bold text-gray-500">Pcs</span>
+                    </div>
+                    <span id="py-sum-open-cct" class="text-[9px] text-gray-500 font-bold">Total CCT: 0</span>
+                </div>
+                <div class="tab-summary-card" style="--tsc-accent: #f59e0b;">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-600">Aging &gt; 2 Hari</span>
+                        <i data-lucide="flame" class="w-3.5 h-3.5 text-amber-500"></i>
+                    </div>
+                    <div class="flex items-baseline justify-between gap-2">
+                        <span id="py-sum-aging" class="font-mono tabular-nums text-2xl font-black text-amber-700">0</span>
+                        <span class="text-[10px] font-bold text-amber-600">Assy</span>
+                    </div>
+                    <span class="text-[9px] text-gray-400 font-semibold">Open lebih dari 2 hari sejak regist</span>
                 </div>
             </div>
             <div class="flex-1 overflow-auto bg-gray-50/30 p-2 mx-2 border border-purple-200 rounded-lg shadow-sm">
@@ -1079,6 +1215,65 @@
                     <button onclick="requireAccess(['110603', '010625', '111111'], openRocketModal)" class="bg-pink-600 hover:bg-pink-700 text-white px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition shadow-sm">
                         <i data-lucide="plus-circle" class="w-4 h-4"></i> Tetapkan Assy Rocket
                     </button>
+                </div>
+            </div>
+            <!-- RINGKASAN DASHBOARD ROCKET -->
+            <div id="rocket-summary-dashboard" class="tab-summary-grid shrink-0 px-2">
+                <div class="tab-summary-card is-clickable" style="--tsc-accent: #ec4899;" onclick="quickFilterRocketWip('ALL')" title="Tampilkan semua Assy Rocket">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-gray-500">Total Assy Rocket</span>
+                        <i data-lucide="rocket" class="w-3.5 h-3.5 text-pink-600"></i>
+                    </div>
+                    <div class="flex items-baseline justify-between gap-2">
+                        <span id="rk-sum-total" class="font-mono tabular-nums text-2xl font-black text-gray-800">0</span>
+                        <span id="rk-sum-rate" class="text-[10px] font-extrabold text-emerald-600 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">0% Closed</span>
+                    </div>
+                    <div class="tab-summary-bar-track"><div id="rk-sum-bar" class="tab-summary-bar-fill" style="width: 0%; background: #10b981;"></div></div>
+                </div>
+                <div class="tab-summary-card is-clickable" style="--tsc-accent: #f43f5e;" onclick="quickFilterRocketWip('OPEN')" title="Filter Assy Rocket berstatus WIP OPEN">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-rose-600">Status WIP Open</span>
+                        <i data-lucide="flame" class="w-3.5 h-3.5 text-rose-500"></i>
+                    </div>
+                    <div class="flex items-baseline justify-between gap-2">
+                        <span id="rk-sum-open" class="font-mono tabular-nums text-2xl font-black text-rose-600">0</span>
+                        <span id="rk-sum-open-pct" class="text-[10px] font-bold text-rose-500">0%</span>
+                    </div>
+                    <span class="text-[9px] text-gray-400 font-semibold">Prioritas masih berjalan</span>
+                </div>
+                <div class="tab-summary-card is-clickable" style="--tsc-accent: #10b981;" onclick="quickFilterRocketWip('CLOSED')" title="Filter Assy Rocket berstatus WIP CLOSED">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-600">Status WIP Closed</span>
+                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-500"></i>
+                    </div>
+                    <div class="flex items-baseline justify-between gap-2">
+                        <span id="rk-sum-closed" class="font-mono tabular-nums text-2xl font-black text-emerald-600">0</span>
+                        <span id="rk-sum-closed-pct" class="text-[10px] font-bold text-emerald-600">0%</span>
+                    </div>
+                    <span class="text-[9px] text-gray-400 font-semibold">Sudah selesai di WIP</span>
+                </div>
+                <div class="tab-summary-card" style="--tsc-accent: #f97316;">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-orange-600">Prioritas Aktif</span>
+                        <i data-lucide="zap" class="w-3.5 h-3.5 text-orange-500"></i>
+                    </div>
+                    <div class="flex items-center gap-1.5 flex-wrap mt-0.5">
+                        <span id="rk-sum-prio-rocket" class="text-[9px] font-extrabold bg-pink-100 text-pink-700 border border-pink-200 px-1.5 py-0.5 rounded">Rocket: 0</span>
+                        <span id="rk-sum-prio-top" class="text-[9px] font-extrabold bg-orange-100 text-orange-700 border border-orange-200 px-1.5 py-0.5 rounded">Top: 0</span>
+                        <span id="rk-sum-prio-urgent" class="text-[9px] font-extrabold bg-amber-100 text-amber-700 border border-amber-200 px-1.5 py-0.5 rounded">Urgent: 0</span>
+                    </div>
+                    <span class="text-[9px] text-gray-400 font-semibold">Distribusi item yang masih Open</span>
+                </div>
+                <div class="tab-summary-card" style="--tsc-accent: #4f46e5;">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-600">Sisa Qty DB (Open)</span>
+                        <i data-lucide="package-open" class="w-3.5 h-3.5 text-indigo-500"></i>
+                    </div>
+                    <div class="flex items-baseline justify-between gap-2">
+                        <span id="rk-sum-open-qty" class="font-mono tabular-nums text-2xl font-black text-indigo-700">0</span>
+                        <span class="text-[10px] font-bold text-gray-500">Pcs</span>
+                    </div>
+                    <span id="rk-sum-overdue" class="text-[9px] text-rose-500 font-bold">Lewat target tgl: 0</span>
                 </div>
             </div>
             <div class="flex-1 overflow-auto bg-gray-50/30 p-2 mx-2 border border-pink-200 rounded-lg shadow-sm">
@@ -1571,6 +1766,55 @@
                 </button>
             </div>
         </div>
+    </div>
+
+    <!-- BOTTOM GRADIENT BANNER: TERAKHIR DIPERBAHARUI (TAMPIL JIKA WIP BELUM UPDATE HARI INI) -->
+    <div id="ewip-stale-wip-footer" class="ewip-stale-wip-footer hidden" role="status" aria-live="polite" data-html2canvas-ignore>
+        <div class="ewip-stale-wip-footer-inner">
+            <span class="ewip-stale-wip-dot" aria-hidden="true"></span>
+            <span>Terakhir Diperbaharui pada : <strong id="ewip-stale-wip-date" class="ewip-stale-wip-date">-</strong></span>
+        </div>
+    </div>
+
+    <!-- IDLE / AFK TIMEOUT MODAL -->
+    <div id="idle-modal" class="fixed inset-0 bg-gray-900/80 z-[10010] hidden flex items-center justify-center p-4 backdrop-blur-sm transition-opacity">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-amber-200 p-6 text-center">
+            <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="clock" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-black text-lg text-gray-800 mb-1">Sesi Tidak Aktif (Idle)</h3>
+            <p class="text-xs text-gray-500 mb-5">Halaman tidak digunakan selama 30 menit. Koneksi realtime dijeda untuk menghemat sumber daya.</p>
+            <div class="flex items-center justify-center gap-2.5">
+                <button type="button" onclick="dismissIdleModal()" class="px-4 py-2 rounded-lg text-xs font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 transition">Mode Read-Only</button>
+                <button type="button" onclick="location.reload()" class="px-4 py-2 rounded-lg text-xs font-bold text-white bg-amber-500 hover:bg-amber-600 shadow transition flex items-center gap-1.5">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Segarkan Halaman
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- QUICK ACTIONS RADIAL MENU (BOTTOM-RIGHT) -->
+    <div id="qa-radial-root" class="qa-radial-root" data-html2canvas-ignore>
+        <div class="qa-radial-backdrop" onclick="toggleQuickActionsMenu(false)"></div>
+
+        <button type="button" class="qa-radial-item bg-amber-500 hover:bg-amber-600" data-slot="0" onclick="qaActionCreateSh()" aria-label="Buat SH Baru" title="Buat SH Baru">
+            <i data-lucide="shield-plus" class="w-5 h-5"></i>
+            <span class="qa-radial-label">Create New SH</span>
+        </button>
+
+        <button type="button" class="qa-radial-item bg-emerald-600 hover:bg-emerald-700" data-slot="1" onclick="qaActionExportView()" aria-label="Export Tampilan Saat Ini" title="Export Tampilan Saat Ini">
+            <i data-lucide="download" class="w-5 h-5"></i>
+            <span class="qa-radial-label">Export Current View</span>
+        </button>
+
+        <button type="button" class="qa-radial-item bg-sky-600 hover:bg-sky-700" data-slot="2" onclick="qaActionRefreshDatabase()" aria-label="Refresh Database" title="Refresh Database">
+            <i id="qa-refresh-icon" data-lucide="refresh-cw" class="w-5 h-5"></i>
+            <span class="qa-radial-label">Refresh Database</span>
+        </button>
+
+        <button type="button" id="qa-radial-toggle" class="qa-radial-fab" onclick="toggleQuickActionsMenu()" aria-expanded="false" aria-label="Quick Actions" title="Quick Actions">
+            <i data-lucide="plus" class="qa-fab-icon w-6 h-6"></i>
+        </button>
     </div>
 
     <!-- Separated Pure JavaScript Modules (No Frameworks) -->
