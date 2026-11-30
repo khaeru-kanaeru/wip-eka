@@ -364,45 +364,55 @@
                 
                 <!-- KPI CARDS (THEME-ADAPTIVE TILES) -->
                 <div class="grid grid-cols-1 md:grid-cols-5 gap-3 shrink-0">
-                    <div class="bento-box ewip-kpi-hero p-4 relative overflow-hidden cursor-pointer hover:scale-[1.015] transition-transform" onclick="openAdvancedDrilldown('TOP_KPI', 'ALL')">
+                    <div id="kpi-card-master-total" class="bento-box ewip-kpi-hero p-4 relative overflow-hidden cursor-pointer hover:scale-[1.015] transition-transform" onclick="openAdvancedDrilldown('TOP_KPI', 'ALL')">
                         <div class="ewip-upload-strip absolute top-0 left-0 right-0"></div>
                         <i data-lucide="layers" class="w-20 h-20 absolute -right-4 -bottom-4 ewip-kpi-ghost"></i>
-                        <h3 class="font-batik-display text-[10px] font-bold uppercase tracking-widest ewip-kpi-label mb-1">Total List Assy</h3>
+                        <div class="flex justify-between items-start gap-1 mb-1">
+                            <h3 class="font-batik-display text-[10px] font-bold uppercase tracking-widest ewip-kpi-label">Total List Assy</h3>
+                        </div>
                         <div id="ov-master-total" class="font-mono tabular-nums text-3xl font-black ewip-kpi-val">0</div>
                         <p class="text-[9px] ewip-kpi-sub mt-1">Database Valid (Atas Cut-Off)</p>
                     </div>
-                    <div class="bento-box ewip-kpi-tile p-4 relative overflow-hidden cursor-pointer hover:scale-[1.015] transition-transform" onclick="openAdvancedDrilldown('TOP_KPI', 'CND 1')">
+                    <div id="kpi-card-master-onsched" class="bento-box ewip-kpi-tile p-4 relative overflow-hidden cursor-pointer hover:scale-[1.015] transition-transform" onclick="openAdvancedDrilldown('TOP_KPI', 'CND 1')">
                         <div class="absolute top-0 left-0 right-0 h-[2.5px] bg-gradient-to-r from-transparent via-amber-400 to-transparent opacity-80"></div>
-                        <div class="flex justify-between items-start mb-1">
+                        <div class="flex justify-between items-start gap-1 mb-1">
                             <h3 class="font-batik-display text-[10px] font-bold uppercase tracking-widest ewip-kpi-label-onsched">On Schedule (CND 1)</h3>
-                            <i data-lucide="clock" class="w-4 h-4 ewip-kpi-label-onsched opacity-85"></i>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <i data-lucide="clock" class="w-4 h-4 ewip-kpi-label-onsched opacity-85"></i>
+                            </div>
                         </div>
                         <div id="ov-master-onsched" class="font-mono tabular-nums text-3xl font-black ewip-kpi-val-onsched tracking-tight">0</div>
                         <p class="text-[9px] ewip-kpi-sub mt-1">Sesuai rentang STWC (Aman)</p>
                     </div>
-                    <div class="bento-box ewip-kpi-tile p-4 relative overflow-hidden cursor-pointer hover:scale-[1.015] transition-transform" onclick="openAdvancedDrilldown('TOP_KPI', 'CND 2')">
+                    <div id="kpi-card-master-cnd2" class="bento-box ewip-kpi-tile p-4 relative overflow-hidden cursor-pointer hover:scale-[1.015] transition-transform" onclick="openAdvancedDrilldown('TOP_KPI', 'CND 2')">
                         <div class="absolute top-0 left-0 right-0 h-[2.5px] bg-gradient-to-r from-transparent via-amber-500 to-transparent opacity-80"></div>
-                        <div class="flex justify-between items-start mb-1">
+                        <div class="flex justify-between items-start gap-1 mb-1">
                             <h3 class="font-batik-display text-[10px] font-bold uppercase tracking-widest ewip-kpi-label-cnd2">Warning (CND 2)</h3>
-                            <i data-lucide="alert-triangle" class="w-4 h-4 ewip-kpi-label-cnd2 opacity-85"></i>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <i data-lucide="alert-triangle" class="w-4 h-4 ewip-kpi-label-cnd2 opacity-85"></i>
+                            </div>
                         </div>
                         <div id="ov-master-cnd2" class="font-mono tabular-nums text-3xl font-black ewip-kpi-val-cnd2 tracking-tight">0</div>
                         <p class="text-[9px] ewip-kpi-sub mt-1">STWC terlewat H+1 Hari</p>
                     </div>
-                    <div class="bento-box ewip-kpi-tile p-4 relative overflow-hidden cursor-pointer hover:scale-[1.015] transition-transform" onclick="openAdvancedDrilldown('TOP_KPI', 'CND 3')">
+                    <div id="kpi-card-master-cnd3" class="bento-box ewip-kpi-tile p-4 relative overflow-hidden cursor-pointer hover:scale-[1.015] transition-transform" onclick="openAdvancedDrilldown('TOP_KPI', 'CND 3')">
                         <div class="absolute top-0 left-0 right-0 h-[2.5px] bg-gradient-to-r from-transparent via-red-500 to-transparent opacity-80"></div>
-                        <div class="flex justify-between items-start mb-1">
+                        <div class="flex justify-between items-start gap-1 mb-1">
                             <h3 class="font-batik-display text-[10px] font-bold uppercase tracking-widest ewip-kpi-label-cnd3">Overdue (CND 3)</h3>
-                            <i data-lucide="alert-octagon" class="w-4 h-4 ewip-kpi-label-cnd3 opacity-85"></i>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <i data-lucide="alert-octagon" class="w-4 h-4 ewip-kpi-label-cnd3 opacity-85"></i>
+                            </div>
                         </div>
                         <div id="ov-master-cnd3" class="font-mono tabular-nums text-3xl font-black ewip-kpi-val-cnd3 tracking-tight">0</div>
                         <p class="text-[9px] ewip-kpi-sub mt-1">STWC terlewat ≥ H+2 Hari</p>
                     </div>
-                    <div class="bento-box ewip-kpi-tile p-4 relative overflow-hidden cursor-pointer hover:scale-[1.015] transition-transform" onclick="openAdvancedDrilldown('TOP_KPI', 'CLOSED')">
+                    <div id="kpi-card-master-closed" class="bento-box ewip-kpi-tile p-4 relative overflow-hidden cursor-pointer hover:scale-[1.015] transition-transform" onclick="openAdvancedDrilldown('TOP_KPI', 'CLOSED')">
                         <div class="absolute top-0 left-0 right-0 h-[2.5px] bg-gradient-to-r from-transparent via-emerald-500 to-transparent opacity-80"></div>
-                        <div class="flex justify-between items-start mb-1">
+                        <div class="flex justify-between items-start gap-1 mb-1">
                             <h3 class="font-batik-display text-[10px] font-bold uppercase tracking-widest ewip-kpi-label-closed">Closed (Finish)</h3>
-                            <i data-lucide="check-circle" class="w-4 h-4 ewip-kpi-label-closed opacity-85"></i>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <i data-lucide="check-circle" class="w-4 h-4 ewip-kpi-label-closed opacity-85"></i>
+                            </div>
                         </div>
                         <div id="ov-master-closed" class="font-mono tabular-nums text-3xl font-black ewip-kpi-val-closed tracking-tight">0</div>
                         <p class="text-[9px] ewip-kpi-sub mt-1">Tuntas / Hilang dari WIP</p>
@@ -476,51 +486,63 @@
 
                 <!-- LOADING ANALYSIS HEADER -->
                 <div class="bento-box p-5 flex flex-col w-full mt-2">
-                    <div class="ewip-section-divider flex justify-between items-center w-full mb-3 shrink-0 border-b pb-3">
+                    <div class="ewip-section-divider flex flex-wrap justify-between items-center gap-2 w-full mb-3 shrink-0 border-b pb-3">
                         <div>
                             <h2 class="font-batik-display font-bold ewip-accent-text text-lg flex items-center gap-2 tracking-wide"><i data-lucide="activity" class="w-5 h-5 ewip-accent-icon"></i> Analisis Loading &amp; Outstanding</h2>
                             <p class="text-[11px] ewip-panel-sub mt-1">Area berarsir merah pada grafik menandai batas Outstanding (Delay).</p>
                         </div>
-                        <button onclick="copyReportText()" class="ewip-btn-secondary px-3.5 py-1.5 rounded-md text-[10px] font-bold shadow transition flex items-center gap-1.5 shrink-0 hover:-translate-y-0.5 whitespace-nowrap"><i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Report Text</button>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <button onclick="copyReportText()" class="ewip-btn-secondary px-3.5 py-1.5 rounded-md text-[10px] font-bold shadow transition flex items-center gap-1.5 shrink-0 hover:-translate-y-0.5 whitespace-nowrap"><i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Report Text</button>
+                        </div>
                     </div>
 
                     <div class="flex flex-wrap lg:flex-nowrap gap-3.5 mb-2 shrink-0">
-                        <div class="ewip-mid-kpi-load flex-1 min-w-[160px] flex flex-col border px-4 py-3 rounded-xl shadow-inner cursor-pointer hover:scale-[1.015] transition" onclick="openAdvancedDrilldown('MID_KPI', 'ALL')">
+                        <div id="kpi-card-load" class="ewip-mid-kpi-load flex-1 min-w-[160px] flex flex-col border px-4 py-3 rounded-xl shadow-inner cursor-pointer hover:scale-[1.015] transition" onclick="openAdvancedDrilldown('MID_KPI', 'ALL')">
                             <div class="kpi-sparkline-header">
                                 <span class="ewip-mid-label text-[10px] font-bold uppercase tracking-wider">Total Load Aktif</span>
-                                <span id="ov-delta-load" class="kpi-sparkline-delta is-neutral">7H</span>
+                                <div class="flex items-center gap-1">
+                                    <span id="ov-delta-load" class="kpi-sparkline-delta is-neutral">7H</span>
+                                </div>
                             </div>
                             <span id="ov-kpi-load" class="ewip-mid-val font-mono tabular-nums text-3xl font-black leading-tight">0</span>
                             <div id="ov-spark-load" class="kpi-sparkline-wrap" title="Trend 7 hari terakhir"></div>
                         </div>
-                        <div class="ewip-mid-kpi-onsched flex-1 min-w-[160px] flex flex-col border px-4 py-3 rounded-xl shadow-inner cursor-pointer hover:scale-[1.015] transition" onclick="openAdvancedDrilldown('MID_KPI', 'ONSCHED')">
+                        <div id="kpi-card-onsched" class="ewip-mid-kpi-onsched flex-1 min-w-[160px] flex flex-col border px-4 py-3 rounded-xl shadow-inner cursor-pointer hover:scale-[1.015] transition" onclick="openAdvancedDrilldown('MID_KPI', 'ONSCHED')">
                             <div class="kpi-sparkline-header">
                                 <span class="ewip-mid-label text-[10px] font-bold uppercase tracking-wider">On Schedule</span>
-                                <span id="ov-delta-onsched" class="kpi-sparkline-delta is-neutral">7H</span>
+                                <div class="flex items-center gap-1">
+                                    <span id="ov-delta-onsched" class="kpi-sparkline-delta is-neutral">7H</span>
+                                </div>
                             </div>
                             <span id="ov-kpi-onsched" class="ewip-mid-val font-mono tabular-nums text-3xl font-black leading-tight">0</span>
                             <div id="ov-spark-onsched" class="kpi-sparkline-wrap" title="Trend 7 hari terakhir"></div>
                         </div>
-                        <div class="ewip-mid-kpi-delay flex-1 min-w-[160px] flex flex-col border px-4 py-3 rounded-xl shadow-inner cursor-pointer hover:scale-[1.015] transition" onclick="openAdvancedDrilldown('MID_KPI', 'DELAY')">
+                        <div id="kpi-card-delay" class="ewip-mid-kpi-delay flex-1 min-w-[160px] flex flex-col border px-4 py-3 rounded-xl shadow-inner cursor-pointer hover:scale-[1.015] transition" onclick="openAdvancedDrilldown('MID_KPI', 'DELAY')">
                             <div class="kpi-sparkline-header">
                                 <span class="ewip-mid-label text-[10px] font-bold uppercase tracking-wider">Total Delay</span>
-                                <span id="ov-delta-delay" class="kpi-sparkline-delta is-neutral">7H</span>
+                                <div class="flex items-center gap-1">
+                                    <span id="ov-delta-delay" class="kpi-sparkline-delta is-neutral">7H</span>
+                                </div>
                             </div>
                             <span id="ov-kpi-delay" class="ewip-mid-val font-mono tabular-nums text-3xl font-black leading-tight">0</span>
                             <div id="ov-spark-delay" class="kpi-sparkline-wrap" title="Trend 7 hari terakhir"></div>
                         </div>
-                        <div class="ewip-mid-kpi-sh flex-1 min-w-[160px] flex flex-col border px-4 py-3 rounded-xl shadow-inner cursor-pointer hover:scale-[1.015] transition" onclick="openAdvancedDrilldown('MID_KPI', 'SH')">
+                        <div id="kpi-card-sh" class="ewip-mid-kpi-sh flex-1 min-w-[160px] flex flex-col border px-4 py-3 rounded-xl shadow-inner cursor-pointer hover:scale-[1.015] transition" onclick="openAdvancedDrilldown('MID_KPI', 'SH')">
                             <div class="kpi-sparkline-header">
                                 <span class="ewip-mid-label text-[10px] font-bold uppercase tracking-wider">Shortage (SH)</span>
-                                <span id="ov-delta-sh" class="kpi-sparkline-delta is-neutral">7H</span>
+                                <div class="flex items-center gap-1">
+                                    <span id="ov-delta-sh" class="kpi-sparkline-delta is-neutral">7H</span>
+                                </div>
                             </div>
                             <span id="ov-kpi-sh" class="ewip-mid-val font-mono tabular-nums text-3xl font-black leading-tight">0</span>
                             <div id="ov-spark-sh" class="kpi-sparkline-wrap" title="Trend 7 hari terakhir"></div>
                         </div>
-                        <div class="ewip-mid-kpi-paylater flex-1 min-w-[160px] flex flex-col border px-4 py-3 rounded-xl shadow-inner cursor-pointer hover:scale-[1.015] transition" onclick="openAdvancedDrilldown('MID_KPI', 'PAYLATER')">
+                        <div id="kpi-card-paylater" class="ewip-mid-kpi-paylater flex-1 min-w-[160px] flex flex-col border px-4 py-3 rounded-xl shadow-inner cursor-pointer hover:scale-[1.015] transition" onclick="openAdvancedDrilldown('MID_KPI', 'PAYLATER')">
                             <div class="kpi-sparkline-header">
                                 <span class="ewip-mid-label text-[10px] font-bold uppercase tracking-wider">Paylater (Py)</span>
-                                <span id="ov-delta-paylater" class="kpi-sparkline-delta is-neutral">7H</span>
+                                <div class="flex items-center gap-1">
+                                    <span id="ov-delta-paylater" class="kpi-sparkline-delta is-neutral">7H</span>
+                                </div>
                             </div>
                             <span id="ov-kpi-paylater" class="ewip-mid-val font-mono tabular-nums text-3xl font-black leading-tight">0</span>
                             <div id="ov-spark-paylater" class="kpi-sparkline-wrap" title="Trend 7 hari terakhir"></div>
@@ -897,7 +919,7 @@
                             <th class="p-3 border-b border-gray-200 text-center">
                                 <select id="filter-sh-status" onchange="renderShMaterials()" class="bg-transparent border-b border-gray-300 outline-none cursor-pointer focus:border-amber-500 py-0.5">
                                     <option value="ALL">STATUS (SEMUA)</option>
-                                    <option value="CND 1">CND 1</option>
+                                    <option value="OPEN">OPEN</option>
                                     <option value="ARRIVED">ARRIVED</option>
                                 </select>
                             </th>
@@ -929,35 +951,36 @@
 
 <!-- ================= ASSY PAYLATER VIEW ================= -->
         <section id="view-paylater" class="hidden h-full flex flex-col gap-3 overflow-hidden pb-4">
-            <div class="flex justify-between items-center shrink-0 px-4 mt-2">
+            <div class="flex flex-wrap justify-between items-center gap-2 shrink-0 px-4 mt-2">
                 <div>
                     <h2 class="text-lg font-black text-purple-700 flex items-center gap-2 tracking-tight"><i data-lucide="truck" class="w-5 h-5"></i> Manajemen Assy Paylater</h2>
-                    <p class="text-[10px] text-gray-500 font-medium mb-1.5">Assy telah berstatus CLOSED namun aktual fisik belum didorong/diserahterimakan.</p>
-                    <div class="flex items-center gap-2">
+                    <p class="text-[10px] text-gray-500 font-medium mb-1.5">Data disinkronkan langsung dari Google Sheet Paylater &bull; Berlaku untuk Assy berstatus CLOSED PP di Database Bersih.</p>
+                    <div class="flex flex-wrap items-center gap-2">
                         <span class="bg-purple-100 text-purple-800 px-2 py-0.5 rounded font-bold text-[10px] shadow-sm border border-purple-200" id="py-count-open">Belum Dorong: 0</span>
                         <span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-bold text-[10px] shadow-sm border border-emerald-200" id="py-count-closed">Sudah Dorong: 0</span>
+                        <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold text-[10px] shadow-sm border border-amber-200 hidden" id="py-count-wip-cnd">Masih CND di WIP: 0</span>
+                        <span class="text-[10px] text-gray-500 font-mono" id="py-last-sync-info">Sync GSheet: -</span>
                     </div>
                 </div>
-                <div class="flex items-center gap-3">
-                    <select id="filter-paylater-wip" onchange="renderPaylaterTable()" class="text-xs border border-purple-200 bg-purple-50 text-purple-800 font-bold px-3 py-2 rounded-lg outline-none cursor-pointer focus:border-purple-500">
-                        <option value="ALL">Semua Status Paylater</option>
-                        <option value="OPEN">Belum Dorong (Aktif)</option>
-                        <option value="CLOSED">Sudah Dorong (Riwayat)</option>
-                    </select>
-                    <button onclick="exportPaylaterToExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition shadow-sm">
+                <div class="flex flex-wrap items-center gap-2">
+                    <div id="greet-paylater" class="mr-1"></div>
+                    <button id="btn-py-login" onclick="requireAccess(Object.keys(AUTH_PROFILES), () => {})" class="bg-gray-800 hover:bg-gray-900 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition shadow-sm" title="Login untuk Sync Google Sheet Paylater">
+                        <i data-lucide="lock" class="w-3.5 h-3.5"></i> Login Akses
+                    </button>
+                    <a href="https://docs.google.com/spreadsheets/d/1IPeMlVaYPXzCYjjqiSfHeGPO7ynI-bfZ/edit?gid=720561273#gid=720561273" target="_blank" rel="noopener noreferrer" class="bg-white hover:bg-purple-50 text-purple-700 border border-purple-300 px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition shadow-sm" title="Buka Google Sheet Sumber Data Paylater di tab baru">
+                        <i data-lucide="external-link" class="w-4 h-4"></i> Buka GSheet
+                    </a>
+                    <button onclick="exportPaylaterToExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition shadow-sm">
                         <i data-lucide="download" class="w-4 h-4"></i> Export Excel
                     </button>
-                    <button onclick="requireAccess(['110603', '050205', '010625', '111111'], openBatchDorongModal)" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition shadow-sm">
-                        <i data-lucide="check-square" class="w-4 h-4"></i> Batch Dorong
-                    </button>
-                    <button onclick="requireAccess(['110603', '050205', '010625', '111111'], openPaylaterModal)" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition shadow-sm">
-                        <i data-lucide="plus-circle" class="w-4 h-4"></i> Input Paylater
+                    <button id="btn-py-sync-gsheet" onclick="syncPaylaterFromGSheet()" class="hidden bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition shadow-sm" title="Tarik & sinkronkan data terbaru dari Google Sheet">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i> Sync GSheet
                     </button>
                 </div>
             </div>
             <!-- RINGKASAN DASHBOARD PAYLATER -->
             <div id="paylater-summary-dashboard" class="tab-summary-grid shrink-0 px-2">
-                <div class="tab-summary-card is-clickable" style="--tsc-accent: #7c3aed;" onclick="quickFilterPaylaterStatus('ALL')" title="Tampilkan semua data Paylater">
+                <div class="tab-summary-card is-clickable" style="--tsc-accent: #7c3aed;" onclick="quickFilterPaylaterStatus('OPEN')" title="Tampilkan tab Paylater Belum Dorong">
                     <div class="flex items-center justify-between">
                         <span class="text-[10px] font-extrabold uppercase tracking-wider text-gray-500">Total Paylater</span>
                         <i data-lucide="truck" class="w-3.5 h-3.5 text-purple-600"></i>
@@ -968,7 +991,7 @@
                     </div>
                     <div class="tab-summary-bar-track"><div id="py-sum-bar" class="tab-summary-bar-fill" style="width: 0%; background: #10b981;"></div></div>
                 </div>
-                <div class="tab-summary-card is-clickable" style="--tsc-accent: #a855f7;" onclick="quickFilterPaylaterStatus('OPEN')" title="Filter Paylater Belum Dorong (Open)">
+                <div class="tab-summary-card is-clickable" style="--tsc-accent: #a855f7;" onclick="quickFilterPaylaterStatus('OPEN')" title="Buka subtab Paylater Belum Dorong">
                     <div class="flex items-center justify-between">
                         <span class="text-[10px] font-extrabold uppercase tracking-wider text-purple-700">Open (Belum Dorong)</span>
                         <i data-lucide="hourglass" class="w-3.5 h-3.5 text-purple-600"></i>
@@ -977,9 +1000,9 @@
                         <span id="py-sum-open" class="font-mono tabular-nums text-2xl font-black text-purple-700">0</span>
                         <span id="py-sum-open-pct" class="text-[10px] font-bold text-purple-500">0%</span>
                     </div>
-                    <span class="text-[9px] text-gray-400 font-semibold">Menunggu serah terima fisik</span>
+                    <span class="text-[9px] text-gray-400 font-semibold" id="py-sum-open-sub">Sudah CLOSED PP &bull; Menunggu dorong</span>
                 </div>
-                <div class="tab-summary-card is-clickable" style="--tsc-accent: #10b981;" onclick="quickFilterPaylaterStatus('CLOSED')" title="Filter Paylater Sudah Dorong (Closed)">
+                <div class="tab-summary-card is-clickable" style="--tsc-accent: #10b981;" onclick="quickFilterPaylaterStatus('CLOSED')" title="Buka subtab Sudah Dorong (Closed)">
                     <div class="flex items-center justify-between">
                         <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-600">Closed (Sudah Dorong)</span>
                         <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-500"></i>
@@ -988,18 +1011,18 @@
                         <span id="py-sum-closed" class="font-mono tabular-nums text-2xl font-black text-emerald-600">0</span>
                         <span id="py-sum-closed-today" class="text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">Hari ini: 0</span>
                     </div>
-                    <span class="text-[9px] text-gray-400 font-semibold">Sudah selesai didorong</span>
+                    <span class="text-[9px] text-gray-400 font-semibold">Berubah CLOSED di GSheet</span>
                 </div>
                 <div class="tab-summary-card" style="--tsc-accent: #4f46e5;">
                     <div class="flex items-center justify-between">
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-600">Total Qty DB (Open)</span>
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-600">Total Qty (Open)</span>
                         <i data-lucide="boxes" class="w-3.5 h-3.5 text-indigo-500"></i>
                     </div>
                     <div class="flex items-baseline justify-between gap-2">
                         <span id="py-sum-open-qty" class="font-mono tabular-nums text-2xl font-black text-indigo-700">0</span>
                         <span class="text-[10px] font-bold text-gray-500">Pcs</span>
                     </div>
-                    <span id="py-sum-open-cct" class="text-[9px] text-gray-500 font-bold">Total CCT: 0</span>
+                    <span class="text-[9px] text-gray-500 font-bold" id="py-sum-open-cct">Total CCT: 0</span>
                 </div>
                 <div class="tab-summary-card" style="--tsc-accent: #f59e0b;">
                     <div class="flex items-center justify-between">
@@ -1013,141 +1036,69 @@
                     <span class="text-[9px] text-gray-400 font-semibold">Open lebih dari 2 hari sejak regist</span>
                 </div>
             </div>
-            <div class="flex-1 overflow-auto bg-gray-50/30 p-2 mx-2 border border-purple-200 rounded-lg shadow-sm">
+            <!-- SUBTAB MENU PAYLATER: BELUM DORONG VS SUDAH DORONG -->
+            <div id="paylater-subtab-bar" class="shrink-0 mx-2 flex flex-wrap items-center justify-between gap-2 bg-purple-50/70 border border-purple-200 rounded-xl p-1.5 shadow-xs">
+                <div class="flex items-center gap-1.5">
+                    <button id="btn-py-subtab-open" type="button" onclick="switchPaylaterSubTab('open')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold flex items-center gap-2 transition bg-purple-600 text-white shadow-sm">
+                        <i data-lucide="hourglass" class="w-3.5 h-3.5"></i>
+                        <span>Paylater (Belum Dorong)</span>
+                        <span id="py-subtab-open-count" class="px-1.5 py-0.5 rounded-md text-[10px] font-mono bg-white/20 text-white">0</span>
+                    </button>
+                    <button id="btn-py-subtab-closed" type="button" onclick="switchPaylaterSubTab('closed')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold flex items-center gap-2 transition bg-white text-gray-600 hover:bg-emerald-50 hover:text-emerald-700 border border-gray-200">
+                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                        <span>Sudah Dorong</span>
+                        <span id="py-subtab-closed-count" class="px-1.5 py-0.5 rounded-md text-[10px] font-mono bg-emerald-100 text-emerald-700">0</span>
+                    </button>
+                </div>
+                <span id="py-subtab-hint" class="text-[10px] font-semibold text-purple-700 px-2">Menampilkan data Open / On Progress dari Google Sheet</span>
+            </div>
+            <!-- NOTIFIKASI ANOMALI GOOGLE SHEET VS DATABASE BERSIH -->
+            <div id="paylater-anomaly-banner" class="hidden shrink-0 mx-2 rounded-xl border border-amber-300 bg-amber-50/95 shadow-sm overflow-hidden"></div>
+            <!-- TABEL 1: PAYLATER (BELUM DORONG) -->
+            <div id="paylater-open-table-wrap" class="flex-1 overflow-auto bg-gray-50/30 p-2 mx-2 border border-purple-200 rounded-lg shadow-sm">
                 <table class="w-full text-xs whitespace-nowrap border-collapse text-left">
                     <thead class="bg-purple-50 text-purple-900 sticky top-0 shadow-sm z-10 font-bold uppercase tracking-wider text-[10px]">
                         <tr>
                             <th class="p-3 border-b border-purple-200 text-center">Status Paylater</th>
                             <th class="p-3 border-b border-purple-200 text-center">Tgl Regist</th>
-                            <th class="p-3 border-b border-purple-200 text-center">Tgl Dorong</th>
-                            <th class="p-3 border-b border-purple-200 text-center w-24">
-                                <input type="text" id="filter-py-periode" placeholder="Periode..." onkeyup="renderPaylaterTable()" class="w-full bg-transparent border-b border-purple-300 outline-none focus:border-purple-500 py-0.5 text-purple-900 placeholder-purple-400 font-normal">
-                            </th>
+                            <th class="p-3 border-b border-purple-200 text-center">Estimasi Dorong</th>
                             <th class="p-3 border-b border-purple-200 w-48">
                                 <input type="text" id="filter-py-assy" placeholder="Assy No..." onkeyup="renderPaylaterTable()" class="w-full bg-transparent border-b border-purple-300 outline-none focus:border-purple-500 py-0.5 text-purple-900 placeholder-purple-400 font-normal">
                             </th>
                             <th class="p-3 border-b border-purple-200 text-center w-24">
                                 <input type="text" id="filter-py-wp" placeholder="WP..." onkeyup="renderPaylaterTable()" class="w-full bg-transparent border-b border-purple-300 outline-none focus:border-purple-500 py-0.5 text-purple-900 placeholder-purple-400 font-normal">
                             </th>
-                            <th class="p-3 border-b border-purple-200 text-right">QTY DB</th>
-                            <th class="p-3 border-b border-purple-200 w-48">Remarks / Alasan</th>
-                            <th class="p-3 border-b border-purple-200 text-center">PIC Input</th>
-                            <th class="p-3 border-b border-purple-200 text-center">PIC Dorong</th>
+                            <th class="p-3 border-b border-purple-200 text-right">Qty</th>
+                            <th class="p-3 border-b border-purple-200 w-52">Remarks</th>
+                            <th class="p-3 border-b border-purple-200 text-center">PIC Input (Man Power)</th>
                         </tr>
                     </thead>
-                    <tbody id="paylater-table-body" class="divide-y divide-purple-100 bg-white"></tbody>
+                    <tbody id="paylater-table-open-body" class="divide-y divide-purple-100 bg-white"></tbody>
+                </table>
+            </div>
+            <!-- TABEL 2: SUDAH DORONG -->
+            <div id="paylater-closed-table-wrap" class="hidden flex-1 overflow-auto bg-emerald-50/20 p-2 mx-2 border border-emerald-200 rounded-lg shadow-sm">
+                <table class="w-full text-xs whitespace-nowrap border-collapse text-left">
+                    <thead class="bg-emerald-50 text-emerald-900 sticky top-0 shadow-sm z-10 font-bold uppercase tracking-wider text-[10px]">
+                        <tr>
+                            <th class="p-3 border-b border-emerald-200 text-center">Status &amp; Tgl Dorong</th>
+                            <th class="p-3 border-b border-emerald-200 text-center">Tgl Regist</th>
+                            <th class="p-3 border-b border-emerald-200 text-center">Estimasi Dorong</th>
+                            <th class="p-3 border-b border-emerald-200 w-48">
+                                <input type="text" id="filter-py-assy-closed" placeholder="Assy No..." onkeyup="renderPaylaterTable()" class="w-full bg-transparent border-b border-emerald-300 outline-none focus:border-emerald-500 py-0.5 text-emerald-900 placeholder-emerald-500 font-normal">
+                            </th>
+                            <th class="p-3 border-b border-emerald-200 text-center w-24">
+                                <input type="text" id="filter-py-wp-closed" placeholder="WP..." onkeyup="renderPaylaterTable()" class="w-full bg-transparent border-b border-emerald-300 outline-none focus:border-emerald-500 py-0.5 text-emerald-900 placeholder-emerald-500 font-normal">
+                            </th>
+                            <th class="p-3 border-b border-emerald-200 text-right">Qty</th>
+                            <th class="p-3 border-b border-emerald-200 w-52">Remarks</th>
+                            <th class="p-3 border-b border-emerald-200 text-center">PIC Input (Man Power)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="paylater-table-closed-body" class="divide-y divide-emerald-100 bg-white"></tbody>
                 </table>
             </div>
         </section>
-
-        <!-- PAYLATER INPUT MODAL -->
-        <div id="paylater-input-modal" class="fixed inset-0 bg-gray-900/80 z-[9999] hidden flex flex-col items-center justify-center p-4 lg:p-10 backdrop-blur-sm transition-opacity">
-            <div class="bg-white rounded-xl shadow-2xl w-full max-w-6xl h-full max-h-[90vh] flex flex-col overflow-hidden border border-gray-200">
-                <div class="px-5 py-4 border-b border-purple-200 bg-purple-50 flex justify-between items-center shrink-0">
-                    <div class="flex items-center gap-3">
-                        <div class="bg-purple-600 text-white p-2 rounded-lg"><i data-lucide="truck" class="w-5 h-5"></i></div>
-                        <div>
-                            <h3 class="font-bold text-lg text-gray-800 tracking-tight leading-none">Input Assy Paylater</h3>
-                            <span class="text-[10px] text-purple-700 font-bold bg-purple-100 px-2 py-0.5 rounded mt-1 inline-block">Validasi Material Closed yang tertahan</span>
-                        </div>
-                    </div>
-                    <button onclick="closePaylaterModal()" class="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition"><i data-lucide="x" class="w-5 h-5"></i></button>
-                </div>
-                
-                <div class="p-4 bg-white border-b border-gray-100 shrink-0 flex flex-col gap-3">
-                    <div class="flex flex-col gap-1 w-full">
-                        <div class="flex justify-between items-center mb-1">
-                            <label class="block text-[10px] font-bold text-gray-500 uppercase">List Assy & WP (Format: ASSY WP pemisah spasi/enter)</label>
-                            <button onclick="openPaylaterSelectModal('INPUT')" class="text-[10px] bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-3 py-1 border border-indigo-200 rounded font-bold shadow-sm transition flex items-center gap-1"><i data-lucide="list-plus" class="w-3 h-3"></i> Select Assy</button>
-                        </div>
-                        <textarea id="py-manual-input" class="w-full text-xs h-16 p-2 border border-gray-300 rounded focus:border-purple-500 outline-none shadow-sm" placeholder="Contoh Paste Excel atau ketik manual:\n12345678 A\n87654321 E"></textarea>
-                    </div>
-                    <button onclick="validatePaylaterData()" class="bg-gray-800 hover:bg-gray-900 text-white font-bold py-2 px-8 rounded shadow flex items-center justify-center gap-2 transition w-full md:w-auto self-center mt-2"><i data-lucide="check-circle-2" class="w-4 h-4"></i> Validasi List Paylater</button>
-                </div>
-
-                <div class="flex-1 overflow-auto p-0 bg-gray-50">
-                    <table class="excel-table w-full whitespace-nowrap bg-white">
-                        <thead class="sticky top-0 shadow-sm z-10 bg-gray-100">
-                            <tr>
-                                <th class="w-12 text-center">AKSI</th>
-                                <th class="w-20">PERIODE</th>
-                                <th class="text-left w-48">ASSY NO TERVALIDASI</th>
-                                <th class="w-24 text-center">WP</th>
-                                <th class="w-20 text-center text-indigo-600">QTY DB</th>
-                                <th class="w-32 text-center text-purple-700">TGL SCANOUT INDIVIDU</th>
-                                <th class="w-48 text-center">REMARKS ALASAN</th>
-                            </tr>
-                        </thead>
-                        <tbody id="py-validation-tbody" class="divide-y divide-gray-100">
-                            <tr><td colspan="7" class="text-center p-8 text-gray-400 font-medium">Input list Assy + WP, atau Select Assy, lalu klik Validasi.</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-                
-                <div class="p-4 border-t border-gray-200 bg-white flex justify-between items-center shrink-0">
-                    <div id="py-validation-summary" class="text-[10px] font-bold text-gray-500">Total Validasi: 0 Assy</div>
-                    <div class="flex items-center gap-3">
-                        <div class="flex flex-col">
-                            <label class="text-[9px] font-bold text-gray-500 uppercase mb-0.5" title="Digunakan jika tgl individu kosong">Tgl Scanout Default</label>
-                            <input type="date" id="py-scanout-input" class="text-xs border border-gray-300 px-2 py-1.5 rounded focus:border-purple-500 outline-none text-gray-700 bg-white shadow-sm">
-                        </div>
-                        <button onclick="savePaylaterData()" class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-6 rounded-lg shadow-md transition flex items-center gap-2 h-full mt-3.5"><i data-lucide="save" class="w-4 h-4"></i> Simpan ke Paylater</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- PAYLATER BATCH DORONG MODAL -->
-        <div id="paylater-dorong-modal" class="fixed inset-0 bg-gray-900/80 z-[9999] hidden flex flex-col items-center justify-center p-4 lg:p-10 backdrop-blur-sm transition-opacity">
-            <div class="bg-white rounded-xl shadow-2xl w-full max-w-5xl h-full max-h-[80vh] flex flex-col overflow-hidden border border-gray-200">
-                <div class="px-5 py-4 border-b border-emerald-200 bg-emerald-50 flex justify-between items-center shrink-0">
-                    <div class="flex items-center gap-3">
-                        <div class="bg-emerald-600 text-white p-2 rounded-lg"><i data-lucide="check-square" class="w-5 h-5"></i></div>
-                        <div>
-                            <h3 class="font-bold text-lg text-gray-800 tracking-tight leading-none">Batch Dorong Assy Paylater</h3>
-                            <span class="text-[10px] text-emerald-700 font-bold bg-emerald-100 px-2 py-0.5 rounded mt-1 inline-block">Selesaikan status tertahan secara massal</span>
-                        </div>
-                    </div>
-                    <button onclick="closeBatchDorongModal()" class="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition"><i data-lucide="x" class="w-5 h-5"></i></button>
-                </div>
-                
-                <div class="p-4 bg-white border-b border-gray-100 shrink-0 flex flex-col gap-3">
-                    <div class="flex flex-col gap-1 w-full">
-                        <div class="flex justify-between items-center mb-1">
-                            <label class="block text-[10px] font-bold text-gray-500 uppercase">List Assy & WP (Format: ASSY WP)</label>
-                            <button onclick="openPaylaterSelectModal('DORONG')" class="text-[10px] bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-3 py-1 border border-indigo-200 rounded font-bold shadow-sm transition flex items-center gap-1"><i data-lucide="list-plus" class="w-3 h-3"></i> Select Assy Paylater</button>
-                        </div>
-                        <textarea id="py-dorong-manual-input" class="w-full text-xs h-16 p-2 border border-gray-300 rounded focus:border-emerald-500 outline-none shadow-sm" placeholder="Paste Assy yang sudah didorong fisik..."></textarea>
-                    </div>
-                    <button onclick="validateBatchDorong()" class="bg-gray-800 hover:bg-gray-900 text-white font-bold py-2 px-8 rounded shadow flex items-center justify-center gap-2 transition w-full md:w-auto self-center mt-2"><i data-lucide="search" class="w-4 h-4"></i> Cari & Validasi Paylater Aktif</button>
-                </div>
-
-                <div class="flex-1 overflow-auto p-0 bg-gray-50">
-                    <table class="excel-table w-full whitespace-nowrap bg-white">
-                        <thead class="sticky top-0 shadow-sm z-10 bg-gray-100">
-                            <tr>
-                                <th class="w-12 text-center">AKSI</th>
-                                <th class="text-left w-48">ASSY NO TERVALIDASI</th>
-                                <th class="w-24 text-center">WP</th>
-                                <th class="w-32 text-center">TGL SCANOUT AWAL</th>
-                                <th class="w-32 text-center text-emerald-700">TGL DORONG INDIVIDU</th>
-                            </tr>
-                        </thead>
-                        <tbody id="py-dorong-tbody" class="divide-y divide-gray-100">
-                            <tr><td colspan="5" class="text-center p-8 text-gray-400 font-medium">Input list Assy + WP yang mau didorong, lalu klik Validasi.</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-                
-                <div class="p-4 border-t border-gray-200 bg-white flex justify-end items-center shrink-0 gap-3">
-                    <div class="flex flex-col">
-                        <label class="text-[9px] font-bold text-gray-500 uppercase mb-0.5" title="Digunakan jika tgl individu kosong">Tgl Dorong Default</label>
-                        <input type="date" id="py-dorong-date-input" class="text-xs border border-gray-300 px-2 py-1.5 rounded focus:border-emerald-500 outline-none text-gray-700 bg-white shadow-sm">
-                    </div>
-                    <button onclick="saveBatchDorong()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-6 rounded-lg shadow-md transition flex items-center gap-2 h-full mt-3.5"><i data-lucide="check-square" class="w-4 h-4"></i> Eksekusi Status Dorong</button>
-                </div>
-            </div>
-        </div>
 
         <!-- PAYLATER DETAIL MODAL (KLIK BARIS TAMPIL DI TENGAH LAYAR) -->
         <div id="paylater-detail-modal" class="fixed inset-0 bg-gray-900/80 z-[10002] hidden flex items-center justify-center p-4 backdrop-blur-sm transition-opacity">
@@ -1158,41 +1109,6 @@
                 </div>
                 <div class="p-6" id="paylater-detail-content">
                     <!-- JS Inject -->
-                </div>
-            </div>
-        </div>
-
-        <!-- PAYLATER SELECT ASSY MODAL (Untuk Input & Dorong) -->
-        <div id="paylater-select-modal" class="fixed inset-0 bg-gray-900/80 z-[10005] hidden flex items-center justify-center p-4 backdrop-blur-sm transition-opacity">
-            <div class="bg-white rounded-xl shadow-2xl w-full max-w-3xl h-full max-h-[85vh] flex flex-col overflow-hidden border border-gray-200">
-                <div class="px-5 py-4 border-b border-indigo-200 bg-indigo-50 flex justify-between items-center shrink-0">
-                    <h3 class="font-black text-indigo-900 flex items-center gap-2"><i data-lucide="list-plus" class="w-5 h-5"></i> Pilih Assy untuk Paylater</h3>
-                    <button onclick="closePaylaterSelectModal()" class="text-indigo-400 hover:text-red-500 hover:bg-white p-1 rounded transition"><i data-lucide="x" class="w-5 h-5"></i></button>
-                </div>
-                <div class="p-3 border-b border-gray-200 bg-white flex gap-3 shrink-0">
-                    <div class="flex-1 relative">
-                        <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"></i>
-                        <input type="text" id="py-search-assy" placeholder="Cari Assy..." onkeyup="filterPaylaterSelect()" class="w-full text-xs pl-9 pr-3 py-2 border border-gray-300 rounded focus:border-indigo-500 outline-none shadow-sm">
-                    </div>
-                    <div class="flex-1 relative">
-                        <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"></i>
-                        <input type="text" id="py-search-wp" placeholder="Cari WP..." onkeyup="filterPaylaterSelect()" class="w-full text-xs pl-9 pr-3 py-2 border border-gray-300 rounded focus:border-indigo-500 outline-none shadow-sm">
-                    </div>
-                </div>
-                <div class="flex-1 overflow-auto bg-gray-50/50 p-0">
-                    <table class="w-full text-[10px] whitespace-nowrap border-collapse text-left excel-table">
-                        <thead class="bg-gray-100 text-gray-600 sticky top-0 shadow-sm z-10 font-bold uppercase">
-                            <tr>
-                                <th class="p-2 w-24 text-center">Status DB</th>
-                                <th class="p-2">Assy No</th>
-                                <th class="p-2 w-24 text-center">WP</th>
-                                <th class="p-2 w-24 text-center">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody id="paylater-select-tbody" class="divide-y divide-gray-200 bg-white">
-                            <!-- JS Injected -->
-                        </tbody>
-                    </table>
                 </div>
             </div>
         </div>
@@ -1317,40 +1233,39 @@
                 </div>
                 
                 <div class="p-4 bg-white border-b border-gray-100 shrink-0 flex flex-col gap-3">
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
-                        <div>
-                            <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Kategori Part (Info)</label>
-                            <select id="sh-type-input" class="w-full text-xs border border-gray-300 px-2 py-1.5 rounded focus:border-amber-500 outline-none bg-white font-bold text-amber-700">
-                            <option value="" disabled selected>- WAJIB Pilih Kategori -</option>
-                            <option value="Terminal">Terminal</option>
-                            <option value="Accessories">Accessories</option>
-                            <option value="Wire">Wire</option>
-                            <option value="Tube">Tube</option>
-                            <option value="Lain-lain">Lain-lain</option>
-                        </select>
-                        </div>
-                        <div><label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Nama Part / Item ID</label><input type="text" id="sh-item-id-input" placeholder="ID Part / Nama Part" class="w-full text-xs border px-2 py-1.5 rounded focus:border-amber-500 outline-none"></div>
-                        <div>
-                            <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Rentang Periode DB (Mulai - Akhir)</label>
-                            <div class="flex gap-2">
-                                <select id="sh-per-start" class="w-1/2 text-xs border px-2 py-1.5 rounded focus:border-amber-500 outline-none bg-white"></select>
-                                <select id="sh-per-end" class="w-1/2 text-xs border px-2 py-1.5 rounded focus:border-amber-500 outline-none bg-white"></select>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 mt-2">
-                        <div class="border border-gray-200 rounded-lg p-5 bg-gray-50 flex flex-col justify-center items-center text-center">
-                            <div class="mb-3">
-                                <label class="block text-sm font-black text-indigo-700 mb-1"><i data-lucide="file-spreadsheet" class="w-5 h-5 inline"></i> Import File Excel "Where Used"</label>
-                                <p class="text-[10px] text-gray-500 max-w-md mx-auto leading-relaxed">Sistem akan otomatis mengekstrak kolom <strong>"ASSY NO"</strong> dan mengalikan beban berdasarkan kolom <strong>"QTY" / "USAGE"</strong>. Pastikan rentang DB sudah terisi!</p>
+                    <div class="grid grid-cols-1">
+                        <div class="border border-gray-200 rounded-lg p-4 bg-gray-50 flex flex-col justify-center items-center text-center">
+                            <div class="mb-2.5">
+                                <label class="block text-sm font-black text-indigo-700 mb-1"><i data-lucide="file-spreadsheet" class="w-5 h-5 inline"></i> 1. Import File Excel "Where Used"</label>
+                                <p class="text-[10px] text-gray-500 max-w-lg mx-auto leading-relaxed">Sistem otomatis mendeteksi <strong>Part No (B5)</strong>, <strong>Kategori (B6)</strong>, kolom <strong>ASSY NO</strong>, dan <strong>BOM QTY / USAGE</strong>. Setelah upload, cukup pilih Rentang Periode DB di bawah.</p>
                             </div>
                             <input type="file" id="sh-excel-upload" accept=".xlsx, .xls, .csv" class="text-xs text-gray-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:font-black file:bg-indigo-100 file:text-indigo-700 hover:file:bg-indigo-200 transition cursor-pointer shadow-sm w-full md:w-auto text-center" onclick="this.value=null;" onchange="handleShExcelUpload(event)">
                         </div>
                     </div>
-                    
-                    <div class="flex justify-center mt-2">
-                        <button onclick="validateShData()" id="btn-sh-validate" class="bg-gray-800 hover:bg-gray-900 text-white font-bold py-2 px-8 rounded shadow-lg flex items-center justify-center gap-2 transition w-full md:w-auto"><i data-lucide="check-circle-2" class="w-4 h-4"></i> Validasi List Assy</button>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end pt-1">
+                        <div>
+                            <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Kategori Part (Auto Where Used)</label>
+                            <select id="sh-type-input" disabled class="w-full text-xs border border-gray-200 px-2 py-1.5 rounded outline-none bg-gray-100 font-bold text-amber-800 cursor-not-allowed">
+                                <option value="" disabled selected>- Otomatis dari Where Used -</option>
+                                <option value="Terminal">Terminal</option>
+                                <option value="Accessories">Accessories</option>
+                                <option value="Wire">Wire</option>
+                                <option value="Tube">Tube</option>
+                                <option value="Lain-lain">Lain-lain</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Nama Part / Item ID (Auto Where Used)</label>
+                            <input type="text" id="sh-item-id-input" readonly tabindex="-1" placeholder="Otomatis dari Where Used" class="w-full text-xs border border-gray-200 bg-gray-100 text-gray-800 font-bold px-2 py-1.5 rounded outline-none cursor-not-allowed">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-indigo-700 uppercase mb-1">2. Isi Rentang Periode DB (Mulai - Akhir)</label>
+                            <div class="flex gap-2">
+                                <select id="sh-per-start" onchange="if(window.tempShAssyList && window.tempShAssyList.length > 0 && this.value && document.getElementById('sh-per-end').value) validateShData();" class="w-1/2 text-xs border border-indigo-300 px-2 py-1.5 rounded focus:border-indigo-500 outline-none bg-white font-semibold text-gray-800"></select>
+                                <select id="sh-per-end" onchange="if(window.tempShAssyList && window.tempShAssyList.length > 0 && document.getElementById('sh-per-start').value && this.value) validateShData();" class="w-1/2 text-xs border border-indigo-300 px-2 py-1.5 rounded focus:border-indigo-500 outline-none bg-white font-semibold text-gray-800"></select>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -1360,7 +1275,7 @@
                             <tr><th class="w-12 text-center">AKSI</th><th class="w-20">PERIODE</th><th class="text-left w-48">ASSY NO TERVALIDASI</th><th class="w-24 text-center">WP</th><th class="w-24 text-center">STATUS</th><th class="w-20 text-center text-indigo-600">QTY DB</th><th class="w-16 text-center text-pink-600">USAGE</th><th class="w-24 text-right text-pink-700">NEED MATERIAL</th><th class="text-left text-red-600">TOTAL CCT DAMPAK</th></tr>
                         </thead>
                         <tbody id="sh-validation-tbody" class="divide-y divide-gray-100">
-                            <tr><td colspan="9" class="text-center p-8 text-gray-400 font-medium">Input list Assy dan Periode, lalu klik Validasi List Assy.</td></tr>
+                            <tr><td colspan="9" class="text-center p-8 text-gray-400 font-medium">Upload file Excel "Where Used" di atas, lalu isi Rentang Periode DB untuk validasi otomatis.</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -1628,55 +1543,44 @@
                     <div class="bg-indigo-600 text-white p-2 rounded-lg"><i data-lucide="layers" class="w-5 h-5"></i></div>
                     <div>
                         <h3 class="font-bold text-lg text-gray-800 tracking-tight leading-none">Batch Input Shortage Material</h3>
-                        <span class="text-[10px] text-indigo-700 font-bold bg-indigo-100 px-2 py-0.5 rounded mt-1 inline-block">Upload Where Used (Part No, Assy No, Usage)</span>
+                        <span class="text-[10px] text-indigo-700 font-bold bg-indigo-100 px-2 py-0.5 rounded mt-1 inline-block">Upload Where Used (Item Id, Assy No, Bom Qty)</span>
                     </div>
                 </div>
                 <button onclick="closeBatchShModal()" class="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
             
-            <div class="p-4 bg-white border-b border-gray-100 shrink-0 flex flex-col md:flex-row gap-4">
-                <div class="flex-1 border border-gray-200 rounded-lg p-4 bg-gray-50 flex flex-col justify-center items-center text-center">
-                    <div class="mb-3">
-                        <label class="block text-sm font-black text-indigo-700 mb-1"><i data-lucide="file-spreadsheet" class="w-5 h-5 inline"></i> 1. Import Where Used (Batch)</label>
-                        <p class="text-[10px] text-gray-500 max-w-sm mx-auto">Excel wajib memiliki kolom <strong>PART NO</strong>, <strong>ASSY NO</strong>, dan <strong>USAGE/QTY</strong>.</p>
+            <div class="p-4 bg-white border-b border-gray-100 shrink-0">
+                <div class="border border-indigo-200/80 rounded-lg p-3.5 bg-indigo-50/40 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                    <div>
+                        <label class="block text-sm font-black text-indigo-700 mb-0.5"><i data-lucide="file-spreadsheet" class="w-4 h-4 inline mr-1"></i> 1. Import Where Used (Batch)</label>
+                        <p class="text-[10px] text-gray-600">Upload file Excel Where Used (kolom <strong>Item Id / Part No</strong>, <strong>Assy No</strong>, dan <strong>Bom Qty / Usage</strong>). Daftar part langsung muncul di tabel bawah untuk diisi Kategori &amp; Rentang masing-masing.</p>
                     </div>
-                    <input type="file" id="sh-batch-excel" accept=".xlsx, .xls, .csv" class="text-xs text-gray-600 file:py-2 file:px-4 file:rounded-lg file:border-0 file:font-black file:bg-indigo-100 file:text-indigo-700 hover:file:bg-indigo-200 cursor-pointer shadow-sm w-full md:w-auto" onclick="this.value=null;" onchange="handleBatchShExcel(event)">
+                    <input type="file" id="sh-batch-excel" accept=".xlsx, .xls, .csv" class="text-xs text-gray-600 file:py-2 file:px-4 file:rounded-lg file:border-0 file:font-black file:bg-indigo-600 file:text-white hover:file:bg-indigo-700 cursor-pointer shadow-sm w-full md:w-auto shrink-0" onclick="this.value=null;" onchange="handleBatchShExcel(event)">
                 </div>
-
-                <div class="flex-[1.5] flex flex-col gap-2">
-                    <label class="block text-[10px] font-bold text-gray-500 uppercase"><i data-lucide="list-checks" class="w-3 h-3 inline"></i> 2. Form Penetapan Part (Tambah Kategori & Periode)</label>
-                    <div class="flex gap-2 items-center">
-                        <select id="bsh-cat" class="text-xs border border-gray-300 px-2 py-2 rounded focus:border-indigo-500 outline-none w-1/4">
-                            <option value="Terminal">Terminal</option><option value="Accessories">Accessories</option><option value="Wire">Wire</option><option value="Tube">Tube</option><option value="Lain-lain">Lain-lain</option>
-                        </select>
-                        <input type="text" id="bsh-part" placeholder="Part No / Item ID..." class="text-xs border border-gray-300 px-2 py-2 rounded focus:border-indigo-500 outline-none w-1/4 font-bold text-indigo-700">
-                        <select id="bsh-start" class="text-xs border border-gray-300 px-2 py-2 rounded focus:border-indigo-500 outline-none w-1/4"></select>
-                        <select id="bsh-end" class="text-xs border border-gray-300 px-2 py-2 rounded focus:border-indigo-500 outline-none w-1/4"></select>
-                        <button onclick="addBatchShPart()" class="bg-gray-800 text-white p-2 rounded shadow hover:bg-gray-900 transition"><i data-lucide="plus" class="w-4 h-4"></i></button>
-                    </div>
-                    <div class="flex-1 overflow-auto border border-gray-200 rounded mt-1 bg-white max-h-24">
-                        <table class="w-full text-[10px] text-left"><tbody id="bsh-added-tbody"></tbody></table>
-                    </div>
-                </div>
-            </div>
-
-            <div class="flex justify-center bg-gray-50 py-2 border-b border-gray-100 shrink-0">
-                <button onclick="validateBatchSh()" id="btn-val-batch-sh" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-8 rounded shadow-md flex items-center justify-center gap-2 transition w-full md:w-auto"><i data-lucide="check-circle-2" class="w-4 h-4"></i> 3. Validasi & Kalkulasi Massal</button>
             </div>
 
             <div class="flex-1 overflow-auto p-0 bg-gray-50">
                 <table class="excel-table w-full whitespace-nowrap bg-white">
                     <thead class="sticky top-0 shadow-sm z-10 bg-gray-100">
-                        <tr><th class="w-48 text-left">PART NO</th><th class="w-20">KATEGORI</th><th class="w-32">RENTANG WPP</th><th class="w-20 text-center">ASSY AKTIF</th><th class="w-24 text-right text-pink-700">NEED MATERIAL</th><th class="text-left text-red-600">TOTAL CCT</th></tr>
+                        <tr>
+                            <th class="w-12 text-center">AKSI</th>
+                            <th class="min-w-[160px] text-left">PART NO</th>
+                            <th class="w-36 text-left">KATEGORI</th>
+                            <th class="w-44 text-left">RENTANG AWAL</th>
+                            <th class="w-44 text-left">RENTANG AKHIR</th>
+                            <th class="w-28 text-center">ASSY AKTIF</th>
+                            <th class="w-32 text-right text-pink-700">NEED MATERIAL</th>
+                            <th class="w-32 text-right text-red-600">TOTAL CCT</th>
+                        </tr>
                     </thead>
                     <tbody id="bsh-validation-tbody">
-                        <tr><td colspan="6" class="text-center p-8 text-gray-400 font-medium">Lengkapi Form dan Upload Where Used, lalu klik Validasi.</td></tr>
+                        <tr><td colspan="8" class="text-center p-8 text-gray-400 font-medium">Upload file Where Used di atas untuk mendeteksi daftar Part otomatis, lalu pilih Kategori dan Rentang langsung di tabel ini.</td></tr>
                     </tbody>
                 </table>
             </div>
             
             <div class="p-4 border-t border-gray-200 bg-white flex justify-between items-center shrink-0">
-                <div id="bsh-validation-summary" class="text-[10px] font-bold text-gray-500">Menunggu Validasi...</div>
+                <div id="bsh-validation-summary" class="text-[10px] font-bold text-gray-500">Menunggu upload Where Used...</div>
                 <button onclick="confirmBatchSh()" id="btn-save-batch-sh" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-6 rounded-lg shadow-md transition flex items-center gap-2"><i data-lucide="upload-cloud" class="w-4 h-4"></i> Simpan Batch SH</button>
             </div>
         </div>
@@ -1773,23 +1677,6 @@
         <div class="ewip-stale-wip-footer-inner">
             <span class="ewip-stale-wip-dot" aria-hidden="true"></span>
             <span>Terakhir Diperbaharui pada : <strong id="ewip-stale-wip-date" class="ewip-stale-wip-date">-</strong></span>
-        </div>
-    </div>
-
-    <!-- IDLE / AFK TIMEOUT MODAL -->
-    <div id="idle-modal" class="fixed inset-0 bg-gray-900/80 z-[10010] hidden flex items-center justify-center p-4 backdrop-blur-sm transition-opacity">
-        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-amber-200 p-6 text-center">
-            <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-3">
-                <i data-lucide="clock" class="w-6 h-6"></i>
-            </div>
-            <h3 class="font-black text-lg text-gray-800 mb-1">Sesi Tidak Aktif (Idle)</h3>
-            <p class="text-xs text-gray-500 mb-5">Halaman tidak digunakan selama 30 menit. Koneksi realtime dijeda untuk menghemat sumber daya.</p>
-            <div class="flex items-center justify-center gap-2.5">
-                <button type="button" onclick="dismissIdleModal()" class="px-4 py-2 rounded-lg text-xs font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 transition">Mode Read-Only</button>
-                <button type="button" onclick="location.reload()" class="px-4 py-2 rounded-lg text-xs font-bold text-white bg-amber-500 hover:bg-amber-600 shadow transition flex items-center gap-1.5">
-                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Segarkan Halaman
-                </button>
-            </div>
         </div>
     </div>
 

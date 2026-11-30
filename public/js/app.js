@@ -108,7 +108,9 @@ const REALTIME_KEY_LABELS = {
     global_delay_key: 'Batas Zona Delay diperbarui',
     master_headers: 'Struktur Header Master diperbarui',
     last_wip_date: 'Tanggal Sync WIP diperbarui',
-    last_wip_periode_wpp: 'Referensi Rentang WIP diperbarui'
+    last_wip_periode_wpp: 'Referensi Rentang WIP diperbarui',
+    closed_today_records: 'Daftar Closed Hari Ini diperbarui',
+    paylater_last_sync: 'Waktu Sync GSheet Paylater diperbarui'
 };
 
 function getDefaultChangeLabelForKey(key) {
@@ -139,6 +141,7 @@ function buildRealtimeToastMessage(changedKeys, metaMap) {
     const effectiveKeys = changedKeys.filter(k => {
         if (k === 'last_wip_date' && hasPrimaryWip) return false;
         if (k === 'last_wip_periode_wpp' && (hasPrimaryWip || changedKeys.length > 1)) return false;
+        if (k === 'closed_today_records' && hasPrimaryWip) return false;
         if (k === 'daily_history' && (hasPrimaryWip || hasPrimaryDomain)) return false;
         if (k === 'master_headers' && (hasPrimaryMaster || hasPrimaryWip)) return false;
         if (k === 'consolidated_master' && keySet.has('uploaded_wip_files')) return false;
@@ -233,29 +236,46 @@ async function saveDB(key, data, progressCb, changeLabel = null) {
 
 async function loadDB(key) {
     if (!isFirebaseActive) return null;
-    try { 
-        const metaSnap = await db.collection("wip_dashboard").doc(key + "_meta").get();
-        if (!metaSnap.exists) {
-            const oldSnap = await db.collection("wip_dashboard").doc(key).get();
-            if (oldSnap.exists) return JSON.parse(oldSnap.data().payload);
-            return null;
-        }
+    const maxAttempts = 3;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        try {
+            const metaSnap = await db.collection("wip_dashboard").doc(key + "_meta").get();
+            if (!metaSnap.exists) {
+                const oldSnap = await db.collection("wip_dashboard").doc(key).get();
+                if (oldSnap.exists) return JSON.parse(oldSnap.data().payload);
+                return null;
+            }
 
-        const metaData = metaSnap.data() || {};
-        const chunksCount = metaData.chunks;
-        const runId = metaData.runId;
-        if (runId) lastKnownRunIds[key] = runId;
-        let fullString = "";
-        
-        for (let i = 0; i < chunksCount; i++) {
-            const docId = runId ? `${key}_${runId}_${i}` : `${key}_${i}`;
-            const chunkSnap = await db.collection("wip_dashboard").doc(docId).get();
-            if (chunkSnap.exists) {
-                fullString += chunkSnap.data().payload;
-            } else { return null; }
+            const metaData = metaSnap.data() || {};
+            const chunksCount = metaData.chunks;
+            const runId = metaData.runId;
+            if (runId) lastKnownRunIds[key] = runId;
+            let fullString = "";
+            let missingChunk = false;
+
+            for (let i = 0; i < chunksCount; i++) {
+                const docId = runId ? `${key}_${runId}_${i}` : `${key}_${i}`;
+                const chunkSnap = await db.collection("wip_dashboard").doc(docId).get();
+                if (chunkSnap.exists) {
+                    fullString += chunkSnap.data().payload;
+                } else {
+                    missingChunk = true;
+                    break;
+                }
+            }
+            if (!missingChunk) {
+                return JSON.parse(fullString);
+            }
+        } catch(e) {
+            if (attempt === maxAttempts) {
+                console.warn(`loadDB(${key}) gagal setelah ${maxAttempts} percobaan:`, e);
+            }
         }
-        return JSON.parse(fullString);
-    } catch(e) { return null; }
+        if (attempt < maxAttempts) {
+            await new Promise(r => setTimeout(r, 350 * attempt));
+        }
+    }
+    return null;
 }
 
 // ==========================================
@@ -274,7 +294,9 @@ const REALTIME_SYNC_KEYS = [
     'global_delay_key',
     'master_headers',
     'last_wip_date',
-    'last_wip_periode_wpp'
+    'last_wip_periode_wpp',
+    'closed_today_records',
+    'paylater_last_sync'
 ];
 
 function refreshOpenModalsOnRealtimeSync(changedKeys) {
@@ -407,7 +429,12 @@ async function applyRemoteKeySync(key) {
         } else if (key === 'stwc_settings') {
             globalSTWCSettings = (val && typeof val === 'object') ? val : {};
         } else if (key === 'sh_materials') {
-            globalShMaterials = Array.isArray(val) ? val : [];
+            if (Array.isArray(val)) {
+                globalShMaterials = val;
+                saveCachedShMaterials(globalShMaterials);
+            } else {
+                console.warn('Realtime sync sh_materials mengembalikan null; mempertahankan data SH saat ini.');
+            }
         } else if (key === 'daily_history') {
             dailyHistory = Array.isArray(val) ? val : [];
         } else if (key === 'assy_paylater') {
@@ -429,6 +456,15 @@ async function applyRemoteKeySync(key) {
         } else if (key === 'last_wip_periode_wpp') {
             globalLastUniquePeriodeWPP = Array.isArray(val) ? val : [];
             saveCachedLastPeriodeWpp(globalLastUniquePeriodeWPP);
+        } else if (key === 'closed_today_records') {
+            const norm = normalizeClosedTodayRecords(val);
+            if (norm.items.length > 0 || !globalClosedTodayRecords || !Array.isArray(globalClosedTodayRecords.items) || globalClosedTodayRecords.items.length === 0) {
+                globalClosedTodayRecords = norm;
+                saveCachedClosedTodayRecords(globalClosedTodayRecords);
+            }
+        } else if (key === 'paylater_last_sync') {
+            window.paylaterLastSyncText = val || '-';
+            safeSetText('py-last-sync-info', `Sync GSheet: ${window.paylaterLastSyncText}`);
         }
 
         realtimePendingKeys.add(key);
@@ -934,6 +970,14 @@ const SH_ACTION_PINS = [
 ];
 const SH_BATCH_REMARKS_PINS = ['010625', '111111', '050205'];
 
+window.updatePaylaterActionButtonsVisibility = function() {
+    const isLoggedIn = Boolean(activeUserPin);
+    const loginBtn = document.getElementById('btn-py-login');
+    if (loginBtn) loginBtn.classList.toggle('hidden', isLoggedIn);
+    const syncBtn = document.getElementById('btn-py-sync-gsheet');
+    if (syncBtn) syncBtn.classList.toggle('hidden', !isLoggedIn);
+};
+
 window.updateShActionButtonsVisibility = function() {
     const isLoggedIn = Boolean(activeUserPin);
     const canUseShActions = Boolean(activeUserPin && SH_ACTION_PINS.includes(activeUserPin));
@@ -949,6 +993,10 @@ window.updateShActionButtonsVisibility = function() {
 
     const remarksBtn = document.getElementById('btn-sh-batch-remarks');
     if (remarksBtn) remarksBtn.classList.toggle('hidden', !canUseBatchRemarks);
+
+    if (typeof window.updatePaylaterActionButtonsVisibility === 'function') {
+        window.updatePaylaterActionButtonsVisibility();
+    }
 };
 
 window.updateGreetings = function() {
@@ -958,6 +1006,7 @@ window.updateGreetings = function() {
     safeSetHTML('greet-master', greetHtml);
     safeSetHTML('greet-input', greetHtml);
     safeSetHTML('greet-sh', greetHtml);
+    safeSetHTML('greet-paylater', greetHtml);
     safeSetHTML('greet-rocket', greetHtml);
     safeSetHTML('greet-control', greetHtml);
     window.updateShActionButtonsVisibility();
@@ -1075,7 +1124,7 @@ window.saveBatchRemarks = async function() {
         }
 
         setLoaderState('Menyimpan Batch Remarks...', 'Menyinkronkan ke Cloud Database', 80, `${updatedCount} material`);
-        await saveDB('sh_materials', globalShMaterials, null, 'Remark SH diperbarui');
+        await persistShMaterialsSafely(null, 'Remark SH diperbarui');
         setLoaderState('Menyimpan Batch Remarks...', 'Selesai', 100, 'Complete');
 
         renderShMaterials();
@@ -1101,6 +1150,102 @@ window.saveBatchRemarks = async function() {
 let globalMasterData = []; 
 let globalWipData = [];    
 let globalShMaterials = [];
+const SH_MATERIALS_CACHE_KEY = 'ewip_sh_materials_backup';
+const deletedShIdsSession = new Set();
+
+function loadCachedShMaterials() {
+    try {
+        const raw = localStorage.getItem(SH_MATERIALS_CACHE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
+        if (parsed && Array.isArray(parsed.items)) return parsed.items;
+        return [];
+    } catch (e) {
+        return [];
+    }
+}
+
+function saveCachedShMaterials(list) {
+    try {
+        if (!Array.isArray(list)) return;
+        localStorage.setItem(SH_MATERIALS_CACHE_KEY, JSON.stringify({
+            updatedAt: Date.now(),
+            items: list
+        }));
+    } catch (e) {}
+}
+
+function mergeShMaterialArrays(cloudList, localList, options = {}) {
+    const deletedSet = options.deletedIds || deletedShIdsSession;
+    const preferCloudManual = !!options.preferCloudManual;
+    const mergedMap = new Map();
+
+    if (Array.isArray(cloudList)) {
+        cloudList.forEach(item => {
+            if (!item || item.id === undefined || item.id === null) return;
+            const idKey = String(item.id);
+            if (deletedSet.has(idKey)) return;
+            mergedMap.set(idKey, { ...item });
+        });
+    }
+
+    if (Array.isArray(localList)) {
+        localList.forEach(localItem => {
+            if (!localItem || localItem.id === undefined || localItem.id === null) return;
+            const idKey = String(localItem.id);
+            if (deletedSet.has(idKey)) return;
+            const existingCloud = mergedMap.get(idKey);
+            if (!existingCloud) {
+                mergedMap.set(idKey, { ...localItem });
+            } else if (preferCloudManual) {
+                const combined = { ...localItem };
+                combined.tanggalKedatangan = existingCloud.tanggalKedatangan !== undefined ? existingCloud.tanggalKedatangan : (localItem.tanggalKedatangan || null);
+                combined.estimasiKedatangan = existingCloud.estimasiKedatangan !== undefined ? existingCloud.estimasiKedatangan : (localItem.estimasiKedatangan || null);
+                combined.konfirmasiMcl = existingCloud.konfirmasiMcl !== undefined ? existingCloud.konfirmasiMcl : (localItem.konfirmasiMcl || null);
+                combined.picClosed = existingCloud.picClosed !== undefined ? existingCloud.picClosed : (localItem.picClosed || null);
+                combined.remarks = existingCloud.remarks !== undefined ? existingCloud.remarks : (localItem.remarks || null);
+                combined.remarksLog = (Array.isArray(existingCloud.remarksLog) && existingCloud.remarksLog.length >= (Array.isArray(localItem.remarksLog) ? localItem.remarksLog.length : 0))
+                    ? existingCloud.remarksLog
+                    : (localItem.remarksLog || []);
+                mergedMap.set(idKey, combined);
+            } else {
+                const combined = { ...existingCloud, ...localItem };
+                if ((!Array.isArray(localItem.remarksLog) || localItem.remarksLog.length === 0) && Array.isArray(existingCloud.remarksLog) && existingCloud.remarksLog.length > 0) {
+                    combined.remarksLog = existingCloud.remarksLog;
+                }
+                mergedMap.set(idKey, combined);
+            }
+        });
+    }
+
+    return Array.from(mergedMap.values());
+}
+
+async function persistShMaterialsSafely(progressCb = null, changeLabel = 'Data SH diperbarui', options = {}) {
+    const localSnapshot = Array.isArray(globalShMaterials) ? [...globalShMaterials] : [];
+    saveCachedShMaterials(localSnapshot);
+
+    if (!isFirebaseActive) return localSnapshot;
+
+    let cloudSh = null;
+    try {
+        cloudSh = await loadDB('sh_materials');
+    } catch (e) {
+        cloudSh = null;
+    }
+
+    let baseList = Array.isArray(cloudSh) ? cloudSh : loadCachedShMaterials();
+    const mergedList = mergeShMaterialArrays(baseList, localSnapshot, {
+        deletedIds: deletedShIdsSession,
+        preferCloudManual: !!options.preferCloudManual
+    });
+
+    globalShMaterials = mergedList;
+    saveCachedShMaterials(globalShMaterials);
+    await saveDB('sh_materials', globalShMaterials, progressCb, changeLabel);
+    return globalShMaterials;
+}
 let globalSTWCSettings = {};
 let dailyHistory = [];
 let controlFilters = {};
@@ -1164,35 +1309,109 @@ let lastReadChatCount = 0;
 let globalAssyRocket = [];
 	let globalAssyPaylater = [];
 
-// ==========================================
-// MESIN PENDETEKSI IDLE (AFK TIMEOUT)
-// ==========================================
-let idleMinutes = 0;
-const IDLE_LIMIT = 30; // Batas 30 Menit
-let idleInterval;
+let globalPrevWipSnapshot = [];
+let globalClosedTodayRecords = { date: '', cycleDate: '', items: [] };
 
-function resetIdleTimer() { idleMinutes = 0; }
+function isCnd1OrOpenStatus(status) {
+    const s = String(status || '').trim().toUpperCase();
+    return s === '' || s === 'CND 1' || s === 'OPEN';
+}
 
-function initIdleDetection() {
-    // Deteksi semua aktivitas fisik pengguna
-    ['mousemove', 'mousedown', 'keypress', 'touchstart', 'scroll'].forEach(evt => 
-        window.addEventListener(evt, resetIdleTimer, true)
-    );
+function normalizeMasterStatus(status) {
+    return isCnd1OrOpenStatus(status) ? 'CND 1' : String(status || '').trim().toUpperCase();
+}
 
-    idleInterval = setInterval(() => {
-        idleMinutes++;
-        if (idleMinutes >= IDLE_LIMIT) {
-            clearInterval(idleInterval);
-            isFirebaseActive = false; // Putus paksa koneksi Firebase agar tidak error di background
-            const idleModal = document.getElementById('idle-modal');
-            if (idleModal) {
-                idleModal.classList.remove('hidden');
-            } else if (typeof showToast === 'function') {
-                showToast("Sesi tidak aktif selama 30 menit. Silakan segarkan halaman untuk sinkronisasi ulang.", "warning");
+function toCompactClosedRecord(row, fallbackDate) {
+    const cleanUid = (row && row._cleanUid) ? row._cleanUid : getCleanWipUid(row);
+    const qtyVal = parseFloat((row && row.QTY) || 0) || 0;
+    const cctVal = parseFloat((row && (row.CCT || row['QTY CCT'])) || 0) || 0;
+    const ppCctVal = parseFloat((row && (row['PP CCT'] || row['TOTAL CCT'])) || 0) || 0;
+    return {
+        _uid: (row && row._uid) || cleanUid,
+        _cleanUid: cleanUid,
+        ASSY: (row && row.ASSY) || '-',
+        PERIODE: String((row && row.PERIODE) || '-').trim().toUpperCase(),
+        WP: (row && row.WP) || '-',
+        QTY: qtyVal,
+        CCT: cctVal,
+        'PP CCT': ppCctVal,
+        'TOTAL CCT': ppCctVal,
+        STWC: (row && row.STWC) || '',
+        _closedDate: (row && row._closedDate) || fallbackDate || getTodayDateStr(),
+        _manualClosed: Boolean(row && row._manualClosed)
+    };
+}
+
+function getLatestClosedDateFromMaster(masterList) {
+    let latestDate = '';
+    let latestTime = 0;
+    (masterList || []).forEach(m => {
+        if (m && m._status === 'CLOSED' && m._closedDate) {
+            const t = parseIndoDate(String(m._closedDate));
+            if (t > latestTime) {
+                latestTime = t;
+                latestDate = String(m._closedDate);
+            } else if (!latestTime && String(m._closedDate) > latestDate) {
+                latestDate = String(m._closedDate);
             }
-            if (window.lucide) lucide.createIcons();
         }
-    }, 60000); // Berdetak setiap 1 menit (60.000 ms)
+    });
+    return latestDate;
+}
+
+function getCleanWipUid(row) {
+    if (!row) return '';
+    const assyClean = typeof superCleanAssy === 'function' ? superCleanAssy(row.ASSY || '') : String(row.ASSY || '').trim().toUpperCase();
+    const wpClean = typeof superCleanAssy === 'function' ? superCleanAssy(row.WP || '') : String(row.WP || '').trim().toUpperCase();
+    const per = String(row.PERIODE || '').trim().toUpperCase();
+    return `${assyClean}_${per}_${wpClean}`;
+}
+
+function buildCompactWipSnapshot(rows) {
+    const map = new Map();
+    (rows || []).forEach(r => {
+        const cleanUid = getCleanWipUid(r);
+        if (!cleanUid || cleanUid === '__') return;
+        map.set(cleanUid, {
+            _uid: r._uid || cleanUid,
+            _cleanUid: cleanUid,
+            ASSY: r.ASSY || '',
+            PERIODE: String(r.PERIODE || '').trim().toUpperCase(),
+            WP: r.WP || '',
+            QTY: parseFloat(r.QTY || 0) || 0,
+            CCT: parseFloat(r.CCT || r['QTY CCT'] || 0) || 0,
+            'PP CCT': parseFloat(r['PP CCT'] || r['TOTAL CCT'] || 0) || 0,
+            'TOTAL CCT': parseFloat(r['PP CCT'] || r['TOTAL CCT'] || 0) || 0,
+            STWC: r.STWC || ''
+        });
+    });
+    return Array.from(map.values());
+}
+
+function normalizeClosedTodayRecords(val) {
+    if (val && typeof val === 'object' && Array.isArray(val.items)) {
+        return {
+            date: String(val.date || ''),
+            cycleDate: String(val.cycleDate || ''),
+            items: val.items
+        };
+    }
+    return { date: '', cycleDate: '', items: [] };
+}
+
+function loadCachedClosedTodayRecords() {
+    try {
+        const raw = localStorage.getItem('ewip_closed_today_records');
+        return raw ? normalizeClosedTodayRecords(JSON.parse(raw)) : { date: '', cycleDate: '', items: [] };
+    } catch (e) {
+        return { date: '', cycleDate: '', items: [] };
+    }
+}
+
+function saveCachedClosedTodayRecords(rec) {
+    try {
+        localStorage.setItem('ewip_closed_today_records', JSON.stringify(normalizeClosedTodayRecords(rec)));
+    } catch (e) {}
 }
 
 let uploadedMasterFiles = [];
@@ -1999,6 +2218,30 @@ function superCleanAssy(assyStr) {
     return String(assyStr).toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^0+/, '');
 }
 
+// Helper ambil semua item Paylater yang berlaku pada baris Master/Control (termasuk rule Qty berakhiran huruf = Lot)
+window.getPaylaterItemsForMasterRow = function(uid, assyName) {
+    const cleanTargetAssy = superCleanAssy(assyName || '');
+    const masterStatusByUid = new Map();
+    (globalMasterData || []).forEach(m => { if (m && m._uid) masterStatusByUid.set(m._uid, m._status); });
+
+    return (globalAssyPaylater || []).filter(py => {
+        if (!py) return false;
+        if (py.source !== 'GSHEET') {
+            return py.uid === uid;
+        }
+        const isClosedDorong = py.dorongDate !== null;
+        const matchedStatus = py.uid ? masterStatusByUid.get(py.uid) : null;
+        const isEligible = isClosedDorong || (matchedStatus === 'CLOSED');
+        if (!isEligible) return false;
+
+        if (py.uid === uid) return true;
+        if (py.lotInitial && cleanTargetAssy) {
+            return superCleanAssy(py.assy || py.rawAssy || '') === cleanTargetAssy;
+        }
+        return false;
+    });
+};
+
 // Fungsi Render Badge Problem Ganda Dinamis (SH & Paylater)
 window.getShBadgeHtml = function(uid, assyName) {
     let html = '';
@@ -2011,11 +2254,13 @@ window.getShBadgeHtml = function(uid, assyName) {
         html += `<button onclick="event.stopPropagation(); window.showShDetailPopup('${uid}', '${safeAssy}')" class="px-1.5 py-0.5 rounded border text-[9px] font-bold shadow-sm hover:scale-105 transition-transform ${badgeClass} mr-1">SH</button>`;
     }
 
-    let pyList = globalAssyPaylater.filter(py => py.uid === uid);
+    let pyList = window.getPaylaterItemsForMasterRow(uid, assyName);
     if(pyList.length > 0) {
         let isAllDorong = pyList.every(py => py.dorongDate !== null);
         let badgeClass = isAllDorong ? 'bg-emerald-100 text-emerald-700 border-emerald-200' : 'bg-purple-100 text-purple-700 border-purple-200 animate-pulse';
-        html += `<button onclick="event.stopPropagation(); window.showPaylaterDetailPopup('${uid}', '${safeAssy}')" class="px-1.5 py-0.5 rounded border text-[9px] font-bold shadow-sm hover:scale-105 transition-transform ${badgeClass}">Py</button>`;
+        let lotTags = [...new Set(pyList.map(py => py.lotInitial ? `Lot : ${py.lotInitial}` : '').filter(Boolean))];
+        let titleAttr = lotTags.length > 0 ? ` title="${lotTags.join(', ')}"` : '';
+        html += `<button onclick="event.stopPropagation(); window.showPaylaterDetailPopup('${uid}', '${safeAssy}')"${titleAttr} class="px-1.5 py-0.5 rounded border text-[9px] font-bold shadow-sm hover:scale-105 transition-transform ${badgeClass}">Py</button>`;
     }
 
     return html || '-';
@@ -2052,29 +2297,41 @@ window.showShDetailPopup = function(uid, assyName) {
 
 // Fungsi Tampilkan Pop-Up Paylater Details
 window.showPaylaterDetailPopup = function(uid, assyName) {
-    let pyList = globalAssyPaylater.filter(py => py.uid === uid);
+    let pyList = window.getPaylaterItemsForMasterRow(uid, assyName);
     if(pyList.length === 0) return;
+    let mMatch = globalMasterData.find(m => m._uid === uid);
     let listHtml = pyList.map(py => {
         let isDorong = py.dorongDate !== null;
-        let endDate = isDorong ? new Date(py.dorongDate) : new Date();
-        let startDate = new Date(py.scanoutDate);
-        let diffTime = Math.abs(endDate - startDate);
-        let dayCount = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-        if(dayCount === 0) dayCount = 1;
+        let regStr = py.tglRegist || py.scanoutDate || '-';
+        let endMs = isDorong ? parsePaylaterDateToMs(py.dorongDate) : Date.now();
+        let startMs = parsePaylaterDateToMs(regStr);
+        let dayCount = (!isNaN(startMs) && !isNaN(endMs)) ? Math.max(1, Math.ceil(Math.abs(endMs - startMs) / 86400000)) : 1;
+        let statusLabel = isDorong
+            ? `<strong class="text-emerald-600">DORONG (${py.dorongDate})</strong>`
+            : (mMatch && mMatch._status !== 'CLOSED'
+                ? `<strong class="text-amber-600">Status ${normalizeMasterStatus(mMatch._status)} di WIP</strong>`
+                : `<strong class="text-purple-600 animate-pulse">BELUM DORONG</strong>`);
+        let lotBadge = py.lotInitial ? `<span class="ml-1.5 bg-purple-100 text-purple-800 border border-purple-200 px-1.5 py-0.5 rounded text-[9px] font-extrabold">Lot : ${py.lotInitial}</span>` : '';
+        let baseRemark = py.remarks || py.problem || '';
+        let lotRemarkPrefix = py.lotInitial && !String(baseRemark).toUpperCase().includes(`LOT : ${py.lotInitial}`) ? `Lot : ${py.lotInitial}` : '';
+        let displayRemark = [lotRemarkPrefix, baseRemark].filter(Boolean).join(' — ') || '-';
         return `
         <div class="border-b border-gray-100 py-3">
-            <div class="font-bold text-gray-800 text-xs mb-1">Periode: ${py.periode} | WP: ${py.wp}</div>
+            <div class="font-bold text-gray-800 text-xs mb-1 flex flex-wrap items-center">WP: ${py.wp || '-'} <span class="text-gray-400 mx-1">|</span> Qty: <strong class="text-indigo-700 ml-1">${py.qty || (mMatch ? mMatch.QTY : 0)}</strong>${lotBadge}</div>
+            <div class="text-[10px] text-gray-500 flex justify-between items-center mb-1">
+                <span>Tgl Regist: <strong class="text-gray-700">${regStr}</strong></span>
+                <span>Est. Dorong: <strong class="text-gray-700">${py.estimasiDorong || '-'}</strong></span>
+            </div>
             <div class="text-[10px] text-gray-500 flex justify-between items-center mb-1.5">
-                <span>Scanout/Closed: <strong class="text-gray-700">${py.scanoutDate}</strong></span>
-                <span>Oleh: <strong class="text-gray-700">${py.inputter}</strong></span>
+                <span>PIC (Man Power): <strong class="text-gray-700">${py.inputter || '-'}</strong></span>
             </div>
             <div class="text-[10px] text-gray-500 flex justify-between items-center mt-2 mb-2">
-                <span>Status: ${isDorong ? '<strong class="text-emerald-600">DORONG ('+py.dorongDate+')</strong>' : '<strong class="text-purple-600 animate-pulse">BELUM DORONG</strong>'}</span>
+                <span>Status: ${statusLabel}</span>
                 <span class="bg-gray-100 px-2 py-0.5 rounded font-bold text-gray-600 border border-gray-200">Tertahan: ${dayCount} Hari</span>
             </div>
             <div class="text-[10px] text-gray-600 bg-gray-50 p-2 rounded border border-gray-200 max-w-full break-words shadow-inner max-h-24 overflow-y-auto">
-                <div class="font-bold text-gray-400 mb-1 border-b border-gray-200 pb-1">Remarks Log:</div>
-                ${py.remarksLog && py.remarksLog.length > 0 ? py.remarksLog.map(l => `<div class="mb-1"><span class="font-bold text-purple-700">${l.sender}:</span>${l.message}</div>`).join('') : `<div>${py.remarks || '-'}</div>`}
+                <div class="font-bold text-gray-400 mb-1 border-b border-gray-200 pb-1">Remarks:</div>
+                ${py.remarksLog && py.remarksLog.length > 0 ? `${lotRemarkPrefix ? `<div class="mb-1 font-bold text-purple-700">${lotRemarkPrefix}</div>` : ''}` + py.remarksLog.map(l => `<div class="mb-1"><span class="font-bold text-purple-700">${l.sender}:</span> ${l.message}</div>`).join('') : `<div>${displayRemark}</div>`}
             </div>
         </div>`;
     }).join('');
@@ -2300,17 +2557,33 @@ window.executeSilentCRUD = async function(crudCallback, successMsg, btnElement =
     }
 };
 
-window.dismissIdleModal = function() {
-    const idleModal = document.getElementById('idle-modal');
-    if (idleModal) idleModal.classList.add('hidden');
-    showToast("Mode Read-Only. Data mungkin usang, silakan Segarkan Data jika ingin input.", "warning");
-};
-
 // ==========================================
 // BATCH INPUT SH MATERIAL (WHERE USED KHUSUS)
 // ==========================================
 window.tempBatchShParts = [];
 window.tempBatchShExcelData = [];
+window.batchShPeriodOptionsHtml = '';
+window._batchShValidateSeq = 0;
+
+function renderShInlineTableProgress(tbodyId, colspan, pct, title, subtitle) {
+    const safePct = Math.min(100, Math.max(0, Math.round(pct || 0)));
+    safeSetHTML(tbodyId, `
+        <tr>
+            <td colspan="${colspan}" class="p-8 text-center bg-white">
+                <div class="max-w-md mx-auto flex flex-col items-center gap-2.5">
+                    <div class="flex items-center justify-between w-full text-xs font-bold text-indigo-700">
+                        <span>${title}</span>
+                        <span class="font-mono">${safePct}%</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-gray-200 rounded-full overflow-hidden shadow-inner">
+                        <div class="h-full bg-indigo-600 transition-all duration-150 rounded-full" style="width: ${safePct}%"></div>
+                    </div>
+                    <div class="text-[10px] text-gray-500 font-medium">${subtitle || ''}</div>
+                </div>
+            </td>
+        </tr>
+    `);
+}
 
 window.openBatchShModal = function() {
     let optHtml = '';
@@ -2319,170 +2592,505 @@ window.openBatchShModal = function() {
         let [per, wp] = pwKey.split('_');
         optHtml += `<option value="${pwKey}">${per} - WP ${wp}</option>`;
     });
-    safeSetHTML('bsh-start', `<option value="" disabled selected>- Awal -</option>` + optHtml);
-    safeSetHTML('bsh-end', `<option value="" disabled selected>- Akhir -</option>` + optHtml + `<option value="Sekarang" class="font-bold text-sky-600">Sekarang</option>`);
+    window.batchShPeriodOptionsHtml = optHtml;
     
     window.tempBatchShParts = [];
     window.tempBatchShExcelData = [];
-    document.getElementById('bsh-part').value = '';
-    document.getElementById('sh-batch-excel').value = '';
-    safeSetHTML('bsh-added-tbody', '');
-    safeSetHTML('bsh-validation-tbody', '<tr><td colspan="6" class="text-center p-8 text-gray-400 font-medium">Lengkapi Form dan Upload Where Used, lalu klik Validasi.</td></tr>');
+    window.tempBatchShValidated = [];
+    window._batchShValidateSeq++;
+    const fileEl = document.getElementById('sh-batch-excel');
+    if (fileEl) fileEl.value = '';
+    renderBatchShTable();
     
     document.getElementById('sh-batch-input-modal').classList.remove('hidden');
+    if (window.lucide) lucide.createIcons();
 };
-window.closeBatchShModal = function() { document.getElementById('sh-batch-input-modal').classList.add('hidden'); };
-
-window.addBatchShPart = function() {
-    let part = document.getElementById('bsh-part').value.trim();
-    let cat = document.getElementById('bsh-cat').value;
-    let pStart = document.getElementById('bsh-start').value;
-    let pEnd = document.getElementById('bsh-end').value;
-    
-    if(!part || !pStart || !pEnd) { showToast("Lengkapi Nama Part dan Rentang Periode!", "warning"); return; }
-    if(window.tempBatchShParts.some(p => p.part === part)) { showToast("Part ini sudah ditambahkan!", "warning"); return; }
-    
-    window.tempBatchShParts.push({ part, cat, pStart, pEnd, id: Date.now() });
-    document.getElementById('bsh-part').value = '';
-    renderBatchShAddedParts();
+window.closeBatchShModal = function() {
+    window._batchShValidateSeq++;
+    document.getElementById('sh-batch-input-modal').classList.add('hidden');
 };
 
 window.removeBatchShPart = function(id) {
-    window.tempBatchShParts = window.tempBatchShParts.filter(p => p.id !== id);
-    renderBatchShAddedParts();
+    const target = window.tempBatchShParts.find(p => String(p.id) === String(id));
+    if (target) target.validateSeq = (target.validateSeq || 0) + 1;
+    window.tempBatchShParts = window.tempBatchShParts.filter(p => String(p.id) !== String(id));
+    renderBatchShTable();
 };
 
-function renderBatchShAddedParts() {
-    let html = window.tempBatchShParts.map(p => `
-        <tr class="border-b border-gray-100">
-            <td class="p-1.5"><button onclick="removeBatchShPart(${p.id})" class="text-red-500 hover:bg-red-50 p-1 rounded"><i data-lucide="trash-2" class="w-3 h-3"></i></button></td>
-            <td class="p-1.5 font-bold text-gray-800">${p.part}</td>
-            <td class="p-1.5 text-gray-500">${p.cat}</td>
-            <td class="p-1.5 text-indigo-600">${p.pStart} s.d ${p.pEnd}</td>
-        </tr>`).join('');
-    safeSetHTML('bsh-added-tbody', html); lucide.createIcons();
+window.updateBatchPartCategory = function(id, newCat) {
+    const partObj = window.tempBatchShParts.find(p => String(p.id) === String(id));
+    if (partObj) partObj.cat = newCat;
+};
+
+window.updateBatchPartStart = function(id, newStart) {
+    const partObj = window.tempBatchShParts.find(p => String(p.id) === String(id));
+    if (!partObj) return;
+    partObj.pStart = newStart;
+    if (partObj.pStart && partObj.pEnd) {
+        validateSingleBatchPart(partObj.id);
+    } else {
+        partObj.validateSeq = (partObj.validateSeq || 0) + 1;
+        partObj.isValidating = false;
+        partObj.isValidated = false;
+        partObj.errorMsg = '';
+        partObj.targetUids = [];
+        partObj.totalNeedMaterial = 0;
+        partObj.totalCct = 0;
+        renderBatchShRowResult(partObj);
+        updateBatchShSummary();
+    }
+};
+
+window.updateBatchPartEnd = function(id, newEnd) {
+    const partObj = window.tempBatchShParts.find(p => String(p.id) === String(id));
+    if (!partObj) return;
+    partObj.pEnd = newEnd;
+    if (partObj.pStart && partObj.pEnd) {
+        validateSingleBatchPart(partObj.id);
+    } else {
+        partObj.validateSeq = (partObj.validateSeq || 0) + 1;
+        partObj.isValidating = false;
+        partObj.isValidated = false;
+        partObj.errorMsg = '';
+        partObj.targetUids = [];
+        partObj.totalNeedMaterial = 0;
+        partObj.totalCct = 0;
+        renderBatchShRowResult(partObj);
+        updateBatchShSummary();
+    }
+};
+
+function updateBatchShSummary() {
+    const list = window.tempBatchShParts || [];
+    if (list.length === 0) {
+        safeSetText('bsh-validation-summary', 'Menunggu upload Where Used...');
+        return;
+    }
+    const validatedCount = list.filter(p => p.isValidated).length;
+    const validatingCount = list.filter(p => p.isValidating).length;
+    const errorCount = list.filter(p => p.errorMsg).length;
+    let summary = `${list.length} Part terdeteksi • ${validatedCount}/${list.length} tervalidasi`;
+    if (validatingCount > 0) summary += ` • ${validatingCount} sedang memproses...`;
+    if (errorCount > 0) summary += ` • ${errorCount} rentang tidak valid`;
+    safeSetText('bsh-validation-summary', summary);
+}
+
+function renderBatchShRowResult(p, pct = 0, progLabel = '') {
+    const assyEl = document.getElementById(`bsh-res-assy-${p.id}`);
+    const needEl = document.getElementById(`bsh-res-need-${p.id}`);
+    const cctEl = document.getElementById(`bsh-res-cct-${p.id}`);
+    const progEl = document.getElementById(`bsh-res-prog-${p.id}`);
+    if (!assyEl || !needEl || !cctEl || !progEl) return;
+
+    if (p.isValidating) {
+        const safePct = Math.min(100, Math.max(0, Math.round(pct || 0)));
+        assyEl.classList.add('hidden');
+        needEl.classList.add('hidden');
+        cctEl.classList.add('hidden');
+        progEl.classList.remove('hidden');
+        progEl.innerHTML = `
+            <div class="flex flex-col gap-1 min-w-[180px]">
+                <div class="flex items-center justify-between text-[10px] font-bold text-indigo-700">
+                    <span>${progLabel || 'Memvalidasi...'}</span>
+                    <span class="font-mono">${safePct}%</span>
+                </div>
+                <div class="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+                    <div class="h-full bg-indigo-600 transition-all duration-100 rounded-full" style="width: ${safePct}%"></div>
+                </div>
+            </div>
+        `;
+        return;
+    }
+
+    progEl.classList.add('hidden');
+    progEl.innerHTML = '';
+    assyEl.classList.remove('hidden');
+    needEl.classList.remove('hidden');
+    cctEl.classList.remove('hidden');
+
+    if (p.errorMsg) {
+        assyEl.className = 'p-2 text-center font-bold text-red-500 text-[10px]';
+        assyEl.textContent = 'Rentang Error';
+        needEl.className = 'p-2 text-right font-semibold text-red-400 text-[10px]';
+        needEl.textContent = '-';
+        cctEl.className = 'p-2 text-right font-semibold text-red-400 text-[10px]';
+        cctEl.textContent = '-';
+        return;
+    }
+
+    if (p.isValidated) {
+        assyEl.className = 'p-2 text-center font-bold text-gray-900';
+        assyEl.textContent = `${(p.targetUids || []).length} Assy`;
+        needEl.className = 'p-2 text-right text-pink-700 font-bold';
+        needEl.textContent = Number(p.totalNeedMaterial || 0).toLocaleString();
+        cctEl.className = 'p-2 text-right text-red-600 font-bold';
+        cctEl.textContent = Number(p.totalCct || 0).toLocaleString();
+    } else {
+        assyEl.className = 'p-2 text-center text-gray-400 text-[10px] italic';
+        assyEl.textContent = 'Pilih Rentang';
+        needEl.className = 'p-2 text-right text-gray-300 font-medium';
+        needEl.textContent = '-';
+        cctEl.className = 'p-2 text-right text-gray-300 font-medium';
+        cctEl.textContent = '-';
+    }
+}
+
+function renderBatchShTable() {
+    if (!Array.isArray(window.tempBatchShParts) || window.tempBatchShParts.length === 0) {
+        safeSetHTML('bsh-validation-tbody', '<tr><td colspan="8" class="text-center p-8 text-gray-400 font-medium">Upload file Where Used di atas untuk mendeteksi daftar Part otomatis, lalu pilih Kategori dan Rentang langsung di tabel ini.</td></tr>');
+        updateBatchShSummary();
+        return;
+    }
+    const cats = ['Terminal', 'Accessories', 'Wire', 'Tube', 'Lain-lain'];
+    const baseOpts = window.batchShPeriodOptionsHtml || '';
+    const html = window.tempBatchShParts.map(p => {
+        const catOpts = cats.map(c => `<option value="${c}" ${p.cat === c ? 'selected' : ''}>${c}</option>`).join('');
+        const startOpts = `<option value="" ${!p.pStart ? 'selected' : ''} disabled>- Pilih Awal -</option>` + baseOpts;
+        const endOpts = `<option value="" ${!p.pEnd ? 'selected' : ''} disabled>- Pilih Akhir -</option>` + baseOpts + `<option value="Sekarang" class="font-bold text-sky-600">Sekarang</option>`;
+        const assyInfo = p.assyCount ? `<span class="text-[10px] font-medium text-gray-400 ml-1">(${p.assyCount} Assy WU)</span>` : '';
+
+        return `
+        <tr id="bsh-row-${p.id}" class="border-b border-gray-100 hover:bg-gray-50/80">
+            <td class="p-2 text-center">
+                <button onclick="removeBatchShPart('${p.id}')" title="Hapus Part" class="text-red-500 hover:bg-red-50 p-1 rounded transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            </td>
+            <td class="p-2 font-bold text-gray-800 whitespace-nowrap">${p.part}${assyInfo}</td>
+            <td class="p-2">
+                <select onchange="updateBatchPartCategory('${p.id}', this.value)" class="w-full text-[11px] border border-gray-200 rounded px-2 py-1 bg-white text-gray-700 font-semibold focus:border-indigo-500 outline-none">${catOpts}</select>
+            </td>
+            <td class="p-2">
+                <select data-bsh-start="${p.id}" onchange="updateBatchPartStart('${p.id}', this.value)" class="w-full text-[11px] border border-gray-200 rounded px-2 py-1 bg-white text-indigo-700 font-semibold focus:border-indigo-500 outline-none">${startOpts}</select>
+            </td>
+            <td class="p-2">
+                <select data-bsh-end="${p.id}" onchange="updateBatchPartEnd('${p.id}', this.value)" class="w-full text-[11px] border border-gray-200 rounded px-2 py-1 bg-white text-indigo-700 font-semibold focus:border-indigo-500 outline-none">${endOpts}</select>
+            </td>
+            <td id="bsh-res-assy-${p.id}" class="p-2 text-center text-gray-400 text-[10px] italic">Pilih Rentang</td>
+            <td id="bsh-res-need-${p.id}" class="p-2 text-right text-gray-300 font-medium">-</td>
+            <td id="bsh-res-cct-${p.id}" class="p-2 text-right text-gray-300 font-medium">-</td>
+            <td colspan="3" id="bsh-res-prog-${p.id}" class="p-2 hidden"></td>
+        </tr>`;
+    }).join('');
+
+    safeSetHTML('bsh-validation-tbody', html);
+    window.tempBatchShParts.forEach(p => {
+        const sEl = document.querySelector(`select[data-bsh-start="${p.id}"]`);
+        const eEl = document.querySelector(`select[data-bsh-end="${p.id}"]`);
+        if (sEl && p.pStart) sEl.value = p.pStart;
+        if (eEl && p.pEnd) eEl.value = p.pEnd;
+        renderBatchShRowResult(p);
+    });
+    updateBatchShSummary();
+    if (window.lucide) lucide.createIcons();
+}
+
+async function validateSingleBatchPart(id) {
+    const partObj = window.tempBatchShParts.find(p => String(p.id) === String(id));
+    if (!partObj || !partObj.pStart || !partObj.pEnd) return false;
+
+    const shPeriodeList = getAvailableShPeriodeWPP();
+    const findIdx = (val) => {
+        let v = String(val).trim();
+        let idx = shPeriodeList.indexOf(v);
+        if (idx === -1 && !v.includes('_')) idx = shPeriodeList.findIndex(k => k.startsWith(v));
+        return idx;
+    };
+
+    const sIdx = findIdx(partObj.pStart);
+    let validKeys = [];
+    if (partObj.pEnd === 'Sekarang') {
+        if (sIdx === -1) {
+            partObj.validateSeq = (partObj.validateSeq || 0) + 1;
+            partObj.isValidating = false;
+            partObj.isValidated = false;
+            partObj.errorMsg = 'Rentang awal tidak valid';
+            renderBatchShRowResult(partObj);
+            updateBatchShSummary();
+            showToast(`Rentang awal part [${partObj.part}] tidak valid.`, "warning");
+            return false;
+        }
+        validKeys = shPeriodeList.slice(sIdx);
+    } else {
+        const eIdx = findIdx(partObj.pEnd);
+        if (sIdx === -1 || eIdx === -1 || sIdx > eIdx) {
+            partObj.validateSeq = (partObj.validateSeq || 0) + 1;
+            partObj.isValidating = false;
+            partObj.isValidated = false;
+            partObj.errorMsg = 'Rentang tidak valid (Awal > Akhir)';
+            renderBatchShRowResult(partObj);
+            updateBatchShSummary();
+            showToast(`Rentang periode part [${partObj.part}] tidak valid (Awal > Akhir).`, "warning");
+            return false;
+        }
+        validKeys = shPeriodeList.slice(sIdx, eIdx + 1);
+    }
+
+    const rowSeq = (partObj.validateSeq || 0) + 1;
+    partObj.validateSeq = rowSeq;
+    const modalSeq = window._batchShValidateSeq;
+
+    partObj.isValidating = true;
+    partObj.isValidated = false;
+    partObj.errorMsg = '';
+    partObj.targetUids = [];
+    partObj.totalNeedMaterial = 0;
+    partObj.totalCct = 0;
+
+    const totalMaster = globalMasterData.length;
+    renderBatchShRowResult(partObj, 5, 'Memindai DB...');
+    updateBatchShSummary();
+    await new Promise(r => setTimeout(r, 0));
+    if (rowSeq !== partObj.validateSeq || modalSeq !== window._batchShValidateSeq) return false;
+
+    const validKeySet = new Set(validKeys);
+    const relevantAssySet = new Set(partObj.relevantAssys || []);
+    const usageMap = partObj.usageMap || {};
+    const wipMap = new Map();
+    globalWipData.forEach(w => wipMap.set(w._uid, w));
+
+    let totalCct = 0;
+    let totalNeed = 0;
+    const uids = [];
+    const chunkSize = 1500;
+
+    for (let mIdx = 0; mIdx < totalMaster; mIdx += chunkSize) {
+        if (rowSeq !== partObj.validateSeq || modalSeq !== window._batchShValidateSeq) return false;
+        const end = Math.min(mIdx + chunkSize, totalMaster);
+        for (let j = mIdx; j < end; j++) {
+            const m = globalMasterData[j];
+            if (m._status === 'CLOSED') continue;
+            const cleanA = superCleanAssy(m.ASSY);
+            if (!relevantAssySet.has(cleanA)) continue;
+            const mPwKey = (m.PERIODE || '-') + '_' + getWPP(String(m.WP || '-').trim());
+            if (!validKeySet.has(mPwKey)) continue;
+
+            const w = wipMap.get(m._uid);
+            totalCct += (w && w['PP CCT'] ? parseFloat(w['PP CCT']) : parseFloat(m['TOTAL CCT'] || 0));
+            const usage = usageMap[cleanA] || 1;
+            totalNeed += parseFloat(m['QTY'] || 0) * usage;
+            uids.push(m._uid);
+        }
+
+        const pct = totalMaster > 0 ? Math.min(99, Math.round((end / totalMaster) * 100)) : 100;
+        renderBatchShRowResult(partObj, pct, `${end.toLocaleString('id-ID')} / ${totalMaster.toLocaleString('id-ID')}`);
+        await new Promise(r => setTimeout(r, 0));
+    }
+
+    if (rowSeq !== partObj.validateSeq || modalSeq !== window._batchShValidateSeq) return false;
+
+    partObj.targetUids = uids;
+    partObj.totalNeedMaterial = totalNeed;
+    partObj.totalCct = totalCct;
+    partObj.isValidating = false;
+    partObj.isValidated = true;
+    partObj.errorMsg = '';
+
+    renderBatchShRowResult(partObj);
+    updateBatchShSummary();
+    return true;
 }
 
 window.handleBatchShExcel = async function(event) {
     let file = event.target.files[0];
     if(!file) return;
+    const parseSeq = ++window._batchShValidateSeq;
+    renderShInlineTableProgress('bsh-validation-tbody', 8, 15, 'Membaca File Where Used...', `Memproses ${file.name}...`);
+    safeSetText('bsh-validation-summary', `Membaca ${file.name}...`);
+    await new Promise(r => setTimeout(r, 0));
+    if (parseSeq !== window._batchShValidateSeq) return;
+
     try {
         let fileObj = await readExcelFile(file);
-        let workbook = XLSX.read(fileObj.data, {type: 'array'});
-        let jsonData = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], {header: 1, defval: ""});
+        if (parseSeq !== window._batchShValidateSeq) return;
 
-        let partIdx = -1, assyIdx = -1, qtyIdx = -1, startRow = -1;
-        for(let r=0; r<Math.min(20, jsonData.length); r++) {
+        renderShInlineTableProgress('bsh-validation-tbody', 8, 55, 'Mengekstrak Data Where Used...', 'Mendeteksi Item Id / Part No, Assy No & Bom Qty...');
+        await new Promise(r => setTimeout(r, 0));
+        if (parseSeq !== window._batchShValidateSeq) return;
+
+        let parsed = parseExcelToSheetRows(fileObj.data, file.name);
+        let jsonData = parsed.rows || [];
+        if (jsonData.length === 0) {
+            renderBatchShTable();
+            showToast("File kosong atau format tidak dikenali.", "error");
+            return;
+        }
+
+        const metaInfo = extractWhereUsedMetadata(jsonData);
+        let partIdx = -1, assyIdx = -1, qtyIdx = -1, nameIdx = -1;
+        let customerIdx = -1, routingIdx = -1, statusIdx = -1, remarksIdx = -1;
+        let startRow = -1;
+
+        for(let r=0; r<Math.min(40, jsonData.length); r++) {
             let row = jsonData[r]; if(!row) continue;
+            let pIdx = -1, aIdx = -1, qIdx = -1, nIdx = -1;
+            let cIdx = -1, rtIdx = -1, stIdx = -1, rmIdx = -1;
+
             for(let c=0; c<row.length; c++) {
-                let val = String(row[c] || '').toUpperCase().replace(/\s+/g, '');
-                if(val === 'PARTNO' || val.includes('ITEMID')) partIdx = c;
-                if(val === 'ASSYNO' || val === 'ASSY') assyIdx = c;
-                if(val === 'QTY' || val === 'USAGE') qtyIdx = c;
+                let val = String(row[c] || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+                if(!val) continue;
+                if(pIdx === -1 && (val === 'ITEMID' || val === 'PARTNO' || val === 'PARTID' || val === 'ITEMCODE' || val === 'ITEMNO' || val === 'COMPONENTITEM' || val.includes('ITEMID') || val.includes('PARTNO'))) pIdx = c;
+                if(aIdx === -1 && (val === 'ASSYNO' || val === 'ASSY' || val === 'ASSYNUMBER' || val === 'ASSYCODE' || val.includes('ASSYNO'))) aIdx = c;
+                if(qIdx === -1 && (val === 'BOMQTY' || val === 'QTY' || val === 'USAGE' || val === 'USAGEQTY' || val === 'QTYUSAGE' || val === 'NEEDQTY' || val === 'QUANTITY' || val.includes('BOMQTY'))) qIdx = c;
+                if(nIdx === -1 && (val === 'COMPONENTNAME' || val === 'ITEMNAME' || val === 'PARTNAME' || val === 'MATERIALNAME' || val === 'DESC' || val === 'DESCRIPTION')) nIdx = c;
+                if(cIdx === -1 && (val === 'CUSTOMER' || val === 'CUST')) cIdx = c;
+                if(rtIdx === -1 && val === 'ROUTING') rtIdx = c;
+                if(stIdx === -1 && val === 'STATUS') stIdx = c;
+                if(rmIdx === -1 && (val === 'REMARKS' || val === 'REMARK')) rmIdx = c;
             }
-            if(partIdx !== -1 && assyIdx !== -1 && qtyIdx !== -1) { startRow = r + 1; break; }
+            if(aIdx !== -1 && qIdx !== -1 && (pIdx !== -1 || metaInfo.partNo)) {
+                partIdx = pIdx; assyIdx = aIdx; qtyIdx = qIdx; nameIdx = nIdx;
+                customerIdx = cIdx; routingIdx = rtIdx; statusIdx = stIdx; remarksIdx = rmIdx;
+                startRow = r + 1;
+                break;
+            }
         }
         
         if(startRow !== -1) {
             window.tempBatchShExcelData = [];
+            const partInfoMap = new Map();
+
             for(let i=startRow; i<jsonData.length; i++) {
                 let row = jsonData[i];
-                if(row && row[partIdx] && row[assyIdx]) {
-                    window.tempBatchShExcelData.push({
-                        part: String(row[partIdx]).trim(),
-                        assy: superCleanAssy(row[assyIdx]),
-                        usage: parseFloat(row[qtyIdx] || 1)
+                if(!row) continue;
+                let partVal = partIdx !== -1 ? String(row[partIdx] ?? '').trim() : (metaInfo.partNo || '');
+                let assyRaw = String(row[assyIdx] ?? '').trim();
+                if(!partVal || !assyRaw) continue;
+                let cleanAssy = superCleanAssy(assyRaw);
+                if(!cleanAssy) continue;
+
+                let rawQtyStr = String(row[qtyIdx] ?? '').trim().replace(',', '.');
+                let parsedUsage = parseFloat(rawQtyStr);
+                let usageVal = (!isNaN(parsedUsage) && parsedUsage > 0) ? parsedUsage : 1;
+
+                let compNameVal = nameIdx !== -1 ? String(row[nameIdx] ?? '').trim() : (metaInfo.componentName || '');
+
+                window.tempBatchShExcelData.push({
+                    part: partVal,
+                    assy: cleanAssy,
+                    rawAssy: assyRaw,
+                    usage: usageVal,
+                    componentName: compNameVal,
+                    customer: customerIdx !== -1 ? String(row[customerIdx] ?? '').trim() : '',
+                    routing: routingIdx !== -1 ? String(row[routingIdx] ?? '').trim() : '',
+                    status: statusIdx !== -1 ? String(row[statusIdx] ?? '').trim() : '',
+                    remarks: remarksIdx !== -1 ? String(row[remarksIdx] ?? '').trim() : ''
+                });
+
+                const partKey = partVal.toUpperCase();
+                if (!partInfoMap.has(partKey)) {
+                    const detectedCat = compNameVal
+                        ? mapShCategoryFromName(compNameVal)
+                        : (metaInfo.category || 'Lain-lain');
+                    partInfoMap.set(partKey, {
+                        part: partVal,
+                        cat: detectedCat,
+                        assySet: new Set([cleanAssy]),
+                        usageMap: { [cleanAssy]: usageVal }
                     });
+                } else {
+                    const info = partInfoMap.get(partKey);
+                    info.assySet.add(cleanAssy);
+                    info.usageMap[cleanAssy] = usageVal;
                 }
             }
-            showToast(`Berhasil ekstrak data Where Used (${window.tempBatchShExcelData.length} baris).`, "success");
-        } else { showToast("Format Excel salah. Butuh kolom PART NO, ASSY NO, dan QTY/USAGE.", "error"); }
-    } catch(e) { showToast("Gagal membaca Excel.", "error"); }
-};
 
-window.validateBatchSh = function() {
-    if(window.tempBatchShParts.length === 0) { showToast("Tambahkan Part terlebih dahulu!", "warning"); return; }
-    if(window.tempBatchShExcelData.length === 0) { showToast("Upload file Where Used terlebih dahulu!", "warning"); return; }
+            if (window.tempBatchShExcelData.length === 0) {
+                window.tempBatchShParts = [];
+                renderBatchShTable();
+                showToast("Header ditemukan, tetapi tidak ada baris data Part / Assy yang valid.", "warning");
+                return;
+            }
 
-    window.tempBatchShValidated = [];
-    let wipMap = new Map(); globalWipData.forEach(w => wipMap.set(w._uid, w));
+            renderShInlineTableProgress('bsh-validation-tbody', 8, 95, 'Menyiapkan Tabel Validasi...', `Menampilkan ${partInfoMap.size} Part ke tabel...`);
+            await new Promise(r => setTimeout(r, 0));
+            if (parseSeq !== window._batchShValidateSeq) return;
 
-    const shPeriodeList = getAvailableShPeriodeWPP();
-    let findIdx = (val) => {
-        let v = String(val).trim();
-        let idx = shPeriodeList.indexOf(v);
-        if(idx === -1 && !v.includes('_')) idx = shPeriodeList.findIndex(k => k.startsWith(v));
-        return idx;
-    };
+            const baseId = Date.now() * 1000;
+            let idxCounter = 0;
 
-    window.tempBatchShParts.forEach(formPart => {
-        let sIdx = findIdx(formPart.pStart);
-        let validKeys = [];
-        if (formPart.pEnd === 'Sekarang') {
-            validKeys = sIdx !== -1 ? shPeriodeList.slice(sIdx) : [];
+            window.tempBatchShParts = Array.from(partInfoMap.values()).map(info => ({
+                id: baseId + (idxCounter++),
+                part: info.part,
+                cat: info.cat,
+                pStart: '',
+                pEnd: '',
+                assyCount: info.assySet.size,
+                relevantAssys: Array.from(info.assySet),
+                usageMap: info.usageMap,
+                targetUids: [],
+                totalNeedMaterial: 0,
+                totalCct: 0,
+                isValidated: false,
+                isValidating: false,
+                validateSeq: 0,
+                errorMsg: '',
+                autoParsed: true
+            }));
+
+            renderBatchShTable();
+            showToast(`Berhasil ekstrak ${window.tempBatchShParts.length} Part (${window.tempBatchShExcelData.length} baris). Isi Kategori & Rentang langsung di tabel!`, "success");
         } else {
-            let eIdx = findIdx(formPart.pEnd);
-            if(sIdx !== -1 && eIdx !== -1) validKeys = shPeriodeList.slice(sIdx, eIdx + 1);
+            window.tempBatchShParts = [];
+            renderBatchShTable();
+            showToast("Format Excel salah. Wajib memiliki kolom Item Id / Part No, Assy No, dan Bom Qty / Usage.", "error");
         }
-
-        let excelRows = window.tempBatchShExcelData.filter(x => x.part.toUpperCase() === formPart.part.toUpperCase());
-        let usageMap = {};
-        excelRows.forEach(r => { usageMap[r.assy] = r.usage; });
-        let relevantAssys = excelRows.map(x => x.assy);
-
-        let matchingMaster = globalMasterData.filter(m => {
-            if(m._status === 'CLOSED') return false;
-            let mPwKey = (m.PERIODE || '-') + '_' + getWPP(String(m.WP || '-').trim());
-            return validKeys.includes(mPwKey) && relevantAssys.includes(superCleanAssy(m.ASSY));
-        });
-
-        let totalCct = 0; let totalNeed = 0; let uids = [];
-        matchingMaster.forEach(m => {
-            let w = wipMap.get(m._uid);
-            totalCct += (w && w['PP CCT'] ? parseFloat(w['PP CCT']) : parseFloat(m['TOTAL CCT'] || 0));
-            let usage = usageMap[superCleanAssy(m.ASSY)] || 1;
-            totalNeed += parseFloat(m['QTY'] || 0) * usage;
-            uids.push(m._uid);
-        });
-
-        window.tempBatchShValidated.push({
-            partName: formPart.part, type: formPart.cat, startPeriod: formPart.pStart, endPeriod: formPart.pEnd,
-            targetUids: uids, affectedAssys: relevantAssys, assyUsageMap: usageMap,
-            totalNeedMaterial: totalNeed, totalCct: totalCct
-        });
-    });
-
-    let html = window.tempBatchShValidated.map(v => `
-        <tr class="border-b border-gray-100 hover:bg-gray-50">
-            <td class="p-2 font-bold text-gray-800">${v.partName}</td>
-            <td class="p-2 text-gray-500">${v.type}</td>
-            <td class="p-2 text-indigo-600">${v.startPeriod} - ${v.endPeriod}</td>
-            <td class="p-2 text-center font-bold text-gray-900">${v.targetUids.length} Assy</td>
-            <td class="p-2 text-right text-pink-700 font-bold">${v.totalNeedMaterial.toLocaleString()}</td>
-            <td class="p-2 text-left text-red-600 font-bold">${v.totalCct.toLocaleString()}</td>
-        </tr>
-    `).join('');
-    safeSetHTML('bsh-validation-tbody', html);
-    safeSetText('bsh-validation-summary', `${window.tempBatchShValidated.length} Part siap diproses.`);
+    } catch(e) {
+        console.error('Batch SH parse error:', e);
+        renderBatchShTable();
+        showToast("Gagal membaca Excel.", "error");
+    }
 };
 
 window.confirmBatchSh = async function() {
-    if(!window.tempBatchShValidated || window.tempBatchShValidated.length === 0) { showToast("Lakukan validasi terlebih dahulu!", "warning"); return; }
+    if (!Array.isArray(window.tempBatchShParts) || window.tempBatchShParts.length === 0) {
+        showToast("Upload file Where Used terlebih dahulu!", "warning");
+        return;
+    }
+
+    const missingParts = window.tempBatchShParts.filter(p => !p.pStart || !p.pEnd).map(p => p.part);
+    if (missingParts.length > 0) {
+        showToast(`Lengkapi Rentang Awal & Akhir untuk: ${missingParts.slice(0, 3).join(', ')}${missingParts.length > 3 ? '...' : ''}`, "warning");
+        return;
+    }
+
+    const invalidParts = window.tempBatchShParts.filter(p => p.errorMsg).map(p => p.part);
+    if (invalidParts.length > 0) {
+        showToast(`Perbaiki rentang tidak valid untuk: ${invalidParts.slice(0, 3).join(', ')}`, "warning");
+        return;
+    }
+
     let btn = document.getElementById('btn-save-batch-sh');
+    for (const p of window.tempBatchShParts) {
+        if (!p.isValidated || p.isValidating) {
+            const ok = await validateSingleBatchPart(p.id);
+            if (!ok) return;
+        }
+    }
     
     let dateToday = getTodayDateStr().split('-').reverse().join('-');
-    window.tempBatchShValidated.forEach(v => {
+    const baseBatchId = Date.now() * 1000;
+    window.tempBatchShParts.forEach((p, idx) => {
         globalShMaterials.push({
-            partName: v.partName, type: v.type, itemId: v.partName, startPeriod: v.startPeriod, endPeriod: v.endPeriod,
-            targetUids: v.targetUids, affectedAssys: v.affectedAssys, assyUsageMap: v.assyUsageMap,
-            totalNeedMaterial: v.totalNeedMaterial, totalCct: v.totalCct,
-            tanggalSH: dateToday, estimasiKedatangan: null, remarks: null, id: Date.now() + Math.random(),
-            tanggalKedatangan: null, inputter: activeUserPin ? AUTH_PROFILES[activeUserPin] : 'Sistem'
+            partName: p.part,
+            type: p.cat,
+            itemId: p.part,
+            startPeriod: p.pStart,
+            endPeriod: p.pEnd,
+            targetUids: p.targetUids || [],
+            affectedAssys: p.relevantAssys || [],
+            assyUsageMap: p.usageMap || {},
+            totalNeedMaterial: p.totalNeedMaterial || 0,
+            totalCct: p.totalCct || 0,
+            tanggalSH: dateToday,
+            estimasiKedatangan: null,
+            remarks: null,
+            id: baseBatchId + idx,
+            tanggalKedatangan: null,
+            inputter: activeUserPin ? AUTH_PROFILES[activeUserPin] : 'Sistem'
         });
     });
 
     await executeSilentCRUD(async () => {
-        await saveDB('sh_materials', globalShMaterials, null, 'Data SH (Batch) ditambahkan');
+        await persistShMaterialsSafely(null, 'Data SH (Batch) ditambahkan');
     }, "Batch Shortage Berhasil Disimpan!", btn);
     closeBatchShModal();
 };
@@ -2540,7 +3148,7 @@ window.executeBatchConfirm = async function() {
     let updatedCount = 0;
     window.tempBatchConfirmList.forEach(item => {
         if(item.selectedId) {
-            let sh = globalShMaterials.find(x => x.id === item.selectedId);
+            let sh = globalShMaterials.find(x => String(x.id) === String(item.selectedId));
             if(sh) {
                 sh.tanggalKedatangan = formattedDate;
                 sh.picClosed = activeUserPin ? AUTH_PROFILES[activeUserPin] : 'Sistem';
@@ -2553,7 +3161,7 @@ window.executeBatchConfirm = async function() {
     let btn = document.getElementById('btn-save-bc');
 
     await executeSilentCRUD(async () => {
-        await saveDB('sh_materials', globalShMaterials, null, 'Kedatangan Material SH dikonfirmasi');
+        await persistShMaterialsSafely(null, 'Kedatangan Material SH dikonfirmasi');
     }, `${updatedCount} Material berhasil di-Closed (Arrived)!`, btn);
     closeBatchConfirmModal();
 };
@@ -2609,7 +3217,7 @@ window.refreshAllOpenShImpact = async function() {
                 }
             }
         });
-        await saveDB('sh_materials', globalShMaterials, null, 'List Assy terdampak SH disinkronkan');
+        await persistShMaterialsSafely(null, 'List Assy terdampak SH disinkronkan');
     }, `Sinkronisasi Massal ${updated} SH Berhasil!`, null);
 };
 
@@ -2672,7 +3280,6 @@ window.onload = async function() {
     }
     
     setLoaderState('Menghubungkan ke Cloud...', 'Memeriksa koneksi database', 10, 'Firebase Connected');
-    initIdleDetection();
 
     // CHECK DATABASE KONSOLIDASI (SUPER CEPAT)
     setLoaderState('Memuat Database Utama...', 'Mengambil Consolidated Master', 30, 'Optimizing...');
@@ -2683,9 +3290,12 @@ window.onload = async function() {
 
     if(consolidatedMaster && consolidatedMaster.length > 0) {
         globalMasterData = consolidatedMaster;
-        // Hanya butuh list file WIP untuk memancing tampilan riwayat upload harian
-        let lastWipFile = uploadedWipFiles[uploadedWipFiles.length - 1];
-        globalWipData = lastWipFile ? (await loadDB('wip_file_' + lastWipFile) || []) : [];
+        globalWipData = [];
+        if (uploadedWipFiles.length > 0) {
+            let wipPromises = uploadedWipFiles.map(f => loadDB('wip_file_' + f).then(data => ({ f, data })));
+            let wipResults = await Promise.all(wipPromises);
+            wipResults.forEach(res => { if (Array.isArray(res.data) && res.data.length > 0) globalWipData.push(...res.data); });
+        }
     } else {
         // FALLBACK: JIKA KONSOLIDASI BELUM ADA, LOAD MANUAL PER FILE
         globalMasterData = []; let validMasterLocal = [];
@@ -2721,9 +3331,24 @@ window.onload = async function() {
 
     setLoaderState('Menarik Konfigurasi...', 'Mendapatkan setting dan history', 75, 'Fetching Preferences');
     globalSTWCSettings = (await loadDB('stwc_settings')) || {};
-    globalShMaterials = (await loadDB('sh_materials')) || [];
+    const loadedShMaterials = await loadDB('sh_materials');
+    const cachedShMaterials = loadCachedShMaterials();
+    if (Array.isArray(loadedShMaterials)) {
+        globalShMaterials = (loadedShMaterials.length === 0 && cachedShMaterials.length > 0 && !isFirebaseActive)
+            ? cachedShMaterials
+            : loadedShMaterials;
+        saveCachedShMaterials(globalShMaterials);
+    } else {
+        globalShMaterials = cachedShMaterials;
+    }
     dailyHistory = (await loadDB('daily_history')) || [];
     globalAssyPaylater = (await loadDB('assy_paylater')) || [];
+    let savedPyLastSync = await loadDB('paylater_last_sync');
+    if (!savedPyLastSync) {
+        try { savedPyLastSync = localStorage.getItem('ewip_paylater_last_sync') || null; } catch (e) {}
+    }
+    window.paylaterLastSyncText = savedPyLastSync || '-';
+    safeSetText('py-last-sync-info', `Sync GSheet: ${window.paylaterLastSyncText}`);
     globalCutoffPWKey = await loadDB('global_cutoff_key');
     globalDelayPWKey = await loadDB('global_delay_key');
     
@@ -2743,12 +3368,81 @@ window.onload = async function() {
         : loadCachedLastPeriodeWpp();
     if (globalLastUniquePeriodeWPP.length > 0) saveCachedLastPeriodeWpp(globalLastUniquePeriodeWPP);
 
+    let savedClosedToday = await loadDB('closed_today_records');
+    let cachedClosedToday = loadCachedClosedTodayRecords();
+    if (savedClosedToday && Array.isArray(savedClosedToday.items) && savedClosedToday.items.length > 0) {
+        globalClosedTodayRecords = normalizeClosedTodayRecords(savedClosedToday);
+        saveCachedClosedTodayRecords(globalClosedTodayRecords);
+    } else if (cachedClosedToday && Array.isArray(cachedClosedToday.items) && cachedClosedToday.items.length > 0) {
+        globalClosedTodayRecords = cachedClosedToday;
+    } else {
+        globalClosedTodayRecords = { date: '', cycleDate: '', items: [] };
+    }
+
+    let savedPrevSnapshot = await loadDB('wip_prev_snapshot');
+    if (Array.isArray(savedPrevSnapshot) && savedPrevSnapshot.length > 0) {
+        globalPrevWipSnapshot = savedPrevSnapshot;
+    } else if (globalWipData.length > 0) {
+        globalPrevWipSnapshot = buildCompactWipSnapshot(globalWipData);
+    }
+
     setLoaderState('Memeriksa Sinkronisasi...', 'Memeriksa tanggal pembaruan WIP terakhir', 90, 'Checking Sync');
     let lastWipDate = await loadDB('last_wip_date');
     let wipCycleStr = getWipCycleDateStr();
     window.currentActiveWipCycleDate = wipCycleStr;
     window.lastWipUpdateDate = lastWipDate || null;
     safeSetText('info-last-sync', lastWipDate ? lastWipDate : '-');
+
+    // Pulihkan & sinkronkan Closed Hari Ini bila Master/WIP sudah terupdate namun consolidated_master atau closed_today_records belum sempat tersimpan
+    if (globalMasterData.length > 0) {
+        const todayStrStartup = getTodayDateStr();
+        let masterRecoveredClosed = [];
+        if (globalWipData.length > 0) {
+            const startupWipUidSet = new Set();
+            globalWipData.forEach(r => {
+                const cUid = getCleanWipUid(r);
+                if (cUid && cUid !== '__') startupWipUidSet.add(cUid);
+            });
+            globalMasterData.forEach(m => {
+                const cUid = getCleanWipUid(m);
+                if (cUid && cUid !== '__' && !startupWipUidSet.has(cUid) && m._status !== 'CLOSED') {
+                    m._status = 'CLOSED';
+                    if (!m._closedDate) m._closedDate = lastWipDate || todayStrStartup;
+                    masterRecoveredClosed.push(toCompactClosedRecord(m, m._closedDate));
+                }
+            });
+        }
+
+        if (masterRecoveredClosed.length > 0) {
+            const existingMap = new Map();
+            (globalClosedTodayRecords.items || []).forEach(it => existingMap.set(it._cleanUid || getCleanWipUid(it), it));
+            masterRecoveredClosed.forEach(it => existingMap.set(it._cleanUid, it));
+            globalClosedTodayRecords = {
+                date: todayStrStartup,
+                cycleDate: lastWipDate || wipCycleStr,
+                items: Array.from(existingMap.values())
+            };
+            saveCachedClosedTodayRecords(globalClosedTodayRecords);
+            saveDB('closed_today_records', globalClosedTodayRecords).catch(() => {});
+            saveDB('consolidated_master', globalMasterData).catch(() => {});
+        } else if (!globalClosedTodayRecords.items || globalClosedTodayRecords.items.length === 0) {
+            const latestClosedDate = getLatestClosedDateFromMaster(globalMasterData);
+            if (latestClosedDate) {
+                const latestItems = globalMasterData
+                    .filter(m => m._status === 'CLOSED' && m._closedDate === latestClosedDate)
+                    .map(m => toCompactClosedRecord(m, latestClosedDate));
+                if (latestItems.length > 0) {
+                    globalClosedTodayRecords = {
+                        date: latestClosedDate,
+                        cycleDate: lastWipDate || latestClosedDate,
+                        items: latestItems
+                    };
+                    saveCachedClosedTodayRecords(globalClosedTodayRecords);
+                    saveDB('closed_today_records', globalClosedTodayRecords).catch(() => {});
+                }
+            }
+        }
+    }
 
     setLoaderState('Menyiapkan Dashboard...', 'Merender antarmuka pengguna', 98, 'Finishing up');
     
@@ -2801,6 +3495,21 @@ function updateWipDependencies() {
             m.STWC = globalSTWCSettings[pwKey];
         }
     });
+
+    // Pastikan item Paylater GSheet selalu terhubung ke UID Master Data terbaru
+    if (Array.isArray(globalAssyPaylater) && globalAssyPaylater.length > 0 && globalMasterData.length > 0 && typeof buildPaylaterMasterIndex === 'function') {
+        const masterIdx = buildPaylaterMasterIndex(globalMasterData);
+        globalAssyPaylater.forEach(py => {
+            if (!py || py.source !== 'GSHEET') return;
+            if (py.uid && masterIdx.byUid.has(py.uid)) return;
+            const ev = evaluatePaylaterMasterMatch(py, masterIdx);
+            if (ev && ev.match && ev.match._uid) {
+                py.uid = ev.match._uid;
+                py.assy = ev.match.ASSY || py.assy;
+                py.wp = ev.match.WP || py.wp;
+            }
+        });
+    }
 }
 
 window.currentActiveTab = 'overview';
@@ -2863,8 +3572,9 @@ function switchTab(tabId) {
 
 async function resetData() {
     if(confirm("Yakin melakukan Factory Reset? Seluruh Data Master, WIP, dan SH Material akan dihapus permanen di Server Cloud.")) {
-        globalMasterData = []; globalWipData = []; globalUniquePeriodeWPP = []; globalLastUniquePeriodeWPP = []; dailyHistory = []; globalSTWCSettings = {};
+        globalMasterData = []; globalWipData = []; globalUniquePeriodeWPP = []; globalLastUniquePeriodeWPP = []; globalPrevWipSnapshot = []; globalClosedTodayRecords = { date: '', cycleDate: '', items: [] }; dailyHistory = []; globalSTWCSettings = {};
         saveCachedLastPeriodeWpp([]);
+        saveCachedClosedTodayRecords(globalClosedTodayRecords);
         globalCutoffPWKey = null; globalDelayPWKey = null; masterHeaders = []; activePeriodeTab = 'ALL'; activeOverviewCat = 'ALL'; activeOverdueWP = 'ALL'; activeClosedWP = 'ALL';
         uploadedMasterFiles = []; uploadedWipFiles = []; masterHeadersSet.clear();
         
@@ -2873,6 +3583,8 @@ async function resetData() {
             await saveDB('global_cutoff_key', null); await saveDB('global_delay_key', null); await saveDB('master_headers', []);
             await saveDB('uploaded_master_files', []); await saveDB('uploaded_wip_files', []);
             await saveDB('last_wip_periode_wpp', []);
+            await saveDB('wip_prev_snapshot', []);
+            await saveDB('closed_today_records', { date: '', cycleDate: '', items: [] });
             await saveDB('last_wip_consolidate', null);
             
             document.getElementById('nav-center-menus').classList.remove('flex'); document.getElementById('nav-center-menus').classList.add('hidden');
@@ -2888,6 +3600,7 @@ async function resetMasterData() {
         globalMasterData = []; masterHeaders = []; activePeriodeTab = 'ALL'; uploadedMasterFiles = []; masterHeadersSet.clear();
         try {
             await saveDB('master_headers', []); await saveDB('uploaded_master_files', [], null, 'Database Master dikosongkan');
+            await saveDB('consolidated_master', []);
             safeSetText('info-master-count', '0 Assy');
             showToast('Database Master telah dikosongkan.', 'success');
             try { setupControlHeaders(); } catch(e){} renderUploadedFiles(); renderOverviewDashboard();
@@ -2902,10 +3615,16 @@ async function resetWipData() {
             globalLastUniquePeriodeWPP = prevPeriodeWpp;
             saveCachedLastPeriodeWpp(globalLastUniquePeriodeWPP);
         }
+        if (globalWipData.length > 0) {
+            globalPrevWipSnapshot = buildCompactWipSnapshot(globalWipData);
+        }
         globalWipData = []; uploadedWipFiles = [];
         try {
             if (globalLastUniquePeriodeWPP.length > 0) {
                 await saveDB('last_wip_periode_wpp', globalLastUniquePeriodeWPP);
+            }
+            if (globalPrevWipSnapshot.length > 0) {
+                await saveDB('wip_prev_snapshot', globalPrevWipSnapshot);
             }
             await saveDB('last_wip_date', null); await saveDB('uploaded_wip_files', [], null, 'Data WIP Harian dikosongkan');
             await saveDB('last_wip_consolidate', null);
@@ -3019,6 +3738,253 @@ function readExcelFile(file) {
     });
 }
 
+function decodeExcelBytesToText(uint8Array) {
+    if (!uint8Array || uint8Array.length === 0) return '';
+    try {
+        if (uint8Array.length >= 2 && uint8Array[0] === 0xFF && uint8Array[1] === 0xFE) {
+            return new TextDecoder('utf-16le').decode(uint8Array.slice(2));
+        }
+        if (uint8Array.length >= 2 && uint8Array[0] === 0xFE && uint8Array[1] === 0xFF) {
+            return new TextDecoder('utf-16be').decode(uint8Array.slice(2));
+        }
+        if (uint8Array.length >= 3 && uint8Array[0] === 0xEF && uint8Array[1] === 0xBB && uint8Array[2] === 0xBF) {
+            return new TextDecoder('utf-8').decode(uint8Array.slice(3));
+        }
+        return new TextDecoder('utf-8').decode(uint8Array);
+    } catch (e) {
+        let out = '';
+        for (let i = 0; i < uint8Array.length; i++) out += String.fromCharCode(uint8Array[i]);
+        return out;
+    }
+}
+
+function parseHtmlTableToRows(htmlStr) {
+    if (!htmlStr || typeof DOMParser === 'undefined') return [];
+    const doc = new DOMParser().parseFromString(htmlStr, 'text/html');
+    const tables = Array.from(doc.querySelectorAll('table'));
+    if (tables.length === 0) return [];
+
+    // Pilih tabel yang memiliki baris terbanyak (atau gabungkan bila tiap bagian terpisah tabel)
+    const parseSingleTable = (tableEl) => {
+        const grid = [];
+        const spanCarry = {};
+        const trs = Array.from(tableEl.querySelectorAll('tr'));
+        trs.forEach((tr, rIdx) => {
+            if (!grid[rIdx]) grid[rIdx] = [];
+            let cIdx = 0;
+            const cells = Array.from(tr.children).filter(el => el.tagName === 'TD' || el.tagName === 'TH');
+            const fillCarried = () => {
+                while (spanCarry[`${rIdx}_${cIdx}`] !== undefined) {
+                    grid[rIdx][cIdx] = spanCarry[`${rIdx}_${cIdx}`];
+                    cIdx++;
+                }
+            };
+            fillCarried();
+            cells.forEach(cell => {
+                fillCarried();
+                const text = (cell.textContent || '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+                const colspan = Math.max(1, parseInt(cell.getAttribute('colspan') || '1', 10) || 1);
+                const rowspan = Math.max(1, parseInt(cell.getAttribute('rowspan') || '1', 10) || 1);
+                for (let dc = 0; dc < colspan; dc++) {
+                    grid[rIdx][cIdx + dc] = dc === 0 ? text : '';
+                    for (let dr = 1; dr < rowspan; dr++) {
+                        spanCarry[`${rIdx + dr}_${cIdx + dc}`] = '';
+                    }
+                }
+                cIdx += colspan;
+            });
+        });
+        return grid;
+    };
+
+    if (tables.length === 1) return parseSingleTable(tables[0]);
+
+    // Jika laporan ERP memisahkan tabel header/meta dan tabel detail, pilih atau gabungkan tabel utama
+    const parsedTables = tables.map(t => parseSingleTable(t)).filter(g => g.length > 0);
+    const nonNestedTables = parsedTables.filter(g => g.some(row => row.some(cell => cell !== '')));
+    if (nonNestedTables.length === 0) return [];
+    // Cek apakah tabel terbesar mengandung semua baris (termasuk nested tables)
+    let largest = nonNestedTables[0];
+    nonNestedTables.forEach(g => { if (g.length > largest.length) largest = g; });
+    return largest;
+}
+
+function parseSpreadsheetMlXmlToRows(xmlStr) {
+    if (!xmlStr || typeof DOMParser === 'undefined') return [];
+    const doc = new DOMParser().parseFromString(xmlStr, 'text/xml');
+    const rows = Array.from(doc.getElementsByTagNameNS('*', 'Row'));
+    const rowEls = rows.length > 0 ? rows : Array.from(doc.getElementsByTagName('Row'));
+    if (rowEls.length === 0) return [];
+
+    const grid = [];
+    let currentRowIdx = 0;
+    rowEls.forEach(rowEl => {
+        const idxAttr = rowEl.getAttribute('ss:Index') || rowEl.getAttribute('Index');
+        if (idxAttr) {
+            const targetIdx = parseInt(idxAttr, 10) - 1;
+            while (currentRowIdx < targetIdx) {
+                grid.push([]);
+                currentRowIdx++;
+            }
+        }
+        const rowArr = [];
+        const cells = Array.from(rowEl.children).filter(el => el.localName === 'Cell' || el.tagName === 'Cell');
+        let cIdx = 0;
+        cells.forEach(cell => {
+            const cAttr = cell.getAttribute('ss:Index') || cell.getAttribute('Index');
+            if (cAttr) {
+                const targetC = parseInt(cAttr, 10) - 1;
+                while (cIdx < targetC) {
+                    rowArr[cIdx] = '';
+                    cIdx++;
+                }
+            }
+            const dataEl = cell.getElementsByTagNameNS('*', 'Data')[0] || cell.getElementsByTagName('Data')[0] || cell;
+            rowArr[cIdx] = (dataEl.textContent || '').trim();
+            const mergeAcross = parseInt(cell.getAttribute('ss:MergeAcross') || cell.getAttribute('MergeAcross') || '0', 10) || 0;
+            for (let m = 1; m <= mergeAcross; m++) rowArr[cIdx + m] = '';
+            cIdx += 1 + mergeAcross;
+        });
+        grid.push(rowArr);
+        currentRowIdx++;
+    });
+    return grid;
+}
+
+function parseExcelToSheetRows(uint8Array, fileName = '') {
+    if (!uint8Array || uint8Array.length === 0) return { rows: [], workbook: null };
+
+    const isZip = uint8Array.length >= 2 && uint8Array[0] === 0x50 && uint8Array[1] === 0x4B; // PK (.xlsx/.xlsm)
+    const isBiff = uint8Array.length >= 4 && uint8Array[0] === 0xD0 && uint8Array[1] === 0xCF && uint8Array[2] === 0x11 && uint8Array[3] === 0xE0; // .xls OLE2
+
+    if (!isZip && !isBiff) {
+        const text = decodeExcelBytesToText(uint8Array);
+        const headSample = text.slice(0, 4096).trim();
+        if (/<html|<table|<tr/i.test(headSample)) {
+            const htmlRows = parseHtmlTableToRows(text);
+            if (htmlRows.length > 0 && htmlRows.some(r => r.some(c => String(c || '').trim() !== ''))) {
+                return { rows: htmlRows, workbook: null };
+            }
+            try {
+                const wbHtml = XLSX.read(text, { type: 'string', raw: false });
+                if (wbHtml && wbHtml.SheetNames && wbHtml.SheetNames.length > 0) {
+                    const rows = XLSX.utils.sheet_to_json(wbHtml.Sheets[wbHtml.SheetNames[0]], { header: 1, defval: '' });
+                    if (rows.length > 0) return { rows, workbook: wbHtml };
+                }
+            } catch (e) {}
+        }
+        if (/<\?xml|<workbook[\s>]/i.test(headSample) && /<row[\s>]/i.test(text)) {
+            try {
+                const wbXml = XLSX.read(text, { type: 'string', raw: false });
+                if (wbXml && wbXml.SheetNames && wbXml.SheetNames.length > 0) {
+                    const rows = XLSX.utils.sheet_to_json(wbXml.Sheets[wbXml.SheetNames[0]], { header: 1, defval: '' });
+                    if (rows.length > 0) return { rows, workbook: wbXml };
+                }
+            } catch (e) {}
+            const xmlRows = parseSpreadsheetMlXmlToRows(text);
+            if (xmlRows.length > 0) return { rows: xmlRows, workbook: null };
+        }
+        try {
+            const wbTxt = XLSX.read(text, { type: 'string', raw: false });
+            if (wbTxt && wbTxt.SheetNames && wbTxt.SheetNames.length > 0) {
+                const rows = XLSX.utils.sheet_to_json(wbTxt.Sheets[wbTxt.SheetNames[0]], { header: 1, defval: '' });
+                if (rows.length > 0) return { rows, workbook: wbTxt };
+            }
+        } catch (e) {}
+    }
+
+    try {
+        const wb = XLSX.read(uint8Array, { type: 'array', raw: false });
+        if (wb && wb.SheetNames && wb.SheetNames.length > 0) {
+            const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+            if (rows && rows.length > 0) return { rows, workbook: wb };
+        }
+    } catch (e) {}
+
+    // Fallback: binary string mode (sering membantu file .xls BIFF5/BIFF8 lama)
+    try {
+        let binStr = '';
+        for (let i = 0; i < uint8Array.length; i++) {
+            binStr += String.fromCharCode(uint8Array[i]);
+        }
+        const wbBin = XLSX.read(binStr, { type: 'binary', raw: false });
+        if (wbBin && wbBin.SheetNames && wbBin.SheetNames.length > 0) {
+            const rows = XLSX.utils.sheet_to_json(wbBin.Sheets[wbBin.SheetNames[0]], { header: 1, defval: '' });
+            return { rows: rows || [], workbook: wbBin };
+        }
+    } catch (e) {
+        console.warn('Binary fallback XLSX.read gagal untuk file:', fileName, e);
+    }
+
+    return { rows: [], workbook: null };
+}
+
+function mapShCategoryFromName(name) {
+    const upper = String(name || '').trim().toUpperCase();
+    if (!upper) return '';
+    if (upper.includes('SEAL') || upper.includes('SLEEVE')) return 'Accessories';
+    if (upper.includes('TERMINAL')) return 'Terminal';
+    if (upper.includes('ACCESSOR')) return 'Accessories';
+    if (upper.includes('WIRE')) return 'Wire';
+    if (upper.includes('TUBE')) return 'Tube';
+    return 'Lain-lain';
+}
+
+function extractWhereUsedMetadata(jsonData) {
+    let partNo = '';
+    let componentName = '';
+    if (!Array.isArray(jsonData) || jsonData.length === 0) {
+        return { partNo: '', componentName: '', category: '' };
+    }
+
+    const extractAfterColon = (row, startCol, regex) => {
+        if (!Array.isArray(row)) return '';
+        const cellText = String(row[startCol] || '').trim();
+        const m = cellText.match(regex);
+        if (!m) return '';
+        let val = (m[1] || '').trim();
+        if (!val) {
+            for (let k = startCol + 1; k < Math.min(row.length, startCol + 4); k++) {
+                const nextVal = String(row[k] || '').trim();
+                if (nextVal && nextVal !== ':') {
+                    val = nextVal.replace(/^:\s*/, '').trim();
+                    break;
+                }
+            }
+        }
+        return val;
+    };
+
+    // Prioritas utama: Cell B5 (row 4, col 1) dan Cell B6 (row 5, col 1)
+    if (jsonData[4]) {
+        partNo = extractAfterColon(jsonData[4], 1, /component\s*item\s*:\s*(.*)/i);
+    }
+    if (jsonData[5]) {
+        componentName = extractAfterColon(jsonData[5], 1, /component\s*name\s*:\s*(.*)/i);
+    }
+
+    // Fallback scan baris atas (row 0..15, col 0..4) bila tata letak HTML/merged cell bergeser
+    if (!partNo || !componentName) {
+        for (let r = 0; r < Math.min(16, jsonData.length); r++) {
+            const row = jsonData[r];
+            if (!Array.isArray(row)) continue;
+            for (let c = 0; c < Math.min(5, row.length); c++) {
+                if (!partNo) {
+                    const p = extractAfterColon(row, c, /(?:component\s*item|item\s*id|part\s*no)\s*:\s*(.*)/i);
+                    if (p) partNo = p;
+                }
+                if (!componentName) {
+                    const cn = extractAfterColon(row, c, /component\s*name\s*:\s*(.*)/i);
+                    if (cn) componentName = cn;
+                }
+            }
+        }
+    }
+
+    const category = componentName ? mapShCategoryFromName(componentName) : '';
+    return { partNo, componentName, category };
+}
+
 function renderUploadedFiles() {
     const masterList = document.getElementById('master-file-list');
     if(masterList) {
@@ -3067,9 +4033,24 @@ window.removeMasterFile = function(filename) {
 
 async function removeWipFile(filename) {
     if(confirm(`Yakin ingin MENCABUT data WIP yang berasal dari file: ${filename}?`)) {
+        if (globalWipData.length > 0) {
+            const currentSnap = buildCompactWipSnapshot(globalWipData);
+            if (window.__wipRemovedSinceLastUpload && Array.isArray(globalPrevWipSnapshot) && globalPrevWipSnapshot.length > 0) {
+                const mergedSnapMap = new Map();
+                globalPrevWipSnapshot.forEach(s => { if (s && s._cleanUid) mergedSnapMap.set(s._cleanUid, s); });
+                currentSnap.forEach(s => { if (s && s._cleanUid) mergedSnapMap.set(s._cleanUid, s); });
+                globalPrevWipSnapshot = Array.from(mergedSnapMap.values());
+            } else {
+                globalPrevWipSnapshot = currentSnap;
+            }
+            window.__wipRemovedSinceLastUpload = true;
+        }
         globalWipData = globalWipData.filter(w => w._sourceFile !== filename);
         uploadedWipFiles = uploadedWipFiles.filter(f => f !== filename);
         try {
+            if (globalPrevWipSnapshot.length > 0) {
+                await saveDB('wip_prev_snapshot', globalPrevWipSnapshot);
+            }
             await db.collection("wip_dashboard").doc("wip_file_" + filename + "_meta").delete().catch(()=>{});
             await syncWipToCloud();
             renderUploadedFiles();
@@ -3245,6 +4226,17 @@ async function processWIPFiles(files) {
     const overlay = document.getElementById('loading-overlay'); overlay.classList.remove('hidden');
     let wipCycleStr = getWipCycleDateStr();
     window.currentActiveWipCycleDate = wipCycleStr;
+    window.__wipRemovedSinceLastUpload = false;
+
+    // Tangkap daftar Assy pada Report WIP sebelumnya untuk mendeteksi item yang Closed hari ini
+    const prevSourceRows = (globalWipData && globalWipData.length > 0)
+        ? globalWipData
+        : (Array.isArray(globalPrevWipSnapshot) ? globalPrevWipSnapshot : []);
+    const prevWipMap = new Map();
+    prevSourceRows.forEach(r => {
+        const cleanUid = getCleanWipUid(r);
+        if (cleanUid && cleanUid !== '__') prevWipMap.set(cleanUid, r);
+    });
 
     for(let i=0; i<files.length; i++) {
         let file = files[i];
@@ -3344,13 +4336,86 @@ async function processWIPFiles(files) {
     }
 
     try {
-        // 1. Simpan Master Konsolidasi Tunggal (Meningkatkan Kecepatan Reload & Realtime Sync)
-        await saveDB('consolidated_master', globalMasterData, (pct) => {
-            setLoaderState('Optimasi Database...', 'Menyimpan Master Permanen', pct, 'Tahap 1 dari 1');
+        // Bandingkan WIP sebelumnya vs WIP sekarang -> ambil item yang sebelumnya ada di WIP lalu sekarang sudah tidak ada
+        const todayStr = getTodayDateStr();
+        const currentWipUidSet = new Set();
+        globalWipData.forEach(r => {
+            const cUid = getCleanWipUid(r);
+            if (cUid && cUid !== '__') currentWipUidSet.add(cUid);
         });
 
-        // 2. Simpan WIP Harian (Latar belakang)
-        syncWipToCloud(); 
+        const masterCleanMap = new Map();
+        globalMasterData.forEach(m => {
+            masterCleanMap.set(getCleanWipUid(m), m);
+        });
+
+        if (prevWipMap.size > 0) {
+            const newlyClosedFromWip = [];
+            prevWipMap.forEach((prevRow, cleanUid) => {
+                if (!currentWipUidSet.has(cleanUid)) {
+                    const m = masterCleanMap.get(cleanUid);
+                    if (m) {
+                        m._status = 'CLOSED';
+                        m._closedDate = todayStr;
+                    }
+                    const qtyVal = parseFloat(prevRow.QTY || (m && m.QTY) || 0) || 0;
+                    const cctVal = parseFloat(prevRow.CCT || prevRow['QTY CCT'] || (m && (m.CCT || m['QTY CCT'])) || 0) || 0;
+                    const ppCctVal = parseFloat(prevRow['PP CCT'] || prevRow['TOTAL CCT'] || (m && m['TOTAL CCT']) || 0) || 0;
+                    newlyClosedFromWip.push({
+                        _uid: (m && m._uid) || prevRow._uid || cleanUid,
+                        _cleanUid: cleanUid,
+                        ASSY: prevRow.ASSY || (m && m.ASSY) || '-',
+                        PERIODE: String(prevRow.PERIODE || (m && m.PERIODE) || '-').trim().toUpperCase(),
+                        WP: prevRow.WP || (m && m.WP) || '-',
+                        QTY: qtyVal,
+                        CCT: cctVal,
+                        'PP CCT': ppCctVal,
+                        'TOTAL CCT': ppCctVal,
+                        STWC: prevRow.STWC || (m && m.STWC) || '',
+                        _closedDate: todayStr
+                    });
+                }
+            });
+
+            const existingRecordsFiltered = (globalClosedTodayRecords && Array.isArray(globalClosedTodayRecords.items))
+                ? globalClosedTodayRecords.items.filter(item => !currentWipUidSet.has(item._cleanUid || getCleanWipUid(item)))
+                : [];
+
+            if (newlyClosedFromWip.length > 0) {
+                const existingForToday = (globalClosedTodayRecords.date === todayStr) ? existingRecordsFiltered : [];
+                const mergedClosedMap = new Map();
+                existingForToday.forEach(item => {
+                    mergedClosedMap.set(item._cleanUid || getCleanWipUid(item), item);
+                });
+                newlyClosedFromWip.forEach(item => {
+                    mergedClosedMap.set(item._cleanUid, item);
+                });
+
+                globalClosedTodayRecords = {
+                    date: todayStr,
+                    cycleDate: wipCycleStr,
+                    items: Array.from(mergedClosedMap.values())
+                };
+            } else if (existingRecordsFiltered.length > 0) {
+                globalClosedTodayRecords = {
+                    date: globalClosedTodayRecords.date || todayStr,
+                    cycleDate: globalClosedTodayRecords.cycleDate || wipCycleStr,
+                    items: existingRecordsFiltered
+                };
+            }
+
+            if (globalClosedTodayRecords.items && globalClosedTodayRecords.items.length > 0) {
+                saveCachedClosedTodayRecords(globalClosedTodayRecords);
+                await saveDB('closed_today_records', globalClosedTodayRecords);
+            }
+        }
+
+        // Perbarui snapshot WIP terbaru sebagai pembanding upload WIP berikutnya
+        globalPrevWipSnapshot = buildCompactWipSnapshot(globalWipData);
+        await saveDB('wip_prev_snapshot', globalPrevWipSnapshot);
+
+        // Simpan WIP Harian dan pastikan selesai sebelum proses berikutnya
+        await syncWipToCloud(); 
         
         await saveDB('last_wip_date', wipCycleStr);
         window.lastWipUpdateDate = wipCycleStr;
@@ -3365,7 +4430,8 @@ async function processWIPFiles(files) {
         }
         updateGlobalThresholdUI(); 
         
-        await recalculateValidation();
+        // Kalkulasi ulang status & _closedDate lalu simpan Master Konsolidasi setelah status final terbentuk
+        await recalculateValidation(false);
         
         await window.checkWeeklyConsolidation();
         
@@ -3511,21 +4577,18 @@ async function recalculateValidation(skipMasterSync = false) {
     // ==========================================
     // SISTEM PELINDUNG & MERGE DATA SH (ANTI-RESET)
     // ==========================================
+    let isShModified = false;
     try {
-        let cloudShData = (await loadDB('sh_materials')) || [];
-        if (cloudShData.length > 0) {
-            globalShMaterials.forEach(localSh => {
-                let cSh = cloudShData.find(x => x.id === localSh.id);
-                if (cSh) {
-                    // JANGAN biarkan nilai-nilai manual ini tertimpa oleh default!
-                    localSh.tanggalKedatangan = cSh.tanggalKedatangan || null;
-                    localSh.estimasiKedatangan = cSh.estimasiKedatangan || null;
-                    localSh.konfirmasiMcl = cSh.konfirmasiMcl || null;
-                    localSh.picClosed = cSh.picClosed || null;
-                    localSh.remarks = cSh.remarks || '';
-                    localSh.remarksLog = cSh.remarksLog || [];
-                }
+        let cloudShData = await loadDB('sh_materials');
+        if (Array.isArray(cloudShData) && cloudShData.length > 0) {
+            const prevLocalLen = Array.isArray(globalShMaterials) ? globalShMaterials.length : 0;
+            globalShMaterials = mergeShMaterialArrays(cloudShData, globalShMaterials, {
+                deletedIds: deletedShIdsSession,
+                preferCloudManual: true
             });
+            if (globalShMaterials.length !== prevLocalLen) {
+                saveCachedShMaterials(globalShMaterials);
+            }
         }
     } catch (e) {
         console.warn("Gagal mengambil backup Cloud SH, menggunakan memori lokal.");
@@ -3534,37 +4597,47 @@ async function recalculateValidation(skipMasterSync = false) {
     // ==========================================
     // MESIN AUTO-EXPAND SH (WATCHLIST NON-EXISTENT ASSYS)
     // ==========================================
-    let isShModified = false;
     let wipMapTemp = new Map(); globalWipData.forEach(w => wipMapTemp.set(w._uid, w));
+    const shPeriodeWppList = typeof getAvailableShPeriodeWPP === 'function' ? getAvailableShPeriodeWPP() : [];
+    const findShPwIdx = (val) => {
+        let v = String(val || '').trim();
+        if (!v) return -1;
+        let idx = shPeriodeWppList.indexOf(v);
+        if (idx === -1 && !v.includes('_')) idx = shPeriodeWppList.findIndex(k => k.startsWith(v));
+        return idx;
+    };
+
     globalShMaterials.forEach(sh => {
-        if (sh.tanggalKedatangan === null && sh.affectedAssys && sh.affectedAssys.length > 0) {
-            let periodes = Array.from(new Set(globalMasterData.map(m => String(m['PERIODE'] || '').trim()).filter(p => p && p !== '-'))).sort();
-            let startIndex = periodes.indexOf(sh.startPeriod);
-            
-            let validPeriods = [];
+        if (sh.tanggalKedatangan === null && sh.affectedAssys && sh.affectedAssys.length > 0 && shPeriodeWppList.length > 0) {
+            let startIndex = findShPwIdx(sh.startPeriod);
+            let validPwKeys = [];
             if (sh.endPeriod === 'Sekarang') {
-                if(startIndex !== -1) validPeriods = periodes.slice(startIndex);
+                if (startIndex !== -1) validPwKeys = shPeriodeWppList.slice(startIndex);
             } else {
-                let endIndex = periodes.indexOf(sh.endPeriod);
-                if(startIndex !== -1 && endIndex !== -1) validPeriods = periodes.slice(startIndex, endIndex + 1);
+                let endIndex = findShPwIdx(sh.endPeriod);
+                if (startIndex !== -1 && endIndex !== -1 && startIndex <= endIndex) validPwKeys = shPeriodeWppList.slice(startIndex, endIndex + 1);
             }
 
-            if(validPeriods.length > 0) {
-                let newUids = globalMasterData.filter(m => m._status !== 'CLOSED' && validPeriods.includes(String(m.PERIODE).trim()) && sh.affectedAssys.includes(superCleanAssy(m.ASSY))).map(m => m._uid);
-                
+            if (validPwKeys.length > 0) {
+                let newUids = globalMasterData.filter(m => {
+                    if (m._status === 'CLOSED') return false;
+                    let mPwKey = (m.PERIODE || '-') + '_' + getWPP(String(m.WP || '-').trim());
+                    return validPwKeys.includes(mPwKey) && sh.affectedAssys.includes(superCleanAssy(m.ASSY));
+                }).map(m => m._uid);
+
                 let oldUidCount = sh.targetUids ? sh.targetUids.length : 0;
-                let mergedUids = Array.from(new Set([...(sh.targetUids||[]), ...newUids]));
-                
-                if(mergedUids.length > oldUidCount) { // Jika mendeteksi ada Assy target yang baru diupload!
+                let mergedUids = Array.from(new Set([...(sh.targetUids || []), ...newUids]));
+
+                if (mergedUids.length > oldUidCount) { // Jika mendeteksi ada Assy target yang baru diupload!
                     sh.targetUids = mergedUids;
                     let newCct = 0;
                     let newNeed = 0;
                     sh.targetUids.forEach(uid => {
                         let m = globalMasterData.find(x => x._uid === uid);
-                        if(m) {
+                        if (m) {
                             let w = wipMapTemp.get(uid);
                             newCct += (w && w['PP CCT'] ? parseFloat(w['PP CCT']) : parseFloat(m['TOTAL CCT'] || 0));
-                            
+
                             let cleanA = superCleanAssy(m.ASSY);
                             let usage = (sh.assyUsageMap && sh.assyUsageMap[cleanA]) ? sh.assyUsageMap[cleanA] : 1;
                             let qtyDisplay = parseFloat(m['QTY'] || 0);
@@ -3578,9 +4651,9 @@ async function recalculateValidation(skipMasterSync = false) {
             }
         }
     });
-    if(isShModified) {
-        await saveDB('sh_materials', globalShMaterials);
-        try { renderShMaterials(); } catch(e){} 
+    if (isShModified) {
+        await persistShMaterialsSafely(null, 'List Assy terdampak SH disinkronkan', { preferCloudManual: true });
+        try { renderShMaterials(); } catch (e) {}
     }
     // ==========================================
 
@@ -3672,7 +4745,10 @@ async function recalculateValidation(skipMasterSync = false) {
         // PENGHEMATAN KUOTA 99%: Kita hanya me-sync Master jika sedang memproses file WIP/Master baru
         if (!skipMasterSync) {
             await syncMasterToCloud((pct) => {
-                setLoaderState('Update Database...', 'Sinkronisasi Override Status Master', 20 + Math.floor(pct * 0.7), 'Tahap Sinkronisasi');
+                setLoaderState('Update Database...', 'Sinkronisasi Override Status Master', 20 + Math.floor(pct * 0.5), 'Tahap Sinkronisasi');
+            });
+            await saveDB('consolidated_master', globalMasterData, (pct) => {
+                setLoaderState('Optimasi Database...', 'Menyimpan Master Konsolidasi', 70 + Math.floor(pct * 0.25), 'Tahap Konsolidasi');
             });
         }
         await saveDB('daily_history', dailyHistory);
@@ -3816,7 +4892,11 @@ window.openAdvancedDrilldown = function(mode, param1, param2, options = {}) {
         titleStr = `List Assy - Filter Status: ${param1}`;
         filtered = globalMasterData.filter(m => {
             if (param1 === 'ALL') return m._status !== 'CLOSED';
-            if (m._status !== param1) return false;
+            if (isCnd1OrOpenStatus(param1)) {
+                if (!isCnd1OrOpenStatus(m._status)) return false;
+            } else if (m._status !== param1) {
+                return false;
+            }
             if(activeOverviewCat !== 'ALL') return getCategoryName(m['WP']) === activeOverviewCat;
             return true;
         });
@@ -3832,9 +4912,14 @@ window.openAdvancedDrilldown = function(mode, param1, param2, options = {}) {
             let wppIndex = globalUniquePeriodeWPP.indexOf(pwKey);
             if(wppIndex !== -1 && wppIndex < cutoffIndex) return false;
 
-            // 2. Filter Khusus Drilldown Paylater
+            // 2. Filter Khusus Drilldown Paylater (Hanya yang sudah CLOSED PP di Database Bersih & belum dorong)
             if (param1 === 'PAYLATER') {
-                return globalAssyPaylater.some(py => py.uid === m._uid && py.dorongDate === null);
+                return m._status === 'CLOSED' && globalAssyPaylater.some(py => {
+                    if (!py || py.legacyBadgeOnly || py.dorongDate !== null) return false;
+                    if (py.uid) return py.uid === m._uid;
+                    return superCleanAssy(py.assy || py.rawAssy || '') === superCleanAssy(m.ASSY || '') &&
+                        String(py.wp || py.rawWp || '').trim().toUpperCase() === String(m.WP || '').trim().toUpperCase();
+                });
             }
             
             // 3. Untuk kotak KPI lain, abaikan jika CLOSED
@@ -3908,6 +4993,9 @@ window.openAdvancedDrilldown = function(mode, param1, param2, options = {}) {
     }
     else if (mode === 'SINGLE') {
         let m = globalMasterData.find(x => x._uid === param1);
+        if (!m && globalClosedTodayRecords && Array.isArray(globalClosedTodayRecords.items)) {
+            m = globalClosedTodayRecords.items.find(x => x._uid === param1);
+        }
         if(m) {
             filtered = [m];
             titleStr = `Detail Assy: ${m.ASSY}`;
@@ -4205,8 +5293,8 @@ function renderOverviewDashboard() {
     let tCnd2 = activeMasterData.filter(m => m._status === 'CND 2').length;
     let tClosed = activeMasterData.filter(m => m._status === 'CLOSED').length;
     
-    // Perbaikan Bug: Hitung status CND 1 (yang dulunya OPEN)
-    let tOpen = activeMasterData.filter(m => m._status === 'CND 1').length;
+    // Perbaikan Bug: Hitung status CND 1 (setara dengan OPEN pada logic lama)
+    let tOpen = activeMasterData.filter(m => isCnd1OrOpenStatus(m._status)).length;
     
     animateOverviewNumber('ov-master-total', tMaster);
     animateOverviewNumber('ov-master-cnd3', tCnd3);
@@ -4215,7 +5303,64 @@ function renderOverviewDashboard() {
     animateOverviewNumber('ov-master-onsched', tOpen);
 
     let todayStr = getTodayDateStr();
-    let closedToday = activeMasterData.filter(m => m._status === 'CLOSED' && m._closedDate === todayStr);
+    const matchesOverviewCutAndCat = (row) => {
+        if (!row) return false;
+        let rPer = String(row.PERIODE || '').trim();
+        let rWp = getWPP(String(row.WP || '').trim());
+        if (activeOverviewCat !== 'ALL') {
+            if (getCategoryName(row.WP) !== activeOverviewCat) return false;
+        }
+        if (globalCutoffPWKey) {
+            let [cutPer, cutWp] = globalCutoffPWKey.split('_');
+            if (!rPer || rPer === '-' || !rWp || rWp === '-' || rWp === 'undefined') return true;
+            if (rPer < cutPer) return false;
+            if (rPer === cutPer && parseInt(rWp) < parseInt(cutWp)) return false;
+        }
+        return true;
+    };
+
+    const activeWipCleanUidSet = new Set();
+    if (Array.isArray(globalWipData) && globalWipData.length > 0) {
+        globalWipData.forEach(w => {
+            const cUid = getCleanWipUid(w);
+            if (cUid && cUid !== '__') activeWipCleanUidSet.add(cUid);
+        });
+    }
+
+    const hasTrackedClosedRecords = Boolean(
+        globalClosedTodayRecords &&
+        Array.isArray(globalClosedTodayRecords.items) &&
+        globalClosedTodayRecords.items.length > 0
+    );
+
+    let closedToday = [];
+    if (hasTrackedClosedRecords) {
+        const mergedClosedByCleanUid = new Map();
+        globalClosedTodayRecords.items.forEach(item => {
+            const cUid = item._cleanUid || getCleanWipUid(item);
+            if (activeWipCleanUidSet.size > 0 && activeWipCleanUidSet.has(cUid)) return;
+            if (matchesOverviewCutAndCat(item)) {
+                mergedClosedByCleanUid.set(cUid, item);
+            }
+        });
+        activeMasterData.forEach(m => {
+            if (m._status === 'CLOSED' && m._closedDate === todayStr) {
+                const cUid = getCleanWipUid(m);
+                if (activeWipCleanUidSet.size > 0 && activeWipCleanUidSet.has(cUid)) return;
+                if (!mergedClosedByCleanUid.has(cUid)) mergedClosedByCleanUid.set(cUid, m);
+            }
+        });
+        closedToday = Array.from(mergedClosedByCleanUid.values());
+    } else {
+        closedToday = activeMasterData.filter(m => m._status === 'CLOSED' && m._closedDate === todayStr);
+        if (closedToday.length === 0) {
+            const latestClosedDate = getLatestClosedDateFromMaster(activeMasterData);
+            if (latestClosedDate) {
+                closedToday = activeMasterData.filter(m => m._status === 'CLOSED' && m._closedDate === latestClosedDate);
+            }
+        }
+    }
+
     let overdueList = activeMasterData.filter(m => m._status === 'CND 3' || m._status === 'CND 2');
     
     if(activeOverdueWP !== 'ALL') {
@@ -4461,34 +5606,56 @@ function renderOverviewDashboard() {
         });
     }
 
-    // Hitung Paylater (Global + Per-Kategori + Active Filter) sebelum update dailyHistory
+    // Hitung Paylater (Global + Per-Kategori + Active Filter) by unique Assy sebelum update dailyHistory
     let kpiPaylater = 0;
     let globalPaylater = 0;
     let catPaylater = { ADD: 0, CAT: 0, REG: 0, SMC: 0, SMV: 0 };
 
     if (globalWipData.length > 0) {
+        const masterByUid = new Map();
+        const masterClosedByAssyWp = new Map();
+        globalMasterData.forEach(m => {
+            if (!m) return;
+            if (m._uid) masterByUid.set(m._uid, m);
+            if (m._status === 'CLOSED' && m.ASSY) {
+                const k = `${superCleanAssy(m.ASSY)}|${String(m.WP || '').trim().toUpperCase()}`;
+                if (!masterClosedByAssyWp.has(k)) masterClosedByAssyWp.set(k, m);
+            }
+        });
+
+        const countedPaylaterUids = new Set();
         globalAssyPaylater.forEach(py => {
-            if (py.dorongDate === null) {
-                let m = globalMasterData.find(x => x._uid === py.uid);
-                let mPeriode = m ? (m.PERIODE || '-') : (py.periode || '-');
-                let mWp = m ? (m.WP || '-') : (py.wp || '-');
-                let wpCat = getCategoryName(mWp);
+            if (!py || py.legacyBadgeOnly || py.dorongDate !== null) return;
+            let m = py.uid ? masterByUid.get(py.uid) : null;
+            if (!m && py.assy) {
+                const k = `${superCleanAssy(py.assy || py.rawAssy || '')}|${String(py.wp || py.rawWp || '').trim().toUpperCase()}`;
+                m = masterClosedByAssyWp.get(k) || null;
+            }
+            // Hanya hitung sebagai Paylater jika di Database Bersih sudah berstatus CLOSED PP & hitung sekali per Assy UID
+            if (!m || m._status !== 'CLOSED' || countedPaylaterUids.has(m._uid)) return;
+            countedPaylaterUids.add(m._uid);
 
-                let pwKey = mPeriode + '_' + getWPP(String(mWp).trim());
-                let wppIndex = globalUniquePeriodeWPP.indexOf(pwKey);
-                if (wppIndex !== -1 && wppIndex < cutoffIndex) return;
+            let mPeriode = m.PERIODE || '-';
+            let mWp = m.WP || py.wp || '-';
+            let wpCat = getCategoryName(mWp);
 
-                let ppCct = 0;
-                if(m) {
-                    let w = wipMap.get(py.uid);
-                    ppCct = w && w['PP CCT'] ? parseFloat(w['PP CCT']) : parseFloat(m['TOTAL CCT'] || 0);
-                }
+            let pwKey = mPeriode + '_' + getWPP(String(mWp).trim());
+            let wppIndex = globalUniquePeriodeWPP.indexOf(pwKey);
+            if (wppIndex !== -1 && wppIndex < cutoffIndex) return;
 
-                globalPaylater += ppCct;
-                if (CATEGORIES.includes(wpCat)) catPaylater[wpCat] += ppCct;
-                if (activeOverviewCat === 'ALL' || wpCat === activeOverviewCat) {
-                    kpiPaylater += ppCct;
-                }
+            let mTotalCct = parseFloat(m['TOTAL CCT'] || 0) || 0;
+            if (!mTotalCct) {
+                const q = parseFloat(m['QTY'] || 0) || 0;
+                const c = parseFloat(m['CCT'] || m['QTY CCT'] || 0) || 0;
+                mTotalCct = q * c;
+            }
+            let w = wipMap.get(m._uid);
+            let ppCct = (w && w['PP CCT']) ? (parseFloat(w['PP CCT']) || 0) : mTotalCct;
+
+            globalPaylater += ppCct;
+            if (CATEGORIES.includes(wpCat)) catPaylater[wpCat] += ppCct;
+            if (activeOverviewCat === 'ALL' || wpCat === activeOverviewCat) {
+                kpiPaylater += ppCct;
             }
         });
 
@@ -4548,6 +5715,9 @@ function renderOverviewDashboard() {
             dailyHistory.push(Object.assign({
                 dateKey: historyDateKey,
                 label: formatWipCycleLabel(historyDateKey),
+                totalMaster: tMaster,
+                cnd2: tCnd2,
+                cnd3Only: tCnd3,
                 cnd3: tCnd3 + tCnd2,
                 open: tOpen,
                 closed: tClosed
@@ -4998,7 +6168,9 @@ window.helperExportOverviewList = function(dataArray, filenamePrefix) {
                 obj['TOTAL CCT'] = cctDisplay;
 
                 let impacts = globalShMaterials.filter(sh => sh.targetUids && sh.targetUids.includes(m._uid));
-                let pyList = globalAssyPaylater.filter(py => py.uid === m._uid);
+                let pyList = typeof window.getPaylaterItemsForMasterRow === 'function'
+                    ? window.getPaylaterItemsForMasterRow(m._uid, m.ASSY)
+                    : globalAssyPaylater.filter(py => py.uid === m._uid);
                 let probs = [];
                 if (impacts.length > 0) probs.push('SH');
                 if (pyList.length > 0) probs.push('Py');
@@ -5015,7 +6187,9 @@ window.helperExportOverviewList = function(dataArray, filenamePrefix) {
                 obj["RIWAYAT SH"] = riwayatShNames.join(', ') || '-';
 
                 let pyRemarksArr = pyList.map(py => {
-                    return py.remarksLog && py.remarksLog.length > 0 ? py.remarksLog.map(l => `[${l.sender}]: ${l.message}`).join(' | ') : (py.remarks || '-');
+                    const lotTxt = py.lotInitial ? `Lot : ${py.lotInitial}` : '';
+                    const msgTxt = py.remarksLog && py.remarksLog.length > 0 ? py.remarksLog.map(l => `[${l.sender}]: ${l.message}`).join(' | ') : (py.remarks || '');
+                    return [lotTxt, msgTxt].filter(Boolean).join(' - ') || '-';
                 });
                 obj["REMARKS PAYLATER"] = pyRemarksArr.length > 0 ? pyRemarksArr.join(' || ') : '-';
                 
@@ -5476,7 +6650,7 @@ function updateCheckboxFilters(colIdx) {
 function getUniqueValues(colName) {
     let values = new Set();
     if (colName === 'STATUS') {
-        globalMasterData.forEach(row => { if (row._status) values.add(row._status); });
+        globalMasterData.forEach(row => { values.add(normalizeMasterStatus(row._status)); });
     } else if (colName === 'PROBLEM') {
         const { shByUid, pyByUid } = buildControlLookupMaps();
         globalMasterData.forEach(row => {
@@ -5603,7 +6777,7 @@ function getSavedControlPageSize() {
 let controlCurrentPage = 1;
 let controlItemsPerPage = getSavedControlPageSize();
 let controlFilteredDataCache = [];
-let controlLookupMaps = { shByUid: new Map(), pyByUid: new Map(), rocketByKey: new Map() };
+let controlLookupMaps = { shByUid: new Map(), pyByUid: new Map(), pyByCleanAssyLot: new Map(), rocketByKey: new Map() };
 
 function buildControlLookupMaps() {
     const shByUid = new Map();
@@ -5617,11 +6791,35 @@ function buildControlLookupMaps() {
     });
 
     const pyByUid = new Map();
+    const pyByCleanAssyLot = new Map();
+    const masterStatusByUid = new Map();
+    (globalMasterData || []).forEach(m => { if (m && m._uid) masterStatusByUid.set(m._uid, m._status); });
     (globalAssyPaylater || []).forEach(py => {
-        if (!py || !py.uid) return;
-        let list = pyByUid.get(py.uid);
-        if (!list) { list = []; pyByUid.set(py.uid, list); }
-        list.push(py);
+        if (!py) return;
+        if (py.source !== 'GSHEET') {
+            if (!py.uid) return;
+            let list = pyByUid.get(py.uid);
+            if (!list) { list = []; pyByUid.set(py.uid, list); }
+            list.push(py);
+            return;
+        }
+        const mStatus = py.uid ? masterStatusByUid.get(py.uid) : null;
+        const isEligible = py.dorongDate !== null || mStatus === 'CLOSED';
+        if (!isEligible) return;
+
+        if (py.uid) {
+            let list = pyByUid.get(py.uid);
+            if (!list) { list = []; pyByUid.set(py.uid, list); }
+            list.push(py);
+        }
+        if (py.lotInitial) {
+            const cleanA = superCleanAssy(py.assy || py.rawAssy || '');
+            if (cleanA) {
+                let list = pyByCleanAssyLot.get(cleanA);
+                if (!list) { list = []; pyByCleanAssyLot.set(cleanA, list); }
+                list.push(py);
+            }
+        }
     });
 
     const rocketByKey = new Map();
@@ -5631,14 +6829,21 @@ function buildControlLookupMaps() {
         if (!rocketByKey.has(key)) rocketByKey.set(key, r);
     });
 
-    controlLookupMaps = { shByUid, pyByUid, rocketByKey };
+    controlLookupMaps = { shByUid, pyByUid, pyByCleanAssyLot, rocketByKey };
     return controlLookupMaps;
 }
 
 function getControlProblemBadgeHtmlFast(uid, assyName) {
     const impacts = controlLookupMaps.shByUid.get(uid);
-    const pyList = controlLookupMaps.pyByUid.get(uid);
-    if ((!impacts || impacts.length === 0) && (!pyList || pyList.length === 0)) return '-';
+    const pyDirect = controlLookupMaps.pyByUid.get(uid) || [];
+    const pyLot = controlLookupMaps.pyByCleanAssyLot.get(superCleanAssy(assyName || '')) || [];
+    let pyList = pyDirect;
+    if (pyLot.length > 0) {
+        const seen = new Set(pyDirect.map(p => p.id));
+        pyList = [...pyDirect];
+        pyLot.forEach(p => { if (!seen.has(p.id)) { seen.add(p.id); pyList.push(p); } });
+    }
+    if ((!impacts || impacts.length === 0) && pyList.length === 0) return '-';
 
     let html = '';
     const safeAssy = String(assyName || '').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -5649,12 +6854,14 @@ function getControlProblemBadgeHtmlFast(uid, assyName) {
             : 'bg-red-100 text-red-700 border-red-200 animate-pulse';
         html += `<button onclick="event.stopPropagation(); window.showShDetailPopup('${uid}', '${safeAssy}')" class="px-1.5 py-0.5 rounded border text-[9px] font-bold shadow-sm hover:scale-105 transition-transform ${badgeClass} mr-1">SH</button>`;
     }
-    if (pyList && pyList.length > 0) {
+    if (pyList.length > 0) {
         const isAllDorong = pyList.every(py => py.dorongDate !== null);
         const badgeClass = isAllDorong
             ? 'bg-emerald-100 text-emerald-700 border-emerald-200'
             : 'bg-purple-100 text-purple-700 border-purple-200 animate-pulse';
-        html += `<button onclick="event.stopPropagation(); window.showPaylaterDetailPopup('${uid}', '${safeAssy}')" class="px-1.5 py-0.5 rounded border text-[9px] font-bold shadow-sm hover:scale-105 transition-transform ${badgeClass}">Py</button>`;
+        const lotTags = [...new Set(pyList.map(py => py.lotInitial ? `Lot : ${py.lotInitial}` : '').filter(Boolean))];
+        const titleAttr = lotTags.length > 0 ? ` title="${lotTags.join(', ')}"` : '';
+        html += `<button onclick="event.stopPropagation(); window.showPaylaterDetailPopup('${uid}', '${safeAssy}')"${titleAttr} class="px-1.5 py-0.5 rounded border text-[9px] font-bold shadow-sm hover:scale-105 transition-transform ${badgeClass}">Py</button>`;
     }
     return html || '-';
 }
@@ -5783,7 +6990,9 @@ window.exportControlDataXLSX = function() {
                         obj[col] = row._status || 'CND 1';
                     } else if (col === 'PROBLEM') {
                         let impacts = globalShMaterials.filter(sh => sh.targetUids && sh.targetUids.includes(row._uid));
-                        let pyList = globalAssyPaylater.filter(py => py.uid === row._uid);
+                        let pyList = typeof window.getPaylaterItemsForMasterRow === 'function'
+                            ? window.getPaylaterItemsForMasterRow(row._uid, row.ASSY)
+                            : globalAssyPaylater.filter(py => py.uid === row._uid);
                         let probs = [];
                         if (impacts.length > 0) probs.push('SH');
                         if (pyList.length > 0) probs.push('Py');
@@ -5810,9 +7019,13 @@ window.exportControlDataXLSX = function() {
                 obj["RIWAYAT SH"] = riwayatShNames.join(', ') || '-';
 
                 // Tambahan: Kolom Remarks Paylater
-                let pyList = globalAssyPaylater.filter(py => py.uid === row._uid);
+                let pyList = typeof window.getPaylaterItemsForMasterRow === 'function'
+                    ? window.getPaylaterItemsForMasterRow(row._uid, row.ASSY)
+                    : globalAssyPaylater.filter(py => py.uid === row._uid);
                 let pyRemarksArr = pyList.map(py => {
-                    return py.remarksLog && py.remarksLog.length > 0 ? py.remarksLog.map(l => `[${l.sender}]: ${l.message}`).join(' | ') : (py.remarks || '-');
+                    const lotTxt = py.lotInitial ? `Lot : ${py.lotInitial}` : '';
+                    const msgTxt = py.remarksLog && py.remarksLog.length > 0 ? py.remarksLog.map(l => `[${l.sender}]: ${l.message}`).join(' | ') : (py.remarks || '');
+                    return [lotTxt, msgTxt].filter(Boolean).join(' - ') || '-';
                 });
                 obj["REMARKS PAYLATER"] = pyRemarksArr.length > 0 ? pyRemarksArr.join(' || ') : '-';
 
@@ -5856,7 +7069,7 @@ window.renderControlOutstanding = function(preservePage = false) {
             const filterVal = controlFilters[col];
             let cellValue = '';
             if (col === 'STATUS') {
-                cellValue = row._status ? String(row._status).toLowerCase().trim() : '';
+                cellValue = normalizeMasterStatus(row._status).toLowerCase().trim();
             } else if (col === 'PROBLEM') {
                 const hasSh = shByUid.has(row._uid);
                 const hasPy = pyByUid.has(row._uid);
@@ -5976,9 +7189,28 @@ window.forceCloseAssy = function(e, uid) {
     if(target._status === 'CLOSED') { showToast('Assy ini sudah berstatus CLOSED.', 'info'); return; }
     
     if(confirm(`Yakin ingin mengubah status Assy [ ${target.ASSY || ''} ] secara paksa menjadi CLOSED?`)) {
+        const closedDateStr = getTodayDateStr();
         target._status = 'CLOSED';
-        target._closedDate = getTodayDateStr();
-        syncMasterToCloud().then(() => {
+        target._closedDate = closedDateStr;
+        target._manualClosed = true;
+
+        const compactRec = toCompactClosedRecord(target, closedDateStr);
+        const curItems = (globalClosedTodayRecords && Array.isArray(globalClosedTodayRecords.items)) ? [...globalClosedTodayRecords.items] : [];
+        const recMap = new Map();
+        curItems.forEach(it => recMap.set(it._cleanUid || getCleanWipUid(it), it));
+        recMap.set(compactRec._cleanUid, compactRec);
+        globalClosedTodayRecords = {
+            date: closedDateStr,
+            cycleDate: window.lastWipUpdateDate || getWipCycleDateStr(),
+            items: Array.from(recMap.values())
+        };
+        saveCachedClosedTodayRecords(globalClosedTodayRecords);
+
+        Promise.all([
+            syncMasterToCloud(),
+            saveDB('consolidated_master', globalMasterData),
+            saveDB('closed_today_records', globalClosedTodayRecords)
+        ]).then(() => {
             renderControlOutstanding(true);
             if(!document.getElementById('view-overview').classList.contains('hidden')) renderOverviewDashboard();
             showToast('Assy berhasil di-Closed secara paksa.', 'success');
@@ -5992,7 +7224,10 @@ window.forceCloseAssy = function(e, uid) {
 window.tempShValidatedData = [];
 window.tempShAssyList = [];
 
+window._shValidateSeq = 0;
+
 window.openShInputModal = function() {
+    window._shValidateSeq++;
     // Menggunakan pengaman (if) agar tidak error jika elemen dihapus dari HTML
     if(document.getElementById('sh-type-input')) document.getElementById('sh-type-input').value = '';
     if(document.getElementById('sh-item-id-input')) document.getElementById('sh-item-id-input').value = '';
@@ -6015,91 +7250,151 @@ window.openShInputModal = function() {
     if(elStart) { elStart.innerHTML = optHtmlStart; elStart.value = ""; }
     if(elEnd) { elEnd.innerHTML = optHtmlEnd; elEnd.value = ""; }
 
-    safeSetHTML('sh-validation-tbody', '<tr><td colspan="9" class="text-center p-8 text-gray-400 font-medium">Input file Excel "Where Used" lalu klik Validasi List Assy.</td></tr>');
+    safeSetHTML('sh-validation-tbody', '<tr><td colspan="9" class="text-center p-8 text-gray-400 font-medium">Upload file Excel "Where Used" di atas, lalu isi Rentang Periode DB untuk validasi otomatis.</td></tr>');
     safeSetText('sh-validation-summary', 'Total Validasi: 0 Assy');
     window.tempShValidatedData = [];
     window.tempShAssyList = [];
+    window.tempShCleanAssyList = [];
     window.tempShAssyUsageMap = {};
     document.getElementById('sh-input-modal').classList.remove('hidden');
 };
 
-window.closeShInputModal = function() { document.getElementById('sh-input-modal').classList.add('hidden'); }
+window.closeShInputModal = function() {
+    window._shValidateSeq++;
+    document.getElementById('sh-input-modal').classList.add('hidden');
+}
 
 window.handleShExcelUpload = async function(event) {
     let file = event.target.files[0];
     if(!file) return;
-    
-    setLoaderState('Membaca File...', `Menyalin List Assy`, 50, '');
-    document.getElementById('loading-overlay').classList.remove('hidden');
+
+    const uploadSeq = ++window._shValidateSeq;
+    renderShInlineTableProgress('sh-validation-tbody', 9, 15, 'Membaca File Where Used...', `Memproses ${file.name}...`);
+    safeSetText('sh-validation-summary', 'Membaca file Where Used...');
+    await new Promise(r => setTimeout(r, 0));
     
     try {
         let fileObj = await readExcelFile(file);
-        let workbook = XLSX.read(fileObj.data, {type: 'array'});
-        let sheetName = workbook.SheetNames[0]; 
-        let jsonData = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], {header: 1, defval: ""});
+        if (uploadSeq !== window._shValidateSeq) return;
+        renderShInlineTableProgress('sh-validation-tbody', 9, 55, 'Mengekstrak Data Where Used...', 'Mendeteksi Part No (B5), Kategori (B6), Assy No & Bom Qty...');
+        await new Promise(r => setTimeout(r, 0));
 
+        let parsed = parseExcelToSheetRows(fileObj.data, file.name);
+        let jsonData = parsed.rows || [];
+
+        const metaInfo = extractWhereUsedMetadata(jsonData);
         let assyIndex = -1;
         let qtyIndex = -1;
+        let itemIndex = -1;
+        let nameIndex = -1;
         let startRow = -1;
         
-        for(let r=0; r<Math.min(20, jsonData.length); r++) {
+        for(let r=0; r<Math.min(35, jsonData.length); r++) {
             let row = jsonData[r];
             if(!row) continue;
+            let aIdx = -1, qIdx = -1, iIdx = -1, nIdx = -1;
             for(let c=0; c<row.length; c++) {
-                let cellVal = String(row[c] || '').toUpperCase().replace(/\s+/g, '');
-                if(cellVal.includes('ASSYNO') || cellVal === 'ASSY' || cellVal === 'PARTNO') {
-                    assyIndex = c;
+                let cellVal = String(row[c] || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+                if(!cellVal) continue;
+                if(aIdx === -1 && (cellVal === 'ASSYNO' || cellVal === 'ASSY' || cellVal === 'ASSYNUMBER' || cellVal === 'ASSYCODE' || cellVal.includes('ASSYNO'))) {
+                    aIdx = c;
                 }
-                if(cellVal === 'QTY' || cellVal === 'USAGE' || cellVal === 'QUANTITY') {
-                    qtyIndex = c;
+                if(qIdx === -1 && (cellVal === 'BOMQTY' || cellVal === 'QTY' || cellVal === 'USAGE' || cellVal === 'USAGEQTY' || cellVal === 'QTYUSAGE' || cellVal === 'NEEDQTY' || cellVal === 'QUANTITY' || cellVal.includes('BOMQTY'))) {
+                    qIdx = c;
+                }
+                if(iIdx === -1 && (cellVal === 'ITEMID' || cellVal === 'PARTNO' || cellVal === 'PARTID' || cellVal === 'ITEMCODE' || cellVal.includes('ITEMID') || cellVal.includes('PARTNO'))) {
+                    iIdx = c;
+                }
+                if(nIdx === -1 && (cellVal === 'COMPONENTNAME' || cellVal === 'ITEMNAME' || cellVal === 'PARTNAME')) {
+                    nIdx = c;
                 }
             }
-            if(assyIndex !== -1) {
+            if(aIdx !== -1) {
+                assyIndex = aIdx;
+                qtyIndex = qIdx;
+                itemIndex = iIdx;
+                nameIndex = nIdx;
                 startRow = r + 1;
                 break;
             }
         }
+
+        // Auto-isi Part No dari B5 (Component Item : ...) & Kategori dari B6 (Component Name : ...)
+        let detectedPartNo = metaInfo.partNo || '';
+        let detectedCategory = metaInfo.category || '';
         
         if(assyIndex !== -1) {
             window.tempShAssyList = [];
             window.tempShAssyUsageMap = {};
+            window.tempShValidatedData = [];
+            const colItemVals = new Set();
+            const colNameVals = new Set();
+
             for(let i=startRow; i<jsonData.length; i++) {
                 if(jsonData[i]) {
                     let val = jsonData[i][assyIndex];
                     if(val !== undefined && val !== null && String(val).trim() !== '') {
                         let rawAssy = String(val).trim().toUpperCase();
+                        let cleanAssy = superCleanAssy(rawAssy);
+                        if(!cleanAssy) continue;
                         window.tempShAssyList.push(rawAssy);
                         
                         let usage = 1;
                         if(qtyIndex !== -1 && jsonData[i][qtyIndex] !== undefined) {
-                            let parsed = parseFloat(jsonData[i][qtyIndex]);
-                            if(!isNaN(parsed) && parsed > 0) usage = parsed;
+                            let parsedQty = parseFloat(String(jsonData[i][qtyIndex]).trim().replace(',', '.'));
+                            if(!isNaN(parsedQty) && parsedQty > 0) usage = parsedQty;
                         }
-                        window.tempShAssyUsageMap[superCleanAssy(rawAssy)] = usage;
+                        window.tempShAssyUsageMap[cleanAssy] = usage;
+
+                        if (itemIndex !== -1 && jsonData[i][itemIndex]) colItemVals.add(String(jsonData[i][itemIndex]).trim());
+                        if (nameIndex !== -1 && jsonData[i][nameIndex]) colNameVals.add(String(jsonData[i][nameIndex]).trim());
                     }
                 }
             }
-            showToast(`Berhasil ekstrak ${window.tempShAssyList.length} Assy. Memicu Validasi Otomatis...`, 'success');
-            setTimeout(() => {
+
+            if (!detectedPartNo && colItemVals.size === 1) {
+                detectedPartNo = Array.from(colItemVals)[0];
+            }
+            if (!detectedCategory && colNameVals.size === 1) {
+                detectedCategory = mapShCategoryFromName(Array.from(colNameVals)[0]);
+            }
+            if (!detectedCategory && detectedPartNo) {
+                detectedCategory = 'Lain-lain';
+            }
+
+            const itemInputEl = document.getElementById('sh-item-id-input');
+            const typeInputEl = document.getElementById('sh-type-input');
+            if (itemInputEl) itemInputEl.value = detectedPartNo;
+            if (typeInputEl) typeInputEl.value = detectedCategory || '';
+
+            const pStartVal = document.getElementById('sh-per-start') ? document.getElementById('sh-per-start').value : '';
+            const pEndVal = document.getElementById('sh-per-end') ? document.getElementById('sh-per-end').value : '';
+
+            if (pStartVal && pEndVal) {
+                showToast(`Deteksi Part [${detectedPartNo || '-'}] (${detectedCategory || '-'}) & ${window.tempShAssyList.length} Assy. Memvalidasi...`, 'success');
                 validateShData();
-                document.getElementById('loading-overlay').classList.add('hidden');
-            }, 500);
+            } else {
+                safeSetHTML('sh-validation-tbody', `<tr><td colspan="9" class="text-center p-8 text-indigo-600 font-bold">Terdeteksi Part: <span class="underline">${detectedPartNo || '-'}</span> • Kategori: <span class="underline">${detectedCategory || '-'}</span> (${window.tempShAssyList.length} Assy). Silakan isi <strong>Rentang Periode DB</strong> di atas untuk memulai validasi otomatis.</td></tr>`);
+                safeSetText('sh-validation-summary', `Siap Validasi: ${window.tempShAssyList.length} Assy (${detectedPartNo || 'Part tidak terdeteksi'}).`);
+                showToast(`Part [${detectedPartNo || '-'}] (${detectedCategory || '-'}) terdeteksi! Silakan isi Rentang Periode DB.`, 'success');
+            }
         } else {
-            document.getElementById('loading-overlay').classList.add('hidden');
+            safeSetHTML('sh-validation-tbody', '<tr><td colspan="9" class="text-center p-8 text-red-500 font-bold">Gagal menemukan kolom "ASSY NO" di file Where Used.</td></tr>');
             showToast("Gagal! Tidak menemukan judul kolom 'ASSY NO' di dalam file.", "error");
         }
         event.target.value = ''; 
     } catch(e) { 
-        document.getElementById('loading-overlay').classList.add('hidden');
+        console.error('Single SH parse error:', e);
+        safeSetHTML('sh-validation-tbody', '<tr><td colspan="9" class="text-center p-8 text-red-500 font-bold">Format file tidak dapat dibaca.</td></tr>');
         showToast("Format file tidak dapat dibaca.", "error"); 
     }
 };
 
-window.validateShData = function() {
+window.validateShData = async function() {
     let combinedList = [...new Set([...window.tempShAssyList])];
 
     if(combinedList.length === 0) {
-        showToast("Daftar Assy kosong. Harap Import file Excel.", "warning"); return;
+        showToast("Daftar Assy kosong. Harap Import file Where Used terlebih dahulu.", "warning"); return;
     }
 
     let itemId = document.getElementById('sh-item-id-input').value.trim();
@@ -6139,39 +7434,63 @@ window.validateShData = function() {
         validPwKeys = shPeriodeList.slice(startIndex, endIndex + 1);
     }
 
+    const runSeq = ++window._shValidateSeq;
     if(!window.tempShAssyUsageMap) window.tempShAssyUsageMap = {};
 
     let wipMap = new Map(); globalWipData.forEach(w => wipMap.set(w._uid, w));
     window.tempShValidatedData = [];
 
-    let cleanCombinedList = combinedList.map(a => superCleanAssy(a));
+    let cleanCombinedList = combinedList.map(a => superCleanAssy(a)).filter(Boolean);
     window.tempShCleanAssyList = cleanCombinedList;
 
-    let matchingMaster = globalMasterData.filter(m => {
-        if(m._status === 'CLOSED') return false;
-        
-        let mPwKey = (m.PERIODE || '-') + '_' + getWPP(String(m.WP || '-').trim());
-        if(!validPwKeys.includes(mPwKey)) return false;
-        
-        let assyClean = superCleanAssy(m.ASSY);
-        return cleanCombinedList.includes(assyClean);
-    });
+    const cleanCombinedSet = new Set(cleanCombinedList);
+    const validPwKeySet = new Set(validPwKeys);
+    const totalMaster = globalMasterData.length;
+    const chunkSize = 1500;
 
-    matchingMaster.forEach(m => {
-        let w = wipMap.get(m._uid);
-        let qtyDisplay = parseFloat(m['QTY'] || 0);
-        let totalCct = w && w['PP CCT'] ? parseFloat(w['PP CCT']) : parseFloat(m['TOTAL CCT'] || 0);
-        
-        let cleanA = superCleanAssy(m.ASSY);
-        let usage = window.tempShAssyUsageMap[cleanA] || 1;
-        let needMat = qtyDisplay * usage;
+    renderShInlineTableProgress('sh-validation-tbody', 9, 5, 'Memvalidasi Rentang Periode DB...', `Memindai 0 / ${totalMaster.toLocaleString('id-ID')} data Master...`);
+    safeSetText('sh-validation-summary', 'Sedang memvalidasi data...');
+    await new Promise(r => setTimeout(r, 0));
+    if (runSeq !== window._shValidateSeq) return;
 
-        window.tempShValidatedData.push({
-            uid: m._uid, periode: m.PERIODE, assy: m.ASSY, wp: m.WP, status: m._status,
-            dbQty: qtyDisplay, totalCct: totalCct,
-            usage: usage, needMaterial: needMat
-        });
-    });
+    for (let i = 0; i < totalMaster; i += chunkSize) {
+        if (runSeq !== window._shValidateSeq) return;
+        const end = Math.min(i + chunkSize, totalMaster);
+        for (let j = i; j < end; j++) {
+            const m = globalMasterData[j];
+            if (m._status === 'CLOSED') continue;
+
+            const assyClean = superCleanAssy(m.ASSY);
+            if (!cleanCombinedSet.has(assyClean)) continue;
+
+            const mPwKey = (m.PERIODE || '-') + '_' + getWPP(String(m.WP || '-').trim());
+            if (!validPwKeySet.has(mPwKey)) continue;
+
+            const w = wipMap.get(m._uid);
+            const qtyDisplay = parseFloat(m['QTY'] || 0);
+            const totalCct = w && w['PP CCT'] ? parseFloat(w['PP CCT']) : parseFloat(m['TOTAL CCT'] || 0);
+            const usage = window.tempShAssyUsageMap[assyClean] || 1;
+            const needMat = qtyDisplay * usage;
+
+            window.tempShValidatedData.push({
+                uid: m._uid, periode: m.PERIODE, assy: m.ASSY, wp: m.WP, status: m._status,
+                dbQty: qtyDisplay, totalCct: totalCct,
+                usage: usage, needMaterial: needMat
+            });
+        }
+
+        const pct = totalMaster > 0 ? Math.round((end / totalMaster) * 100) : 100;
+        renderShInlineTableProgress(
+            'sh-validation-tbody',
+            9,
+            pct,
+            'Memvalidasi Rentang Periode DB...',
+            `Memindai ${end.toLocaleString('id-ID')} / ${totalMaster.toLocaleString('id-ID')} data • Ditemukan ${window.tempShValidatedData.length} Assy`
+        );
+        await new Promise(r => setTimeout(r, 0));
+    }
+
+    if (runSeq !== window._shValidateSeq) return;
 
     renderShValidationTable();
     if(window.tempShValidatedData.length > 0) {
@@ -6274,7 +7593,7 @@ window.confirmSaveSh = async function() {
         setLoaderState('Mengunci Shortage...', 'Menyimpan relasi UID Assy', 0, '');
         document.getElementById('loading-overlay').classList.remove('hidden');
         
-        await saveDB('sh_materials', globalShMaterials, (pct) => setLoaderState('Mengunci Shortage...', 'Upload data Shortage ke Cloud', pct, 'Menyimpan...'), 'Data SH diperbarui');
+        await persistShMaterialsSafely((pct) => setLoaderState('Mengunci Shortage...', 'Upload data Shortage ke Cloud', pct, 'Menyimpan...'), 'Data SH diperbarui');
         setLoaderState('Memperbarui UI...', 'Merender Tabel & Dashboard', 99, '');
         await new Promise(r => setTimeout(r, 100));
 
@@ -6295,7 +7614,7 @@ window.confirmSaveSh = async function() {
 };
 
 window.openEditShModal = function(id) {
-    let sh = globalShMaterials.find(x => x.id === id);
+    let sh = globalShMaterials.find(x => String(x.id) === String(id));
     if(!sh) return;
     document.getElementById('sh-edit-id').value = sh.id;
     document.getElementById('sh-edit-est').value = sh.estimasiKedatangan || '';
@@ -6309,9 +7628,10 @@ window.openEditShModal = function(id) {
 window.closeEditShModal = function() { document.getElementById('sh-edit-modal').classList.add('hidden'); };
 
 window.saveEditSh = function() {
-    let id = parseInt(document.getElementById('sh-edit-id').value);
-    let shIndex = globalShMaterials.findIndex(x => x.id === id);
+    let rawId = document.getElementById('sh-edit-id').value;
+    let shIndex = globalShMaterials.findIndex(x => String(x.id) === String(rawId));
     if(shIndex === -1) return;
+    let id = globalShMaterials[shIndex].id;
 
     let estVal = document.getElementById('sh-edit-est').value || null;
     let konfirmEl = document.getElementById('sh-edit-konfirm');
@@ -6349,7 +7669,7 @@ window.saveEditSh = function() {
     showToast("Mengirim Remark ke server di latar belakang...", "warning");
 
     // 3. Kirim ke Firebase di latar belakang (non-blocking, tanpa loading screen)
-    saveDB('sh_materials', globalShMaterials, null, 'Remark SH diperbarui')
+    persistShMaterialsSafely(null, 'Remark SH diperbarui')
         .then(() => {
             refreshShViews();
             showToast("Remark SH tersinkron ke server!", "success");
@@ -6361,7 +7681,7 @@ window.saveEditSh = function() {
 };
 
 window.renderShImpactDetails = function(id, options = {}) {
-    let sh = globalShMaterials.find(x => x.id === id);
+    let sh = globalShMaterials.find(x => String(x.id) === String(id));
     let container = document.getElementById('sh-impact-container') || document.getElementById('sh-impact-table-wrap');
     if(!sh || !container) return;
 
@@ -6799,12 +8119,13 @@ window.executeDeleteSh = async function(id) {
     if(globalShMaterials.length === originalCount) {
         showToast("Data sudah tidak ada di memori.", "warning"); return;
     }
+    deletedShIdsSession.add(String(id));
 
     try {
         setLoaderState('Menghapus...', 'Update Database Cloud', 50, 'Anti Quota-Exceeded');
         document.getElementById('loading-overlay').classList.remove('hidden');
         
-        await saveDB('sh_materials', globalShMaterials, null, 'Data SH dihapus');
+        await persistShMaterialsSafely(null, 'Data SH dihapus');
         
         renderShMaterials();
         if(!document.getElementById('view-overview').classList.contains('hidden')) renderOverviewDashboard();
@@ -6824,7 +8145,7 @@ window.updateKonfirmasiMCL = async function(id, val) {
     let item = globalShMaterials.find(x => String(x.id) === String(id));
     if (item) {
         item.konfirmasiMcl = val;
-        await saveDB('sh_materials', globalShMaterials, null, 'Konfirmasi MCL SH diperbarui');
+        await persistShMaterialsSafely(null, 'Konfirmasi MCL SH diperbarui');
         showToast("Konfirmasi MCL diperbarui", "success");
     }
 };
@@ -6876,7 +8197,7 @@ window.sendShReply = async function(id) {
         inputEl.disabled = true;
 
         try {
-            await saveDB('sh_materials', globalShMaterials, null, 'Catatan/Interaksi SH diperbarui');
+            await persistShMaterialsSafely(null, 'Catatan/Interaksi SH diperbarui');
             openShDetailModal(id);
             renderShMaterials();
         } catch(e) {
@@ -6893,14 +8214,14 @@ window.confirmArrival = async function(id) {
     requireAccess(['050205', '110603', '111111'], async () => {
         let dateStr = prompt("Konfirmasi kedatangan aktual untuk material ini (YYYY-MM-DD):", getTodayDateStr().split('-').reverse().join('-'));
         if(dateStr) {
-            let shIndex = globalShMaterials.findIndex(x => x.id === id);
+            let shIndex = globalShMaterials.findIndex(x => String(x.id) === String(id));
             if(shIndex === -1) return;
             
             globalShMaterials[shIndex].tanggalKedatangan = dateStr;
             globalShMaterials[shIndex].picClosed = activeUserPin ? AUTH_PROFILES[activeUserPin] : 'Sistem';
 
             await executeSilentCRUD(async () => {
-                await saveDB('sh_materials', globalShMaterials, null, 'Kedatangan Material SH dikonfirmasi');
+                await persistShMaterialsSafely(null, 'Kedatangan Material SH dikonfirmasi');
             }, "Kedatangan Material Berhasil Dikonfirmasi!", null);
             
             closeShDetailModal();
@@ -6909,7 +8230,7 @@ window.confirmArrival = async function(id) {
 };
 
 window.exportShImpactDetails = function(id) {
-    let sh = globalShMaterials.find(x => x.id === id);
+    let sh = globalShMaterials.find(x => String(x.id) === String(id));
     if(!sh) return;
     
     showToast("Menyiapkan Export...", "info");
@@ -6926,7 +8247,7 @@ window.exportShImpactDetails = function(id) {
 };
 
 window.refreshShImpact = async function(id) {
-    let shIndex = globalShMaterials.findIndex(x => x.id === id);
+    let shIndex = globalShMaterials.findIndex(x => String(x.id) === String(id));
     if (shIndex === -1) return;
     let sh = globalShMaterials[shIndex];
     
@@ -6975,7 +8296,7 @@ window.refreshShImpact = async function(id) {
         globalShMaterials[shIndex].totalNeedMaterial = newNeed;
         
         await executeSilentCRUD(async () => {
-            await saveDB('sh_materials', globalShMaterials, null, 'List Assy terdampak SH diperbarui');
+            await persistShMaterialsSafely(null, 'List Assy terdampak SH diperbarui');
         }, "Data Assy Terdampak berhasil disinkronisasi paksa!", null);
         
         openShDetailModal(id); // Muat ulang modal
@@ -7031,7 +8352,7 @@ window.refreshAllOpenShImpact = async function() {
                 }
             }
         });
-        await saveDB('sh_materials', globalShMaterials, null, 'List Assy terdampak SH disinkronkan');
+        await persistShMaterialsSafely(null, 'List Assy terdampak SH disinkronkan');
     }, `Sinkronisasi Massal ${updated} SH Berhasil!`, null);
 };
 
@@ -7418,333 +8739,893 @@ window.renderRocketTable = function() {
 }
 
 // ==========================================
-// PAYLATER LOGIC ENGINE (INPUT, BATCH DORONG, MODALS)
+// PAYLATER LOGIC ENGINE (GOOGLE SHEET SYNC, VALIDASI DATABASE BERSIH & ANOMALY DETECTOR)
 // ==========================================
-window.tempPaylaterValidated = [];
-window.tempPaylaterDorongValidated = [];
-window.paylaterSelectMode = 'INPUT';
+const PAYLATER_GSHEET_EDIT_URL = 'https://docs.google.com/spreadsheets/d/1IPeMlVaYPXzCYjjqiSfHeGPO7ynI-bfZ/edit?gid=720561273#gid=720561273';
+const PAYLATER_GSHEET_CSV_URLS = [
+    'https://docs.google.com/spreadsheets/d/1IPeMlVaYPXzCYjjqiSfHeGPO7ynI-bfZ/export?format=csv&gid=720561273',
+    'https://docs.google.com/spreadsheets/d/1IPeMlVaYPXzCYjjqiSfHeGPO7ynI-bfZ/gviz/tq?tqx=out:csv&gid=720561273'
+];
 
-window.openPaylaterModal = function() {
-    document.getElementById('py-scanout-input').value = getTodayDateStr();
-    document.getElementById('py-manual-input').value = '';
-    safeSetHTML('py-validation-tbody', '<tr><td colspan="7" class="text-center p-8 text-gray-400 font-medium">Input list Assy + WP, atau Select Assy, lalu klik Validasi.</td></tr>');
-    safeSetText('py-validation-summary', 'Total Validasi: 0 Assy');
-    window.tempPaylaterValidated = [];
-    document.getElementById('paylater-input-modal').classList.remove('hidden');
+function escapeHtmlPaylater(str) {
+    return String(str === undefined || str === null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
 }
-window.closePaylaterModal = function() { document.getElementById('paylater-input-modal').classList.add('hidden'); }
 
-window.validatePaylaterData = function() {
-    let manualInput = document.getElementById('py-manual-input').value;
-    let lines = manualInput.split(/[\n]+/).filter(l => l.trim() !== '');
-    if(lines.length === 0) { showToast('List kosong!', 'warning'); return; }
-
-    let pairs = lines.map(l => {
-        let tokens = l.trim().split(/\s+/);
-        if(tokens.length === 0) return null;
-        
-        let dateStr = null; let remarks = ""; let assyWpBlock = "";
-        
-        // Cek Token 1: Apakah Format Tanggal Regist? (YYYY-MM-DD atau DD-MM-YYYY)
-        if (tokens[0].match(/^(\d{4}[-/]\d{2}[-/]\d{2}|\d{2}[-/]\d{2}[-/]\d{4})$/)) {
-            let rawD = tokens.shift();
-            // Normalisasi wajib ke YYYY-MM-DD untuk input box
-            if (rawD.match(/^\d{2}[-/]/)) {
-                let dp = rawD.split(/[-/]/);
-                dateStr = `${dp[2]}-${dp[1]}-${dp[0]}`;
+function parsePaylaterCsv(text) {
+    const rows = [];
+    let row = [];
+    let cur = '';
+    let inQuotes = false;
+    const src = String(text || '');
+    for (let i = 0; i < src.length; i++) {
+        const c = src[i];
+        if (inQuotes) {
+            if (c === '"' && src[i + 1] === '"') {
+                cur += '"';
+                i++;
+            } else if (c === '"') {
+                inQuotes = false;
             } else {
-                dateStr = rawD.replace(/\//g, '-');
+                cur += c;
+            }
+        } else {
+            if (c === '"') {
+                inQuotes = true;
+            } else if (c === ',') {
+                row.push(cur);
+                cur = '';
+            } else if (c === '\n') {
+                row.push(cur);
+                rows.push(row);
+                row = [];
+                cur = '';
+            } else if (c === '\r') {
+                // ignore CR
+            } else {
+                cur += c;
             }
         }
-        
-        if (tokens.length === 0) return null;
-        assyWpBlock = tokens.shift(); // Sisa utama: AssyWPGabung (Tanpa spasi)
-        
-        if (tokens.length > 0) remarks = tokens.join(" ");
-        if (assyWpBlock.length <= 5) return null; // Mencegah error potong
-        
-        let w = superCleanAssy(assyWpBlock.slice(-5));
-        let a = superCleanAssy(assyWpBlock.slice(0, -5));
-        
-        return { a: a, w: w, date: dateStr, remarks: remarks };
-    }).filter(p => p !== null);
+    }
+    if (cur.length > 0 || row.length > 0) {
+        row.push(cur);
+        rows.push(row);
+    }
+    return rows;
+}
 
-    window.tempPaylaterValidated = [];
-    pairs.forEach(p => {
-        let matches = globalMasterData.filter(m => superCleanAssy(m.ASSY) === p.a && superCleanAssy(m.WP) === p.w);
-        matches.forEach(m => {
-            if(m._status !== 'CLOSED') return; 
-            let qty = parseFloat(m['QTY'] || 0);
-            if(!window.tempPaylaterValidated.some(x => x.uid === m._uid)) {
-                window.tempPaylaterValidated.push({
-                    uid: m._uid, periode: m.PERIODE, assy: m.ASSY, wp: m.WP, status: m._status, dbQty: qty, 
-                    cleanAssy: p.a, cleanWp: p.w, remarks: p.remarks, scanoutDate: p.date
+function parsePaylaterDateToMs(val) {
+    if (!val) return NaN;
+    const s = String(val).trim();
+    if (!s || s === '-') return NaN;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+        return new Date(s + 'T00:00:00').getTime();
+    }
+    if (/^\d{1,2}[-/]\d{1,2}[-/]\d{4}$/.test(s)) {
+        const p = s.split(/[-/]/);
+        return new Date(`${p[2]}-${p[1].padStart(2, '0')}-${p[0].padStart(2, '0')}T00:00:00`).getTime();
+    }
+    const monthMap = {
+        JAN: 0, FEB: 1, MAR: 2, APR: 3, MEI: 4, MAY: 4, JUN: 5,
+        JUL: 6, AGU: 7, AUG: 7, SEP: 8, OKT: 9, OCT: 9, NOV: 10, DES: 11, DEC: 11
+    };
+    const m = s.match(/^(\d{1,2})[\s-]+([A-Za-z]{3,})[\s-]*(\d{2,4})?$/);
+    if (m) {
+        const day = parseInt(m[1], 10);
+        const monKey = m[2].slice(0, 3).toUpperCase();
+        const mon = monthMap[monKey];
+        if (mon !== undefined) {
+            let yr = m[3] ? parseInt(m[3], 10) : new Date().getFullYear();
+            if (yr < 100) yr += 2000;
+            return new Date(yr, mon, day).getTime();
+        }
+    }
+    const parsed = Date.parse(s);
+    return isNaN(parsed) ? NaN : parsed;
+}
+
+function parsePaylaterQtyNum(rawQty) {
+    if (typeof rawQty === 'number' && !isNaN(rawQty)) return rawQty;
+    const cleaned = String(rawQty || '').replace(/\./g, '').replace(',', '.');
+    const match = cleaned.match(/-?\d+(\.\d+)?/);
+    return match ? parseFloat(match[0]) : 0;
+}
+
+function parsePaylaterQtyAndLot(rawQty) {
+    const s = String(rawQty === undefined || rawQty === null ? '' : rawQty).trim();
+    const qtyNum = parsePaylaterQtyNum(s);
+    let lotInitial = '';
+    const suffixMatch = s.match(/^-?[\d.,]+\s*([A-Za-z]{1,2})$/);
+    if (suffixMatch) {
+        const cand = suffixMatch[1].toUpperCase();
+        if (cand !== 'PC') lotInitial = cand;
+    }
+    return {
+        qtyDisplay: s || '0',
+        qtyNum,
+        lotInitial,
+        lotRemark: lotInitial ? `Lot : ${lotInitial}` : ''
+    };
+}
+
+function levenshteinDistance(a, b) {
+    const s1 = String(a || '');
+    const s2 = String(b || '');
+    const len1 = s1.length;
+    const len2 = s2.length;
+    if (len1 === 0) return len2;
+    if (len2 === 0) return len1;
+    let prev = new Array(len2 + 1);
+    let curr = new Array(len2 + 1);
+    for (let j = 0; j <= len2; j++) prev[j] = j;
+    for (let i = 1; i <= len1; i++) {
+        curr[0] = i;
+        const c1 = s1.charCodeAt(i - 1);
+        for (let j = 1; j <= len2; j++) {
+            const cost = c1 === s2.charCodeAt(j - 1) ? 0 : 1;
+            curr[j] = Math.min(curr[j - 1] + 1, prev[j] + 1, prev[j - 1] + cost);
+        }
+        const tmp = prev; prev = curr; curr = tmp;
+    }
+    return prev[len2];
+}
+
+function buildPaylaterMasterIndex(masterList) {
+    const byExact = new Map();
+    const byCleanWp = new Map();
+    const byAssy = new Map();
+    const byWp = new Map();
+    const byUid = new Map();
+    const uniqueAssys = new Map();
+
+    (masterList || []).forEach(m => {
+        if (!m || !m.ASSY) return;
+        const cleanA = superCleanAssy(m.ASSY);
+        const exactW = String(m.WP || '').trim().toUpperCase();
+        const cleanW = superCleanAssy(m.WP || '');
+        if (m._uid) byUid.set(m._uid, m);
+
+        const kExact = `${cleanA}|${exactW}`;
+        if (!byExact.has(kExact)) byExact.set(kExact, []);
+        byExact.get(kExact).push(m);
+
+        const kCleanWp = `${cleanA}|${cleanW}`;
+        if (!byCleanWp.has(kCleanWp)) byCleanWp.set(kCleanWp, []);
+        byCleanWp.get(kCleanWp).push(m);
+
+        if (!byAssy.has(cleanA)) byAssy.set(cleanA, []);
+        byAssy.get(cleanA).push(m);
+
+        if (exactW) {
+            if (!byWp.has(exactW)) byWp.set(exactW, []);
+            byWp.get(exactW).push(m);
+        }
+
+        if (!uniqueAssys.has(cleanA)) uniqueAssys.set(cleanA, m);
+    });
+
+    return {
+        byExact,
+        byCleanWp,
+        byAssy,
+        byWp,
+        byUid,
+        uniqueAssyKeys: Array.from(uniqueAssys.keys()),
+        totalMaster: (masterList || []).length
+    };
+}
+
+function pickBestMasterCandidate(candidates, qtyNum) {
+    if (!candidates || candidates.length === 0) return null;
+    if (candidates.length === 1) return candidates[0];
+    const sorted = [...candidates].sort((a, b) => {
+        const qA = parseFloat(a.QTY || 0) || 0;
+        const qB = parseFloat(b.QTY || 0) || 0;
+        const qDiffA = (qtyNum > 0) ? Math.abs(qA - qtyNum) : 0;
+        const qDiffB = (qtyNum > 0) ? Math.abs(qB - qtyNum) : 0;
+        if (qtyNum > 0 && qDiffA === 0 && qDiffB !== 0) return -1;
+        if (qtyNum > 0 && qDiffB === 0 && qDiffA !== 0) return 1;
+        const closedA = a._status === 'CLOSED' ? 0 : 1;
+        const closedB = b._status === 'CLOSED' ? 0 : 1;
+        if (closedA !== closedB) return closedA - closedB;
+        return parseIndoDate(b.STWC || '') - parseIndoDate(a.STWC || '');
+    });
+    return sorted[0];
+}
+
+function formatMasterSuggestionText(m) {
+    if (!m) return 'Periksa kembali penulisan Assy No & WP pada Google Sheet.';
+    const st = normalizeMasterStatus(m._status);
+    const ppLabel = st === 'CLOSED' ? 'CLOSED PP' : `${st} (Open WIP)`;
+    return `Mungkin maksud anda Assy ${m.ASSY || '-'}, WP ${m.WP || '-'}, Qty ${m.QTY ?? 0}, Status PP ${ppLabel}, Periode ${m.PERIODE || '-'}, STWC ${m.STWC || '-'}, Line ${m.LINE || '-'}`;
+}
+
+function evaluatePaylaterMasterMatch(pyItem, masterIndex) {
+    if (!masterIndex || masterIndex.totalMaster === 0) {
+        return {
+            match: null,
+            isExact: false,
+            isClosedInDb: false,
+            dbStatusLabel: 'NO DB',
+            anomalyReason: null,
+            suggestionText: null
+        };
+    }
+
+    const rawAssy = String(pyItem.rawAssy || pyItem.assy || '').trim();
+    const rawWp = String(pyItem.rawWp || pyItem.wp || '').trim();
+    const cleanA = superCleanAssy(rawAssy);
+    const exactW = rawWp.toUpperCase();
+    const cleanW = superCleanAssy(rawWp);
+    const qtyNum = pyItem.qtyNum !== undefined ? pyItem.qtyNum : parsePaylaterQtyNum(pyItem.qty);
+
+    // 1. Cocok Persis (Assy + WP identik)
+    const exactMatches = masterIndex.byExact.get(`${cleanA}|${exactW}`);
+    if (exactMatches && exactMatches.length > 0) {
+        const best = pickBestMasterCandidate(exactMatches, qtyNum);
+        const st = normalizeMasterStatus(best._status);
+        return {
+            match: best,
+            isExact: true,
+            isClosedInDb: best._status === 'CLOSED',
+            dbStatusLabel: st,
+            anomalyReason: null,
+            suggestionText: null
+        };
+    }
+
+    // 2. Assy sama & digit WP sama, namun beda separator (misal 09/11 vs 09-11)
+    const cleanWpMatches = masterIndex.byCleanWp.get(`${cleanA}|${cleanW}`);
+    if (cleanWpMatches && cleanWpMatches.length > 0) {
+        const best = pickBestMasterCandidate(cleanWpMatches, qtyNum);
+        const st = normalizeMasterStatus(best._status);
+        return {
+            match: best,
+            isExact: false,
+            isClosedInDb: best._status === 'CLOSED',
+            dbStatusLabel: st,
+            anomalyReason: `Format WP (${rawWp || '-'}) pada Assy ${rawAssy} berbeda dengan Database Bersih (${best.WP || '-'}).`,
+            suggestionText: formatMasterSuggestionText(best)
+        };
+    }
+
+    // 3. Assy sama persis, namun WP berbeda/keliru
+    const sameAssyMatches = masterIndex.byAssy.get(cleanA);
+    if (sameAssyMatches && sameAssyMatches.length > 0) {
+        let best = sameAssyMatches[0];
+        let bestScore = Infinity;
+        sameAssyMatches.forEach(m => {
+            const mWp = String(m.WP || '').trim().toUpperCase();
+            const dWp = levenshteinDistance(exactW, mWp);
+            const qDiff = qtyNum > 0 ? Math.abs((parseFloat(m.QTY || 0) || 0) - qtyNum) * 0.05 : 0;
+            const score = dWp * 10 + qDiff;
+            if (score < bestScore) { bestScore = score; best = m; }
+        });
+        return {
+            match: null,
+            isExact: false,
+            isClosedInDb: false,
+            dbStatusLabel: 'ANOMALY',
+            anomalyReason: `WP "${rawWp || '-'}" untuk Assy ${rawAssy} tidak ditemukan di Database Bersih.`,
+            suggestionText: formatMasterSuggestionText(best)
+        };
+    }
+
+    // 4. WP sama, namun Assy No keliru 1-4 karakter
+    const sameWpCandidates = masterIndex.byWp.get(exactW) || [];
+    let bestCandidate = null;
+    let bestDist = Infinity;
+    for (let i = 0; i < sameWpCandidates.length; i++) {
+        const m = sameWpCandidates[i];
+        const mCleanA = superCleanAssy(m.ASSY);
+        const dist = levenshteinDistance(cleanA, mCleanA);
+        if (dist <= 4 && dist < bestDist) {
+            bestDist = dist;
+            bestCandidate = m;
+        }
+    }
+    if (bestCandidate) {
+        return {
+            match: null,
+            isExact: false,
+            isClosedInDb: false,
+            dbStatusLabel: 'ANOMALY',
+            anomalyReason: `Assy "${rawAssy}" tidak ditemukan di WP ${rawWp} pada Database Bersih.`,
+            suggestionText: formatMasterSuggestionText(bestCandidate)
+        };
+    }
+
+    // 5. Pencarian fuzzy global di seluruh Master unik (jarak edit <= 3)
+    if (cleanA.length >= 4) {
+        let globalBestKey = null;
+        let globalBestDist = 4; // max jarak edit = 3
+        for (let i = 0; i < masterIndex.uniqueAssyKeys.length; i++) {
+            const candKey = masterIndex.uniqueAssyKeys[i];
+            if (Math.abs(candKey.length - cleanA.length) > 3) continue;
+            const dist = levenshteinDistance(cleanA, candKey);
+            if (dist < globalBestDist) {
+                globalBestDist = dist;
+                globalBestKey = candKey;
+                if (dist === 1) break;
+            }
+        }
+        if (globalBestKey) {
+            const list = masterIndex.byAssy.get(globalBestKey) || [];
+            const best = pickBestMasterCandidate(list, qtyNum);
+            if (best) {
+                return {
+                    match: null,
+                    isExact: false,
+                    isClosedInDb: false,
+                    dbStatusLabel: 'ANOMALY',
+                    anomalyReason: `Assy "${rawAssy}" (WP: ${rawWp || '-'}) tidak ditemukan persis di Database Bersih.`,
+                    suggestionText: formatMasterSuggestionText(best)
+                };
+            }
+        }
+    }
+
+    return {
+        match: null,
+        isExact: false,
+        isClosedInDb: false,
+        dbStatusLabel: 'ANOMALY',
+        anomalyReason: `Assy "${rawAssy}" dengan WP "${rawWp || '-'}" tidak ditemukan di Database Bersih.`,
+        suggestionText: 'Periksa kembali penulisan Assy No & WP di Google Sheet atau pastikan Master/WIP sudah diupdate.'
+    };
+}
+
+function renderPaylaterAnomalyBanner(anomalies) {
+    const bannerEl = document.getElementById('paylater-anomaly-banner');
+    if (!bannerEl) return;
+
+    if (!anomalies || anomalies.length === 0) {
+        bannerEl.classList.add('hidden');
+        bannerEl.innerHTML = '';
+        return;
+    }
+
+    const itemsHtml = anomalies.map((an, idx) => `
+        <div class="bg-white/90 border border-amber-200 rounded-lg p-2.5 flex flex-col gap-1 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="bg-red-100 text-red-700 border border-red-200 px-1.5 py-0.5 rounded text-[9px] font-black">#${idx + 1}${an.sheetRow ? ` • Baris GSheet ${an.sheetRow}` : ''}</span>
+                    <span class="font-mono font-black text-gray-800 text-[11px]">${escapeHtmlPaylater(an.rawAssy)} <span class="text-gray-400 font-normal">| WP:</span> ${escapeHtmlPaylater(an.rawWp || '-')} <span class="text-gray-400 font-normal">| Qty:</span> ${escapeHtmlPaylater(an.qty || '-')}</span>
+                </div>
+                <span class="text-[9px] font-bold text-gray-500">PIC: ${escapeHtmlPaylater(an.inputter || '-')} • Regist: ${escapeHtmlPaylater(an.tglRegist || '-')}</span>
+            </div>
+            <div class="text-[10px] text-red-700 font-semibold">${escapeHtmlPaylater(an.reason)}</div>
+            <div class="text-[10px] text-emerald-800 bg-emerald-50 border border-emerald-200 rounded px-2 py-1 font-bold flex items-start gap-1.5">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5"></i>
+                <span>${escapeHtmlPaylater(an.suggestion)}</span>
+            </div>
+        </div>
+    `).join('');
+
+    bannerEl.innerHTML = `
+        <div class="px-3.5 py-2.5 bg-amber-100/90 border-b border-amber-300 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <div class="bg-amber-500 text-white p-1.5 rounded-lg shrink-0"><i data-lucide="alert-triangle" class="w-4 h-4"></i></div>
+                <div>
+                    <div class="text-xs font-black text-amber-950">Anomali Terdeteksi: ${anomalies.length} Data Assy / WP Tidak Cocok dengan Database Bersih</div>
+                    <div class="text-[10px] text-amber-900 font-medium">Silakan perbaiki Assy No atau WP yang keliru langsung di Google Sheet sesuai saran di bawah, lalu klik tombol <strong>Sync GSheet</strong> kembali.</div>
+                </div>
+            </div>
+            <a href="${PAYLATER_GSHEET_EDIT_URL}" target="_blank" rel="noopener noreferrer" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 rounded-lg text-[10px] font-extrabold flex items-center gap-1.5 shadow-sm transition shrink-0">
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Buka GSheet untuk Perbaiki
+            </a>
+        </div>
+        <div class="p-2.5 max-h-48 overflow-y-auto flex flex-col gap-2">
+            ${itemsHtml}
+        </div>
+    `;
+    bannerEl.classList.remove('hidden');
+}
+
+window.syncPaylaterFromGSheet = async function() {
+    if (!activeUserPin) {
+        requireAccess(Object.keys(AUTH_PROFILES), () => window.syncPaylaterFromGSheet());
+        return;
+    }
+
+    const btnEl = document.getElementById('btn-py-sync-gsheet');
+    const origBtnHtml = btnEl ? btnEl.innerHTML : '';
+    if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Syncing...';
+        if (window.lucide) window.lucide.createIcons();
+    }
+
+    try {
+        showToast('Mengambil data Paylater terbaru dari Google Sheet...', 'info');
+        let csvText = '';
+        let fetchError = null;
+        for (const baseUrl of PAYLATER_GSHEET_CSV_URLS) {
+            try {
+                const sep = baseUrl.includes('?') ? '&' : '?';
+                const resp = await fetch(`${baseUrl}${sep}cb=${Date.now()}`, { cache: 'no-store' });
+                if (resp.ok) {
+                    const txt = await resp.text();
+                    if (txt && txt.includes('ASSY')) {
+                        csvText = txt;
+                        break;
+                    }
+                }
+            } catch (err) {
+                fetchError = err;
+            }
+        }
+
+        if (!csvText) {
+            throw fetchError || new Error('Gagal membaca CSV dari Google Sheet.');
+        }
+
+        const rows = parsePaylaterCsv(csvText);
+        let headerRowIdx = -1;
+        for (let r = 0; r < Math.min(rows.length, 15); r++) {
+            const joined = rows[r].map(c => String(c || '').trim().toUpperCase()).join('|');
+            if (joined.includes('TANGGAL REGIST') && joined.includes('ASSY')) {
+                headerRowIdx = r;
+                break;
+            }
+        }
+        if (headerRowIdx === -1) headerRowIdx = 2;
+        if (rows.length <= headerRowIdx + 1) {
+            throw new Error('Header tabel Google Sheet tidak ditemukan.');
+        }
+
+        const headers = rows[headerRowIdx].map(h => String(h || '').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim().toUpperCase());
+        const findColIdx = (names, fallbackIdx) => {
+            for (const nm of names) {
+                const idx = headers.findIndex(h => h === nm || h.startsWith(nm));
+                if (idx !== -1) return idx;
+            }
+            return fallbackIdx;
+        };
+
+        const colIdx = {
+            tglRegist: findColIdx(['TANGGAL REGIST'], 0),
+            assy: findColIdx(['ASSY'], 1),
+            cct: findColIdx(['CCT'], 2),
+            assyWp: findColIdx(['ASSY & WP'], 3),
+            wp: findColIdx(['WP'], 4),
+            qty: findColIdx(['QTY'], 5),
+            lot: findColIdx(['LOT'], 6),
+            totalCct: findColIdx(['TOTAL CCT'], 7),
+            manPower: findColIdx(['MAN POWER'], 8),
+            jenisProblem: findColIdx(['JENIS PROBLEM'], 10),
+            partName: findColIdx(['PART NAME'], 11),
+            partNo: findColIdx(['PART NO'], 12),
+            statusMaterial: findColIdx(['STATUS MATERIAL'], 14),
+            estimasiDorong: findColIdx(['ESTIMASI DORONG'], 17),
+            status: findColIdx(['STATUS'], 18),
+            remarks: findColIdx(['REMAKS', 'REMARKS'], 19),
+            problem: findColIdx(['PROBLEM'], 20)
+        };
+
+        // Pastikan colIdx.status mengarah ke kolom S jika STATUS MATERIAL sempat terambil
+        if (colIdx.status === colIdx.statusMaterial || colIdx.status < 15) {
+            const exactStatusIdx = headers.findIndex((h, idx) => idx >= 15 && h === 'STATUS');
+            colIdx.status = exactStatusIdx !== -1 ? exactStatusIdx : 18;
+        }
+
+        const existingGsheetByKey = new Map();
+        const existingLegacyItems = [];
+        const existingLegacyByAssyWp = new Map();
+        (globalAssyPaylater || []).forEach(py => {
+            if (!py) return;
+            if (py.source === 'GSHEET' && py.gsheetKey) {
+                existingGsheetByKey.set(py.gsheetKey, py);
+            } else {
+                existingLegacyItems.push(py);
+                const lk = `${superCleanAssy(py.assy || py.rawAssy || '')}|${String(py.wp || py.rawWp || '').trim().toUpperCase()}`;
+                if (!existingLegacyByAssyWp.has(lk)) existingLegacyByAssyWp.set(lk, py);
+            }
+        });
+
+        const masterIndex = buildPaylaterMasterIndex(globalMasterData);
+        const todayStr = getTodayDateStr();
+        const occurrenceMap = new Map();
+        const nextPaylaterList = [];
+        const syncedCleanAssyWpSet = new Set();
+        let openOrProgCount = 0;
+        let newlyClosedCount = 0;
+        let anomalyCount = 0;
+
+        for (let r = headerRowIdx + 1; r < rows.length; r++) {
+            const cols = rows[r];
+            if (!cols || cols.length === 0) continue;
+
+            const rawAssy = String(cols[colIdx.assy] || '').trim();
+            if (!rawAssy) continue; // Lewati sub-baris lanjutan yang kosong kolom ASSY
+
+            const rawWp = String(cols[colIdx.wp] || '').trim();
+            const rawTglRegist = String(cols[colIdx.tglRegist] || '').trim();
+            const rawQty = String(cols[colIdx.qty] || '').trim();
+            const rawManPower = String(cols[colIdx.manPower] || '').trim();
+            const rawEstDorong = String(cols[colIdx.estimasiDorong] || '').trim();
+            const rawStatus = String(cols[colIdx.status] || '').trim().toUpperCase();
+            const rawRemarks = String(cols[colIdx.remarks] || '').trim();
+            const rawProblem = String(cols[colIdx.problem] || '').trim();
+            const rawJenisProblem = String(cols[colIdx.jenisProblem] || '').trim();
+            const rawPartName = String(cols[colIdx.partName] || '').trim();
+
+            const cleanA = superCleanAssy(rawAssy);
+            const wpUpper = rawWp.toUpperCase();
+            const baseKey = `${cleanA}|${wpUpper}|${rawTglRegist.toUpperCase()}|${rawQty.toUpperCase()}|${rawManPower.toUpperCase()}`;
+            const occ = (occurrenceMap.get(baseKey) || 0) + 1;
+            occurrenceMap.set(baseKey, occ);
+            const gsheetKey = `${baseKey}#${occ}`;
+
+            const prevGsheetItem = existingGsheetByKey.get(gsheetKey) || null;
+            const prevLegacyItem = existingLegacyByAssyWp.get(`${cleanA}|${wpUpper}`) || null;
+            const isOpenOrProgress = rawStatus === 'OPEN' || rawStatus === 'ON PROGRESS' || rawStatus.startsWith('OPEN') || rawStatus.startsWith('ON PROGRESS');
+            const isClosedInSheet = rawStatus === 'CLOSED';
+
+            // Jaga agar baris yang sudah CLOSED di GSheet sebelum pelacakan dimulai TIDAK masuk ke tab Sudah Dorong.
+            // Hanya baris yang sudah dilacak dari GSheet (source === 'GSHEET') yang akan masuk ke Sudah Dorong ketika berubah menjadi CLOSED.
+            if (!isOpenOrProgress && !(prevGsheetItem && isClosedInSheet)) {
+                continue;
+            }
+
+            let dorongDate = null;
+            if (isClosedInSheet && prevGsheetItem) {
+                if (prevGsheetItem.dorongDate) {
+                    dorongDate = prevGsheetItem.dorongDate;
+                } else {
+                    dorongDate = todayStr;
+                    newlyClosedCount++;
+                }
+            }
+            if (isOpenOrProgress) openOrProgCount++;
+
+            const qtyInfo = parsePaylaterQtyAndLot(rawQty);
+            const qtyNum = qtyInfo.qtyNum;
+            const matchEval = evaluatePaylaterMasterMatch({
+                rawAssy,
+                rawWp,
+                qty: rawQty,
+                qtyNum
+            }, masterIndex);
+
+            if (matchEval.anomalyReason) anomalyCount++;
+
+            const matchedMaster = matchEval.match;
+            const combinedRemarks = [rawRemarks, rawProblem].filter(Boolean).join(' — ');
+            const inheritedRemarksLog = (prevGsheetItem && Array.isArray(prevGsheetItem.remarksLog))
+                ? prevGsheetItem.remarksLog
+                : ((prevLegacyItem && Array.isArray(prevLegacyItem.remarksLog)) ? prevLegacyItem.remarksLog : []);
+
+            syncedCleanAssyWpSet.add(`${cleanA}|${wpUpper}`);
+            if (matchedMaster) {
+                syncedCleanAssyWpSet.add(`${superCleanAssy(matchedMaster.ASSY)}|${String(matchedMaster.WP || '').trim().toUpperCase()}`);
+            }
+
+            nextPaylaterList.push({
+                id: prevGsheetItem ? prevGsheetItem.id : `${Date.now()}_${r}_${Math.random().toString(36).slice(2, 6)}`,
+                source: 'GSHEET',
+                gsheetKey: gsheetKey,
+                sheetRow: r + 1,
+                uid: matchedMaster ? matchedMaster._uid : '',
+                assy: matchedMaster ? matchedMaster.ASSY : rawAssy,
+                wp: matchedMaster ? matchedMaster.WP : rawWp,
+                rawAssy: rawAssy,
+                rawWp: rawWp,
+                qty: rawQty || (matchedMaster ? String(matchedMaster.QTY ?? 0) : '0'),
+                qtyNum: qtyNum || (matchedMaster ? (parseFloat(matchedMaster.QTY || 0) || 0) : 0),
+                lotInitial: qtyInfo.lotInitial || '',
+                lotRemark: qtyInfo.lotRemark || '',
+                tglRegist: rawTglRegist || '-',
+                scanoutDate: rawTglRegist || '-',
+                estimasiDorong: rawEstDorong || '-',
+                gsheetStatus: rawStatus,
+                dorongDate: dorongDate,
+                inputter: rawManPower || '-',
+                remarks: combinedRemarks || rawJenisProblem || '',
+                problem: rawProblem || '',
+                jenisProblem: rawJenisProblem || '',
+                partName: rawPartName || '',
+                remarksLog: inheritedRemarksLog,
+                syncedAt: todayStr,
+                syncedBy: AUTH_PROFILES[activeUserPin] || 'User'
+            });
+        }
+
+        // Pertahankan badge Py dari versi sebelumnya (LEGACY) yang belum tercakup oleh item GSheet baru,
+        // namun ditandai legacyBadgeOnly agar tidak mengotori tabel Open/Sudah Dorong maupun double-count KPI.
+        existingLegacyItems.forEach(leg => {
+            const legKey = `${superCleanAssy(leg.assy || leg.rawAssy || '')}|${String(leg.wp || leg.rawWp || '').trim().toUpperCase()}`;
+            if (!syncedCleanAssyWpSet.has(legKey)) {
+                nextPaylaterList.push({
+                    ...leg,
+                    source: 'LEGACY',
+                    legacyBadgeOnly: true
                 });
             }
         });
-    });
 
-    document.getElementById('py-manual-input').value = '';
-    renderPyValidationTable();
-    
-    if (pairs.length > 0 && window.tempPaylaterValidated.length === 0) {
-        showToast('Assy tidak ditemukan atau belum berstatus CLOSED!', 'warning');
-    } else if (window.tempPaylaterValidated.length > 0) {
-        showToast(`Validasi sukses! ${window.tempPaylaterValidated.length} Assy ditemukan.`, 'success');
+        const nowSyncLabel = new Date().toLocaleString('id-ID', {
+            day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+        }) + ` (${AUTH_PROFILES[activeUserPin] || 'User'})`;
+
+        globalAssyPaylater = nextPaylaterList;
+        window.paylaterLastSyncText = nowSyncLabel;
+        safeSetText('py-last-sync-info', `Sync GSheet: ${nowSyncLabel}`);
+        try { localStorage.setItem('ewip_paylater_last_sync', nowSyncLabel); } catch (e) {}
+
+        await saveDB('assy_paylater', globalAssyPaylater, null, 'Data Paylater disinkronkan dari GSheet');
+        await saveDB('paylater_last_sync', nowSyncLabel, null, 'Waktu Sync GSheet Paylater diperbarui');
+
+        renderPaylaterTable();
+        if (!document.getElementById('view-overview')?.classList.contains('hidden')) renderOverviewDashboard();
+        if (!document.getElementById('view-control')?.classList.contains('hidden')) renderControlOutstanding(true);
+
+        const msgParts = [`${openOrProgCount} Open/On Progress`];
+        if (newlyClosedCount > 0) msgParts.push(`${newlyClosedCount} baru Closed (Dorong)`);
+        if (anomalyCount > 0) msgParts.push(`${anomalyCount} anomali terdeteksi`);
+        showToast(`Sync GSheet Paylater selesai: ${msgParts.join(', ')}.`, anomalyCount > 0 ? 'warning' : 'success');
+    } catch (err) {
+        console.error('GSheet Paylater sync failed:', err);
+        showToast(`Gagal Sync GSheet Paylater: ${err.message || 'Cek koneksi/akses GSheet'}`, 'error');
+    } finally {
+        if (btnEl) {
+            btnEl.disabled = false;
+            btnEl.innerHTML = origBtnHtml;
+            if (window.lucide) window.lucide.createIcons();
+        }
     }
 };
 
-window.renderPyValidationTable = function() {
-    let html = '';
-    if(window.tempPaylaterValidated.length === 0) {
-        html = '<tr><td colspan="7" class="text-center p-8 text-gray-400 font-medium">Data kosong.</td></tr>';
-    } else {
-        window.tempPaylaterValidated.forEach((d, i) => {
-            let btn = `<button onclick="removePaylaterTemp('${d.uid}')" class="text-gray-400 hover:text-red-600 bg-white border px-2 py-1 rounded shadow-sm"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>`;
-            let dateHtml = `<input type="date" value="${d.scanoutDate || ''}" onchange="updateTempPaylaterDate(${i}, this.value)" class="w-full text-xs border border-gray-300 rounded px-2 py-1.5 outline-none focus:border-purple-500 bg-white shadow-inner text-gray-700 font-bold cursor-pointer">`;
-            let remarkHtml = `<input type="text" placeholder="Remarks/Alasan..." value="${d.remarks || ''}" onchange="updateTempPaylaterRemarks(${i}, this.value)" class="w-full text-xs border border-gray-300 rounded px-2 py-1.5 outline-none focus:border-purple-500 bg-white font-medium">`;
-            html += `
-            <tr class="border-b border-gray-100 hover:bg-purple-50 transition">
-                <td class="p-2 text-center align-middle">${btn}</td>
-                <td class="p-2 font-bold text-gray-800 text-center align-middle">${d.periode}</td>
-                <td class="p-2 font-black text-gray-800 align-middle">${d.assy}</td>
-                <td class="p-2 text-center text-gray-500 font-mono align-middle">${d.wp}</td>
-                <td class="p-2 text-center text-indigo-600 font-bold align-middle">${d.dbQty}</td>
-                <td class="p-2 text-center align-middle">${dateHtml}</td>
-                <td class="p-2 text-center align-middle">${remarkHtml}</td>
-            </tr>`;
-        });
+window.activePaylaterSubTab = window.activePaylaterSubTab || 'open';
+
+window.switchPaylaterSubTab = function(subTab) {
+    window.activePaylaterSubTab = subTab === 'closed' ? 'closed' : 'open';
+    const isClosed = window.activePaylaterSubTab === 'closed';
+
+    const openWrap = document.getElementById('paylater-open-table-wrap');
+    const closedWrap = document.getElementById('paylater-closed-table-wrap');
+    if (openWrap) openWrap.classList.toggle('hidden', isClosed);
+    if (closedWrap) closedWrap.classList.toggle('hidden', !isClosed);
+
+    const btnOpen = document.getElementById('btn-py-subtab-open');
+    const btnClosed = document.getElementById('btn-py-subtab-closed');
+    const cntOpen = document.getElementById('py-subtab-open-count');
+    const cntClosed = document.getElementById('py-subtab-closed-count');
+
+    if (btnOpen) {
+        btnOpen.className = !isClosed
+            ? 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold flex items-center gap-2 transition bg-purple-600 text-white shadow-sm'
+            : 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold flex items-center gap-2 transition bg-white text-gray-600 hover:bg-purple-50 hover:text-purple-700 border border-gray-200';
     }
-    safeSetHTML('py-validation-tbody', html);
-    safeSetText('py-validation-summary', `Total Validasi: ${window.tempPaylaterValidated.length} Assy`);
-    lucide.createIcons();
-}
+    if (cntOpen) {
+        cntOpen.className = !isClosed
+            ? 'px-1.5 py-0.5 rounded-md text-[10px] font-mono bg-white/20 text-white'
+            : 'px-1.5 py-0.5 rounded-md text-[10px] font-mono bg-purple-100 text-purple-700';
+    }
+    if (btnClosed) {
+        btnClosed.className = isClosed
+            ? 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold flex items-center gap-2 transition bg-emerald-600 text-white shadow-sm'
+            : 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold flex items-center gap-2 transition bg-white text-gray-600 hover:bg-emerald-50 hover:text-emerald-700 border border-gray-200';
+    }
+    if (cntClosed) {
+        cntClosed.className = isClosed
+            ? 'px-1.5 py-0.5 rounded-md text-[10px] font-mono bg-white/20 text-white'
+            : 'px-1.5 py-0.5 rounded-md text-[10px] font-mono bg-emerald-100 text-emerald-700';
+    }
 
-window.removePaylaterTemp = function(uid) { window.tempPaylaterValidated = window.tempPaylaterValidated.filter(x => x.uid !== uid); renderPyValidationTable(); }
-window.updateTempPaylaterRemarks = function(index, val) { if(window.tempPaylaterValidated[index]) window.tempPaylaterValidated[index].remarks = val; }
-window.updateTempPaylaterDate = function(index, val) { if(window.tempPaylaterValidated[index]) window.tempPaylaterValidated[index].scanoutDate = val; }
+    safeSetText('py-subtab-hint', isClosed
+        ? 'Menampilkan Assy yang berubah CLOSED di Google Sheet sejak hari ini'
+        : 'Menampilkan data Open / On Progress dari Google Sheet');
 
-window.savePaylaterData = async function() {
-    if(window.tempPaylaterValidated.length === 0) { showToast('Tidak ada data valid', 'warning'); return; }
-    let defaultScanout = document.getElementById('py-scanout-input').value;
-    
-    setLoaderState('Menyimpan...', 'Menyiapkan Data Paylater', 0, '');
-    document.getElementById('loading-overlay').classList.remove('hidden');
-    window.tempPaylaterValidated.forEach(r => {
-        let finalDate = r.scanoutDate || defaultScanout;
-        let existing = globalAssyPaylater.find(x => x.uid === r.uid && x.dorongDate === null);
-        if(existing) {
-            existing.scanoutDate = finalDate; existing.remarks = r.remarks;
-        } else {
-            globalAssyPaylater.push({
-                id: Date.now() + Math.random(), uid: r.uid, assy: r.cleanAssy, wp: r.cleanWp, periode: r.periode,
-                scanoutDate: finalDate, dorongDate: null, dorongBy: null, remarks: r.remarks || '', inputter: activeUserPin ? AUTH_PROFILES[activeUserPin] : 'Sistem'
-            });
-        }
-    });
-    await saveDB('assy_paylater', globalAssyPaylater, (pct) => setLoaderState('Menyimpan...', 'Upload ke Cloud', pct, 'Tahap 1 dari 1'), 'Data Paylater ditambahkan');
-    renderPaylaterTable(); closePaylaterModal();
-    if(!document.getElementById('view-overview').classList.contains('hidden')) renderOverviewDashboard();
-    if(!document.getElementById('view-control').classList.contains('hidden')) renderControlOutstanding();
-    
-    document.getElementById('loading-overlay').classList.add('hidden');
-    showToast('Assy Paylater berhasil ditetapkan!', 'success');
+    renderPaylaterTable();
+};
+
+function getPaylaterPartitionedLists() {
+    const all = Array.isArray(globalAssyPaylater) ? globalAssyPaylater : [];
+    const openRows = all.filter(r => r && !r.legacyBadgeOnly && r.dorongDate === null);
+    const closedRows = all.filter(r => r && r.source === 'GSHEET' && r.dorongDate !== null);
+    return { openRows, closedRows };
 }
 
 window.renderPaylaterTable = function() {
-    let html = '';
-    let filterWip = document.getElementById('filter-paylater-wip') ? document.getElementById('filter-paylater-wip').value : 'ALL';
-    let filterPer = document.getElementById('filter-py-periode') ? document.getElementById('filter-py-periode').value.toUpperCase() : '';
-    let filterAssy = document.getElementById('filter-py-assy') ? document.getElementById('filter-py-assy').value.toUpperCase() : '';
-    let filterWp = document.getElementById('filter-py-wp') ? document.getElementById('filter-py-wp').value.toUpperCase() : '';
+    const isClosedTab = window.activePaylaterSubTab === 'closed';
+    const openWrap = document.getElementById('paylater-open-table-wrap');
+    const closedWrap = document.getElementById('paylater-closed-table-wrap');
+    if (openWrap) openWrap.classList.toggle('hidden', isClosedTab);
+    if (closedWrap) closedWrap.classList.toggle('hidden', !isClosedTab);
 
-    let countOpen = globalAssyPaylater.filter(r => r.dorongDate === null).length;
-    let countClosed = globalAssyPaylater.filter(r => r.dorongDate !== null).length;
-    safeSetText('py-count-open', `Belum Dorong: ${countOpen}`);
+    const { openRows, closedRows } = getPaylaterPartitionedLists();
+
+    const masterIndex = buildPaylaterMasterIndex(globalMasterData);
+    const evalCache = new Map();
+    const getEval = (r) => {
+        if (!evalCache.has(r.id)) {
+            evalCache.set(r.id, evaluatePaylaterMasterMatch(r, masterIndex));
+        }
+        return evalCache.get(r.id);
+    };
+
+    let countOpenTrue = 0;
+    let countWipCnd = 0;
+    const anomalies = [];
+
+    openRows.forEach(r => {
+        const ev = getEval(r);
+        if (ev.match && ev.isClosedInDb) countOpenTrue++;
+        else if (ev.match && !ev.isClosedInDb) countWipCnd++;
+        if (ev.anomalyReason) {
+            anomalies.push({
+                id: r.id,
+                sheetRow: r.sheetRow || null,
+                rawAssy: r.rawAssy || r.assy || '-',
+                rawWp: r.rawWp || r.wp || '-',
+                qty: r.qty || '-',
+                inputter: r.inputter || '-',
+                tglRegist: r.tglRegist || r.scanoutDate || '-',
+                reason: ev.anomalyReason,
+                suggestion: ev.suggestionText || ''
+            });
+        }
+    });
+
+    const countClosed = closedRows.length;
+    safeSetText('py-count-open', `Belum Dorong: ${countOpenTrue}`);
     safeSetText('py-count-closed', `Sudah Dorong: ${countClosed}`);
-    if (typeof updatePaylaterSummaryDashboard === 'function') updatePaylaterSummaryDashboard();
+    safeSetText('py-subtab-open-count', String(openRows.length));
+    safeSetText('py-subtab-closed-count', String(countClosed));
+    const wipCndPill = document.getElementById('py-count-wip-cnd');
+    if (wipCndPill) {
+        wipCndPill.textContent = `Masih CND di WIP: ${countWipCnd}`;
+        wipCndPill.classList.toggle('hidden', countWipCnd === 0);
+    }
 
-    let activePy = globalAssyPaylater;
-    if (filterWip === 'OPEN') activePy = activePy.filter(r => r.dorongDate === null);
-    if (filterWip === 'CLOSED') activePy = activePy.filter(r => r.dorongDate !== null);
-    if (filterPer) activePy = activePy.filter(r => (r.periode || '').toUpperCase().includes(filterPer));
-    if (filterAssy) activePy = activePy.filter(r => (r.assy || '').toUpperCase().includes(filterAssy));
-    if (filterWp) activePy = activePy.filter(r => (r.wp || '').toUpperCase().includes(filterWp));
-
-    if(activePy.length === 0) {
-        html = '<tr><td colspan="10" class="text-center p-8 text-gray-400 font-medium">Data kosong / Tidak ada yang cocok dengan filter.</td></tr>';
+    if (isClosedTab) {
+        const bannerEl = document.getElementById('paylater-anomaly-banner');
+        if (bannerEl) { bannerEl.classList.add('hidden'); bannerEl.innerHTML = ''; }
     } else {
-        let sorted = [...activePy].sort((a,b) => {
-            if (a.dorongDate === null && b.dorongDate !== null) return -1;
-            if (a.dorongDate !== null && b.dorongDate === null) return 1;
-            return parseIndoDate(b.scanoutDate.split('-').reverse().join('-')) - parseIndoDate(a.scanoutDate.split('-').reverse().join('-'));
+        renderPaylaterAnomalyBanner(anomalies);
+    }
+    if (typeof updatePaylaterSummaryDashboard === 'function') updatePaylaterSummaryDashboard(masterIndex, evalCache);
+
+    const buildRowsHtml = (list, filterAssy, filterWp, emptyMsg) => {
+        let activePy = [...list];
+        if (filterAssy) {
+            activePy = activePy.filter(r =>
+                String(r.assy || '').toUpperCase().includes(filterAssy) ||
+                String(r.rawAssy || '').toUpperCase().includes(filterAssy)
+            );
+        }
+        if (filterWp) {
+            activePy = activePy.filter(r =>
+                String(r.wp || '').toUpperCase().includes(filterWp) ||
+                String(r.rawWp || '').toUpperCase().includes(filterWp)
+            );
+        }
+
+        if (activePy.length === 0) {
+            return `<tr><td colspan="8" class="text-center p-8 text-gray-400 font-medium">${emptyMsg}</td></tr>`;
+        }
+
+        activePy.sort((a, b) => {
+            const msB = parsePaylaterDateToMs(isClosedTab ? (b.dorongDate || b.tglRegist) : (b.tglRegist || b.scanoutDate)) || 0;
+            const msA = parsePaylaterDateToMs(isClosedTab ? (a.dorongDate || a.tglRegist) : (a.tglRegist || a.scanoutDate)) || 0;
+            return msB - msA;
         });
-        
-        sorted.forEach(r => {
-            let mMatch = globalMasterData.find(m => m._uid === r.uid);
-            let dbQty = 0; let dispAssy = r.assy; let dispWp = r.wp;
-            if(mMatch) { dbQty = mMatch.QTY || 0; dispAssy = mMatch.ASSY; dispWp = mMatch.WP; }
-            
-            let bgRow = r.dorongDate !== null ? 'bg-gray-50 opacity-80' : 'hover:bg-purple-50 transition border-b border-gray-100';
-            let statusPy = r.dorongDate !== null ? `<span class="bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded font-bold shadow-sm border border-emerald-200">DORONG</span>` : `<span class="bg-purple-200 text-purple-800 px-2 py-0.5 rounded font-bold shadow-sm border border-purple-300 animate-pulse">BELUM DORONG</span>`;
+
+        let html = '';
+        activePy.forEach(r => {
+            const ev = getEval(r);
+            const mMatch = ev.match;
+            const dispAssy = (mMatch && mMatch.ASSY) ? mMatch.ASSY : (r.rawAssy || r.assy || '-');
+            const dispWp = (mMatch && mMatch.WP) ? mMatch.WP : (r.rawWp || r.wp || '-');
+            const dispQty = (r.qty !== undefined && r.qty !== '') ? r.qty : (mMatch ? (mMatch.QTY || 0) : 0);
+            const regStr = r.tglRegist || r.scanoutDate || '-';
+            const estStr = r.estimasiDorong || '-';
+
+            let bgRow = 'hover:bg-purple-50 transition border-b border-gray-100';
+            let statusPyHtml = '';
+
+            if (r.dorongDate !== null) {
+                bgRow = 'bg-emerald-50/20 hover:bg-emerald-50/60 transition border-b border-gray-100';
+                statusPyHtml = `
+                    <div class="inline-flex flex-col items-center gap-1">
+                        <span class="bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded font-bold shadow-sm border border-emerald-200">DORONG</span>
+                        <span class="bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded font-mono font-bold text-[9px] border border-emerald-200">Didorong: ${escapeHtmlPaylater(r.dorongDate)}</span>
+                    </div>`;
+            } else if (ev.anomalyReason) {
+                bgRow = 'bg-amber-50/70 hover:bg-amber-100/70 transition border-b border-amber-200';
+                const wipTag = (mMatch && !ev.isClosedInDb)
+                    ? `<span class="text-[8px] font-bold text-amber-800">Status ${escapeHtmlPaylater(ev.dbStatusLabel)} di WIP</span>`
+                    : '';
+                statusPyHtml = `
+                    <div class="inline-flex flex-col items-center gap-1">
+                        <span class="bg-red-100 text-red-700 px-2 py-0.5 rounded font-bold shadow-sm border border-red-200">ANOMALI DB</span>
+                        ${wipTag}
+                    </div>`;
+            } else if (mMatch && !ev.isClosedInDb) {
+                bgRow = 'bg-amber-50/40 hover:bg-amber-50 transition border-b border-gray-100';
+                statusPyHtml = `
+                    <div class="inline-flex flex-col items-center gap-1">
+                        <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold shadow-sm border border-amber-300">Status ${escapeHtmlPaylater(ev.dbStatusLabel)} di WIP</span>
+                        <span class="text-[8px] font-bold text-gray-500">GSheet: ${escapeHtmlPaylater(r.gsheetStatus || 'OPEN')}</span>
+                    </div>`;
+            } else {
+                const subTag = (r.gsheetStatus && r.gsheetStatus !== 'OPEN')
+                    ? `<span class="text-[8px] font-bold text-purple-600">${escapeHtmlPaylater(r.gsheetStatus)}</span>`
+                    : '';
+                statusPyHtml = `
+                    <div class="inline-flex flex-col items-center gap-1">
+                        <span class="bg-purple-200 text-purple-800 px-2 py-0.5 rounded font-bold shadow-sm border border-purple-300 animate-pulse">BELUM DORONG</span>
+                        ${subTag}
+                    </div>`;
+            }
+
+            let lotTagHtml = r.lotInitial
+                ? `<span class="inline-block bg-purple-100 text-purple-800 border border-purple-200 px-1.5 py-0.2 rounded font-extrabold text-[8px] mr-1">Lot : ${escapeHtmlPaylater(r.lotInitial)}</span>`
+                : '';
 
             let chatLogHtml = '';
             if (r.remarksLog && r.remarksLog.length > 0) {
                 let lastChat = r.remarksLog[r.remarksLog.length - 1];
-                chatLogHtml = `<div class="font-bold text-purple-700 leading-tight">${lastChat.sender}:</div><div class="truncate w-full text-gray-600">${lastChat.message}</div>`;
+                chatLogHtml = `${lotTagHtml}<div class="font-bold text-purple-700 leading-tight inline">${escapeHtmlPaylater(lastChat.sender)}:</div><div class="truncate w-full text-gray-600">${escapeHtmlPaylater(lastChat.message)}</div>`;
                 if (r.remarksLog.length > 1) {
                     chatLogHtml += `<div class="text-[8px] text-purple-500 mt-0.5 font-bold">+ ${r.remarksLog.length - 1} balasan lainnya</div>`;
                 }
             } else if (r.remarks) {
-                chatLogHtml = `<div class="truncate w-full text-gray-600">${r.remarks}</div>`; 
+                chatLogHtml = `${lotTagHtml}<div class="truncate w-full text-gray-700" title="${escapeHtmlPaylater(r.remarks)}">${escapeHtmlPaylater(r.remarks)}</div>`;
+            } else if (r.problem) {
+                chatLogHtml = `${lotTagHtml}<div class="truncate w-full text-gray-700" title="${escapeHtmlPaylater(r.problem)}">${escapeHtmlPaylater(r.problem)}</div>`;
+            } else if (lotTagHtml) {
+                chatLogHtml = lotTagHtml;
             } else {
-                chatLogHtml = '<span class="text-gray-400 italic">Belum ada catatan</span>';
+                chatLogHtml = '<span class="text-gray-400 italic">-</span>';
             }
 
             html += `
-            <tr class="${bgRow} cursor-pointer" onclick="openPaylaterDetailModal('${r.id}')" title="Klik baris ini untuk memunculkan aksi / detail">
-                <td class="p-2 text-center align-middle">${statusPy}</td>
-                <td class="p-2 text-center font-bold text-gray-700 align-middle">${r.scanoutDate}</td>
-                <td class="p-2 text-center font-bold ${r.dorongDate ? 'text-emerald-700' : 'text-gray-400'} align-middle">${r.dorongDate || '-'}</td>
-                <td class="p-2 text-center font-bold text-gray-600 align-middle">${r.periode}</td>
-                <td class="p-2 font-black text-gray-800 align-middle">${dispAssy}</td>
-                <td class="p-2 text-center font-mono text-gray-600 align-middle">${dispWp}</td>
-                <td class="p-2 text-right font-bold text-indigo-700 align-middle">${dbQty}</td>
-                <td class="p-2 text-[9px] align-middle max-w-[200px] overflow-hidden leading-tight">${chatLogHtml}</td>
-                <td class="p-2 text-center align-middle"><span class="bg-gray-100 text-gray-600 border border-gray-200 px-2 py-0.5 rounded font-bold text-[8px] whitespace-nowrap"><i data-lucide="user" class="w-3 h-3 inline mr-0.5"></i> ${r.inputter}</span></td>
-                <td class="p-2 text-center align-middle"><span class="bg-gray-100 text-gray-600 border border-gray-200 px-2 py-0.5 rounded font-bold text-[8px] whitespace-nowrap"><i data-lucide="user-check" class="w-3 h-3 inline mr-0.5"></i> ${r.dorongBy || '-'}</span></td>
+            <tr class="${bgRow} cursor-pointer" onclick="openPaylaterDetailModal('${escapeHtmlPaylater(r.id)}')" title="Klik baris ini untuk melihat detail Paylater">
+                <td class="p-2 text-center align-middle">${statusPyHtml}</td>
+                <td class="p-2 text-center font-bold text-gray-700 align-middle">${escapeHtmlPaylater(regStr)}</td>
+                <td class="p-2 text-center font-bold ${estStr !== '-' ? 'text-indigo-700' : 'text-gray-400'} align-middle">${escapeHtmlPaylater(estStr)}</td>
+                <td class="p-2 font-black text-gray-800 align-middle">
+                    ${escapeHtmlPaylater(dispAssy)}
+                    ${ev.anomalyReason ? '<span class="ml-1 inline-block text-[8px] bg-red-100 text-red-700 px-1 py-0.2 rounded border border-red-200 font-bold">Cek GSheet</span>' : ''}
+                </td>
+                <td class="p-2 text-center font-mono text-gray-700 align-middle">${escapeHtmlPaylater(dispWp)}</td>
+                <td class="p-2 text-right font-bold text-indigo-700 align-middle font-mono">${escapeHtmlPaylater(dispQty)}</td>
+                <td class="p-2 text-[9px] align-middle max-w-[220px] overflow-hidden leading-tight">${chatLogHtml}</td>
+                <td class="p-2 text-center align-middle"><span class="bg-gray-100 text-gray-700 border border-gray-200 px-2 py-0.5 rounded font-bold text-[8px] whitespace-nowrap"><i data-lucide="user" class="w-3 h-3 inline mr-0.5"></i> ${escapeHtmlPaylater(r.inputter || '-')}</span></td>
             </tr>`;
         });
-    }
-    safeSetHTML('paylater-table-body', html);
-    lucide.createIcons();
-}
+        return html;
+    };
 
-window.openBatchDorongModal = function() {
-    document.getElementById('py-dorong-date-input').value = getTodayDateStr();
-    document.getElementById('py-dorong-manual-input').value = '';
-    safeSetHTML('py-dorong-tbody', '<tr><td colspan="5" class="text-center p-8 text-gray-400 font-medium">Input list Assy + WP, atau Select Assy, lalu klik Validasi.</td></tr>');
-    window.tempPaylaterDorongValidated = [];
-    document.getElementById('paylater-dorong-modal').classList.remove('hidden');
-}
-window.closeBatchDorongModal = function() { document.getElementById('paylater-dorong-modal').classList.add('hidden'); }
+    const filterAssyOpen = document.getElementById('filter-py-assy') ? document.getElementById('filter-py-assy').value.toUpperCase() : '';
+    const filterWpOpen = document.getElementById('filter-py-wp') ? document.getElementById('filter-py-wp').value.toUpperCase() : '';
+    const filterAssyClosed = document.getElementById('filter-py-assy-closed') ? document.getElementById('filter-py-assy-closed').value.toUpperCase() : '';
+    const filterWpClosed = document.getElementById('filter-py-wp-closed') ? document.getElementById('filter-py-wp-closed').value.toUpperCase() : '';
 
-window.validateBatchDorong = function() {
-    let manualInput = document.getElementById('py-dorong-manual-input').value;
-    let lines = manualInput.split(/[\n]+/).filter(l => l.trim() !== '');
-    if(lines.length === 0) { showToast('List kosong!', 'warning'); return; }
-
-    let pairs = lines.map(l => {
-        let tokens = l.trim().split(/\s+/);
-        if(tokens.length === 0) return null;
-        
-        let dateStr = null; let remarks = ""; let assyWpBlock = tokens.shift(); 
-        
-        // Cek Token 2 (Setelah Assy): Apakah Format Tanggal Dorong?
-        if (tokens.length > 0 && tokens[0].match(/^(\d{4}[-/]\d{2}[-/]\d{2}|\d{2}[-/]\d{2}[-/]\d{4})$/)) {
-            let rawD = tokens.shift();
-            // Normalisasi wajib ke YYYY-MM-DD untuk input box
-            if (rawD.match(/^\d{2}[-/]/)) {
-                let dp = rawD.split(/[-/]/);
-                dateStr = `${dp[2]}-${dp[1]}-${dp[0]}`;
-            } else {
-                dateStr = rawD.replace(/\//g, '-');
-            }
-        }
-        
-        if (tokens.length > 0) remarks = tokens.join(" ");
-        if (assyWpBlock.length <= 5) return null;
-        
-        let a = superCleanAssy(assyWpBlock.slice(0, -5));
-        let w = superCleanAssy(assyWpBlock.slice(-5));
-        
-        return { a: a, w: w, date: dateStr, remarks: remarks };
-    }).filter(p => p !== null);
-
-    window.tempDorongValidated = [];
-    pairs.forEach(p => {
-        let activePyMatches = globalAssyPaylater.filter(py => py.assy === p.a && py.wp === p.w && py.dorongDate === null);
-        activePyMatches.forEach(py => {
-            if(!window.tempDorongValidated.some(x => x.id === py.id)) {
-                window.tempDorongValidated.push({...py, _tempDorongDate: p.date, _tempRemarks: p.remarks});
-            }
-        });
-    });
-
-    document.getElementById('py-dorong-manual-input').value = '';
-    
-    if (pairs.length > 0 && window.tempDorongValidated.length === 0) {
-        showToast('Assy Paylater Aktif (Belum Dorong) tidak ditemukan!', 'warning');
-    } else if (window.tempDorongValidated.length > 0) {
-        showToast(`Validasi sukses! ${window.tempDorongValidated.length} Assy siap didorong.`, 'success');
-    }
-    
-    renderDorongValidationTable();
-};
-
-window.renderDorongValidationTable = function() {
-    let html = '';
-    if(window.tempDorongValidated.length === 0) {
-        html = '<tr><td colspan="5" class="text-center p-8 text-gray-400 font-medium">Data kosong/Tidak ada Paylater aktif yang sesuai.</td></tr>';
-    } else {
-        window.tempDorongValidated.forEach((d, i) => {
-            let dateVal = d._tempDorongDate || '';
-            let dateHtml = `<input type="date" value="${dateVal}" onchange="updateTempDorongDate(${i}, this.value)" class="w-full text-[10px] border border-gray-300 rounded px-2 py-1 outline-none focus:border-emerald-500 bg-white">`;
-            html += `
-            <tr class="border-b border-gray-100 hover:bg-emerald-50 transition">
-                <td class="p-2 text-center align-middle"><button onclick="removeBatchDorongTemp('${d.id}')" class="text-gray-400 hover:text-red-600 bg-white border px-2 py-1 rounded shadow-sm"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></td>
-                <td class="p-2 font-black text-gray-800 align-middle">${d.assy}</td>
-                <td class="p-2 text-center font-mono text-gray-500 align-middle">${d.wp}</td>
-                <td class="p-2 text-center text-gray-600 font-bold align-middle">${d.scanoutDate}</td>
-                <td class="p-2 text-center align-middle">${dateHtml}</td>
-            </tr>`;
-        });
-    }
-    safeSetHTML('py-dorong-tbody', html);
-    lucide.createIcons();
-};
-
-window.updateTempDorongDate = function(index, val) { 
-    if(window.tempDorongValidated[index]) window.tempDorongValidated[index]._tempDorongDate = val; 
-};
-
-window.removeBatchDorongTemp = function(id) { 
-    window.tempDorongValidated = window.tempDorongValidated.filter(x => String(x.id) !== String(id)); 
-    renderDorongValidationTable(); 
-};
-
-window.saveBatchDorong = async function() {
-    if(window.tempDorongValidated.length === 0) { showToast('Tidak ada data valid', 'warning'); return; }
-    let defaultDorongDate = document.getElementById('py-dorong-date-input').value || getTodayDateStr();
-    
-    setLoaderState('Menyimpan...', 'Update Batch Dorong', 0, ''); 
-    document.getElementById('loading-overlay').classList.remove('hidden');
-    
-    window.tempDorongValidated.forEach(r => {
-        let finalDate = r._tempDorongDate || defaultDorongDate;
-        let existing = globalAssyPaylater.find(x => x.id === r.id);
-        if(existing) { 
-            existing.dorongDate = finalDate; 
-            existing.dorongBy = activeUserPin ? AUTH_PROFILES[activeUserPin] : 'Sistem'; 
-            if(r._tempRemarks) existing.remarks = (existing.remarks || '') + " | " + r._tempRemarks;
-        }
-    });
-    await saveDB('assy_paylater', globalAssyPaylater, (pct) => setLoaderState('Menyimpan...', 'Upload ke Cloud', pct, 'Tahap 1 dari 1'), 'Status Dorong Paylater diperbarui');
-    
-    await recalculateValidation(true);
-    renderPaylaterTable(); 
-    closeBatchDorongModal();
-    
-    if(!document.getElementById('view-overview').classList.contains('hidden')) renderOverviewDashboard();
-    if(!document.getElementById('view-control').classList.contains('hidden')) renderControlOutstanding();
-    
-    document.getElementById('loading-overlay').classList.add('hidden');
-    showToast('Batch Dorong berhasil ditetapkan!', 'success');
+    safeSetHTML('paylater-table-open-body', buildRowsHtml(
+        openRows,
+        filterAssyOpen,
+        filterWpOpen,
+        'Data Paylater (Belum Dorong) kosong / Tidak ada yang cocok dengan filter. Klik Sync GSheet (setelah login) untuk menarik data dari Google Sheet.'
+    ));
+    safeSetHTML('paylater-table-closed-body', buildRowsHtml(
+        closedRows,
+        filterAssyClosed,
+        filterWpClosed,
+        'Belum ada data di tab Sudah Dorong. Assy akan tercatat di sini mulai hari ini ketika statusnya berubah menjadi CLOSED di Google Sheet.'
+    ));
+    if (window.lucide) lucide.createIcons();
 };
 
 window.openPaylaterDetailModal = function(id, options = {}) {
     let py = globalAssyPaylater.find(x => String(x.id) === String(id));
-    if(!py) return;
+    if (!py) return;
 
     window.activePaylaterDetailModalId = String(id);
     let savedDraft = '';
@@ -7753,29 +9634,52 @@ window.openPaylaterDetailModal = function(id, options = {}) {
         if (existingInp) savedDraft = existingInp.value || '';
     }
 
-    let mMatch = globalMasterData.find(m => m._uid === py.uid);
-    let dispAssy = mMatch ? mMatch.ASSY : py.assy;
-    let dispWp = mMatch ? mMatch.WP : py.wp;
+    const masterIndex = buildPaylaterMasterIndex(globalMasterData);
+    const ev = evaluatePaylaterMasterMatch(py, masterIndex);
+    const mMatch = ev.match;
+    const dispAssy = (mMatch && mMatch.ASSY) ? mMatch.ASSY : (py.rawAssy || py.assy || '-');
+    const dispWp = (mMatch && mMatch.WP) ? mMatch.WP : (py.rawWp || py.wp || '-');
+    const dispQty = (py.qty !== undefined && py.qty !== '') ? py.qty : (mMatch ? (mMatch.QTY || 0) : 0);
+    const regStr = py.tglRegist || py.scanoutDate || '-';
+    const estStr = py.estimasiDorong || '-';
 
     let isDorong = py.dorongDate !== null;
-    let statusBadge = isDorong ? `<span class="bg-emerald-100 text-emerald-700 px-3 py-1 rounded-lg font-black border border-emerald-200 text-sm">DORONG (${py.dorongDate})</span>` : `<span class="bg-purple-100 text-purple-700 px-3 py-1 rounded-lg font-black border border-purple-200 animate-pulse text-sm">BELUM DORONG</span>`;
-    
-    let btnActions = '';
+    let statusBadge = '';
     if (isDorong) {
-        btnActions = `<button onclick="requireAccess(['110603', '111111'], () => undoDorongSingle('${py.id}'))" class="bg-amber-100 hover:bg-amber-200 text-amber-700 px-4 py-2 rounded-lg font-bold text-xs transition shadow-sm border border-amber-200 flex items-center gap-1.5"><i data-lucide="rotate-ccw" class="w-4 h-4"></i> Batalkan Dorong</button>`;
+        statusBadge = `<div class="flex flex-col items-end gap-1">
+            <span class="bg-emerald-100 text-emerald-700 px-3 py-1 rounded-lg font-black border border-emerald-200 text-xs">DORONG</span>
+            <span class="bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded font-mono font-bold text-[10px] border border-emerald-200">Didorong: ${escapeHtmlPaylater(py.dorongDate)}</span>
+        </div>`;
+    } else if (mMatch && !ev.isClosedInDb) {
+        statusBadge = `<span class="bg-amber-100 text-amber-800 px-3 py-1 rounded-lg font-black border border-amber-300 text-xs">Status ${escapeHtmlPaylater(ev.dbStatusLabel)} di WIP</span>`;
+    } else if (ev.anomalyReason) {
+        statusBadge = `<span class="bg-red-100 text-red-700 px-3 py-1 rounded-lg font-black border border-red-200 text-xs">ANOMALI DATABASE</span>`;
     } else {
-        btnActions = `<button onclick="requireAccess(['110603', '050205', '010625', '111111'], () => executeDorongSingle('${py.id}'))" class="bg-emerald-500 hover:bg-emerald-600 text-white px-5 py-2.5 rounded-lg font-bold text-xs transition shadow-md flex items-center gap-2"><i data-lucide="check-square" class="w-4 h-4"></i> Konfirmasi Dorong</button>`;
+        statusBadge = `<span class="bg-purple-100 text-purple-700 px-3 py-1 rounded-lg font-black border border-purple-200 animate-pulse text-xs">BELUM DORONG</span>`;
     }
+
+    const anomalyCardHtml = ev.anomalyReason ? `
+        <div class="mb-4 bg-amber-50 border border-amber-300 rounded-xl p-3 text-xs">
+            <div class="font-black text-amber-900 flex items-center gap-1.5 mb-1"><i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600"></i> Anomali Terdeteksi</div>
+            <p class="text-[11px] text-red-700 font-semibold mb-1.5">${escapeHtmlPaylater(ev.anomalyReason)}</p>
+            <div class="text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg p-2 font-bold mb-2">${escapeHtmlPaylater(ev.suggestionText || '')}</div>
+            <a href="${PAYLATER_GSHEET_EDIT_URL}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 rounded-lg text-[10px] font-bold shadow-sm transition">
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Buka & Perbaiki di GSheet
+            </a>
+        </div>` : '';
 
     let chatHistoryHtml = '';
     let logs = py.remarksLog || [];
     if (logs.length === 0 && py.remarks) {
-        logs = [{ sender: py.inputter || 'Sistem', message: py.remarks, time: py.scanoutDate }];
+        logs = [{ sender: py.inputter || 'GSheet', message: py.remarks, time: regStr }];
     }
 
-    if (logs.length === 0) {
+    if (logs.length === 0 && !py.lotInitial) {
         chatHistoryHtml = '<div class="text-center text-xs text-gray-400 italic py-4">Belum ada catatan tambahan.</div>';
     } else {
+        if (py.lotInitial) {
+            chatHistoryHtml += `<div class="mb-2 bg-purple-50 border border-purple-200 text-purple-800 px-3 py-1.5 rounded-lg text-xs font-extrabold">Lot : ${escapeHtmlPaylater(py.lotInitial)} (Berlaku untuk keseluruhan Assy ${escapeHtmlPaylater(dispAssy)})</div>`;
+        }
         logs.forEach(log => {
             let isMe = activeUserPin && AUTH_PROFILES[activeUserPin] === log.sender;
             let alignClass = isMe ? 'items-end' : 'items-start';
@@ -7784,8 +9688,8 @@ window.openPaylaterDetailModal = function(id, options = {}) {
 
             chatHistoryHtml += `
             <div class="flex flex-col ${alignClass} mb-3 w-full">
-                <span class="text-[9px] font-black ${nameColor} mb-0.5 px-1">${log.sender} <span class="font-normal text-gray-400 ml-1">${log.time || ''}</span></span>
-                <div class="${bgClass} border px-3 py-2 rounded-xl text-xs text-gray-800 max-w-[85%] whitespace-pre-wrap shadow-sm">${log.message}</div>
+                <span class="text-[9px] font-black ${nameColor} mb-0.5 px-1">${escapeHtmlPaylater(log.sender)} <span class="font-normal text-gray-400 ml-1">${escapeHtmlPaylater(log.time || '')}</span></span>
+                <div class="${bgClass} border px-3 py-2 rounded-xl text-xs text-gray-800 max-w-[85%] whitespace-pre-wrap shadow-sm">${escapeHtmlPaylater(log.message)}</div>
             </div>`;
         });
     }
@@ -7793,45 +9697,47 @@ window.openPaylaterDetailModal = function(id, options = {}) {
     let chatInputHtml = '';
     if (activeUserPin) {
         chatInputHtml = `
-            <input type="text" id="py-reply-input" placeholder="Tambahkan remarks/catatan..." class="flex-1 text-xs border border-gray-300 rounded-lg px-3 py-2 outline-none focus:border-purple-500 shadow-inner" onkeydown="if(event.key === 'Enter') sendPaylaterReply('${py.id}')">
-            <button onclick="sendPaylaterReply('${py.id}')" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-sm"><i data-lucide="send" class="w-3 h-3"></i> Kirim</button>
+            <input type="text" id="py-reply-input" placeholder="Tambahkan remarks/catatan..." class="flex-1 text-xs border border-gray-300 rounded-lg px-3 py-2 outline-none focus:border-purple-500 shadow-inner" onkeydown="if(event.key === 'Enter') sendPaylaterReply('${escapeHtmlPaylater(py.id)}')">
+            <button onclick="sendPaylaterReply('${escapeHtmlPaylater(py.id)}')" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-sm"><i data-lucide="send" class="w-3 h-3"></i> Kirim</button>
         `;
     } else {
-        chatInputHtml = `<button onclick="requireAccess(['110603', '050205', '010625', '111111'], () => openPaylaterDetailModal('${py.id}'))" class="w-full bg-gray-100 hover:bg-gray-200 text-gray-500 border border-gray-300 border-dashed px-4 py-2.5 rounded-lg text-[10px] uppercase tracking-wider font-bold transition flex items-center justify-center gap-2"><i data-lucide="lock" class="w-3.5 h-3.5 text-gray-400"></i> Login (Gembok) untuk Menambah Remarks</button>`;
+        chatInputHtml = `<button onclick="requireAccess(Object.keys(AUTH_PROFILES), () => openPaylaterDetailModal('${escapeHtmlPaylater(py.id)}'))" class="w-full bg-gray-100 hover:bg-gray-200 text-gray-500 border border-gray-300 border-dashed px-4 py-2.5 rounded-lg text-[10px] uppercase tracking-wider font-bold transition flex items-center justify-center gap-2"><i data-lucide="lock" class="w-3.5 h-3.5 text-gray-400"></i> Login (Gembok) untuk Menambah Remarks</button>`;
     }
 
     let html = `
-        <div class="flex justify-between items-start mb-6">
+        <div class="flex justify-between items-start mb-4 gap-3">
             <div>
-                <h2 class="text-2xl font-black text-gray-800">${dispAssy}</h2>
-                <p class="text-sm font-bold text-gray-500 mt-1">Periode: ${py.periode} <span class="mx-2">|</span> WP: <span class="text-indigo-600 font-mono">${dispWp}</span></p>
+                <h2 class="text-2xl font-black text-gray-800">${escapeHtmlPaylater(dispAssy)}</h2>
+                <p class="text-sm font-bold text-gray-500 mt-1">WP: <span class="text-indigo-600 font-mono">${escapeHtmlPaylater(dispWp)}</span> <span class="mx-2">|</span> Qty: <span class="text-indigo-700 font-mono">${escapeHtmlPaylater(dispQty)}</span>${py.lotInitial ? ` <span class="ml-2 bg-purple-100 text-purple-800 border border-purple-200 px-2 py-0.5 rounded text-xs font-extrabold">Lot : ${escapeHtmlPaylater(py.lotInitial)}</span>` : ''}</p>
             </div>
             ${statusBadge}
         </div>
 
-        <div class="grid grid-cols-2 gap-4 mb-6">
-            <div class="bg-gray-50 p-4 rounded-xl border border-gray-200">
-                <span class="text-[10px] uppercase font-bold text-gray-400 block mb-1">Tanggal Scanout Awal</span>
-                <strong class="text-sm text-gray-800">${py.scanoutDate}</strong>
+        ${anomalyCardHtml}
+
+        <div class="grid grid-cols-2 gap-3 mb-5">
+            <div class="bg-gray-50 p-3.5 rounded-xl border border-gray-200">
+                <span class="text-[10px] uppercase font-bold text-gray-400 block mb-1">Tanggal Regist</span>
+                <strong class="text-sm text-gray-800">${escapeHtmlPaylater(regStr)}</strong>
             </div>
-            <div class="bg-gray-50 p-4 rounded-xl border border-gray-200">
-                <span class="text-[10px] uppercase font-bold text-gray-400 block mb-1">Tanggal Aktual Dorong</span>
-                <strong class="text-sm text-gray-800">${py.dorongDate || '-'}</strong>
+            <div class="bg-gray-50 p-3.5 rounded-xl border border-gray-200">
+                <span class="text-[10px] uppercase font-bold text-gray-400 block mb-1">Estimasi Dorong</span>
+                <strong class="text-sm text-indigo-700">${escapeHtmlPaylater(estStr)}</strong>
             </div>
-            <div class="bg-blue-50 p-4 rounded-xl border border-blue-200">
-                <span class="text-[10px] uppercase font-bold text-blue-600 block mb-1">PIC Input</span>
-                <strong class="text-xs text-blue-900 flex items-center gap-1.5"><i data-lucide="user" class="w-3.5 h-3.5"></i> ${py.inputter}</strong>
+            <div class="bg-blue-50 p-3.5 rounded-xl border border-blue-200">
+                <span class="text-[10px] uppercase font-bold text-blue-600 block mb-1">PIC Input (Man Power)</span>
+                <strong class="text-xs text-blue-900 flex items-center gap-1.5"><i data-lucide="user" class="w-3.5 h-3.5"></i> ${escapeHtmlPaylater(py.inputter || '-')}</strong>
             </div>
-            <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-200">
-                <span class="text-[10px] uppercase font-bold text-emerald-600 block mb-1">PIC Dorong</span>
-                <strong class="text-xs text-emerald-900 flex items-center gap-1.5"><i data-lucide="user-check" class="w-3.5 h-3.5"></i> ${py.dorongBy || '-'}</strong>
+            <div class="bg-emerald-50 p-3.5 rounded-xl border border-emerald-200">
+                <span class="text-[10px] uppercase font-bold text-emerald-600 block mb-1">Tanggal Didorong (Closed GSheet)</span>
+                <strong class="text-xs text-emerald-900 flex items-center gap-1.5"><i data-lucide="calendar-check" class="w-3.5 h-3.5"></i> ${escapeHtmlPaylater(py.dorongDate || 'Belum Didorong')}</strong>
             </div>
         </div>
 
-        <div class="mb-6">
+        <div class="mb-5">
             <span class="text-[10px] uppercase font-bold text-purple-600 flex items-center gap-1 mb-2"><i data-lucide="messages-square" class="w-3.5 h-3.5"></i> Log Interaksi & Remarks Paylater</span>
             <div class="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm flex flex-col">
-                <div class="p-4 max-h-56 overflow-y-auto bg-gray-50/50 flex flex-col" id="py-detail-chat-box">
+                <div class="p-4 max-h-48 overflow-y-auto bg-gray-50/50 flex flex-col" id="py-detail-chat-box">
                     ${chatHistoryHtml}
                 </div>
                 <div class="p-2 border-t border-gray-200 bg-white flex gap-2 w-full" id="py-detail-chat-input-area">
@@ -7840,16 +9746,11 @@ window.openPaylaterDetailModal = function(id, options = {}) {
             </div>
         </div>
 
-        <div class="flex justify-between items-center pt-5 mt-2 border-t border-gray-200 w-full">
-            <div>
-                <button onclick="requireAccess(['110603', '111111'], () => executeDeletePaylater('${py.id}'))" class="text-gray-400 hover:text-red-600 bg-transparent hover:bg-red-50 px-3 py-2 rounded-lg font-bold text-[10px] transition-colors flex items-center gap-1.5 border border-transparent hover:border-red-200" title="Hapus permanen">
-                    <i data-lucide="trash-2" class="w-4 h-4"></i> Hapus
-                </button>
-            </div>
-            <div class="flex items-center gap-3">
-                <button onclick="closePaylaterDetailModal()" class="text-gray-600 hover:text-gray-900 bg-gray-100 hover:bg-gray-200 px-5 py-2.5 rounded-lg font-bold text-xs transition shadow-sm border border-gray-200">Tutup</button>
-                ${btnActions}
-            </div>
+        <div class="flex justify-between items-center pt-4 mt-2 border-t border-gray-200 w-full">
+            <a href="${PAYLATER_GSHEET_EDIT_URL}" target="_blank" rel="noopener noreferrer" class="text-purple-700 hover:text-purple-900 bg-purple-50 hover:bg-purple-100 px-3.5 py-2 rounded-lg font-bold text-xs transition flex items-center gap-1.5 border border-purple-200">
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Buka GSheet
+            </a>
+            <button onclick="closePaylaterDetailModal()" class="text-gray-600 hover:text-gray-900 bg-gray-100 hover:bg-gray-200 px-5 py-2 rounded-lg font-bold text-xs transition shadow-sm border border-gray-200">Tutup</button>
         </div>
     `;
     document.getElementById('paylater-detail-content').innerHTML = html;
@@ -7857,10 +9758,10 @@ window.openPaylaterDetailModal = function(id, options = {}) {
         const restoredInp = document.getElementById('py-reply-input');
         if (restoredInp) restoredInp.value = savedDraft;
     }
-    lucide.createIcons();
+    if (window.lucide) lucide.createIcons();
     document.getElementById('paylater-detail-modal').classList.remove('hidden');
     setTimeout(() => { let cb = document.getElementById('py-detail-chat-box'); if(cb) cb.scrollTop = cb.scrollHeight; }, 50);
-}
+};
 window.refreshOpenPaylaterDetailModalRealtime = function() {
     const modal = document.getElementById('paylater-detail-modal');
     const id = window.activePaylaterDetailModalId;
@@ -7875,7 +9776,7 @@ window.refreshOpenPaylaterDetailModalRealtime = function() {
 window.closePaylaterDetailModal = function() {
     window.activePaylaterDetailModalId = null;
     document.getElementById('paylater-detail-modal').classList.add('hidden');
-}
+};
 
 window.sendPaylaterReply = async function(id) {
     let inputEl = document.getElementById('py-reply-input');
@@ -7892,7 +9793,7 @@ window.sendPaylaterReply = async function(id) {
     if (item) {
         if (!item.remarksLog) item.remarksLog = [];
         if (item.remarksLog.length === 0 && item.remarks) {
-            item.remarksLog.push({ sender: item.inputter || 'Sistem', message: item.remarks, time: item.scanoutDate });
+            item.remarksLog.push({ sender: item.inputter || 'GSheet', message: item.remarks, time: item.tglRegist || item.scanoutDate });
             item.remarks = ''; 
         }
         
@@ -7910,13 +9811,13 @@ window.sendPaylaterReply = async function(id) {
             let tempId = `temp-chat-py-${now.getTime()}`;
             let bubbleHtml = `
             <div class="flex flex-col items-end mb-3 w-full animate-pulse" id="${tempId}">
-                <span class="text-[9px] font-black text-purple-700 mb-0.5 px-1">${newLog.sender} <span class="font-normal text-amber-500 ml-1">Mengirim... <i data-lucide="loader-2" class="w-3 h-3 inline animate-spin"></i></span></span>
-                <div class="bg-purple-100 border-purple-200 border px-3 py-2 rounded-xl text-xs text-gray-800 max-w-[85%] whitespace-pre-wrap shadow-sm">${newLog.message}</div>
+                <span class="text-[9px] font-black text-purple-700 mb-0.5 px-1">${escapeHtmlPaylater(newLog.sender)} <span class="font-normal text-amber-500 ml-1">Mengirim... <i data-lucide="loader-2" class="w-3 h-3 inline animate-spin"></i></span></span>
+                <div class="bg-purple-100 border-purple-200 border px-3 py-2 rounded-xl text-xs text-gray-800 max-w-[85%] whitespace-pre-wrap shadow-sm">${escapeHtmlPaylater(newLog.message)}</div>
             </div>`;
             
             chatBox.insertAdjacentHTML('beforeend', bubbleHtml);
             chatBox.scrollTop = chatBox.scrollHeight;
-            lucide.createIcons();
+            if (window.lucide) lucide.createIcons();
         }
         
         inputEl.value = '';
@@ -7936,156 +9837,32 @@ window.sendPaylaterReply = async function(id) {
     }
 };
 
-window.executeDorongSingle = async function(id) {
-    let item = globalAssyPaylater.find(x => String(x.id) === String(id));
-    if(!item) return;
-    let dateStr = prompt("Tanggal Aktual Dorong / Serah Terima (YYYY-MM-DD):", getTodayDateStr());
-    if(dateStr) {
-        item.dorongDate = dateStr; item.dorongBy = activeUserPin ? AUTH_PROFILES[activeUserPin] : 'Sistem';
-        await saveDB('assy_paylater', globalAssyPaylater, null, 'Status Dorong Paylater diperbarui'); renderPaylaterTable();
-        if(!document.getElementById('view-overview').classList.contains('hidden')) renderOverviewDashboard();
-        if(!document.getElementById('view-control').classList.contains('hidden')) renderControlOutstanding();
-        closePaylaterDetailModal();
-        showToast('Status Paylater berhasil diubah menjadi Dorong!', 'success');
-    }
-}
-window.undoDorongSingle = async function(id) {
-    let item = globalAssyPaylater.find(x => String(x.id) === String(id));
-    if(!item) return;
-    if(confirm("Batalkan status Dorong pada Assy ini?")) {
-        item.dorongDate = null; item.dorongBy = null;
-        await saveDB('assy_paylater', globalAssyPaylater, null, 'Status Dorong Paylater dibatalkan'); renderPaylaterTable();
-        if(!document.getElementById('view-overview').classList.contains('hidden')) renderOverviewDashboard();
-        if(!document.getElementById('view-control').classList.contains('hidden')) renderControlOutstanding();
-        closePaylaterDetailModal();
-        showToast('Status Dorong dibatalkan.', 'info');
-    }
-}
-window.executeDeletePaylater = async function(id) {
-    if(!confirm("Yakin hapus data riwayat Paylater ini secara permanen?")) return;
-    globalAssyPaylater = globalAssyPaylater.filter(x => String(x.id) !== String(id));
-    await saveDB('assy_paylater', globalAssyPaylater, null, 'Data Paylater dihapus'); renderPaylaterTable();
-    if(!document.getElementById('view-overview').classList.contains('hidden')) renderOverviewDashboard();
-    if(!document.getElementById('view-control').classList.contains('hidden')) renderControlOutstanding();
-    closePaylaterDetailModal();
-    showToast('Data Paylater dihapus.', 'success');
-}
-
-window.openPaylaterSelectModal = function(mode) {
-    window.paylaterSelectMode = mode;
-    document.getElementById('py-search-assy').value = '';
-    document.getElementById('py-search-wp').value = '';
-    
-    let html = '';
-    if (mode === 'INPUT') {
-        let validMaster = globalMasterData.filter(m => m._status === 'CLOSED');
-        validMaster.sort((a,b) => parseIndoDate(b._closedDate || b.STWC) - parseIndoDate(a._closedDate || a.STWC));
-
-        validMaster.forEach(m => {
-            let isSelected = window.tempPaylaterValidated.some(x => x.uid === m._uid);
-            let btn = isSelected ? 
-                `<button disabled class="bg-gray-100 text-gray-400 border border-gray-200 px-3 py-1 rounded text-[9px] font-bold shadow-sm cursor-not-allowed">Selected</button>` : 
-                `<button onclick="selectAssyForPaylater('${m._uid}', this)" class="bg-white hover:bg-indigo-600 text-indigo-600 hover:text-white border border-indigo-200 px-3 py-1 rounded text-[9px] font-bold transition shadow-sm">Select</button>`;
-
-            html += `
-            <tr class="py-rs-row hover:bg-indigo-50 transition border-b border-gray-100">
-                <td class="p-2 text-center align-middle"><span class="bg-gray-200 text-gray-700 px-1.5 py-0.5 rounded font-bold shadow-sm text-[9px]">CLOSED</span></td>
-                <td class="p-2 font-bold text-gray-800 align-middle py-rs-assy">${m.ASSY||'-'}</td>
-                <td class="p-2 text-center font-mono text-gray-500 align-middle py-rs-wp">${m.WP||'-'}</td>
-                <td class="p-2 text-center align-middle">${btn}</td>
-            </tr>`;
-        });
-        if(validMaster.length === 0) html = '<tr><td colspan="4" class="text-center p-6 text-gray-400">Tidak ada Assy CLOSED.</td></tr>';
-    } else {
-        let activePy = globalAssyPaylater.filter(py => py.dorongDate === null);
-        activePy.sort((a,b) => parseIndoDate(b.scanoutDate) - parseIndoDate(a.scanoutDate));
-
-        activePy.forEach(py => {
-            let isSelected = window.tempPaylaterDorongValidated.some(x => x.id === py.id);
-            let btn = isSelected ? 
-                `<button disabled class="bg-gray-100 text-gray-400 border border-gray-200 px-3 py-1 rounded text-[9px] font-bold shadow-sm cursor-not-allowed">Selected</button>` : 
-                `<button onclick="selectAssyForPaylaterDorong('${py.id}', this)" class="bg-white hover:bg-emerald-600 text-emerald-600 hover:text-white border border-emerald-200 px-3 py-1 rounded text-[9px] font-bold transition shadow-sm">Select</button>`;
-
-            html += `
-            <tr class="py-rs-row hover:bg-emerald-50 transition border-b border-gray-100">
-                <td class="p-2 text-center align-middle"><span class="bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded font-bold shadow-sm text-[9px] animate-pulse">BELUM DORONG</span></td>
-                <td class="p-2 font-bold text-gray-800 align-middle py-rs-assy">${py.assy||'-'}</td>
-                <td class="p-2 text-center font-mono text-gray-500 align-middle py-rs-wp">${py.wp||'-'}</td>
-                <td class="p-2 text-center align-middle">${btn}</td>
-            </tr>`;
-        });
-        if(activePy.length === 0) html = '<tr><td colspan="4" class="text-center p-6 text-gray-400">Tidak ada Paylater Aktif.</td></tr>';
-    }
-
-    document.getElementById('paylater-select-tbody').innerHTML = html;
-    document.getElementById('paylater-select-modal').classList.remove('hidden');
-}
-window.closePaylaterSelectModal = function() { document.getElementById('paylater-select-modal').classList.add('hidden'); }
-
-window.filterPaylaterSelect = function() {
-    let filterAssy = document.getElementById('py-search-assy').value.toUpperCase();
-    let filterWp = document.getElementById('py-search-wp').value.toUpperCase();
-    let rows = document.querySelectorAll('.py-rs-row');
-    
-    rows.forEach(r => {
-        let assy = (r.querySelector('.py-rs-assy').innerText || '').toUpperCase();
-        let wp = (r.querySelector('.py-rs-wp').innerText || '').toUpperCase();
-        if(assy.includes(filterAssy) && wp.includes(filterWp)) r.style.display = '';
-        else r.style.display = 'none';
-    });
-}
-
-window.selectAssyForPaylater = function(uid, btnEl) {
-    let m = globalMasterData.find(x => x._uid === uid);
-    if(m && !window.tempPaylaterValidated.some(x => x.uid === uid)) {
-        let qty = parseFloat(m['QTY'] || 0);
-        window.tempPaylaterValidated.push({
-            uid: m._uid, periode: m.PERIODE, assy: m.ASSY, wp: m.WP, status: m._status, dbQty: qty,
-            cleanAssy: superCleanAssy(m.ASSY), cleanWp: superCleanAssy(m.WP), remarks: '', scanoutDate: ''
-        });
-        
-        if(btnEl) {
-            btnEl.disabled = true;
-            btnEl.className = "bg-gray-100 text-gray-400 border border-gray-200 px-3 py-1 rounded text-[9px] font-bold shadow-sm cursor-not-allowed";
-            btnEl.innerText = "Selected";
-        }
-        
-        renderPaylaterValidationTable();
-        showToast(`${m.ASSY} ditambahkan ke List!`, 'success');
-    }
-}
-
-window.selectAssyForPaylaterDorong = function(id, btnEl) {
-    let py = globalAssyPaylater.find(x => String(x.id) === String(id));
-    if(py && !window.tempPaylaterDorongValidated.some(x => x.id === id)) {
-        window.tempPaylaterDorongValidated.push({...py, _tempDorongDate: ''});
-        
-        if(btnEl) {
-            btnEl.disabled = true;
-            btnEl.className = "bg-gray-100 text-gray-400 border border-gray-200 px-3 py-1 rounded text-[9px] font-bold shadow-sm cursor-not-allowed";
-            btnEl.innerText = "Selected";
-        }
-        
-        renderBatchDorongTable();
-        showToast(`${py.assy} ditambahkan ke Dorong List!`, 'success');
-    }
-};
-
 window.exportPaylaterToExcel = function() {
-    let filterWip = document.getElementById('filter-paylater-wip') ? document.getElementById('filter-paylater-wip').value : 'ALL';
-    let filterPer = document.getElementById('filter-py-periode') ? document.getElementById('filter-py-periode').value.toUpperCase() : '';
-    let filterAssy = document.getElementById('filter-py-assy') ? document.getElementById('filter-py-assy').value.toUpperCase() : '';
-    let filterWp = document.getElementById('filter-py-wp') ? document.getElementById('filter-py-wp').value.toUpperCase() : '';
+    const isClosedTab = window.activePaylaterSubTab === 'closed';
+    const { openRows, closedRows } = getPaylaterPartitionedLists();
+    let filterAssy = isClosedTab
+        ? (document.getElementById('filter-py-assy-closed') ? document.getElementById('filter-py-assy-closed').value.toUpperCase() : '')
+        : (document.getElementById('filter-py-assy') ? document.getElementById('filter-py-assy').value.toUpperCase() : '');
+    let filterWp = isClosedTab
+        ? (document.getElementById('filter-py-wp-closed') ? document.getElementById('filter-py-wp-closed').value.toUpperCase() : '')
+        : (document.getElementById('filter-py-wp') ? document.getElementById('filter-py-wp').value.toUpperCase() : '');
 
-    let activePy = globalAssyPaylater;
-    if (filterWip === 'OPEN') activePy = activePy.filter(r => r.dorongDate === null);
-    if (filterWip === 'CLOSED') activePy = activePy.filter(r => r.dorongDate !== null);
-    if (filterPer) activePy = activePy.filter(r => (r.periode || '').toUpperCase().includes(filterPer));
-    if (filterAssy) activePy = activePy.filter(r => (r.assy || '').toUpperCase().includes(filterAssy));
-    if (filterWp) activePy = activePy.filter(r => (r.wp || '').toUpperCase().includes(filterWp));
+    let activePy = [...(isClosedTab ? closedRows : openRows)];
+    if (filterAssy) {
+        activePy = activePy.filter(r =>
+            String(r.assy || '').toUpperCase().includes(filterAssy) ||
+            String(r.rawAssy || '').toUpperCase().includes(filterAssy)
+        );
+    }
+    if (filterWp) {
+        activePy = activePy.filter(r =>
+            String(r.wp || '').toUpperCase().includes(filterWp) ||
+            String(r.rawWp || '').toUpperCase().includes(filterWp)
+        );
+    }
 
     if(activePy.length === 0) { 
-        showToast("Tidak ada data Paylater pada filter saat ini.", "warning"); return; 
+        showToast("Tidak ada data Paylater pada subtab saat ini.", "warning"); return; 
     }
 
     setLoaderState('Menyiapkan Export...', 'Menyusun Data Assy Paylater', 50, '');
@@ -8093,46 +9870,53 @@ window.exportPaylaterToExcel = function() {
 
     setTimeout(() => {
         try {
+            const masterIndex = buildPaylaterMasterIndex(globalMasterData);
             let wb = XLSX.utils.book_new();
             let sorted = [...activePy].sort((a,b) => {
-                if (a.dorongDate === null && b.dorongDate !== null) return -1;
-                if (a.dorongDate !== null && b.dorongDate === null) return 1;
-                return parseIndoDate(b.scanoutDate.split('-').reverse().join('-')) - parseIndoDate(a.scanoutDate.split('-').reverse().join('-'));
+                const msB = parsePaylaterDateToMs(isClosedTab ? (b.dorongDate || b.tglRegist) : (b.tglRegist || b.scanoutDate)) || 0;
+                const msA = parsePaylaterDateToMs(isClosedTab ? (a.dorongDate || a.tglRegist) : (a.tglRegist || a.scanoutDate)) || 0;
+                return msB - msA;
             });
 
             let exportData = sorted.map(r => {
-                let mMatch = globalMasterData.find(m => m._uid === r.uid);
-                let dbQty = mMatch ? (mMatch.QTY || 0) : 0;
-                let dispAssy = mMatch ? mMatch.ASSY : r.assy;
-                let dispWp = mMatch ? mMatch.WP : r.wp;
-                let statusPy = r.dorongDate !== null ? `DORONG (${r.dorongDate})` : 'BELUM DORONG (AKTIF)';
-                
-                let isDorong = r.dorongDate !== null;
-                let endDate = isDorong ? new Date(r.dorongDate) : new Date();
-                let startDate = new Date(r.scanoutDate);
-                let diffTime = Math.abs(endDate - startDate);
-                let dayCount = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-                if(dayCount === 0) dayCount = 1;
+                const ev = evaluatePaylaterMasterMatch(r, masterIndex);
+                const mMatch = ev.match;
+                const dispAssy = (mMatch && mMatch.ASSY) ? mMatch.ASSY : (r.rawAssy || r.assy || '-');
+                const dispWp = (mMatch && mMatch.WP) ? mMatch.WP : (r.rawWp || r.wp || '-');
+                const dispQty = (r.qty !== undefined && r.qty !== '') ? r.qty : (mMatch ? (mMatch.QTY || 0) : 0);
+
+                let statusPy = '';
+                if (r.dorongDate !== null) statusPy = `DORONG (${r.dorongDate})`;
+                else if (ev.anomalyReason) statusPy = 'ANOMALI DATABASE';
+                else if (mMatch && !ev.isClosedInDb) statusPy = `Status ${ev.dbStatusLabel} di WIP`;
+                else statusPy = 'BELUM DORONG (AKTIF)';
+
+                let regMs = parsePaylaterDateToMs(r.tglRegist || r.scanoutDate);
+                let endMs = r.dorongDate !== null ? parsePaylaterDateToMs(r.dorongDate) : Date.now();
+                let dayCount = (!isNaN(regMs) && !isNaN(endMs)) ? Math.max(1, Math.ceil(Math.abs(endMs - regMs) / 86400000)) : 1;
+
+                const lotTxt = r.lotInitial ? `Lot : ${r.lotInitial}` : '';
+                const rawMsg = r.remarksLog && r.remarksLog.length > 0 ? r.remarksLog.map(l => `[${l.sender}]: ${l.message}`).join(' | ') : (r.remarks || r.problem || '');
+                const fullRemarks = [lotTxt, rawMsg].filter(Boolean).join(' - ') || '-';
 
                 return {
                     "STATUS PAYLATER": statusPy,
+                    "TGL DIDORONG": r.dorongDate || '-',
                     "TERTAHAN (HARI)": dayCount,
-                    "TGL REGIST / SCANOUT": r.scanoutDate || '-',
-                    "TGL DORONG AKTUAL": r.dorongDate || '-',
-                    "PERIODE": r.periode || '-',
-                    "ASSY NO": dispAssy || '-',
-                    "WP": dispWp || '-',
-                    "QTY DB": dbQty,
-                    "REMARKS / ALASAN": r.remarksLog ? r.remarksLog.map(l => `[${l.sender}]: ${l.message}`).join(' | ') : (r.remarks || '-'),
-                    "PIC INPUT": r.inputter || '-',
-                    "PIC DORONG": r.dorongBy || '-'
+                    "TGL REGIST": r.tglRegist || r.scanoutDate || '-',
+                    "ESTIMASI DORONG": r.estimasiDorong || '-',
+                    "ASSY NO": dispAssy,
+                    "WP": dispWp,
+                    "QTY": dispQty,
+                    "REMARKS": fullRemarks,
+                    "PIC INPUT (MAN POWER)": r.inputter || '-'
                 };
             });
 
             let ws = XLSX.utils.json_to_sheet(exportData);
-            XLSX.utils.book_append_sheet(wb, ws, "LIST_ASSY_PAYLATER");
+            XLSX.utils.book_append_sheet(wb, ws, isClosedTab ? "PAYLATER_SUDAH_DORONG" : "PAYLATER_BELUM_DORONG");
 
-            XLSX.writeFile(wb, `Daftar_Paylater_Filtered_${getTodayDateStr()}.xlsx`);
+            XLSX.writeFile(wb, `Daftar_Paylater_${isClosedTab ? 'Sudah_Dorong' : 'Belum_Dorong'}_${getTodayDateStr()}.xlsx`);
             document.getElementById('loading-overlay').classList.add('hidden');
             showToast("Data List Paylater berhasil di-export!", "success");
         } catch(e) {
@@ -8762,59 +10546,72 @@ window.quickFilterShStatus = function(status) {
     if (typeof renderShMaterials === 'function') renderShMaterials();
 };
 
-function updatePaylaterSummaryDashboard() {
-    const list = Array.isArray(globalAssyPaylater) ? globalAssyPaylater : [];
-    const total = list.length;
-    const openList = list.filter(r => r.dorongDate === null);
-    const closedList = list.filter(r => r.dorongDate !== null);
-    const openCount = openList.length;
-    const closedCount = closedList.length;
+function updatePaylaterSummaryDashboard(masterIndexArg, evalCacheArg) {
+    const { openRows, closedRows } = typeof getPaylaterPartitionedLists === 'function'
+        ? getPaylaterPartitionedLists()
+        : { openRows: (globalAssyPaylater || []).filter(r => r && !r.legacyBadgeOnly && r.dorongDate === null), closedRows: (globalAssyPaylater || []).filter(r => r && r.source === 'GSHEET' && r.dorongDate !== null) };
+    const total = openRows.length + closedRows.length;
+    const masterIndex = masterIndexArg || buildPaylaterMasterIndex(globalMasterData);
 
-    const closedRate = total > 0 ? Math.round((closedCount / total) * 100) : 0;
-    const openRate = total > 0 ? Math.round((openCount / total) * 100) : 0;
-
-    const todayIso = getTodayDateStr();
-    const todayIndo = todayIso.split('-').reverse().join('-');
-    const closedToday = closedList.filter(r => {
-        const d = String(r.dorongDate || '').trim();
-        return d === todayIso || d === todayIndo;
-    }).length;
-
-    const masterMap = new Map();
-    (globalMasterData || []).forEach(m => masterMap.set(m._uid, m));
-
-    const nowMs = Date.now();
+    let openTrueCount = 0;
+    let openCndWipCount = 0;
     let totalOpenQty = 0;
     let totalOpenCct = 0;
     let agingCount = 0;
+    const nowMs = Date.now();
+    const countedCctUids = new Set();
 
-    openList.forEach(r => {
-        const m = masterMap.get(r.uid);
-        if (m) {
-            totalOpenQty += parseFloat(m['QTY'] || 0) || 0;
-            totalOpenCct += parseFloat(m['TOTAL CCT'] || 0) || 0;
+    openRows.forEach(r => {
+        const ev = (evalCacheArg && evalCacheArg.has(r.id))
+            ? evalCacheArg.get(r.id)
+            : evaluatePaylaterMasterMatch(r, masterIndex);
+        const m = ev.match;
+        if (m && ev.isClosedInDb) {
+            openTrueCount++;
+            const q = (r.qtyNum !== undefined && r.qtyNum > 0) ? r.qtyNum : (parsePaylaterQtyNum(r.qty) || parseFloat(m['QTY'] || 0) || 0);
+            totalOpenQty += q;
+            if (!countedCctUids.has(m._uid)) {
+                countedCctUids.add(m._uid);
+                let mTotalCct = parseFloat(m['TOTAL CCT'] || 0) || 0;
+                if (!mTotalCct) {
+                    const mq = parseFloat(m['QTY'] || 0) || 0;
+                    const mc = parseFloat(m['CCT'] || m['QTY CCT'] || 0) || 0;
+                    mTotalCct = mq * mc;
+                }
+                totalOpenCct += mTotalCct;
+            }
+        } else if (m && !ev.isClosedInDb) {
+            openCndWipCount++;
         }
-        if (r.scanoutDate) {
-            let regMs = NaN;
-            if (/^\d{4}-\d{2}-\d{2}$/.test(r.scanoutDate)) {
-                regMs = new Date(r.scanoutDate + 'T00:00:00').getTime();
-            } else if (/^\d{2}-\d{2}-\d{4}$/.test(r.scanoutDate)) {
-                const p = r.scanoutDate.split('-');
-                regMs = new Date(`${p[2]}-${p[1]}-${p[0]}T00:00:00`).getTime();
-            }
-            if (!isNaN(regMs) && (nowMs - regMs) > 2 * 86400000) {
-                agingCount++;
-            }
+
+        const regMs = parsePaylaterDateToMs(r.tglRegist || r.scanoutDate);
+        if (!isNaN(regMs) && (nowMs - regMs) > 2 * 86400000) {
+            agingCount++;
         }
     });
+
+    const closedCount = closedRows.length;
+    const effectiveTotal = openTrueCount + closedCount;
+    const closedRate = effectiveTotal > 0 ? Math.round((closedCount / effectiveTotal) * 100) : 0;
+    const openRate = effectiveTotal > 0 ? Math.round((openTrueCount / effectiveTotal) * 100) : 0;
+
+    const todayIso = getTodayDateStr();
+    const todayIndo = todayIso.split('-').reverse().join('-');
+    const closedToday = closedRows.filter(r => {
+        const d = String(r.dorongDate || '').trim();
+        return d === todayIso || d === todayIndo;
+    }).length;
 
     safeSetText('py-sum-total', total.toLocaleString('id-ID'));
     safeSetText('py-sum-rate', `${closedRate}% Dorong`);
     const barEl = document.getElementById('py-sum-bar');
     if (barEl) barEl.style.width = `${closedRate}%`;
 
-    safeSetText('py-sum-open', openCount.toLocaleString('id-ID'));
+    safeSetText('py-sum-open', openTrueCount.toLocaleString('id-ID'));
     safeSetText('py-sum-open-pct', `${openRate}%`);
+    safeSetText('py-sum-open-sub', openCndWipCount > 0
+        ? `CLOSED PP • +${openCndWipCount} masih CND di WIP`
+        : 'Sudah CLOSED PP • Menunggu dorong');
     safeSetText('py-sum-closed', closedCount.toLocaleString('id-ID'));
     safeSetText('py-sum-closed-today', `Hari ini: ${closedToday}`);
     safeSetText('py-sum-open-qty', Math.round(totalOpenQty).toLocaleString('id-ID'));
@@ -8823,10 +10620,9 @@ function updatePaylaterSummaryDashboard() {
 }
 
 window.quickFilterPaylaterStatus = function(status) {
-    const sel = document.getElementById('filter-paylater-wip');
-    if (!sel) return;
-    sel.value = status;
-    if (typeof renderPaylaterTable === 'function') renderPaylaterTable();
+    if (typeof window.switchPaylaterSubTab === 'function') {
+        window.switchPaylaterSubTab(status === 'CLOSED' ? 'closed' : 'open');
+    }
 };
 
 function updateRocketSummaryDashboard() {
@@ -8999,7 +10795,10 @@ window.qaActionRefreshDatabase = async function() {
             cutoffKey,
             delayKey,
             lastWipDate,
-            lastWipPeriodeWpp
+            lastWipPeriodeWpp,
+            closedTodayRec,
+            prevWipSnap,
+            pyLastSync
         ] = await Promise.all([
             loadDB('consolidated_master'),
             loadDB('uploaded_master_files'),
@@ -9012,7 +10811,10 @@ window.qaActionRefreshDatabase = async function() {
             loadDB('global_cutoff_key'),
             loadDB('global_delay_key'),
             loadDB('last_wip_date'),
-            loadDB('last_wip_periode_wpp')
+            loadDB('last_wip_periode_wpp'),
+            loadDB('closed_today_records'),
+            loadDB('wip_prev_snapshot'),
+            loadDB('paylater_last_sync')
         ]);
 
         if (Array.isArray(consolidatedMaster) && consolidatedMaster.length > 0) {
@@ -9022,17 +10824,26 @@ window.qaActionRefreshDatabase = async function() {
         uploadedWipFiles = Array.isArray(upWipFiles) ? upWipFiles : [];
 
         if (uploadedWipFiles.length > 0) {
-            const lastFile = uploadedWipFiles[uploadedWipFiles.length - 1];
-            const wipLoaded = await loadDB('wip_file_' + lastFile);
-            globalWipData = Array.isArray(wipLoaded) ? wipLoaded : [];
+            const wipResults = await Promise.all(uploadedWipFiles.map(f => loadDB('wip_file_' + f)));
+            const merged = [];
+            wipResults.forEach(arr => { if (Array.isArray(arr) && arr.length > 0) merged.push(...arr); });
+            globalWipData = merged;
         } else {
             globalWipData = [];
         }
 
         globalSTWCSettings = stwc || {};
-        globalShMaterials = Array.isArray(shMat) ? shMat : [];
+        if (Array.isArray(shMat)) {
+            globalShMaterials = shMat;
+            saveCachedShMaterials(globalShMaterials);
+        }
         dailyHistory = Array.isArray(hist) ? hist : [];
         globalAssyPaylater = Array.isArray(paylater) ? paylater : [];
+        if (pyLastSync) {
+            window.paylaterLastSyncText = pyLastSync;
+            safeSetText('py-last-sync-info', `Sync GSheet: ${pyLastSync}`);
+            try { localStorage.setItem('ewip_paylater_last_sync', pyLastSync); } catch (e) {}
+        }
         globalAssyRocket = Array.isArray(rocket) ? rocket : [];
         globalCutoffPWKey = cutoffKey || globalCutoffPWKey;
         globalDelayPWKey = delayKey || globalDelayPWKey;
@@ -9040,6 +10851,14 @@ window.qaActionRefreshDatabase = async function() {
         if (Array.isArray(lastWipPeriodeWpp) && lastWipPeriodeWpp.length > 0) {
             globalLastUniquePeriodeWPP = lastWipPeriodeWpp;
             saveCachedLastPeriodeWpp(globalLastUniquePeriodeWPP);
+        }
+
+        if (closedTodayRec && Array.isArray(closedTodayRec.items) && closedTodayRec.items.length > 0) {
+            globalClosedTodayRecords = normalizeClosedTodayRecords(closedTodayRec);
+            saveCachedClosedTodayRecords(globalClosedTodayRecords);
+        }
+        if (Array.isArray(prevWipSnap)) {
+            globalPrevWipSnapshot = prevWipSnap;
         }
 
         window.lastWipUpdateDate = lastWipDate || null;
