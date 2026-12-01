@@ -374,6 +374,13 @@ function scheduleRealtimeUiRefresh() {
 
             // Sinkronkan modal list yang sedang terbuka (dengan animasi memudar untuk Assy yang tidak lagi terdampak)
             refreshOpenModalsOnRealtimeSync(changedKeys);
+            if (changedKeys.includes('sh_materials')) {
+                if (typeof window.updateMclChatResponseBadge === 'function') window.updateMclChatResponseBadge();
+                const crModal = document.getElementById('sh-mcl-chat-response-modal');
+                if (crModal && !crModal.classList.contains('hidden') && typeof window.renderMclChatResponseModalList === 'function') {
+                    window.renderMclChatResponseModalList();
+                }
+            }
 
             if (window.lucide) window.lucide.createIcons();
 
@@ -573,10 +580,10 @@ let activeUserPin = null;
 let pendingAuthCallback = null;
 let pendingAllowedPins = [];
 
-window.requireAccess = function(allowedPins, callback) {
-    // Mewariskan Hak Akses Adysti E.A ke Tim Baru secara dinamis
+window.requireAccess = function(allowedPins, callback, options = {}) {
+    // Mewariskan Hak Akses Adysti E.A ke Tim Baru secara dinamis (kecuali strict: true)
     let finalAllowed = [...allowedPins];
-    if (finalAllowed.includes('110603')) {
+    if (!(options && options.strict) && finalAllowed.includes('110603')) {
         finalAllowed.push('111222', '222111', '121212', '212121', '122122', '221221', '122221', '211112');
     }
 
@@ -980,6 +987,7 @@ window.updatePaylaterActionButtonsVisibility = function() {
 
 window.updateShActionButtonsVisibility = function() {
     const isLoggedIn = Boolean(activeUserPin);
+    const isMclUser = activeUserPin === '050205';
     const canUseShActions = Boolean(activeUserPin && SH_ACTION_PINS.includes(activeUserPin));
     const canUseBatchRemarks = Boolean(activeUserPin && SH_BATCH_REMARKS_PINS.includes(activeUserPin));
 
@@ -990,6 +998,15 @@ window.updateShActionButtonsVisibility = function() {
         const el = document.getElementById(id);
         if (el) el.classList.toggle('hidden', !canUseShActions);
     });
+
+    const chatRespBtn = document.getElementById('btn-sh-chat-response');
+    if (chatRespBtn) chatRespBtn.classList.toggle('hidden', !isMclUser);
+    if (!isMclUser && typeof window.closeMclChatResponseModal === 'function') {
+        window.closeMclChatResponseModal();
+    }
+    if (typeof window.updateMclChatResponseBadge === 'function') {
+        window.updateMclChatResponseBadge();
+    }
 
     const remarksBtn = document.getElementById('btn-sh-batch-remarks');
     if (remarksBtn) remarksBtn.classList.toggle('hidden', !canUseBatchRemarks);
@@ -1010,6 +1027,14 @@ window.updateGreetings = function() {
     safeSetHTML('greet-rocket', greetHtml);
     safeSetHTML('greet-control', greetHtml);
     window.updateShActionButtonsVisibility();
+    const shView = document.getElementById('view-sh');
+    if (shView && !shView.classList.contains('hidden') && typeof window.renderShMaterials === 'function') {
+        window.renderShMaterials();
+    }
+    const shDetailModal = document.getElementById('sh-detail-modal');
+    if (shDetailModal && !shDetailModal.classList.contains('hidden') && window.activeShDetailModalId !== null && window.activeShDetailModalId !== undefined && typeof window.openShDetailModal === 'function') {
+        window.openShDetailModal(window.activeShDetailModalId, { preserveInput: true });
+    }
 };
 
 
@@ -1093,8 +1118,8 @@ window.saveBatchRemarks = async function() {
 
         let updatedCount = 0;
         document.querySelectorAll('#brm-tbody .brm-row').forEach(row => {
-            const shId = Number(row.getAttribute('data-sh-id'));
-            const sh = globalShMaterials.find(x => Number(x.id) === shId);
+            const rawShId = row.getAttribute('data-sh-id');
+            const sh = globalShMaterials.find(x => String(x.id) === String(rawShId));
             if (!sh) return;
 
             const newMcl = row.querySelector('.brm-mcl')?.value || null;
@@ -1112,7 +1137,7 @@ window.saveBatchRemarks = async function() {
             }
             if (newRemark) {
                 if (!Array.isArray(sh.remarksLog)) sh.remarksLog = [];
-                sh.remarksLog.push({ sender: senderName, message: newRemark, time: timeStr });
+                sh.remarksLog.push({ sender: senderName, senderPin: activeUserPin || null, message: newRemark, time: timeStr });
                 rowChanged = true;
             }
             if (rowChanged) updatedCount++;
@@ -7652,10 +7677,11 @@ window.saveEditSh = function() {
         let now = new Date();
         let timeStr = now.toLocaleDateString('id-ID', {day:'numeric', month:'short'}) + ' ' + now.toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'});
         let senderName = activeUserPin ? AUTH_PROFILES[activeUserPin] : 'Sistem';
-        globalShMaterials[shIndex].remarksLog.push({ sender: senderName, message: newRemark, time: timeStr });
+        globalShMaterials[shIndex].remarksLog.push({ sender: senderName, senderPin: activeUserPin || null, message: newRemark, time: timeStr });
     }
 
     const refreshShViews = () => {
+        if (typeof window.updateMclChatResponseBadge === 'function') window.updateMclChatResponseBadge();
         renderShMaterials();
         if(!document.getElementById('view-overview').classList.contains('hidden')) renderOverviewDashboard();
         if(!document.getElementById('view-report').classList.contains('hidden')) renderReportWIP();
@@ -7761,7 +7787,7 @@ window.renderShImpactDetails = function(id, options = {}) {
 };
 
 window.openShDetailModal = function(id, options = {}) {
-    let sh = globalShMaterials.find(x => x.id === id);
+    let sh = globalShMaterials.find(x => String(x.id) === String(id));
     if(!sh) return;
 
     window.activeShDetailModalId = id;
@@ -7772,7 +7798,7 @@ window.openShDetailModal = function(id, options = {}) {
         if (existingInp) savedDraft = existingInp.value || '';
     }
     
-    let isArrived = sh.tanggalKedatangan !== null;
+    let isArrived = sh.tanggalKedatangan !== null && sh.tanggalKedatangan !== undefined && String(sh.tanggalKedatangan).trim() !== '';
     let statusBadge = isArrived ? `<span class="bg-emerald-100 text-emerald-700 px-2 py-1 rounded font-black border border-emerald-200">ARRIVED (${sh.tanggalKedatangan})</span>` : `<span class="bg-red-100 text-red-600 px-2 py-1 rounded font-black border border-red-200 animate-pulse">OPEN</span>`;
     let estStr = sh.estimasiKedatangan ? sh.estimasiKedatangan.split('-').reverse().join('-') : '<span class="text-[9px] bg-red-100 text-red-600 px-1.5 py-0.5 rounded border border-red-200 animate-pulse uppercase tracking-wider">Belum Konfirmasi MCL</span>';
     let editBtn = `<button onclick="requireAccess(['050205', '110603', '111111'], () => openEditShModal(${sh.id}))" class="text-amber-500 hover:text-amber-700 hover:bg-amber-100 p-1 rounded transition"><i data-lucide="edit" class="w-3.5 h-3.5"></i></button>`;
@@ -7802,7 +7828,14 @@ window.openShDetailModal = function(id, options = {}) {
         </div>`;
     }
     
-    let btnAction = isArrived ? '' : `<button onclick="confirmArrival(${sh.id})" class="bg-emerald-500 hover:bg-emerald-600 text-white px-5 py-2.5 rounded-lg shadow-md font-bold text-xs flex items-center gap-2 transition-all transform hover:-translate-y-0.5"><i data-lucide="check-square" class="w-4 h-4"></i> Konfirmasi Kedatangan</button>`;
+    const isMclUser = activeUserPin === '050205';
+    const canUndoClosed = !activeUserPin || activeUserPin === '111111' || activeUserPin === '110603';
+    let btnAction = '';
+    if (!isArrived) {
+        btnAction = isMclUser ? '' : `<button onclick="confirmArrival(${sh.id})" class="bg-emerald-500 hover:bg-emerald-600 text-white px-5 py-2.5 rounded-lg shadow-md font-bold text-xs flex items-center gap-2 transition-all transform hover:-translate-y-0.5"><i data-lucide="check-square" class="w-4 h-4"></i> Konfirmasi Kedatangan</button>`;
+    } else if (canUndoClosed) {
+        btnAction = `<button onclick="undoClosedSh(${sh.id})" class="bg-amber-500 hover:bg-amber-600 text-white px-5 py-2.5 rounded-lg shadow-md font-bold text-xs flex items-center gap-2 transition-all transform hover:-translate-y-0.5" title="Kembalikan status SH dari Closed menjadi OPEN"><i data-lucide="rotate-ccw" class="w-4 h-4"></i> Undo Closed SH</button>`;
+    }
 
     let chatHistoryHtml = '';
     let logs = sh.remarksLog || [];
@@ -7829,9 +7862,10 @@ window.openShDetailModal = function(id, options = {}) {
 
     let chatInputHtml = '';
     if (activeUserPin) {
+        const safeShId = escapeShChatHtml(sh.id);
         chatInputHtml = `
-            <input type="text" id="sh-reply-input" placeholder="Ketik pesan balasan/catatan..." class="flex-1 text-xs border border-gray-300 rounded-lg px-3 py-2 outline-none focus:border-sky-500 shadow-inner" onkeydown="if(event.key === 'Enter') sendShReply(${sh.id})">
-            <button onclick="sendShReply(${sh.id})" class="bg-sky-600 hover:bg-sky-700 text-white px-4 py-2 rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-sm"><i data-lucide="send" class="w-3 h-3"></i> Kirim</button>
+            <input type="text" id="sh-reply-input" placeholder="Ketik pesan balasan/catatan..." class="flex-1 text-xs border border-gray-300 rounded-lg px-3 py-2 outline-none focus:border-sky-500 shadow-inner" onkeydown="if(event.key === 'Enter') sendShReply('${safeShId}')">
+            <button onclick="sendShReply('${safeShId}')" class="bg-sky-600 hover:bg-sky-700 text-white px-4 py-2 rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-sm"><i data-lucide="send" class="w-3 h-3"></i> Kirim</button>
         `;
     } else {
         chatInputHtml = `
@@ -8152,6 +8186,7 @@ window.updateKonfirmasiMCL = async function(id, val) {
 
 window.sendShReply = async function(id) {
     let inputEl = document.getElementById('sh-reply-input');
+    if (!inputEl || inputEl.disabled) return;
     let msg = inputEl.value.trim();
     if (!msg) return;
 
@@ -8173,8 +8208,12 @@ window.sendShReply = async function(id) {
         let now = new Date();
         let timeStr = now.toLocaleDateString('id-ID', {day:'numeric', month:'short'}) + ' ' + now.toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'});
         
-        let newLog = { sender: senderName, message: msg, time: timeStr };
+        let newLog = { sender: senderName, senderPin: activeUserPin || null, message: msg, time: timeStr };
         item.remarksLog.push(newLog);
+
+        // Optimistic update badge & tabel/modal agar badge langsung hilang saat MCL membalas
+        if (typeof window.updateMclChatResponseBadge === 'function') window.updateMclChatResponseBadge();
+        renderShMaterials();
         
         let chatBox = document.getElementById('sh-detail-chat-box');
         if (chatBox) {
@@ -8184,8 +8223,8 @@ window.sendShReply = async function(id) {
             let tempId = `temp-chat-${now.getTime()}`;
             let bubbleHtml = `
             <div class="flex flex-col items-end mb-3 w-full animate-pulse" id="${tempId}">
-                <span class="text-[9px] font-black text-sky-700 mb-0.5 px-1">${newLog.sender} <span class="font-normal text-amber-500 ml-1">Mengirim... <i data-lucide="loader-2" class="w-3 h-3 inline animate-spin"></i></span></span>
-                <div class="bg-sky-100 border-sky-200 border px-3 py-2 rounded-xl text-xs text-gray-800 max-w-[85%] whitespace-pre-wrap shadow-sm">${newLog.message}</div>
+                <span class="text-[9px] font-black text-sky-700 mb-0.5 px-1">${escapeShChatHtml(newLog.sender)} <span class="font-normal text-amber-500 ml-1">Mengirim... <i data-lucide="loader-2" class="w-3 h-3 inline animate-spin"></i></span></span>
+                <div class="bg-sky-100 border-sky-200 border px-3 py-2 rounded-xl text-xs text-gray-800 max-w-[85%] whitespace-pre-wrap shadow-sm">${escapeShChatHtml(newLog.message)}</div>
             </div>`;
             
             chatBox.insertAdjacentHTML('beforeend', bubbleHtml);
@@ -8198,12 +8237,18 @@ window.sendShReply = async function(id) {
 
         try {
             await persistShMaterialsSafely(null, 'Catatan/Interaksi SH diperbarui');
-            openShDetailModal(id);
+            if (typeof window.updateMclChatResponseBadge === 'function') window.updateMclChatResponseBadge();
+            const detailModal = document.getElementById('sh-detail-modal');
+            if (detailModal && !detailModal.classList.contains('hidden') && String(window.activeShDetailModalId) === String(id)) {
+                openShDetailModal(id);
+            }
             renderShMaterials();
         } catch(e) {
             showToast('Koneksi terputus! Gagal mengirim pesan.', 'error');
             inputEl.disabled = false;
             item.remarksLog.pop();
+            if (typeof window.updateMclChatResponseBadge === 'function') window.updateMclChatResponseBadge();
+            renderShMaterials();
             let tempBubble = document.getElementById(`temp-chat-${now.getTime()}`);
             if(tempBubble) tempBubble.remove();
         }
@@ -8211,7 +8256,11 @@ window.sendShReply = async function(id) {
 };
 
 window.confirmArrival = async function(id) {
-    requireAccess(['050205', '110603', '111111'], async () => {
+    if (activeUserPin === '050205') {
+        showToast("Akses MCL tidak dapat melakukan konfirmasi kedatangan SH.", "warning");
+        return;
+    }
+    requireAccess(['110603', '111111'], async () => {
         let dateStr = prompt("Konfirmasi kedatangan aktual untuk material ini (YYYY-MM-DD):", getTodayDateStr().split('-').reverse().join('-'));
         if(dateStr) {
             let shIndex = globalShMaterials.findIndex(x => String(x.id) === String(id));
@@ -8227,6 +8276,29 @@ window.confirmArrival = async function(id) {
             closeShDetailModal();
         }
     });
+};
+
+window.undoClosedSh = async function(id) {
+    requireAccess(['110603', '111111'], async () => {
+        const shIndex = globalShMaterials.findIndex(x => String(x.id) === String(id));
+        if (shIndex === -1) return;
+        const sh = globalShMaterials[shIndex];
+        if (!sh.tanggalKedatangan) {
+            showToast("Material SH ini sudah berstatus OPEN.", "info");
+            openShDetailModal(id, { preserveInput: true });
+            return;
+        }
+        if (!confirm(`Yakin ingin membatalkan status CLOSED (Undo Closed SH) untuk "${sh.partName}" agar kembali menjadi OPEN?`)) return;
+
+        sh.tanggalKedatangan = null;
+        sh.picClosed = null;
+
+        await executeSilentCRUD(async () => {
+            await persistShMaterialsSafely(null, 'Undo Closed SH (dikembalikan ke OPEN)');
+        }, "Status SH berhasil dikembalikan ke OPEN!", null);
+
+        openShDetailModal(id, { preserveInput: true });
+    }, { strict: true });
 };
 
 window.exportShImpactDetails = function(id) {
@@ -8429,10 +8501,20 @@ window.renderShMaterials = function() {
         });
     }
 
+    if (typeof window.updateMclChatResponseBadge === 'function') window.updateMclChatResponseBadge();
+    const crModalOpen = document.getElementById('sh-mcl-chat-response-modal');
+    if (crModalOpen && !crModalOpen.classList.contains('hidden') && typeof window.renderMclChatResponseModalList === 'function') {
+        window.renderMclChatResponseModalList();
+    }
+
     if(filteredSh.length === 0) {
         tbody.innerHTML = `<tr><td colspan="10" class="text-center p-6 text-gray-400 font-medium">Tidak ada data SH.</td></tr>`; 
         return; 
     }
+
+    const mclPendingIdSet = (activeUserPin === '050205' && typeof window.getMclChatResponsePendingItems === 'function')
+        ? new Set(window.getMclChatResponsePendingItems().map(item => String(item.sh.id)))
+        : new Set();
     
     filteredSh.sort((a,b) => {
         if (a.tanggalKedatangan === null && b.tanggalKedatangan !== null) return -1;
@@ -8452,14 +8534,17 @@ window.renderShMaterials = function() {
         let chatLogHtml = '';
         if (sh.remarksLog && sh.remarksLog.length > 0) {
             let lastChat = sh.remarksLog[sh.remarksLog.length - 1];
-            chatLogHtml = `<div class="font-bold text-sky-700 leading-tight">${lastChat.sender}:</div><div class="truncate w-full text-gray-600">${lastChat.message}</div>`;
+            chatLogHtml = `<div class="font-bold text-sky-700 leading-tight">${escapeShChatHtml(lastChat.sender)}:</div><div class="truncate w-full text-gray-600">${escapeShChatHtml(lastChat.message)}</div>`;
             if (sh.remarksLog.length > 1) {
                 chatLogHtml += `<div class="text-[8px] text-sky-500 mt-0.5 font-bold">+ ${sh.remarksLog.length - 1} balasan lainnya</div>`;
             }
         } else if (sh.remarks) {
-            chatLogHtml = `<div class="truncate w-full text-gray-600">${sh.remarks}</div>`; 
+            chatLogHtml = `<div class="truncate w-full text-gray-600">${escapeShChatHtml(sh.remarks)}</div>`; 
         } else {
             chatLogHtml = '<span class="text-gray-400 italic">Belum ada diskusi</span>';
+        }
+        if (mclPendingIdSet.has(String(sh.id))) {
+            chatLogHtml += `<div class="mt-1"><span class="inline-flex items-center gap-1 bg-rose-100 text-rose-700 border border-rose-200 px-1.5 py-0.5 rounded text-[8px] font-black">Respon Produksi</span></div>`;
         }
 
         let badgeColor = sh.konfirmasiMcl ? 'bg-amber-100 text-amber-700 border-amber-200' : 'bg-gray-100 text-gray-400 border-gray-200';
@@ -8496,6 +8581,228 @@ window.renderShMaterials = function() {
     lucide.createIcons();
 }
 function renderShMaterials() { window.renderShMaterials(); }
+
+// ==========================================
+// MCL CHAT RESPONSE DETECTOR (FOLLOW-UP PRODUKSI)
+// ==========================================
+function isMclChatSender(senderOrEntry) {
+    if (senderOrEntry && typeof senderOrEntry === 'object') {
+        if (String(senderOrEntry.senderPin || '') === '050205') return true;
+        senderOrEntry = senderOrEntry.sender;
+    }
+    const s = String(senderOrEntry || '').trim().toUpperCase();
+    return s === 'MCL' || s.startsWith('MCL ') || s.startsWith('MCL(');
+}
+
+function isIgnoredLegacyChatSender(sender) {
+    const s = String(sender || '').trim().toUpperCase();
+    return !s || s === 'PPC/MCL (LAMA)' || s === 'CATATAN LAMA' || s === 'SISTEM';
+}
+
+function escapeShChatHtml(str) {
+    return String(str === null || str === undefined ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+window.getMclChatResponsePendingItems = function() {
+    if (!Array.isArray(globalShMaterials)) return [];
+    const results = [];
+    globalShMaterials.forEach(sh => {
+        const logs = Array.isArray(sh.remarksLog) ? sh.remarksLog : [];
+        if (logs.length === 0) return;
+
+        let lastMclIdx = -1;
+        for (let i = 0; i < logs.length; i++) {
+            if (isMclChatSender(logs[i])) {
+                lastMclIdx = i;
+            }
+        }
+        if (lastMclIdx === -1 || lastMclIdx >= logs.length - 1) return;
+
+        const followUps = [];
+        for (let j = lastMclIdx + 1; j < logs.length; j++) {
+            const entry = logs[j];
+            if (!entry || !String(entry.message || '').trim()) continue;
+            if (isMclChatSender(entry) || isIgnoredLegacyChatSender(entry.sender)) continue;
+            followUps.push(entry);
+        }
+        if (followUps.length === 0) return;
+
+        results.push({
+            sh,
+            logs,
+            lastMclIdx,
+            lastMclEntry: logs[lastMclIdx],
+            followUps
+        });
+    });
+
+    results.sort((a, b) => {
+        const aOpen = !a.sh.tanggalKedatangan ? 0 : 1;
+        const bOpen = !b.sh.tanggalKedatangan ? 0 : 1;
+        if (aOpen !== bOpen) return aOpen - bOpen;
+        return Number(b.sh.id || 0) - Number(a.sh.id || 0);
+    });
+    return results;
+};
+
+window.updateMclChatResponseBadge = function() {
+    const badgeEl = document.getElementById('btn-sh-chat-response-badge');
+    if (!badgeEl) return;
+    if (activeUserPin !== '050205') {
+        badgeEl.classList.add('hidden');
+        badgeEl.textContent = '0';
+        return;
+    }
+    const count = window.getMclChatResponsePendingItems().length;
+    badgeEl.textContent = String(count);
+    badgeEl.classList.toggle('hidden', count === 0);
+};
+
+window.openMclChatResponseModal = function() {
+    if (activeUserPin !== '050205') {
+        showToast('Menu Chat Response khusus untuk login MCL (050205).', 'warning');
+        return;
+    }
+    const searchEl = document.getElementById('mcl-cr-search');
+    if (searchEl) searchEl.value = '';
+    window.renderMclChatResponseModalList();
+    const modal = document.getElementById('sh-mcl-chat-response-modal');
+    if (modal) modal.classList.remove('hidden');
+    if (window.lucide) lucide.createIcons();
+};
+
+window.closeMclChatResponseModal = function() {
+    const modal = document.getElementById('sh-mcl-chat-response-modal');
+    if (modal) modal.classList.add('hidden');
+};
+
+window.goToShMaterialFromChatResponse = function(id) {
+    window.closeMclChatResponseModal();
+    const target = globalShMaterials.find(x => String(x.id) === String(id));
+    if (!target) {
+        showToast('Data material SH tidak ditemukan.', 'warning');
+        return;
+    }
+    openShDetailModal(target.id);
+    setTimeout(() => {
+        const inp = document.getElementById('sh-reply-input');
+        if (inp) inp.focus();
+    }, 120);
+};
+
+window.renderMclChatResponseModalList = function() {
+    const container = document.getElementById('mcl-cr-list-container');
+    if (!container) return;
+
+    const allPending = window.getMclChatResponsePendingItems();
+    const q = (document.getElementById('mcl-cr-search')?.value || '').toLowerCase().trim();
+
+    const filtered = !q ? allPending : allPending.filter(item => {
+        const sh = item.sh;
+        const headerMatch = (sh.partName || '').toLowerCase().includes(q)
+            || (sh.itemId || '').toLowerCase().includes(q)
+            || (sh.type || '').toLowerCase().includes(q)
+            || (sh.konfirmasiMcl || '').toLowerCase().includes(q);
+        if (headerMatch) return true;
+        return item.logs.some(l =>
+            (l.sender || '').toLowerCase().includes(q) || (l.message || '').toLowerCase().includes(q)
+        );
+    });
+
+    safeSetText('mcl-cr-count', `${filtered.length} Material Menunggu Respon MCL`);
+    window.updateMclChatResponseBadge();
+
+    if (allPending.length === 0) {
+        container.innerHTML = `
+            <div class="flex flex-col items-center justify-center py-14 text-center text-gray-400">
+                <div class="bg-emerald-50 text-emerald-600 p-3 rounded-full mb-3 border border-emerald-200">
+                    <i data-lucide="check-circle-2" class="w-7 h-7"></i>
+                </div>
+                <p class="text-sm font-black text-gray-700">Semua Respon Sudah Ditindaklanjuti</p>
+                <p class="text-xs text-gray-500 mt-1">Belum ada material yang sudah direspon MCL dan mendapat balasan ulang dari Produksi.</p>
+            </div>`;
+        if (window.lucide) lucide.createIcons();
+        return;
+    }
+
+    if (filtered.length === 0) {
+        container.innerHTML = `<div class="text-center text-xs text-gray-500 py-10 font-medium">Tidak ada material atau isi chat yang cocok dengan pencarian "${escapeShChatHtml(q)}".</div>`;
+        return;
+    }
+
+    container.innerHTML = filtered.map(item => {
+        const sh = item.sh;
+        const isArrived = sh.tanggalKedatangan !== null && sh.tanggalKedatangan !== undefined && String(sh.tanggalKedatangan).trim() !== '';
+        const statusBadge = isArrived
+            ? `<span class="bg-emerald-100 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded font-black text-[9px]">ARRIVED (${escapeShChatHtml(sh.tanggalKedatangan)})</span>`
+            : `<span class="bg-red-100 text-red-700 border border-red-200 px-2 py-0.5 rounded font-black text-[9px]">OPEN</span>`;
+        const estText = sh.estimasiKedatangan ? sh.estimasiKedatangan.split('-').reverse().join('-') : 'Belum Ada Estimasi';
+        const assyCount = Array.isArray(sh.targetUids) ? sh.targetUids.length : 0;
+
+        const chatRowsHtml = item.logs.map((log, idx) => {
+            const isMcl = isMclChatSender(log);
+            const isNewFollowUp = idx > item.lastMclIdx && !isMcl && !isIgnoredLegacyChatSender(log.sender);
+            const rowStyle = isNewFollowUp
+                ? 'bg-rose-50 border-rose-200 ring-1 ring-rose-200/70'
+                : (isMcl ? 'bg-sky-50 border-sky-200' : 'bg-white border-gray-200');
+            const senderColor = isNewFollowUp
+                ? 'text-rose-700'
+                : (isMcl ? 'text-sky-700' : 'text-gray-700');
+            const tagBadge = isNewFollowUp
+                ? `<span class="bg-rose-600 text-white px-1.5 py-0.5 rounded text-[8px] font-black uppercase tracking-wider">Respon Produksi</span>`
+                : (isMcl ? `<span class="bg-sky-600 text-white px-1.5 py-0.5 rounded text-[8px] font-black uppercase tracking-wider">MCL</span>` : '');
+
+            return `
+            <div class="border ${rowStyle} rounded-xl px-4 py-2.5 space-y-1">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <div class="flex items-center gap-2">
+                        <span class="text-[11px] font-black ${senderColor}">${escapeShChatHtml(log.sender || 'Unknown')}</span>
+                        ${tagBadge}
+                    </div>
+                    <span class="text-[10px] text-gray-400 font-semibold">${escapeShChatHtml(log.time || '')}</span>
+                </div>
+                <div class="text-xs text-gray-800 whitespace-pre-wrap leading-relaxed break-words">${escapeShChatHtml(log.message || '')}</div>
+            </div>`;
+        }).join('');
+
+        return `
+        <div class="bg-white border border-rose-200 rounded-xl shadow-sm">
+            <div class="px-5 py-3.5 bg-gradient-to-r from-rose-50/80 to-white border-b border-gray-100 rounded-t-xl flex flex-wrap items-center justify-between gap-3">
+                <div class="space-y-1 min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h4 class="font-black text-sm text-gray-900">${escapeShChatHtml(sh.partName || '-')}</h4>
+                        ${statusBadge}
+                        <span class="bg-rose-100 text-rose-700 border border-rose-200 px-2 py-0.5 rounded font-black text-[9px]">${item.followUps.length} Balasan Baru</span>
+                    </div>
+                    <div class="text-[11px] text-gray-500 font-semibold flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                        <span>ID: <strong class="text-gray-700">${escapeShChatHtml(sh.itemId || '-')}</strong></span>
+                        <span>•</span>
+                        <span>Kategori: <strong class="text-amber-700">${escapeShChatHtml(sh.type || '-')}</strong></span>
+                        <span>•</span>
+                        <span>Status MCL: <strong class="text-indigo-700">${escapeShChatHtml(sh.konfirmasiMcl || '-')}</strong></span>
+                        <span>•</span>
+                        <span>Estimasi: <strong class="text-gray-700">${escapeShChatHtml(estText)}</strong></span>
+                        <span>•</span>
+                        <span>${assyCount} Assy</span>
+                    </div>
+                </div>
+                <button onclick="goToShMaterialFromChatResponse('${escapeShChatHtml(sh.id)}')" class="bg-sky-600 hover:bg-sky-700 text-white px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-sm transition shrink-0">
+                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Lihat Material
+                </button>
+            </div>
+            <div class="p-4 bg-gray-50/60 rounded-b-xl space-y-2.5">
+                ${chatRowsHtml}
+            </div>
+        </div>`;
+    }).join('');
+
+    if (window.lucide) lucide.createIcons();
+};
 
 // ==========================================
 // ASSY ROCKET LOGIC

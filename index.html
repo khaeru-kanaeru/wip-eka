@@ -823,6 +823,11 @@
                     <button id="btn-sh-refresh-all" onclick="requireAccess(['110603', '111111'], refreshAllOpenShImpact)" class="hidden bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-300 px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition shadow-sm" title="Refresh seluruh list Assy terdampak dari SH yang masih OPEN">
                         <i data-lucide="refresh-cw" class="w-4 h-4"></i> Refresh All Open SH
                     </button>
+                    <button id="btn-sh-chat-response" onclick="requireAccess(['050205'], openMclChatResponseModal, { strict: true })" class="hidden bg-rose-600 hover:bg-rose-700 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition shadow-sm" title="Material yang sudah direspon MCL dan mendapat balasan ulang dari Produksi">
+                        <i data-lucide="messages-square" class="w-4 h-4"></i>
+                        <span>Chat Response</span>
+                        <span id="btn-sh-chat-response-badge" class="hidden bg-white text-rose-700 text-[10px] font-black px-1.5 py-0.5 rounded-full leading-none">0</span>
+                    </button>
                     <button id="btn-sh-batch-remarks" onclick="requireAccess(['010625', '111111', '050205'], openBatchRemarksModal)" class="hidden bg-violet-600 hover:bg-violet-700 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition shadow-sm">
                         <i data-lucide="message-square-plus" class="w-4 h-4"></i> Batch Remarks
                     </button>
@@ -1668,6 +1673,35 @@
                 <button onclick="saveBatchRemarks()" id="btn-save-batch-remarks" class="bg-violet-600 hover:bg-violet-700 text-white font-bold py-2 px-6 rounded-lg shadow-md transition flex items-center gap-2 text-xs">
                     <i data-lucide="save" class="w-4 h-4"></i> Simpan Remarks
                 </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CHAT RESPONSE MCL (BALASAN PRODUKSI ATAS RESPON MCL) -->
+    <div id="sh-mcl-chat-response-modal" class="fixed inset-0 bg-gray-900/80 z-[10001] hidden flex flex-col items-center justify-center p-4 lg:p-8 backdrop-blur-sm transition-opacity">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-5xl h-full max-h-[86vh] flex flex-col overflow-hidden border border-rose-200">
+            <div class="px-6 py-4 border-b border-rose-200 flex justify-between items-center bg-rose-50 shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="bg-rose-600 text-white p-2 rounded-lg shadow-sm"><i data-lucide="messages-square" class="w-5 h-5"></i></div>
+                    <div>
+                        <h3 class="font-black text-lg text-rose-950 tracking-tight leading-none">Chat Response Produksi (Follow-Up MCL)</h3>
+                        <span class="text-[10px] text-rose-700 font-bold bg-rose-100 px-2 py-0.5 rounded mt-1 inline-block">Daftar material SH yang sudah direspon MCL &amp; mendapat respon ulang dari Produksi</span>
+                    </div>
+                </div>
+                <button onclick="closeMclChatResponseModal()" class="p-2 text-rose-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <div class="px-6 py-2.5 bg-gray-50 border-b border-gray-200 flex flex-wrap justify-between items-center gap-2 shrink-0">
+                <span id="mcl-cr-count" class="text-[11px] font-bold text-rose-800 bg-rose-100 px-3 py-1 rounded-full">0 Material</span>
+                <input type="text" id="mcl-cr-search" oninput="renderMclChatResponseModalList()" placeholder="Cari Part Name / Item ID / Pengirim / Isi Chat..." class="text-xs border border-gray-300 rounded-lg px-3 py-1.5 w-full sm:w-80 outline-none focus:border-rose-500 bg-white">
+            </div>
+
+            <div id="mcl-cr-list-container" class="flex-1 min-h-0 overflow-y-auto p-5 bg-gray-50/70 space-y-4">
+                <div class="text-center text-xs text-gray-400 py-10">Memuat daftar respon...</div>
+            </div>
+
+            <div class="p-4 border-t border-gray-200 bg-white flex justify-end shrink-0">
+                <button onclick="closeMclChatResponseModal()" class="px-5 py-2 rounded-lg text-xs font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 transition border border-gray-200">Tutup</button>
             </div>
         </div>
     </div>
