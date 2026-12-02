@@ -2243,6 +2243,139 @@
                 recapText: 'text-[#0f1f38]',
                 recapMuted: 'text-[#4c6584]'
             }
+        },
+
+        'cute-duck': {
+            id: 'cute-duck',
+            name: 'Bebek Lucu (Quack Edition)',
+            shortName: 'Bebek Lucu',
+            subtitle: 'Kuning bebek ceria, paruh oranye, pipi merona & overlay grafis wajah bebek lucu',
+            badge: 'Cute Duck',
+            mode: 'light',
+            useBatikPatterns: false,
+            showGunungan: false,
+            showDuckOverlays: true,
+            swatches: ['#facc15', '#f97316', '#38bdf8', '#fffbeb'],
+            chart: {
+                plotBgTop: 'rgba(255, 254, 245, 0.97)',
+                plotBgBottom: 'rgba(254, 243, 199, 0.86)',
+                plotWatermark: 'rgba(234, 88, 12, 0.16)',
+                plotWatermarkStyle: 'duckfaces',
+                plotCorners: 'rgba(249, 115, 22, 0.72)',
+                gridColor: 'rgba(146, 64, 14, 0.11)',
+                borderColor: 'rgba(234, 88, 12, 0.38)',
+                tickColor: '#78350f',
+                tooltipBg: 'rgba(69, 26, 3, 0.96)',
+                tooltipBorder: '#facc15',
+                tooltipTitle: '#fef08a',
+                tooltipBody: '#fffbeb',
+                delayZoneBg: 'rgba(244, 63, 94, 0.10)',
+                delayZoneHatch: 'rgba(249, 115, 22, 0.16)',
+                delayDivider: '#e11d48',
+                delayLabel: '#be123c',
+                donutCenterBg: '#fffef7',
+                donutRingOuter: 'rgba(250, 204, 21, 0.88)',
+                donutRingInner: 'rgba(249, 115, 22, 0.42)',
+                donutRays: 'rgba(251, 146, 60, 0.48)',
+                donutPctColor: '#78350f',
+                donutSubColor: '#b45309',
+                trendLine: '#0284c7',
+                trendAreaTop: 'rgba(56, 189, 248, 0.28)',
+                trendAreaBottom: 'rgba(254, 249, 195, 0.04)',
+                trendRegression: '#f97316',
+                barTrend: '#78350f',
+                pointBg: '#fef08a',
+                pointBorder: '#ea580c',
+                sliceBorder: '#fffbeb',
+                sliceHoverBorder: '#f97316',
+                datalabelText: '#ffffff',
+                datalabelBg: 'rgba(120, 53, 15, 0.88)',
+                series: {
+                    sched: { fill: '#16a34a', border: '#15803d' },
+                    shOnsched: { fill: '#f59e0b', border: '#b45309' },
+                    delay: { fill: '#f97316', border: '#c2410c' },
+                    shDelay: { fill: '#e11d48', border: '#9f1239' }
+                },
+                legendCaption: 'Sprout Green = On-Sched • Duckling Gold = Potensi SH • Duck Bill Orange = Delay • Rosy Cheek = Delay SH'
+            },
+            export: {
+                bg: '#fffbeb',
+                border: '#f97316',
+                title: '#78350f',
+                subtitle: '#b45309',
+                thBg: '#f59e0b',
+                thText: '#451a03',
+                bodyText: '#451a03',
+                tableBg: '#ffffff',
+                cellBorder: '#fde68a'
+            },
+            ui: {
+                navInactive: 'px-3 py-1.5 rounded-md text-xs font-bold transition text-[#78350f] hover:text-[#451a03] hover:bg-[#fef08a]/80 whitespace-nowrap shrink-0',
+                navInactivePaylater: 'px-3 py-1.5 rounded-md text-xs font-bold transition text-[#9a3412] hover:text-[#451a03] hover:bg-[#fef08a]/80 flex items-center gap-1 whitespace-nowrap shrink-0',
+                navInactiveRocket: 'px-3 py-1.5 rounded-md text-xs font-bold transition text-[#be123c] hover:text-[#451a03] hover:bg-[#fef08a]/80 flex items-center gap-1 whitespace-nowrap shrink-0',
+                navActive: 'px-3 py-1.5 rounded-md text-xs font-extrabold transition bg-gradient-to-b from-[#f97316] to-[#ea580c] text-white shadow-md border-2 border-[#fef08a] whitespace-nowrap shrink-0',
+                navActivePaylater: 'px-3 py-1.5 rounded-md text-xs font-extrabold transition bg-gradient-to-b from-[#38bdf8] to-[#0284c7] text-white shadow-md border-2 border-[#fef08a] flex items-center gap-1 whitespace-nowrap shrink-0',
+                navActiveRocket: 'px-3 py-1.5 rounded-md text-xs font-extrabold transition bg-gradient-to-b from-[#fb7185] to-[#e11d48] text-white shadow-md border-2 border-[#fef08a] flex items-center gap-1 whitespace-nowrap shrink-0',
+                navMasterIdle: 'px-3 py-1.5 rounded-md text-xs font-bold transition text-[#78350f] bg-[#fef08a] hover:bg-[#fde047] border-2 border-[#f59e0b] flex items-center gap-1.5 shadow-sm whitespace-nowrap shrink-0',
+                navInputIdle: 'px-3 py-1.5 rounded-md text-xs font-extrabold transition text-white bg-gradient-to-r from-[#f97316] to-[#ea580c] hover:brightness-105 border-2 border-[#fef08a] flex items-center gap-1.5 shadow-md whitespace-nowrap shrink-0',
+                navActionActive: 'px-3 py-1.5 rounded-md text-xs font-extrabold transition text-[#451a03] bg-[#fde047] border-2 border-[#ea580c] flex items-center gap-1.5 shadow-md whitespace-nowrap shrink-0',
+                catActive: 'bg-gradient-to-r from-[#f97316] to-[#ea580c] text-white border-2 border-[#fde047] shadow-sm font-extrabold',
+                catInactive: 'text-[#78350f] hover:text-[#451a03] hover:bg-[#fef9c3] border border-transparent font-bold',
+                closedCard: 'border-[#16a34a]/35 bg-[#f0fdf4] hover:bg-[#dcfce7]',
+                closedTitle: 'text-[#166534]',
+                closedSub: 'text-[#15803d]',
+                closedChip: 'bg-white border-[#facc15] text-[#78350f]',
+                closedChipVal: 'text-[#ea580c]',
+                cnd3Card: 'bg-[#fff1f2] border-[#fb7185]/50 text-[#be123c]',
+                cnd2Card: 'bg-[#fffbeb] border-[#f59e0b]/55 text-[#b45309]',
+                cndTitle: 'text-[#451a03]',
+                shArrivedCard: 'bg-[#f0fdf4] border-[#22c55e]/35 opacity-85 hover:opacity-100',
+                shOpenCard: 'bg-[#fef9c3] border-[#f97316]/55',
+                shArrivedBadge: 'text-[#166534] bg-[#dcfce7] border-[#22c55e]/40',
+                shOpenBadge: 'text-white bg-[#f97316] border-[#fef08a]',
+                chartHeader: 'bg-gradient-to-r from-[#fef08a] via-[#fde047] to-[#fed7aa] border-[#f97316]/55',
+                chartTitle: 'text-[#78350f]',
+                chartSub: 'text-[#9a3412]',
+                chartTotalBox: 'text-[#78350f] border-[#f97316]/55 bg-white/90',
+                chartTotalVal: 'text-[#ea580c]',
+                chartDivider: 'bg-[#f97316]/30',
+                chartLegendBox: 'bg-[#fffbeb] border-[#facc15]',
+                legendSchedCard: 'text-[#166534] bg-[#f0fdf4] border-[#22c55e]/40',
+                legendSchedLabel: 'text-[#15803d]',
+                legendSchedVal: 'text-[#14532d]',
+                legendSchedSh: 'bg-[#fef08a] text-[#854d0e] border-[#f59e0b]/50',
+                legendSchedPct: 'bg-white text-[#166534] border-[#22c55e]/40',
+                legendDelayCard: 'text-[#9a3412] bg-[#fff7ed] border-[#f97316]/45',
+                legendDelayLabel: 'text-[#ea580c]',
+                legendDelayVal: 'text-[#7c2d12]',
+                legendDelaySh: 'bg-[#ffe4e6] text-[#9f1239] border-[#fb7185]/50',
+                legendDelayPct: 'bg-white text-[#c2410c] border-[#f97316]/45',
+                legendMeta: 'text-[#92400e]',
+                matrixPctCell: 'text-[#78350f] bg-[#fef08a] border-[#f59e0b]/55',
+                matrixDelayRemark: 'text-white bg-[#f97316]',
+                matrixSchedRemark: 'text-white bg-[#16a34a]',
+                matrixPeriodCell: 'text-[#78350f] bg-[#fef9c3] border-[#f59e0b]/40',
+                matrixWppCell: 'text-[#15803d] bg-[#f0fdf4] border-[#22c55e]/35',
+                matrixOkLabel: 'text-[#166534] bg-[#f0fdf4] border-[#22c55e]/35',
+                matrixOkCell: 'text-[#451a03] bg-white',
+                matrixOkTotal: 'bg-[#bbf7d0] text-[#14532d]',
+                matrixShLabel: 'text-[#9a3412] bg-[#fff7ed] border-[#f97316]/40',
+                matrixShCell: 'text-[#7c2d12] bg-[#fffaf5]',
+                matrixShTotal: 'bg-[#fed7aa] text-[#7c2d12]',
+                matrixRiwLabel: 'text-[#854d0e] bg-[#fef9c3] border-[#eab308]/50',
+                matrixRiwCell: 'text-[#713f12] bg-[#fffef5]',
+                matrixRiwTotal: 'bg-[#fef08a] text-[#451a03]',
+                matrixFooterSched: 'text-[#166534] bg-[#dcfce7]',
+                matrixFooterDelay: 'text-[#9a3412] bg-[#ffedd5]',
+                matrixFooterPct: 'text-[#78350f] bg-[#fef08a]',
+                matrixFooterPctVal: 'bg-[#f97316] text-white',
+                matrixEmptyCell: 'bg-[#fffdf2]',
+                recapWrap: 'bg-white border-[#f59e0b]/45',
+                recapTh: 'bg-[#fde047] text-[#451a03] border-[#f97316]/45',
+                recapRow: 'border-[#fde68a] hover:bg-[#fef9c3]/65',
+                recapText: 'text-[#451a03]',
+                recapMuted: 'text-[#92400e]'
+            }
         }
     };
 
@@ -2282,7 +2415,8 @@
             'season-spring':     { bg: '#fdf7f9', nav: '#8c2d52', card: '#ffffff', border: '#f472b6', bar1: '#2d8a64', bar2: '#e05a8d', bar3: '#f59e0b', accent: '#fbcfe8', badge: '#fce7f3', kind: 'spring' },
             'season-summer':     { bg: '#fffbf2', nav: '#086972', card: '#ffffff', border: '#fb923c', bar1: '#0d9488', bar2: '#f97316', bar3: '#f59e0b', accent: '#fef08a', badge: '#fef3c7', kind: 'summer' },
             'season-fall':       { bg: '#fcf6ee', nav: '#5c2414', card: '#ffffff', border: '#d99220', bar1: '#4d7c4f', bar2: '#c8511b', bar3: '#d99220', accent: '#fde68a', badge: '#faebd0', kind: 'fall' },
-            'season-winter':     { bg: '#f2f7fc', nav: '#132a4a', card: '#ffffff', border: '#7dd3fc', bar1: '#0284c7', bar2: '#6366f1', bar3: '#be123c', accent: '#bae6fd', badge: '#e0f2fe', kind: 'winter' }
+            'season-winter':     { bg: '#f2f7fc', nav: '#132a4a', card: '#ffffff', border: '#7dd3fc', bar1: '#0284c7', bar2: '#6366f1', bar3: '#be123c', accent: '#bae6fd', badge: '#e0f2fe', kind: 'winter' },
+            'cute-duck':         { bg: '#fffbeb', nav: '#facc15', card: '#ffffff', border: '#f97316', bar1: '#16a34a', bar2: '#f97316', bar3: '#38bdf8', accent: '#ea580c', badge: '#fef08a', kind: 'cuteduck' }
         };
         const p = palettes[t.id] || {
             bg: t.swatches[2] || '#f8fafc',
@@ -2324,6 +2458,16 @@
             motif = `<path d="M45.5 3.4 L47.6 5.6 L46.6 6.2 L47.4 7.8 L45.5 7.2 L43.6 7.8 L44.4 6.2 L43.4 5.6 Z" fill="#f59e0b"/>`;
         } else if (p.kind === 'winter') {
             motif = `<g stroke="#bae6fd" stroke-width="0.9" stroke-linecap="round"><line x1="45.5" y1="3.4" x2="45.5" y2="8.6"/><line x1="43.2" y1="4.7" x2="47.8" y2="7.3"/><line x1="47.8" y1="4.7" x2="43.2" y2="7.3"/></g>`;
+        } else if (p.kind === 'cuteduck') {
+            motif = `
+                <g>
+                    <circle cx="45" cy="6" r="4.2" fill="#fef08a" stroke="#92400e" stroke-width="0.8"/>
+                    <circle cx="43.5" cy="5.2" r="0.7" fill="#1e293b"/>
+                    <circle cx="46.5" cy="5.2" r="0.7" fill="#1e293b"/>
+                    <ellipse cx="45" cy="7" rx="2" ry="1" fill="#f97316"/>
+                    <circle cx="42.4" cy="6.6" r="0.8" fill="#fb7185" opacity="0.75"/>
+                    <circle cx="47.6" cy="6.6" r="0.8" fill="#fb7185" opacity="0.75"/>
+                </g>`;
         } else {
             motif = `<rect x="40" y="4.5" width="8" height="3" rx="1.5" fill="${p.accent}" opacity="0.95"/>`;
         }
@@ -2385,6 +2529,199 @@
         if (window.lucide) window.lucide.createIcons();
     }
 
+    function buildCuteDuckFaceSvg(variant = 'happy') {
+        const isWink = variant === 'wink';
+        const isCrown = variant === 'crown';
+        const isHardhat = variant === 'hardhat';
+        const isCool = variant === 'cool';
+        const isSweat = variant === 'sweat';
+
+        let topHat = `
+            <!-- Fluffy Head Tuft & Sprout -->
+            <path d="M30 13 C27 7 31 5 33 11 C35 5 40 7 36 13" fill="#fde047" stroke="#92400e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M33 10 Q33 4 36 2" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round"/>
+            <path d="M36 2.5 C31 0 29 4.5 34 6 C35.5 6.3 36 4 36 2.5 Z" fill="#4ade80" stroke="#15803d" stroke-width="0.9"/>
+            <path d="M36 2.5 C41 0 43 4.5 38 6 C36.5 6.3 36 4 36 2.5 Z" fill="#22c55e" stroke="#15803d" stroke-width="0.9"/>
+        `;
+        if (isCrown) {
+            topHat = `
+                <path d="M21 15 L23 5 L29 10 L33 3 L37 10 L43 5 L45 15 Z" fill="#facc15" stroke="#92400e" stroke-width="1.8" stroke-linejoin="round"/>
+                <circle cx="33" cy="10" r="2" fill="#ef4444"/>
+                <circle cx="26" cy="11.5" r="1.4" fill="#38bdf8"/>
+                <circle cx="40" cy="11.5" r="1.4" fill="#38bdf8"/>
+            `;
+        } else if (isHardhat) {
+            topHat = `
+                <path d="M18 18 C19 6 47 6 48 18 Z" fill="#f97316" stroke="#7c2d12" stroke-width="1.8"/>
+                <rect x="15" y="16.5" width="36" height="4" rx="2" fill="#fb923c" stroke="#7c2d12" stroke-width="1.4"/>
+                <rect x="30" y="9" width="6" height="6" rx="1.2" fill="#fef08a"/>
+            `;
+        }
+
+        let eyes = `
+            <circle cx="23.5" cy="29" r="3.8" fill="#1e293b"/>
+            <circle cx="22.3" cy="27.6" r="1.4" fill="#ffffff"/>
+            <circle cx="24.8" cy="30.2" r="0.65" fill="#ffffff"/>
+            <circle cx="42.5" cy="29" r="3.8" fill="#1e293b"/>
+            <circle cx="41.3" cy="27.6" r="1.4" fill="#ffffff"/>
+            <circle cx="43.8" cy="30.2" r="0.65" fill="#ffffff"/>
+        `;
+        if (isWink) {
+            eyes = `
+                <circle cx="23.5" cy="29" r="3.8" fill="#1e293b"/>
+                <circle cx="22.3" cy="27.6" r="1.4" fill="#ffffff"/>
+                <path d="M38.5 29 Q42.5 25 46.5 29" fill="none" stroke="#1e293b" stroke-width="2.6" stroke-linecap="round"/>
+            `;
+        } else if (isCool) {
+            eyes = `
+                <rect x="16.5" y="25" width="14" height="8" rx="2.5" fill="#0f172a" stroke="#f59e0b" stroke-width="1.4"/>
+                <rect x="35.5" y="25" width="14" height="8" rx="2.5" fill="#0f172a" stroke="#f59e0b" stroke-width="1.4"/>
+                <line x1="30.5" y1="28" x2="35.5" y2="28" stroke="#f59e0b" stroke-width="2"/>
+                <line x1="19" y1="27" x2="23" y2="27" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round"/>
+                <line x1="38" y1="27" x2="42" y2="27" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round"/>
+            `;
+        }
+
+        const sweatDrop = isSweat
+            ? `<path d="M51 20 C51 20 55 25 55 27.5 A3 3 0 1 1 49 27.5 C49 25 51 20 51 20 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="1.1"/>`
+            : '';
+
+        return `
+            <svg viewBox="0 0 66 60" class="w-full h-full overflow-visible" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <!-- Little Cute Side Wings / Paws Peeking -->
+                <ellipse cx="11" cy="48" rx="6.5" ry="4.5" transform="rotate(-18 11 48)" fill="#fde047" stroke="#92400e" stroke-width="1.8"/>
+                <ellipse cx="55" cy="48" rx="6.5" ry="4.5" transform="rotate(18 55 48)" fill="#fde047" stroke="#92400e" stroke-width="1.8"/>
+                <!-- Plump Duck Face Head -->
+                <path d="M13 33 C13 18 21 12 33 12 C45 12 53 18 53 33 C54 45 46 52 33 52 C20 52 12 45 13 33 Z" fill="#fef08a" stroke="#92400e" stroke-width="2.2"/>
+                <!-- Forehead Shine -->
+                <path d="M21 18 Q27 15 34 16" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/>
+                ${topHat}
+                <!-- Rosy Pink Cheeks -->
+                <ellipse cx="18.5" cy="35.5" rx="4.5" ry="2.7" fill="#fb7185" opacity="0.72"/>
+                <ellipse cx="47.5" cy="35.5" rx="4.5" ry="2.7" fill="#fb7185" opacity="0.72"/>
+                ${eyes}
+                <!-- Plump Orange Duck Bill -->
+                <path d="M23 36.5 C23 32.5 43 32.5 43 36.5 C44.5 41.5 39 44.5 33 44.5 C27 44.5 21.5 41.5 23 36.5 Z" fill="#f97316" stroke="#9a3412" stroke-width="1.9"/>
+                <!-- Bill Smile Highlight & Nostrils -->
+                <path d="M26 38.5 Q33 41.8 40 38.5" fill="none" stroke="#7c2d12" stroke-width="1.4" stroke-linecap="round"/>
+                <ellipse cx="29" cy="34.5" rx="3.2" ry="1" fill="#fed7aa" opacity="0.75"/>
+                ${sweatDrop}
+            </svg>
+        `;
+    }
+
+    function syncCuteDuckOverlays(theme) {
+        const showDuck = !!(theme && theme.showDuckOverlays);
+
+        // 1. Navbar brand crest duck face (next to logo)
+        document.querySelectorAll('.ewip-brand-box').forEach(box => {
+            let crest = box.querySelector('.ewip-duck-brand-crest');
+            if (!crest && showDuck) {
+                crest = document.createElement('div');
+                crest.className = 'ewip-duck-brand-crest ewip-duck-overlay-el w-7 h-7 shrink-0';
+                crest.innerHTML = buildCuteDuckFaceSvg('crown');
+                box.insertBefore(crest, box.firstChild);
+            }
+            if (crest) crest.classList.toggle('hidden', !showDuck);
+        });
+
+        // 2. Loading screen duck crest
+        const loadingLogoRow = document.querySelector('#loading-overlay .flex.items-center.gap-3.mb-2');
+        if (loadingLogoRow) {
+            let loadDuck = loadingLogoRow.querySelector('.ewip-duck-loading-crest');
+            if (!loadDuck && showDuck) {
+                loadDuck = document.createElement('div');
+                loadDuck.className = 'ewip-duck-loading-crest ewip-duck-overlay-el w-14 h-14 shrink-0 drop-shadow-lg';
+                loadDuck.innerHTML = buildCuteDuckFaceSvg('crown');
+                loadingLogoRow.insertBefore(loadDuck, loadingLogoRow.firstChild);
+            }
+            if (loadDuck) loadDuck.classList.toggle('hidden', !showDuck);
+        }
+
+        // 3. Targeted UI Cards & Headers with Peeking Graphic Duck Face Icons
+        const overlayTargets = [
+            { selector: '.ewip-kpi-hero', variant: 'crown', cls: 'ewip-duck-card-peeker is-hero-duck', size: 'w-14 h-13' },
+            { selector: '.ewip-global-bar', variant: 'hardhat', cls: 'ewip-duck-card-peeker is-globalbar-duck', size: 'w-10 h-9' },
+            { selector: '.ewip-head-overdue', variant: 'sweat', cls: 'ewip-duck-card-peeker is-header-duck', size: 'w-9 h-8' },
+            { selector: '.ewip-head-closed', variant: 'wink', cls: 'ewip-duck-card-peeker is-header-duck', size: 'w-9 h-8' },
+            { selector: '.ewip-head-sh', variant: 'hardhat', cls: 'ewip-duck-card-peeker is-header-duck', size: 'w-9 h-8' },
+            { selector: '.ewip-mid-kpi-load', variant: 'happy', cls: 'ewip-duck-card-peeker is-midkpi-duck', size: 'w-9 h-8' },
+            { selector: '.ewip-mid-kpi-onsched', variant: 'cool', cls: 'ewip-duck-card-peeker is-midkpi-duck', size: 'w-9 h-8' },
+            { selector: '.ewip-mid-kpi-delay', variant: 'sweat', cls: 'ewip-duck-card-peeker is-midkpi-duck', size: 'w-9 h-8' },
+            { selector: '.ewip-mid-kpi-sh', variant: 'hardhat', cls: 'ewip-duck-card-peeker is-midkpi-duck', size: 'w-9 h-8' },
+            { selector: '.ewip-mid-kpi-paylater', variant: 'wink', cls: 'ewip-duck-card-peeker is-midkpi-duck', size: 'w-9 h-8' },
+            { selector: '.ewip-chart-header', variant: 'happy', cls: 'ewip-duck-card-peeker is-chart-duck', size: 'w-10 h-9' }
+        ];
+
+        if (showDuck) {
+            overlayTargets.forEach(cfg => {
+                document.querySelectorAll(cfg.selector).forEach((el, idx) => {
+                    const computedPos = window.getComputedStyle(el).position;
+                    if (computedPos === 'static') {
+                        el.classList.add('relative');
+                    }
+                    let badge = el.querySelector(':scope > .ewip-duck-card-peeker');
+                    if (!badge) {
+                        badge = document.createElement('div');
+                        const altVariant = cfg.selector === '.ewip-chart-header'
+                            ? (['happy', 'wink', 'cool', 'crown'][idx % 4])
+                            : cfg.variant;
+                        badge.className = `ewip-duck-overlay-el ${cfg.cls} ${cfg.size}`;
+                        badge.setAttribute('aria-hidden', 'true');
+                        badge.innerHTML = buildCuteDuckFaceSvg(altVariant);
+                        el.appendChild(badge);
+                    }
+                    badge.classList.remove('hidden');
+                });
+            });
+
+            // 4. Top Bento KPI Cards (On-Schedule, Cond 2, Cond 3, Closed)
+            document.querySelectorAll('#overview-tab .bento-card').forEach((card, idx) => {
+                if (card.classList.contains('ewip-kpi-hero') || card.querySelector('.ewip-chart-header') || card.querySelector('.ewip-head-overdue') || card.querySelector('.ewip-head-closed') || card.querySelector('.ewip-head-sh')) return;
+                let badge = card.querySelector(':scope > .ewip-duck-bento-peeker');
+                if (!badge) {
+                    const variants = ['cool', 'happy', 'sweat', 'wink'];
+                    badge = document.createElement('div');
+                    badge.className = 'ewip-duck-overlay-el ewip-duck-bento-peeker w-10 h-9';
+                    badge.setAttribute('aria-hidden', 'true');
+                    badge.innerHTML = buildCuteDuckFaceSvg(variants[idx % variants.length]);
+                    card.appendChild(badge);
+                }
+                badge.classList.remove('hidden');
+            });
+
+            // 5. Floating Ambient Corner Duck Face Cluster Overlay (Bottom Right & Bottom Left)
+            let ambient = document.getElementById('ewip-duck-ambient-overlay');
+            if (!ambient) {
+                ambient = document.createElement('div');
+                ambient.id = 'ewip-duck-ambient-overlay';
+                ambient.className = 'ewip-duck-overlay-el ewip-duck-ambient-wrap';
+                ambient.setAttribute('aria-hidden', 'true');
+                ambient.innerHTML = `
+                    <div class="ewip-duck-ambient-cluster is-left">
+                        <div class="ewip-duck-ambient-item is-main">${buildCuteDuckFaceSvg('crown')}</div>
+                        <div class="ewip-duck-ambient-item is-mini">${buildCuteDuckFaceSvg('wink')}</div>
+                    </div>
+                    <div class="ewip-duck-ambient-cluster is-right">
+                        <div class="ewip-duck-ambient-item is-mini">${buildCuteDuckFaceSvg('cool')}</div>
+                        <div class="ewip-duck-ambient-item is-main">${buildCuteDuckFaceSvg('happy')}</div>
+                    </div>
+                `;
+                document.body.appendChild(ambient);
+            }
+            ambient.classList.remove('hidden');
+        } else {
+            document.querySelectorAll('.ewip-duck-overlay-el').forEach(el => {
+                el.classList.add('hidden');
+            });
+        }
+    }
+
+    window.syncCuteDuckOverlays = function() {
+        const theme = getThemeConfig(getActiveThemeId());
+        syncCuteDuckOverlays(theme);
+    };
+
     function updateThemeTriggerBadge(theme) {
         const btn = document.getElementById('btn-theme-switcher');
         if (btn) {
@@ -2396,6 +2733,9 @@
         document.querySelectorAll('.ewip-batik-crest').forEach(el => {
             el.classList.toggle('hidden', !theme.showGunungan);
         });
+
+        // Toggle Cute Duck graphic face overlays across UI
+        syncCuteDuckOverlays(theme);
     }
 
     function closeThemePopoverSmooth() {

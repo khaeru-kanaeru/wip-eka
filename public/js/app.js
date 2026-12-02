@@ -781,6 +781,15 @@ function getDuckParadeThemeStyle(themeId) {
             scarf: '#38bdf8',
             accessory: 'winter-earmuffs',
             winTitlebar: false
+        },
+        'cute-duck': {
+            boardStyle: 'background:linear-gradient(135deg,#fffbeb,#fef08a);border:2.5px solid #f97316;border-radius:14px;color:#78350f;box-shadow:0 10px 22px -6px rgba(249,115,22,0.42),inset 0 0 0 2px #ffffff;',
+            pctColor: '#ea580c',
+            poleStyle: 'background:linear-gradient(180deg,#fb923c,#ea580c);',
+            finialStyle: 'background:#facc15;border:2px solid #ea580c;',
+            scarf: '#fb7185',
+            accessory: 'cute-duck-sprout',
+            winTitlebar: false
         }
     };
     return styles[themeId] || styles['default'];
@@ -863,6 +872,11 @@ function buildDuckAccessorySvg(accessoryType) {
             return `<path d="M53 24 C53 10.5 73 10.5 73 24" fill="none" stroke="#1e467a" stroke-width="2.6" stroke-linecap="round"/>
                     <circle cx="56" cy="26.5" r="5" fill="#bae6fd" stroke="#0284c7" stroke-width="1.4"/>
                     <circle cx="56" cy="26.5" r="2.2" fill="#ffffff" opacity="0.8"/>`;
+        case 'cute-duck-sprout':
+            return `<path d="M62 16 Q61 9 64 5" fill="none" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M64 6 C58 3 55 8 61 10 C63 10.5 64 8 64 6 Z" fill="#4ade80" stroke="#15803d" stroke-width="1"/>
+                    <path d="M64 6 C70 3 73 8 67 10 C65 10.5 64 8 64 6 Z" fill="#22c55e" stroke="#15803d" stroke-width="1"/>
+                    <circle cx="56" cy="18" r="2.8" fill="#fef08a" stroke="#f59e0b" stroke-width="1"/>`;
         default:
             return '';
     }
@@ -876,30 +890,35 @@ function buildDuckSvg(themeStyle, variant) {
     const accessorySvg = buildDuckAccessorySvg(themeStyle.accessory);
 
     return `
-        <svg viewBox="0 0 92 86" class="w-full h-full overflow-visible" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <!-- Back Foot -->
+        <svg viewBox="0 0 92 88" class="w-full h-full overflow-visible" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <!-- Back Leg & Webbed Foot (Darker Orange, Behind Belly) -->
             <g class="ewip-duck-foot-back">
-                <path d="M36 69 L36 78 L46 79" fill="none" stroke="#ea580c" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M36 63 L36 78" fill="none" stroke="#c2410c" stroke-width="4.2" stroke-linecap="round"/>
+                <path d="M30 80 L47 81 L44 76 L35 76 Z" fill="#ea580c" stroke="#9a3412" stroke-width="1.4" stroke-linejoin="round"/>
             </g>
-            <!-- Front Foot -->
+            <!-- Tail & Plump Body (Facing Right, raised slightly to show full leg stride) -->
+            <path d="M13 44 C8 41 8 34 16 38 C22 37 29 39 37 40 C49 40 63 43 65 54 C66 63 56 68 41 68 C24 68 14 60 13 44 Z" fill="${bodyFill}" stroke="${outline}" stroke-width="2" stroke-linejoin="round"/>
+            <!-- Front Leg & Webbed Foot (Bright Orange, Visible Stride) -->
             <g class="ewip-duck-foot-front">
-                <path d="M48 69 L48 78 L59 79" fill="none" stroke="#f97316" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="46" cy="64" r="3" fill="${bodyFill}" stroke="${outline}" stroke-width="1.4"/>
+                <path d="M46 65 L46 80" fill="none" stroke="#ea580c" stroke-width="4.4" stroke-linecap="round"/>
+                <path d="M40 82 L58 83 L54 77.5 L45 77.5 Z" fill="#f97316" stroke="#9a3412" stroke-width="1.5" stroke-linejoin="round"/>
             </g>
-            <!-- Tail & Plump Body (Facing Right) -->
-            <path d="M13 46 C8 43 8 36 16 40 C22 39 29 41 37 42 C49 42 63 45 65 56 C66 66 56 72 41 72 C24 72 14 63 13 46 Z" fill="${bodyFill}" stroke="${outline}" stroke-width="2" stroke-linejoin="round"/>
             <!-- Wing -->
-            <path d="M27 51 C37 47 52 50 54 58 C51 64 36 65 26 60 C23 58 23 53 27 51 Z" fill="${wingFill}" stroke="${outline}" stroke-width="1.6"/>
+            <g class="ewip-duck-wing">
+                <path d="M27 49 C37 45 52 48 54 56 C51 62 36 63 26 58 C23 56 23 51 27 49 Z" fill="${wingFill}" stroke="${outline}" stroke-width="1.6"/>
+            </g>
             <!-- Neck & Head -->
-            <circle cx="62" cy="30" r="14.5" fill="${bodyFill}" stroke="${outline}" stroke-width="2"/>
+            <circle cx="62" cy="29" r="14.5" fill="${bodyFill}" stroke="${outline}" stroke-width="2"/>
             <!-- Theme Scarf / Collar Accent -->
-            <path d="M51 41 Q61 46 71 42 L70 46.5 Q61 50 50 45 Z" fill="${themeStyle.scarf}" stroke="${outline}" stroke-width="1.1"/>
-            <path d="M53 44 L47 51 L52 52 L56 46 Z" fill="${themeStyle.scarf}" stroke="${outline}" stroke-width="1"/>
+            <path d="M51 40 Q61 45 71 41 L70 45.5 Q61 49 50 44 Z" fill="${themeStyle.scarf}" stroke="${outline}" stroke-width="1.1"/>
+            <path d="M53 43 L47 50 L52 51 L56 45 Z" fill="${themeStyle.scarf}" stroke="${outline}" stroke-width="1"/>
             <!-- Orange Duck Bill (Facing Right) -->
-            <path d="M74 28 C81 27.5 87 30 86.5 33 C86 35.5 79 36.2 73.5 35 Z" fill="#f97316" stroke="#9a3412" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M74 27 C81 26.5 87 29 86.5 32 C86 34.5 79 35.2 73.5 34 Z" fill="#f97316" stroke="#9a3412" stroke-width="1.6" stroke-linejoin="round"/>
             <!-- Cheek & Eye -->
-            <circle cx="66.5" cy="27.5" r="2.7" fill="#1e293b"/>
-            <circle cx="67.5" cy="26.5" r="0.95" fill="#ffffff"/>
-            <ellipse cx="69" cy="33" rx="2.6" ry="1.5" fill="#fb7185" opacity="0.55"/>
+            <circle cx="66.5" cy="26.5" r="2.7" fill="#1e293b"/>
+            <circle cx="67.5" cy="25.5" r="0.95" fill="#ffffff"/>
+            <ellipse cx="69" cy="32" rx="2.6" ry="1.5" fill="#fb7185" opacity="0.55"/>
             <!-- Theme Accessory -->
             ${accessorySvg}
         </svg>
@@ -938,11 +957,37 @@ window.triggerDuckParade = function(fifoPct) {
         { variant: 'small', w: 56, h: 52, delay: '0.26s' }
     ];
 
-    const followersHtml = followers.map(d => `
-        <div class="ewip-duck-unit ${d.variant === 'tiny' ? 'is-tiny' : ''}" style="width:${d.w}px;height:${d.h}px;animation-delay:${d.delay};">
-            ${buildDuckSvg(themeStyle, d.variant)}
-        </div>
-    `).join('');
+    const followersHtml = followers.map(d => {
+        if (d.variant === 'tiny') {
+            return `
+                <div class="ewip-duck-tiny-stage">
+                    <svg class="ewip-duck-tiny-sprint-fx" viewBox="0 0 48 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path d="M3 10 H25 M0 18 H22 M5 26 H27" stroke="#f97316" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="6 4"/>
+                        <circle cx="31" cy="29" r="4.5" fill="#fef08a" stroke="#f59e0b" stroke-width="0.9" opacity="0.9"/>
+                        <circle cx="22" cy="31" r="3.4" fill="#fde68a" opacity="0.8"/>
+                        <circle cx="13" cy="30" r="2.4" fill="#fef3c7" opacity="0.7"/>
+                    </svg>
+                    <div class="ewip-duck-tiny-posture">
+                        <svg class="ewip-duck-tiny-dizzy" viewBox="0 0 56 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <ellipse cx="28" cy="22" rx="18" ry="6" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="4 3"/>
+                            <path d="M12 14 L14 19 L19 20 L14 22 L12 27 L10 22 L5 20 L10 19 Z" fill="#facc15" stroke="#b45309" stroke-width="0.8"/>
+                            <path d="M44 10 L45.5 14 L49.5 15 L45.5 16.5 L44 20.5 L42.5 16.5 L38.5 15 L42.5 14 Z" fill="#fde047" stroke="#b45309" stroke-width="0.8"/>
+                            <path d="M28 2.5 L28 12.5" stroke="#ef4444" stroke-width="3.2" stroke-linecap="round"/>
+                            <circle cx="28" cy="17.2" r="1.9" fill="#ef4444"/>
+                        </svg>
+                        <div class="ewip-duck-unit is-tiny" style="width:${d.w}px;height:${d.h}px;animation-delay:${d.delay};">
+                            ${buildDuckSvg(themeStyle, d.variant)}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        return `
+            <div class="ewip-duck-unit" style="width:${d.w}px;height:${d.h}px;animation-delay:${d.delay};">
+                ${buildDuckSvg(themeStyle, d.variant)}
+            </div>
+        `;
+    }).join('');
 
     const leaderHtml = `
         <div class="ewip-duck-leader-wrap">
@@ -959,11 +1004,152 @@ window.triggerDuckParade = function(fifoPct) {
         </div>
     `;
 
-    stage.innerHTML = `<div class="ewip-duck-parade-track">${followersHtml}${leaderHtml}</div>`;
+    const inlineDuckAnimStyle = `
+        <style>
+            @keyframes ewipFootWalkA {
+                0%   { transform: translate(4.2px, -0.4px) rotate(-14deg); }
+                18%  { transform: translate(2.4px, 0.8px) rotate(-3deg); }
+                36%  { transform: translate(-1.4px, 0.8px) rotate(6deg); }
+                52%  { transform: translate(-4.6px, 0px) rotate(16deg); }
+                74%  { transform: translate(-0.6px, -3.2px) rotate(5deg); }
+                88%  { transform: translate(3.2px, -2px) rotate(-9deg); }
+                100% { transform: translate(4.2px, -0.4px) rotate(-14deg); }
+            }
+            @keyframes ewipFootWalkB {
+                0%   { transform: translate(-4.6px, 0px) rotate(16deg); }
+                22%  { transform: translate(-0.6px, -3.2px) rotate(5deg); }
+                36%  { transform: translate(3.2px, -2px) rotate(-9deg); }
+                50%  { transform: translate(4.2px, -0.4px) rotate(-14deg); }
+                68%  { transform: translate(2.4px, 0.8px) rotate(-3deg); }
+                86%  { transform: translate(-1.4px, 0.8px) rotate(6deg); }
+                100% { transform: translate(-4.6px, 0px) rotate(16deg); }
+            }
+            @keyframes ewipFootRunA {
+                0%   { transform: translate(7.5px, -2.5px) rotate(-34deg); }
+                25%  { transform: translate(2px, 1px) rotate(-5deg); }
+                50%  { transform: translate(-8.5px, -0.5px) rotate(36deg); }
+                75%  { transform: translate(0px, -6px) rotate(4deg); }
+                100% { transform: translate(7.5px, -2.5px) rotate(-34deg); }
+            }
+            @keyframes ewipFootRunB {
+                0%   { transform: translate(-8.5px, -0.5px) rotate(36deg); }
+                25%  { transform: translate(0px, -6px) rotate(4deg); }
+                50%  { transform: translate(7.5px, -2.5px) rotate(-34deg); }
+                75%  { transform: translate(2px, 1px) rotate(-5deg); }
+                100% { transform: translate(-8.5px, -0.5px) rotate(36deg); }
+            }
+            #ewip-duck-parade-stage .ewip-duck-unit {
+                animation: ewipDuckWaddle 0.96s ease-in-out infinite !important;
+            }
+            #ewip-duck-parade-stage .ewip-duck-unit.is-leader {
+                animation: ewipDuckWaddle 1.12s ease-in-out infinite !important;
+            }
+            #ewip-duck-parade-stage .ewip-duck-unit.is-tiny {
+                animation: ewipDuckWaddle 0.84s ease-in-out infinite !important;
+            }
+            #ewip-duck-parade-stage .ewip-duck-foot-front {
+                transform-box: fill-box !important;
+                transform-origin: 35% 8% !important;
+                animation: ewipFootWalkA 0.96s ease-in-out infinite !important;
+            }
+            #ewip-duck-parade-stage .ewip-duck-foot-back {
+                transform-box: fill-box !important;
+                transform-origin: 35% 8% !important;
+                animation: ewipFootWalkB 0.96s ease-in-out infinite !important;
+            }
+            #ewip-duck-parade-stage .ewip-duck-wing {
+                transform-box: fill-box !important;
+                transform-origin: 80% 35% !important;
+                animation: ewipWingBounce 0.96s ease-in-out infinite !important;
+            }
+            #ewip-duck-parade-stage .ewip-duck-unit.is-leader .ewip-duck-foot-front {
+                animation: ewipFootWalkA 1.12s ease-in-out infinite !important;
+            }
+            #ewip-duck-parade-stage .ewip-duck-unit.is-leader .ewip-duck-foot-back {
+                animation: ewipFootWalkB 1.12s ease-in-out infinite !important;
+            }
+            #ewip-duck-parade-stage .ewip-duck-unit.is-leader .ewip-duck-wing {
+                animation: ewipWingBounce 1.12s ease-in-out infinite !important;
+            }
+            #ewip-duck-parade-stage .ewip-duck-unit.is-tiny .ewip-duck-foot-front {
+                animation: ewipFootWalkA 0.84s ease-in-out infinite !important;
+            }
+            #ewip-duck-parade-stage .ewip-duck-unit.is-tiny .ewip-duck-foot-back {
+                animation: ewipFootWalkB 0.84s ease-in-out infinite !important;
+            }
+            #ewip-duck-parade-stage .ewip-duck-unit.is-tiny .ewip-duck-wing {
+                animation: ewipWingBounce 0.84s ease-in-out infinite !important;
+            }
+            /* Saat bebek kecil terjatuh (44% - 62.5%): kaki & goyangan badan berhenti */
+            #ewip-duck-parade-stage .ewip-duck-unit.is-tiny.is-fallen {
+                animation: none !important;
+                transform: translateY(0px) rotate(0deg) !important;
+            }
+            #ewip-duck-parade-stage .ewip-duck-unit.is-tiny.is-fallen .ewip-duck-foot-front {
+                animation: none !important;
+                transform: translate(-3px, 0.5px) rotate(18deg) !important;
+            }
+            #ewip-duck-parade-stage .ewip-duck-unit.is-tiny.is-fallen .ewip-duck-foot-back {
+                animation: none !important;
+                transform: translate(-1px, 1px) rotate(10deg) !important;
+            }
+            #ewip-duck-parade-stage .ewip-duck-unit.is-tiny.is-fallen .ewip-duck-wing {
+                animation: none !important;
+                transform: rotate(12deg) translateY(-1px) !important;
+            }
+            /* Saat bebek kecil bangkit & berlari mengejar barisan (62.5% - 82%): animasi lari */
+            #ewip-duck-parade-stage .ewip-duck-unit.is-tiny.is-sprinting {
+                animation: ewipDuckWaddle 0.26s ease-in-out infinite !important;
+            }
+            #ewip-duck-parade-stage .ewip-duck-unit.is-tiny.is-sprinting .ewip-duck-foot-front {
+                animation: ewipFootRunA 0.26s ease-in-out infinite !important;
+            }
+            #ewip-duck-parade-stage .ewip-duck-unit.is-tiny.is-sprinting .ewip-duck-foot-back {
+                animation: ewipFootRunB 0.26s ease-in-out infinite !important;
+            }
+            #ewip-duck-parade-stage .ewip-duck-unit.is-tiny.is-sprinting .ewip-duck-wing {
+                animation: ewipWingBounce 0.26s ease-in-out infinite !important;
+            }
+            #ewip-duck-parade-stage .ewip-duck-sign-rig {
+                animation: ewipSignSway 1.12s ease-in-out infinite !important;
+            }
+        </style>
+    `;
+
+    stage.innerHTML = `${inlineDuckAnimStyle}<div class="ewip-duck-parade-track">${followersHtml}${leaderHtml}</div>`;
     document.body.appendChild(stage);
+
+    const tinyUnit = stage.querySelector('.ewip-duck-unit.is-tiny');
+    // Sinkronisasi fase kaki bebek kecil dengan durasi parade 17 detik (17000ms):
+    // 1. 0 - 7450ms (0% - 43.8%): Berjalan santai di barisan
+    // 2. 7450ms - 10650ms (43.8% - 62.6%): Terjatuh di tanah -> kaki berhenti bergerak
+    // 3. 10650ms - 13950ms (62.6% - 82%): Bangkit & berlari mengejar rombongan -> animasi kaki lari cepat
+    // 4. 13950ms - 17000ms (82% - 100%): Kembali di barisan -> kembali berjalan santai
+    const fallTimer = setTimeout(() => {
+        if (tinyUnit) {
+            tinyUnit.classList.remove('is-sprinting');
+            tinyUnit.classList.add('is-fallen');
+        }
+    }, 7450);
+
+    const sprintTimer = setTimeout(() => {
+        if (tinyUnit) {
+            tinyUnit.classList.remove('is-fallen');
+            tinyUnit.classList.add('is-sprinting');
+        }
+    }, 10650);
+
+    const rejoinTimer = setTimeout(() => {
+        if (tinyUnit) {
+            tinyUnit.classList.remove('is-fallen', 'is-sprinting');
+        }
+    }, 13950);
 
     const track = stage.querySelector('.ewip-duck-parade-track');
     const cleanup = () => {
+        clearTimeout(fallTimer);
+        clearTimeout(sprintTimer);
+        clearTimeout(rejoinTimer);
         if (stage && stage.parentNode) stage.remove();
     };
     if (track) track.addEventListener('animationend', cleanup, { once: true });
@@ -1001,6 +1187,8 @@ window.updateShActionButtonsVisibility = function() {
 
     const chatRespBtn = document.getElementById('btn-sh-chat-response');
     if (chatRespBtn) chatRespBtn.classList.toggle('hidden', !isMclUser);
+    const shSyncGsheetBtn = document.getElementById('btn-sh-sync-gsheet');
+    if (shSyncGsheetBtn) shSyncGsheetBtn.classList.toggle('hidden', !isLoggedIn);
     if (!isMclUser && typeof window.closeMclChatResponseModal === 'function') {
         window.closeMclChatResponseModal();
     }
@@ -1247,11 +1435,298 @@ function mergeShMaterialArrays(cloudList, localList, options = {}) {
     return Array.from(mergedMap.values());
 }
 
+const SH_GSHEET_MACRO_URL = 'https://script.google.com/macros/s/AKfycbxIGnAaZiPLBQSXF_Q8I7uZE4iMBj54fJ_Yk8UY1QARRaRuaLfCQyyTrDGrSpZjOn6T/exec';
+let _shGsheetSyncTimer = null;
+let _shGsheetSyncInFlight = false;
+let _shGsheetSyncPending = false;
+let _shGsheetLastLabel = 'AutoSync SH Material';
+
+function buildShGsheetSyncPayload(changeLabel = 'AutoSync SH Material') {
+    const shList = Array.isArray(globalShMaterials) ? [...globalShMaterials] : [];
+    shList.sort((a, b) => {
+        const aOpen = !a.tanggalKedatangan;
+        const bOpen = !b.tanggalKedatangan;
+        if (aOpen && !bOpen) return -1;
+        if (!aOpen && bOpen) return 1;
+        return Number(b.id || 0) - Number(a.id || 0);
+    });
+
+    const listHeaders = [
+        'PART NAME',
+        'ITEM ID',
+        'KATEGORI',
+        'TGL INPUT',
+        'ESTIMASI KEDATANGAN',
+        'KONFIRMASI MCL',
+        'STATUS',
+        'ASSY TERDAMPAK (DB)',
+        'NEED MATERIAL (TOTAL)',
+        'CCT TERTAHAN',
+        'LOG INTERAKSI / REMARKS',
+        'PIC INPUT',
+        'PIC CLOSED'
+    ];
+
+    const listRows = shList.map(sh => [
+        sh.partName || '-',
+        sh.itemId || '-',
+        sh.type || '-',
+        sh.tanggalSH || '-',
+        sh.estimasiKedatangan ? String(sh.estimasiKedatangan).split('-').reverse().join('-') : 'Belum Konfirmasi',
+        sh.konfirmasiMcl || '-',
+        sh.tanggalKedatangan ? `ARRIVED (${sh.tanggalKedatangan})` : 'OPEN',
+        Array.isArray(sh.targetUids) ? sh.targetUids.length : 0,
+        Number(sh.totalNeedMaterial || 0),
+        Number(sh.totalCct || 0),
+        (Array.isArray(sh.remarksLog) && sh.remarksLog.length > 0)
+            ? sh.remarksLog.map(l => `[${l.sender}]: ${l.message}`).join(' | ')
+            : (sh.remarks || '-'),
+        sh.inputter || 'Sistem',
+        sh.picClosed || '-'
+    ]);
+
+    const masterMap = new Map();
+    if (Array.isArray(globalMasterData)) {
+        globalMasterData.forEach(m => {
+            if (m && m._uid !== undefined && m._uid !== null) {
+                masterMap.set(m._uid, m);
+            }
+        });
+    }
+
+    const detailHeaders = [
+        'MATERIAL / PART NAME',
+        'KATEGORI SH',
+        'STATUS SH',
+        'TGL INPUT SH',
+        'TGL KEDATANGAN',
+        'KONFIRMASI MCL',
+        'LOG INTERAKSI / REMARKS',
+        'PIC INPUT',
+        'PIC CLOSED',
+        'PERIODE',
+        'ASSY NO',
+        'WP',
+        'STWC',
+        'STATUS MASTER',
+        'USAGE QTY / PCS',
+        'QTY DB',
+        'NEED MATERIAL',
+        'JML CCT / PCS',
+        'QTY CCT TOTAL'
+    ];
+
+    const flatItems = [];
+    shList.forEach(sh => {
+        if (!Array.isArray(sh.targetUids) || sh.targetUids.length === 0) return;
+        const statusSh = sh.tanggalKedatangan ? 'ARRIVED' : 'OPEN';
+        const remarksText = (Array.isArray(sh.remarksLog) && sh.remarksLog.length > 0)
+            ? sh.remarksLog.map(l => `[${l.sender}]: ${l.message}`).join(' | ')
+            : (sh.remarks || '-');
+
+        sh.targetUids.forEach(uid => {
+            const m = masterMap.get(uid);
+            if (!m) return;
+            const cleanA = superCleanAssy(m.ASSY);
+            const usage = (sh.assyUsageMap && sh.assyUsageMap[cleanA]) ? sh.assyUsageMap[cleanA] : 1;
+            const qty = parseFloat(m.QTY || 0);
+            const needMat = qty * usage;
+            const jmlCct = parseFloat(m['CCT'] || m['QTY CCT'] || 0);
+            const qtyCct = qty * jmlCct;
+            const statusMaster = m._status === 'CLOSED' ? 'CLOSED PP' : (m._status || 'CND 1');
+
+            const rawWp = (m.WP !== undefined && m.WP !== null && String(m.WP).trim() !== '') ? String(m.WP).trim() : '-';
+            const wpForSheet = rawWp === '-' ? '-' : (rawWp.startsWith("'") ? rawWp : "'" + rawWp);
+
+            flatItems.push({
+                statusSh,
+                partName: sh.partName || sh.itemId || '-',
+                stwc: m.STWC || '-',
+                row: [
+                    sh.partName || sh.itemId || '-',
+                    sh.type || '-',
+                    statusSh,
+                    sh.tanggalSH || '-',
+                    sh.tanggalKedatangan || '-',
+                    sh.konfirmasiMcl || '-',
+                    remarksText,
+                    sh.inputter || 'Sistem',
+                    sh.picClosed || '-',
+                    m.PERIODE || '-',
+                    m.ASSY || '-',
+                    wpForSheet,
+                    m.STWC || '-',
+                    statusMaster,
+                    usage,
+                    qty,
+                    needMat,
+                    jmlCct,
+                    qtyCct
+                ]
+            });
+        });
+    });
+
+    flatItems.sort((a, b) => {
+        if (a.statusSh !== b.statusSh) return b.statusSh.localeCompare(a.statusSh);
+        if (a.partName !== b.partName) return a.partName.localeCompare(b.partName);
+        return parseIndoDate(a.stwc) - parseIndoDate(b.stwc);
+    });
+
+    const now = new Date();
+    const syncedAt = now.toLocaleString('id-ID', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+    });
+
+    return {
+        action: 'sync_sh_material',
+        syncedAt,
+        syncedBy: (typeof getActiveActorName === 'function' ? getActiveActorName() : null) || 'Sistem',
+        changeLabel: changeLabel || 'AutoSync SH Material',
+        sheets: {
+            listMaterial: {
+                name: 'LIST_MATERIAL_SH',
+                headers: listHeaders,
+                rows: listRows
+            },
+            detailAssy: {
+                name: 'DETAIL_ASSY_TERDAMPAK',
+                headers: detailHeaders,
+                rows: flatItems.map(item => item.row),
+                textColIndices: [11] // Kolom L: WP (Plain Text)
+            }
+        }
+    };
+}
+
+async function runShGsheetAutoSyncNow(changeLabel = 'AutoSync SH Material', options = {}) {
+    if (!SH_GSHEET_MACRO_URL) return { ok: false, error: 'URL Macro GSheet belum diatur' };
+    const showFeedback = Boolean(options && options.showFeedback);
+
+    if (_shGsheetSyncInFlight) {
+        _shGsheetSyncPending = true;
+        _shGsheetLastLabel = changeLabel || _shGsheetLastLabel;
+        if (showFeedback) {
+            showToast('Sinkronisasi SH ke GSheet sedang berjalan, antrean pembaruan dijadwalkan...', 'info');
+        }
+        return { ok: true, queued: true };
+    }
+
+    _shGsheetSyncInFlight = true;
+    const labelToSend = changeLabel || _shGsheetLastLabel || 'AutoSync SH Material';
+    const payload = buildShGsheetSyncPayload(labelToSend);
+    const bodyStr = JSON.stringify(payload);
+    const listCount = payload.sheets.listMaterial.rows.length;
+    const detailCount = payload.sheets.detailAssy.rows.length;
+
+    try {
+        let gasResult = null;
+        try {
+            const resp = await fetch(SH_GSHEET_MACRO_URL, {
+                method: 'POST',
+                redirect: 'follow',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: bodyStr
+            });
+            const respText = await resp.text();
+            if (!resp.ok) {
+                throw new Error(`HTTP ${resp.status}`);
+            }
+            try {
+                gasResult = JSON.parse(respText);
+            } catch (parseErr) {
+                gasResult = { ok: true, raw: respText };
+            }
+            if (gasResult && gasResult.ok === false) {
+                const scriptErr = gasResult.error || 'Apps Script mengembalikan gagal';
+                console.error('AutoSync SH GSheet ditolak Apps Script:', scriptErr);
+                if (showFeedback) {
+                    showToast(`Gagal Sync GSheet: ${scriptErr}`, 'error');
+                }
+                return { ok: false, error: scriptErr };
+            }
+        } catch (fetchErr) {
+            // Fallback hanya jika browser memblokir CORS redirect
+            await fetch(SH_GSHEET_MACRO_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: bodyStr
+            });
+            gasResult = { ok: true, opaque: true, listRows: listCount, detailRows: detailCount };
+        }
+
+        if (showFeedback) {
+            const syncedList = (gasResult && typeof gasResult.listRows === 'number') ? gasResult.listRows : listCount;
+            const syncedDetail = (gasResult && typeof gasResult.detailRows === 'number') ? gasResult.detailRows : detailCount;
+            showToast(`Berhasil Sync GSheet (${syncedList} Material SH & ${syncedDetail} Detail Assy)!`, 'success');
+        }
+        return { ok: true, result: gasResult };
+    } catch (err) {
+        console.warn('AutoSync SH ke Google Sheets gagal:', err);
+        if (showFeedback) {
+            showToast(`Gagal Sync GSheet: ${err.message || 'Cek koneksi internet'}`, 'error');
+        }
+        return { ok: false, error: err.message || String(err) };
+    } finally {
+        _shGsheetSyncInFlight = false;
+        if (_shGsheetSyncPending) {
+            _shGsheetSyncPending = false;
+            const nextLabel = _shGsheetLastLabel;
+            setTimeout(() => runShGsheetAutoSyncNow(nextLabel), 400);
+        }
+    }
+}
+
+window.triggerManualShGsheetSync = async function() {
+    if (!activeUserPin) {
+        requireAccess(Object.keys(AUTH_PROFILES), () => window.triggerManualShGsheetSync());
+        return;
+    }
+    const btn = document.getElementById('btn-sh-sync-gsheet');
+    const origHtml = btn ? btn.innerHTML : '';
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Syncing...';
+        if (window.lucide) lucide.createIcons();
+    }
+    try {
+        await runShGsheetAutoSyncNow('Sync Manual SH Material', { showFeedback: true });
+    } finally {
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = origHtml;
+            if (window.lucide) lucide.createIcons();
+        }
+    }
+};
+
+window.scheduleShGsheetAutoSync = function(changeLabel = 'AutoSync SH Material', delayMs = 800) {
+    if (!SH_GSHEET_MACRO_URL) return;
+    _shGsheetLastLabel = changeLabel || _shGsheetLastLabel;
+    if (_shGsheetSyncTimer) clearTimeout(_shGsheetSyncTimer);
+    _shGsheetSyncTimer = setTimeout(() => {
+        _shGsheetSyncTimer = null;
+        runShGsheetAutoSyncNow(_shGsheetLastLabel);
+    }, Math.max(0, Number(delayMs) || 0));
+};
+window.syncShToGsheetNow = runShGsheetAutoSyncNow;
+
 async function persistShMaterialsSafely(progressCb = null, changeLabel = 'Data SH diperbarui', options = {}) {
     const localSnapshot = Array.isArray(globalShMaterials) ? [...globalShMaterials] : [];
     saveCachedShMaterials(localSnapshot);
 
-    if (!isFirebaseActive) return localSnapshot;
+    if (!isFirebaseActive) {
+        if (!options.skipGsheetSync) {
+            window.scheduleShGsheetAutoSync(changeLabel);
+        }
+        return localSnapshot;
+    }
 
     let cloudSh = null;
     try {
@@ -1269,6 +1744,9 @@ async function persistShMaterialsSafely(progressCb = null, changeLabel = 'Data S
     globalShMaterials = mergedList;
     saveCachedShMaterials(globalShMaterials);
     await saveDB('sh_materials', globalShMaterials, progressCb, changeLabel);
+    if (!options.skipGsheetSync) {
+        window.scheduleShGsheetAutoSync(changeLabel);
+    }
     return globalShMaterials;
 }
 let globalSTWCSettings = {};
@@ -1798,6 +2276,31 @@ const batikChartPlugin = {
                             ctx.quadraticCurveTo(x + 6, y + 8, x - 8, y + 6);
                             ctx.moveTo(x - 8, y + 6);
                             ctx.lineTo(x + 8, y - 5);
+                            ctx.stroke();
+                        }
+                    }
+                } else if (ct.plotWatermarkStyle === 'duckfaces') {
+                    // Cute Duck Face Icon & Webbed Footprint Watermark in Chart Canvas
+                    const stepX = 82;
+                    const stepY = 66;
+                    for (let x = left + 26; x < right + stepX; x += stepX) {
+                        for (let y = top + 26; y < bottom + stepY; y += stepY) {
+                            // Round Duck Head + Top Tuft
+                            ctx.beginPath();
+                            ctx.arc(x, y, 10, 0, Math.PI * 2);
+                            ctx.stroke();
+                            ctx.beginPath();
+                            ctx.moveTo(x - 2, y - 10);
+                            ctx.quadraticCurveTo(x, y - 15, x + 3, y - 11);
+                            ctx.stroke();
+                            // Cute Eyes
+                            ctx.beginPath();
+                            ctx.arc(x - 3.8, y - 1.5, 1.3, 0, Math.PI * 2);
+                            ctx.arc(x + 3.8, y - 1.5, 1.3, 0, Math.PI * 2);
+                            ctx.stroke();
+                            // Cute Oval Duck Bill
+                            ctx.beginPath();
+                            ctx.ellipse(x, y + 3.2, 4.4, 2.2, 0, 0, Math.PI * 2);
                             ctx.stroke();
                         }
                     }
@@ -3482,6 +3985,19 @@ window.onload = async function() {
     await window.checkWeeklyConsolidation();
     initRealtimeSyncListeners();
     initDailyWipResetWatcher();
+
+    // AutoSync awal ke Google Sheets agar data SH yang sudah ada langsung terisi di GSheet saat aplikasi dibuka
+    if (Array.isArray(globalShMaterials) && globalShMaterials.length > 0 && typeof window.scheduleShGsheetAutoSync === 'function') {
+        try {
+            const initSyncKey = 'ewip_sh_gsheet_init_sync_v1';
+            if (!sessionStorage.getItem(initSyncKey)) {
+                sessionStorage.setItem(initSyncKey, String(Date.now()));
+                window.scheduleShGsheetAutoSync('Initial AutoSync SH Material', 1500);
+            }
+        } catch (e) {
+            window.scheduleShGsheetAutoSync('Initial AutoSync SH Material', 1500);
+        }
+    }
     
     stopLoadingNotes();
     if(overlay) overlay.classList.add('hidden');
@@ -4775,6 +5291,9 @@ async function recalculateValidation(skipMasterSync = false) {
             await saveDB('consolidated_master', globalMasterData, (pct) => {
                 setLoaderState('Optimasi Database...', 'Menyimpan Master Konsolidasi', 70 + Math.floor(pct * 0.25), 'Tahap Konsolidasi');
             });
+            if (Array.isArray(globalShMaterials) && globalShMaterials.length > 0 && typeof window.scheduleShGsheetAutoSync === 'function') {
+                window.scheduleShGsheetAutoSync('Update Status WIP Harian');
+            }
         }
         await saveDB('daily_history', dailyHistory);
         setLoaderState('Menyelesaikan...', 'Merender ulang UI', 99, '');
@@ -8119,6 +8638,7 @@ window.executeAddAssyToSh = async function(id) {
 
     try {
         await recalculateValidation(true); 
+        await persistShMaterialsSafely(null, 'Watchlist Assy SH diperbarui');
         document.getElementById('sh-add-assy-popup').remove();
         showToast(`${cleanNewAssys.length} Assy ditambahkan ke Watchlist SH!`, 'success');
         openShDetailModal(id);

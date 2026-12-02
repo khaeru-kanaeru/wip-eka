@@ -68,8 +68,8 @@
     </script>
 
     <!-- Separated Pure CSS Architecture (No Frameworks) -->
-    <link rel="stylesheet" href="css/base.css">
-    <link rel="stylesheet" href="css/themes.css">
+    <link rel="stylesheet" href="css/base.css?v=20261202c">
+    <link rel="stylesheet" href="css/themes.css?v=20261202c">
 </head>
 <body class="ewip-app flex flex-col h-screen overflow-hidden font-sans text-sm relative" data-theme="royal-batik" data-theme-mode="dark">
 
@@ -819,6 +819,9 @@
                     </button>
                     <button onclick="exportTabShToExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition shadow-sm" title="Export Excel">
                         <i data-lucide="download" class="w-4 h-4"></i> Export
+                    </button>
+                    <button id="btn-sh-sync-gsheet" onclick="triggerManualShGsheetSync()" class="hidden bg-teal-600 hover:bg-teal-700 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition shadow-sm" title="Sinkronkan seluruh data SH Material & Detail Assy ke Google Sheets sekarang">
+                        <i data-lucide="sheet" class="w-4 h-4"></i> Sync GSheet
                     </button>
                     <button id="btn-sh-refresh-all" onclick="requireAccess(['110603', '111111'], refreshAllOpenShImpact)" class="hidden bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-300 px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition shadow-sm" title="Refresh seluruh list Assy terdampak dari SH yang masih OPEN">
                         <i data-lucide="refresh-cw" class="w-4 h-4"></i> Refresh All Open SH
@@ -1739,7 +1742,7 @@
     </div>
 
     <!-- Separated Pure JavaScript Modules (No Frameworks) -->
-    <script src="js/themes.js"></script>
-    <script src="js/app.js"></script>
+    <script src="js/themes.js?v=20261202c"></script>
+    <script src="js/app.js?v=20261202c"></script>
 </body>
 </html>

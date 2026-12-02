@@ -580,56 +580,413 @@ body.ewip-app #rocket-table-body td:nth-child(7) {
     display: inline-flex;
     align-items: flex-end;
     transform-origin: bottom center;
-    animation: ewipDuckWaddle 0.58s ease-in-out infinite;
+    animation: ewipDuckWaddle 0.96s ease-in-out infinite;
     filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.22));
 }
 
 .ewip-duck-unit.is-leader {
-    animation-duration: 0.68s;
+    animation-duration: 1.12s;
     z-index: 2;
 }
 
 .ewip-duck-unit.is-tiny {
-    animation-duration: 0.44s;
+    animation-duration: 0.84s;
+}
+
+.ewip-duck-unit.is-tiny.is-fallen {
+    animation: none !important;
+    transform: translateY(0px) rotate(0deg) !important;
+}
+
+.ewip-duck-unit.is-tiny.is-sprinting {
+    animation-duration: 0.28s !important;
+}
+
+.ewip-duck-tiny-stage {
+    position: relative;
+    display: inline-flex;
+    align-items: flex-end;
+    will-change: transform;
+    animation: ewipTinyDuckTrackOffset 17s linear forwards;
+}
+
+.ewip-duck-tiny-posture {
+    position: relative;
+    display: inline-flex;
+    align-items: flex-end;
+    transform-origin: 55% 82%;
+    will-change: transform;
+    animation: ewipTinyDuckPosture 17s linear forwards;
+}
+
+.ewip-duck-tiny-dizzy {
+    position: absolute;
+    top: -26px;
+    left: -6px;
+    width: 52px;
+    height: 34px;
+    pointer-events: none;
+    z-index: 4;
+    opacity: 0;
+    transform-origin: center bottom;
+    animation: ewipTinyDuckDizzyFx 17s linear forwards;
+}
+
+.ewip-duck-tiny-sprint-fx {
+    position: absolute;
+    bottom: 2px;
+    left: -38px;
+    width: 44px;
+    height: 32px;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0;
+    animation: ewipTinyDuckSprintFx 17s linear forwards;
+}
+
+@keyframes ewipTinyDuckTrackOffset {
+    0%, 42.5% {
+        transform: translate3d(0px, 0px, 0);
+    }
+    44% {
+        transform: translate3d(9px, 0px, 0);
+    }
+    46% {
+        transform: translate3d(-10px, 0px, 0);
+    }
+    /* Flock keeps marching right while fallen tiny duck stays on the ground in the middle */
+    50% {
+        transform: translate3d(calc(-4.2vw - 32px), 0px, 0);
+    }
+    55% {
+        transform: translate3d(calc(-9.4vw - 68px), 0px, 0);
+    }
+    61% {
+        transform: translate3d(calc(-15.5vw - 112px), 0px, 0);
+    }
+    64.5% {
+        transform: translate3d(calc(-18.2vw - 130px), 0px, 0);
+    }
+    /* Tiny duck sprints fast to chase the flock and rejoin the back of the line */
+    70% {
+        transform: translate3d(calc(-12.2vw - 86px), 0px, 0);
+    }
+    76% {
+        transform: translate3d(calc(-5.6vw - 38px), 0px, 0);
+    }
+    81.5% {
+        transform: translate3d(4px, 0px, 0);
+    }
+    83%, 100% {
+        transform: translate3d(0px, 0px, 0);
+    }
+}
+
+@keyframes ewipTinyDuckPosture {
+    0%, 42.5% {
+        transform: translateY(0px) rotate(0deg);
+    }
+    /* Stumbles & trips forward */
+    43.6% {
+        transform: translateY(-8px) rotate(26deg);
+    }
+    45% {
+        transform: translateY(3px) rotate(66deg);
+    }
+    /* Falls flat on the ground */
+    46.2% {
+        transform: translateY(10px) rotate(82deg);
+    }
+    47.8% {
+        transform: translateY(7px) rotate(73deg);
+    }
+    49.5%, 54.5% {
+        transform: translateY(10px) rotate(80deg);
+    }
+    /* Struggles & wiggles on the ground while left behind */
+    56.2% {
+        transform: translateY(7px) rotate(65deg);
+    }
+    58% {
+        transform: translateY(10px) rotate(78deg);
+    }
+    60.5% {
+        transform: translateY(8px) rotate(58deg);
+    }
+    /* Gets back up with a determined jump! */
+    62.2% {
+        transform: translateY(2px) rotate(22deg);
+    }
+    63.8% {
+        transform: translateY(-12px) rotate(-18deg);
+    }
+    /* Leans forward & sprints rapidly to catch up */
+    65.2% {
+        transform: translateY(-1px) rotate(-15deg);
+    }
+    67% {
+        transform: translateY(-6px) rotate(-17deg);
+    }
+    69% {
+        transform: translateY(0px) rotate(-14deg);
+    }
+    71% {
+        transform: translateY(-6px) rotate(-17deg);
+    }
+    73% {
+        transform: translateY(0px) rotate(-14deg);
+    }
+    75% {
+        transform: translateY(-6px) rotate(-17deg);
+    }
+    77% {
+        transform: translateY(0px) rotate(-14deg);
+    }
+    79% {
+        transform: translateY(-6px) rotate(-16deg);
+    }
+    80.8% {
+        transform: translateY(0px) rotate(-12deg);
+    }
+    /* Happy hop back into formation */
+    82% {
+        transform: translateY(-6px) rotate(5deg);
+    }
+    83.2%, 100% {
+        transform: translateY(0px) rotate(0deg);
+    }
+}
+
+@keyframes ewipTinyDuckDizzyFx {
+    0%, 43% {
+        opacity: 0;
+        transform: scale(0.5) translateY(6px);
+    }
+    45.5% {
+        opacity: 1;
+        transform: scale(1.12) translateY(-2px) rotate(-6deg);
+    }
+    49% {
+        opacity: 1;
+        transform: scale(1) translateY(0px) rotate(6deg);
+    }
+    53% {
+        opacity: 1;
+        transform: scale(1.06) translateY(-1px) rotate(-5deg);
+    }
+    57% {
+        opacity: 1;
+        transform: scale(1) translateY(0px) rotate(5deg);
+    }
+    61.5% {
+        opacity: 0.9;
+        transform: scale(1.08) translateY(-3px) rotate(0deg);
+    }
+    63.5%, 100% {
+        opacity: 0;
+        transform: scale(0.6) translateY(-10px);
+    }
+}
+
+@keyframes ewipTinyDuckSprintFx {
+    0%, 63.5% {
+        opacity: 0;
+        transform: translateX(6px) scaleX(0.6);
+    }
+    65% {
+        opacity: 1;
+        transform: translateX(0px) scaleX(1.1);
+    }
+    68% {
+        opacity: 0.85;
+        transform: translateX(-4px) scaleX(0.95);
+    }
+    71% {
+        opacity: 1;
+        transform: translateX(0px) scaleX(1.15);
+    }
+    74% {
+        opacity: 0.85;
+        transform: translateX(-4px) scaleX(0.95);
+    }
+    77% {
+        opacity: 1;
+        transform: translateX(0px) scaleX(1.12);
+    }
+    80.5% {
+        opacity: 0.9;
+        transform: translateX(-2px) scaleX(1);
+    }
+    82%, 100% {
+        opacity: 0;
+        transform: translateX(6px) scaleX(0.5);
+    }
 }
 
 @keyframes ewipDuckWaddle {
     0%, 100% {
-        transform: translateY(0px) rotate(-3deg);
+        transform: translateY(0px) rotate(-2deg);
     }
     50% {
-        transform: translateY(-4.5px) rotate(3.2deg);
+        transform: translateY(-2.8px) rotate(2.2deg);
     }
 }
 
 .ewip-duck-foot-front {
-    transform-origin: 48px 72px;
-    animation: ewipFootStepA 0.58s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: 35% 8%;
+    will-change: transform;
+    animation: ewipFootWalkA 0.96s ease-in-out infinite;
 }
 
 .ewip-duck-foot-back {
-    transform-origin: 36px 72px;
-    animation: ewipFootStepB 0.58s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: 35% 8%;
+    will-change: transform;
+    animation: ewipFootWalkB 0.96s ease-in-out infinite;
+}
+
+.ewip-duck-wing {
+    transform-box: fill-box;
+    transform-origin: 80% 35%;
+    will-change: transform;
+    animation: ewipWingBounce 0.96s ease-in-out infinite;
 }
 
 .ewip-duck-unit.is-leader .ewip-duck-foot-front,
-.ewip-duck-unit.is-leader .ewip-duck-foot-back {
-    animation-duration: 0.68s;
+.ewip-duck-unit.is-leader .ewip-duck-foot-back,
+.ewip-duck-unit.is-leader .ewip-duck-wing {
+    animation-duration: 1.12s;
 }
 
 .ewip-duck-unit.is-tiny .ewip-duck-foot-front,
-.ewip-duck-unit.is-tiny .ewip-duck-foot-back {
-    animation-duration: 0.44s;
+.ewip-duck-unit.is-tiny .ewip-duck-foot-back,
+.ewip-duck-unit.is-tiny .ewip-duck-wing {
+    animation-duration: 0.84s;
 }
 
-@keyframes ewipFootStepA {
-    0%, 100% { transform: rotate(-16deg) translateY(0px); }
-    50% { transform: rotate(18deg) translateY(-2px); }
+/* Saat bebek kecil terjatuh: kaki & sayap berhenti melangkah */
+.ewip-duck-unit.is-tiny.is-fallen .ewip-duck-foot-front {
+    animation: none !important;
+    transform: translate(-3px, 0.5px) rotate(18deg) !important;
 }
 
-@keyframes ewipFootStepB {
-    0%, 100% { transform: rotate(18deg) translateY(-2px); }
-    50% { transform: rotate(-16deg) translateY(0px); }
+.ewip-duck-unit.is-tiny.is-fallen .ewip-duck-foot-back {
+    animation: none !important;
+    transform: translate(-1px, 1px) rotate(10deg) !important;
+}
+
+.ewip-duck-unit.is-tiny.is-fallen .ewip-duck-wing {
+    animation: none !important;
+    transform: rotate(12deg) translateY(-1px) !important;
+}
+
+/* Saat bebek kecil bangkit & berlari mengejar barisan: animasi lari cepat */
+.ewip-duck-unit.is-tiny.is-sprinting .ewip-duck-foot-front {
+    animation: ewipFootRunA 0.26s ease-in-out infinite !important;
+}
+
+.ewip-duck-unit.is-tiny.is-sprinting .ewip-duck-foot-back {
+    animation: ewipFootRunB 0.26s ease-in-out infinite !important;
+}
+
+.ewip-duck-unit.is-tiny.is-sprinting .ewip-duck-wing {
+    animation: ewipWingBounce 0.26s ease-in-out infinite !important;
+}
+
+/* Langkah jalan bebek santai (smooth waddle gait) */
+@keyframes ewipFootWalkA {
+    0% {
+        transform: translate(4.2px, -0.4px) rotate(-14deg);
+    }
+    18% {
+        transform: translate(2.4px, 0.8px) rotate(-3deg);
+    }
+    36% {
+        transform: translate(-1.4px, 0.8px) rotate(6deg);
+    }
+    52% {
+        transform: translate(-4.6px, 0px) rotate(16deg);
+    }
+    74% {
+        transform: translate(-0.6px, -3.2px) rotate(5deg);
+    }
+    88% {
+        transform: translate(3.2px, -2px) rotate(-9deg);
+    }
+    100% {
+        transform: translate(4.2px, -0.4px) rotate(-14deg);
+    }
+}
+
+@keyframes ewipFootWalkB {
+    0% {
+        transform: translate(-4.6px, 0px) rotate(16deg);
+    }
+    22% {
+        transform: translate(-0.6px, -3.2px) rotate(5deg);
+    }
+    36% {
+        transform: translate(3.2px, -2px) rotate(-9deg);
+    }
+    50% {
+        transform: translate(4.2px, -0.4px) rotate(-14deg);
+    }
+    68% {
+        transform: translate(2.4px, 0.8px) rotate(-3deg);
+    }
+    86% {
+        transform: translate(-1.4px, 0.8px) rotate(6deg);
+    }
+    100% {
+        transform: translate(-4.6px, 0px) rotate(16deg);
+    }
+}
+
+/* Langkah lari bebek kecil saat mengejar rombongan */
+@keyframes ewipFootRunA {
+    0% {
+        transform: translate(7.5px, -2.5px) rotate(-34deg);
+    }
+    25% {
+        transform: translate(2px, 1px) rotate(-5deg);
+    }
+    50% {
+        transform: translate(-8.5px, -0.5px) rotate(36deg);
+    }
+    75% {
+        transform: translate(0px, -6px) rotate(4deg);
+    }
+    100% {
+        transform: translate(7.5px, -2.5px) rotate(-34deg);
+    }
+}
+
+@keyframes ewipFootRunB {
+    0% {
+        transform: translate(-8.5px, -0.5px) rotate(36deg);
+    }
+    25% {
+        transform: translate(0px, -6px) rotate(4deg);
+    }
+    50% {
+        transform: translate(7.5px, -2.5px) rotate(-34deg);
+    }
+    75% {
+        transform: translate(2px, 1px) rotate(-5deg);
+    }
+    100% {
+        transform: translate(-8.5px, -0.5px) rotate(36deg);
+    }
+}
+
+@keyframes ewipWingBounce {
+    0%, 100% {
+        transform: rotate(-3deg) translateY(0px);
+    }
+    50% {
+        transform: rotate(4.5deg) translateY(-1.2px);
+    }
 }
 
 .ewip-duck-leader-wrap {
@@ -1123,10 +1480,6 @@ body[data-theme-mode="dark"] .ewip-stale-wip-date {
     .ewip-fifo-daily-scroll {
         scroll-behavior: auto;
     }
-    .ewip-duck-unit,
-    .ewip-duck-foot-front,
-    .ewip-duck-foot-back,
-    .ewip-duck-sign-rig,
     tr.ewip-row-fade-in,
     .qa-spinning {
         animation: none !important;

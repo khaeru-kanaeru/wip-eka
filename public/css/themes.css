@@ -3613,3 +3613,381 @@ body[data-theme="season-winter"] .bg-brand-50 { background-color: #f0f9ff !impor
 body[data-theme="season-winter"] .border-brand-100 { border-color: rgba(2, 132, 199, 0.35) !important; }
 body[data-theme="season-winter"] .bg-brand-500 { background-color: #0284c7 !important; color: #ffffff !important; }
 
+/* =========================================================
+   THEME 18: BEBEK LUCU / CUTE DUCK (QUACK EDITION)
+   ========================================================= */
+body[data-theme="cute-duck"] {
+    --bg-app: #fffbeb;
+    --bg-surface: #ffffff;
+    --bg-surface-alt: #fef9c3;
+    --bg-elevated: #fef08a;
+    --bg-glass: rgba(255, 251, 235, 0.92);
+    --text-primary: #451a03;
+    --text-secondary: #78350f;
+    --text-muted: #b45309;
+    --border-subtle: rgba(245, 158, 11, 0.28);
+    --border-strong: rgba(249, 115, 22, 0.55);
+    --accent-main: #f97316;
+    --accent-soft: rgba(250, 204, 21, 0.35);
+    --accent-on: #ffffff;
+    --shadow-card: 0 10px 24px -8px rgba(234, 88, 12, 0.16), 0 0 0 1.5px rgba(250, 204, 21, 0.65);
+
+    background-color: #fffbeb;
+    background-image:
+        radial-gradient(circle at 12% 16%, rgba(250, 204, 21, 0.32), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.18), transparent 38%),
+        radial-gradient(circle at 82% 84%, rgba(251, 113, 133, 0.16), transparent 36%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' opacity='0.22'%3E%3Ccircle cx='34' cy='36' r='13' fill='%23fde047' stroke='%23d97706' stroke-width='1.5'/%3E%3Cpath d='M32 23 Q34 18 37 22' stroke='%2316a34a' stroke-width='1.6' stroke-linecap='round'/%3E%3Ccircle cx='29.5' cy='34' r='1.6' fill='%23451a03'/%3E%3Ccircle cx='38.5' cy='34' r='1.6' fill='%23451a03'/%3E%3Cellipse cx='26.5' cy='37.5' rx='2.2' ry='1.2' fill='%23fb7185'/%3E%3Cellipse cx='41.5' cy='37.5' rx='2.2' ry='1.2' fill='%23fb7185'/%3E%3Cellipse cx='34' cy='39.2' rx='5.2' ry='2.6' fill='%23f97316' stroke='%239a3412' stroke-width='1.1'/%3E%3Cpath d='M86 82 L82 91 L92 90 Z M96 76 L94 85 L103 83 Z' fill='%23fb923c' opacity='0.55'/%3E%3C/g%3E%3C/svg%3E");
+    color: #451a03;
+}
+
+body[data-theme="cute-duck"] .ewip-navbar {
+    background: linear-gradient(90deg, #fde047 0%, #facc15 48%, #fbbf24 100%);
+    border-bottom: 3px solid #f97316;
+    box-shadow: 0 10px 26px -8px rgba(234, 88, 12, 0.35);
+    color: #451a03;
+}
+body[data-theme="cute-duck"] .ewip-brand-box {
+    background: rgba(255, 255, 255, 0.92);
+    border: 2px solid #f97316;
+    box-shadow: 0 3px 10px rgba(249, 115, 22, 0.22);
+}
+body[data-theme="cute-duck"] .ewip-brand-divider { border-color: rgba(146, 64, 14, 0.28); }
+body[data-theme="cute-duck"] .ewip-brand-title { color: #78350f; text-shadow: 0 1px 0 #ffffff; }
+body[data-theme="cute-duck"] .ewip-brand-sub { color: #9a3412; }
+body[data-theme="cute-duck"] .ewip-nav-pill-bar {
+    background: rgba(255, 251, 235, 0.88);
+    border: 2px solid #f59e0b;
+    box-shadow: inset 0 1px 3px rgba(234, 88, 12, 0.14);
+}
+body[data-theme="cute-duck"] .ewip-nav-icon-btn,
+body[data-theme="cute-duck"] .ewip-utility-btn {
+    background: #ffffff;
+    border: 1.5px solid #f97316;
+    color: #78350f;
+}
+body[data-theme="cute-duck"] .ewip-nav-icon-btn:hover,
+body[data-theme="cute-duck"] .ewip-utility-btn:hover {
+    background: #f97316;
+    color: #ffffff;
+}
+body[data-theme="cute-duck"] .ewip-btn-chat {
+    background: linear-gradient(135deg, #f97316, #ea580c);
+    border: 1.5px solid #fffbeb;
+    color: #ffffff;
+}
+body[data-theme="cute-duck"] .ewip-btn-theme {
+    background: linear-gradient(135deg, #ffffff, #fef08a);
+    border: 2px solid #ea580c;
+    color: #78350f;
+    box-shadow: 0 3px 10px rgba(234, 88, 12, 0.24);
+}
+
+body[data-theme="cute-duck"] .ewip-global-bar {
+    background: linear-gradient(90deg, #fffef7 0%, #fef9c3 55%, #ffedd5 100%);
+    border-bottom: 2px dashed rgba(249, 115, 22, 0.45);
+}
+body[data-theme="cute-duck"] .ewip-global-bar-icon {
+    background: #fef08a;
+    border: 1.5px solid #f97316;
+    color: #ea580c;
+}
+body[data-theme="cute-duck"] .ewip-global-bar-title { color: #78350f; }
+body[data-theme="cute-duck"] .ewip-global-bar-sub { color: #b45309; }
+body[data-theme="cute-duck"] .ewip-global-bar-sep { background: rgba(234, 88, 12, 0.22); }
+body[data-theme="cute-duck"] .ewip-global-bar-input,
+body[data-theme="cute-duck"] .ewip-global-bar-select {
+    background: #ffffff;
+    border: 1.5px solid #f59e0b;
+    color: #451a03;
+    border-radius: 10px;
+}
+body[data-theme="cute-duck"] .ewip-global-bar-pill-gold {
+    background: #fef08a;
+    border: 1.5px solid #f59e0b;
+    color: #78350f;
+}
+body[data-theme="cute-duck"] .ewip-global-bar-pill-red {
+    background: #ffe4e6;
+    border: 1.5px solid #fb7185;
+    color: #be123c;
+}
+
+body[data-theme="cute-duck"] .ewip-btn-primary {
+    background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+    color: #ffffff;
+    border: 2px solid #fef08a;
+    box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
+}
+body[data-theme="cute-duck"] .ewip-btn-primary:hover { filter: brightness(1.06); }
+body[data-theme="cute-duck"] .ewip-btn-secondary {
+    background: #ffffff;
+    color: #78350f;
+    border: 1.5px solid #f59e0b;
+}
+body[data-theme="cute-duck"] .ewip-btn-secondary:hover { background: #fef9c3; }
+
+body[data-theme="cute-duck"] .bento-card {
+    background: rgba(255, 255, 255, 0.96);
+    border: 2px solid #fde047;
+    border-radius: 16px;
+    box-shadow: var(--shadow-card);
+}
+body[data-theme="cute-duck"] .ewip-kpi-hero {
+    background: linear-gradient(135deg, #facc15 0%, #fbbf24 45%, #fb923c 100%);
+    border: 2.5px solid #ea580c;
+    color: #451a03;
+    box-shadow: 0 14px 28px -8px rgba(234, 88, 12, 0.35), inset 0 0 0 2px rgba(255, 255, 255, 0.65);
+}
+body[data-theme="cute-duck"] .ewip-kpi-hero .ewip-kpi-label { color: #78350f; font-weight: 900; }
+body[data-theme="cute-duck"] .ewip-kpi-hero .ewip-kpi-value { color: #451a03; text-shadow: 0 2px 0 rgba(255, 255, 255, 0.75); }
+body[data-theme="cute-duck"] .ewip-kpi-hero .ewip-kpi-sub { color: #78350f; font-weight: 700; }
+body[data-theme="cute-duck"] .ewip-kpi-hero .ewip-kpi-ghost { color: #ffffff; opacity: 0.38; }
+
+body[data-theme="cute-duck"] .ewip-kpi-label-onsched { color: #15803d; }
+body[data-theme="cute-duck"] .ewip-kpi-val-onsched { color: #166534; }
+body[data-theme="cute-duck"] .ewip-kpi-label-cnd2 { color: #d97706; }
+body[data-theme="cute-duck"] .ewip-kpi-val-cnd2 { color: #92400e; }
+body[data-theme="cute-duck"] .ewip-kpi-label-cnd3 { color: #e11d48; }
+body[data-theme="cute-duck"] .ewip-kpi-val-cnd3 { color: #9f1239; }
+body[data-theme="cute-duck"] .ewip-kpi-label-closed { color: #0284c7; }
+body[data-theme="cute-duck"] .ewip-kpi-val-closed { color: #075985; }
+body[data-theme="cute-duck"] .ewip-kpi-sub { color: #92400e; }
+
+body[data-theme="cute-duck"] .ewip-head-overdue { background: linear-gradient(90deg, #ffe4e6, #fff1f2); border-color: rgba(244, 63, 94, 0.35); }
+body[data-theme="cute-duck"] .ewip-head-closed { background: linear-gradient(90deg, #dcfce7, #f0fdf4); border-color: rgba(22, 163, 74, 0.35); }
+body[data-theme="cute-duck"] .ewip-head-sh { background: linear-gradient(90deg, #fef08a, #fffbeb); border-color: rgba(249, 115, 22, 0.42); }
+body[data-theme="cute-duck"] .ewip-panel-title { color: #451a03; }
+body[data-theme="cute-duck"] .ewip-panel-sub { color: #92400e; }
+body[data-theme="cute-duck"] .ewip-accent-text { color: #ea580c; }
+body[data-theme="cute-duck"] .ewip-accent-icon { color: #f97316; }
+
+body[data-theme="cute-duck"] .ewip-mid-kpi-load { background: linear-gradient(135deg, #ffffff, #fef9c3); border: 2px solid #facc15; }
+body[data-theme="cute-duck"] .ewip-mid-kpi-load .ewip-mid-label { color: #92400e; }
+body[data-theme="cute-duck"] .ewip-mid-kpi-load .ewip-mid-val { color: #451a03; }
+body[data-theme="cute-duck"] .ewip-mid-kpi-onsched { background: linear-gradient(135deg, #ffffff, #dcfce7); border: 2px solid #4ade80; }
+body[data-theme="cute-duck"] .ewip-mid-kpi-onsched .ewip-mid-label { color: #15803d; }
+body[data-theme="cute-duck"] .ewip-mid-kpi-onsched .ewip-mid-val { color: #14532d; }
+body[data-theme="cute-duck"] .ewip-mid-kpi-delay { background: linear-gradient(135deg, #fffafa, #ffe4e6); border: 2px solid #fb7185; }
+body[data-theme="cute-duck"] .ewip-mid-kpi-delay .ewip-mid-label { color: #e11d48; }
+body[data-theme="cute-duck"] .ewip-mid-kpi-delay .ewip-mid-val { color: #9f1239; }
+body[data-theme="cute-duck"] .ewip-mid-kpi-sh { background: linear-gradient(135deg, #fffdf5, #ffedd5); border: 2px solid #fb923c; }
+body[data-theme="cute-duck"] .ewip-mid-kpi-sh .ewip-mid-label { color: #ea580c; }
+body[data-theme="cute-duck"] .ewip-mid-kpi-sh .ewip-mid-val { color: #7c2d12; }
+body[data-theme="cute-duck"] .ewip-mid-kpi-paylater { background: linear-gradient(135deg, #f8fcff, #e0f2fe); border: 2px solid #38bdf8; }
+body[data-theme="cute-duck"] .ewip-mid-kpi-paylater .ewip-mid-label { color: #0284c7; }
+body[data-theme="cute-duck"] .ewip-mid-kpi-paylater .ewip-mid-val { color: #0c4a6e; }
+
+body[data-theme="cute-duck"] .ewip-badge-overdue { background: #e11d48; color: #ffffff; border-color: #fda4af; }
+body[data-theme="cute-duck"] .ewip-badge-closed { background: #16a34a; color: #ffffff; border-color: #86efac; }
+body[data-theme="cute-duck"] .ewip-badge-sh { background: #f97316; color: #ffffff; border-color: #fde047; }
+body[data-theme="cute-duck"] .ewip-mini-export-red { background: #ffffff; color: #e11d48; border-color: rgba(225, 29, 72, 0.38); }
+body[data-theme="cute-duck"] .ewip-mini-export-green { background: #ffffff; color: #16a34a; border-color: rgba(22, 163, 74, 0.4); }
+body[data-theme="cute-duck"] .ewip-cat-bar,
+body[data-theme="cute-duck"] .ewip-subtab-bar { background: #fef08a; border: 1.5px solid #f59e0b; }
+body[data-theme="cute-duck"] .ewip-upload-icon { background: #fef08a; border-color: #f97316; color: #ea580c; }
+body[data-theme="cute-duck"] .ewip-upload-strip { height: 4px; background: linear-gradient(90deg, #facc15, #f97316, #fb7185, #38bdf8, #facc15); }
+body[data-theme="cute-duck"] .ewip-section-divider { border-color: rgba(245, 158, 11, 0.32); }
+body[data-theme="cute-duck"] .ewip-trend-select { background: #ffffff; color: #78350f; border-color: #f59e0b; }
+
+body[data-theme="cute-duck"] .excel-table th {
+    background: linear-gradient(180deg, #fde047, #facc15);
+    color: #451a03;
+    border-color: #f59e0b;
+}
+body[data-theme="cute-duck"] .excel-table td {
+    background: #ffffff;
+    color: #451a03;
+    border-color: #fde68a;
+}
+body[data-theme="cute-duck"] .excel-table tbody tr:hover td { background: #fef9c3; }
+body[data-theme="cute-duck"] .excel-table .footer-row td {
+    background: #fef08a;
+    color: #451a03;
+    border-top: 2px solid #f97316;
+}
+
+body[data-theme="cute-duck"] .ewip-fifo-daily-scroll { background: #ffffff; border-color: #f59e0b; }
+body[data-theme="cute-duck"] .ewip-fifo-daily-table th.ewip-fifo-sticky-col,
+body[data-theme="cute-duck"] .ewip-fifo-daily-table th.ewip-fifo-date-col {
+    background: linear-gradient(180deg, #fde047, #facc15);
+    color: #451a03;
+    border-color: #f59e0b;
+}
+body[data-theme="cute-duck"] .ewip-fifo-daily-table th.ewip-fifo-today-col {
+    background: linear-gradient(180deg, #f97316, #ea580c);
+    color: #ffffff;
+    box-shadow: inset 0 -2px 0 #fef08a;
+}
+body[data-theme="cute-duck"] .ewip-fifo-daily-table th.ewip-fifo-today-col .ewip-accent-text { color: #fef08a !important; }
+body[data-theme="cute-duck"] .ewip-fifo-daily-table td.ewip-fifo-sticky-col {
+    background: #fffbeb;
+    border-right-color: #f59e0b;
+}
+body[data-theme="cute-duck"] .ewip-fifo-daily-table td.ewip-fifo-today-col {
+    background: rgba(250, 204, 21, 0.22);
+    font-weight: 800;
+}
+body[data-theme="cute-duck"] .ewip-fifo-daily-table tbody tr:hover td { background: #fef9c3; }
+
+body[data-theme="cute-duck"] #theme-picker-popover {
+    background: #fffbeb;
+    border: 2px solid #f97316;
+    box-shadow: 0 22px 48px -12px rgba(234, 88, 12, 0.35);
+}
+body[data-theme="cute-duck"] .theme-option-card { background: #ffffff; color: #451a03; border-color: #fde047; }
+body[data-theme="cute-duck"] .theme-option-card:hover { background: #fef9c3; border-color: #f97316; }
+body[data-theme="cute-duck"] .theme-option-card.is-active {
+    background: #fef08a;
+    border-color: #ea580c;
+    box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.45);
+}
+
+body[data-theme="cute-duck"] #loading-overlay {
+    background:
+        radial-gradient(circle at 22% 20%, rgba(255, 255, 255, 0.65), transparent 45%),
+        linear-gradient(135deg, #facc15 0%, #fbbf24 52%, #f97316 100%);
+}
+body[data-theme="cute-duck"] #loading-overlay h1 span.text-white { color: #451a03 !important; }
+body[data-theme="cute-duck"] .ewip-loading-card {
+    background: rgba(255, 251, 235, 0.94);
+    border: 2.5px solid #ea580c;
+    color: #451a03;
+}
+body[data-theme="cute-duck"] #loading-notes-text { color: #451a03 !important; }
+body[data-theme="cute-duck"] .ewip-loading-accent { color: #9a3412; }
+body[data-theme="cute-duck"] .ewip-loading-sub { color: #78350f; }
+body[data-theme="cute-duck"] .ewip-loading-track {
+    background: rgba(255, 255, 255, 0.85);
+    border: 1.5px solid #ea580c;
+}
+body[data-theme="cute-duck"] #loading-bar { background: linear-gradient(90deg, #16a34a, #f97316, #e11d48); }
+body[data-theme="cute-duck"] #loading-badge { background: #ea580c; color: #ffffff; border: 1.5px solid #fef08a; }
+
+body[data-theme="cute-duck"] .toast.success { background: #16a34a; border: 2px solid #fef08a; color: #ffffff; }
+body[data-theme="cute-duck"] .toast.error { background: #e11d48; border: 2px solid #ffe4e6; color: #ffffff; }
+body[data-theme="cute-duck"] .toast.info { background: #f97316; border: 2px solid #fef08a; color: #ffffff; }
+body[data-theme="cute-duck"] .text-brand-500,
+body[data-theme="cute-duck"] .text-brand-600,
+body[data-theme="cute-duck"] .text-brand-700 { color: #ea580c !important; }
+body[data-theme="cute-duck"] .bg-brand-50 { background-color: #fef9c3 !important; }
+body[data-theme="cute-duck"] .border-brand-100 { border-color: rgba(249, 115, 22, 0.42) !important; }
+body[data-theme="cute-duck"] .bg-brand-500 { background-color: #f97316 !important; color: #ffffff !important; }
+
+/* =========================================================
+   GRAPHIC DUCK FACE OVERLAY ELEMENTS (BEBEK LUCU THEME)
+   ========================================================= */
+.ewip-duck-overlay-el {
+    pointer-events: none;
+    user-select: none;
+}
+
+.ewip-duck-brand-crest {
+    filter: drop-shadow(0 2px 4px rgba(146, 64, 14, 0.28));
+    animation: ewipCuteDuckBob 2.6s ease-in-out infinite;
+}
+
+.ewip-duck-card-peeker,
+.ewip-duck-bento-peeker {
+    position: absolute;
+    pointer-events: none;
+    z-index: 6;
+    filter: drop-shadow(0 4px 8px rgba(146, 64, 14, 0.24));
+    animation: ewipCuteDuckBob 3.1s ease-in-out infinite;
+}
+
+.ewip-duck-card-peeker.is-hero-duck {
+    top: 6px;
+    right: 10px;
+    width: 58px;
+    height: 52px;
+    opacity: 0.96;
+}
+
+.ewip-duck-card-peeker.is-globalbar-duck {
+    top: -6px;
+    right: 155px;
+    width: 38px;
+    height: 34px;
+    opacity: 0.94;
+}
+
+.ewip-duck-bento-peeker {
+    bottom: 6px;
+    right: 8px;
+    width: 40px;
+    height: 36px;
+    opacity: 0.9;
+}
+
+.ewip-duck-card-peeker.is-header-duck {
+    top: 4px;
+    right: 92px;
+    width: 34px;
+    height: 31px;
+    opacity: 0.92;
+}
+
+.ewip-duck-card-peeker.is-midkpi-duck {
+    bottom: 4px;
+    right: 8px;
+    width: 34px;
+    height: 31px;
+    opacity: 0.88;
+}
+
+.ewip-duck-card-peeker.is-chart-duck {
+    top: 5px;
+    right: 132px;
+    width: 36px;
+    height: 33px;
+    opacity: 0.95;
+}
+
+.ewip-duck-ambient-wrap {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 45;
+    overflow: hidden;
+}
+
+.ewip-duck-ambient-cluster {
+    position: absolute;
+    bottom: -4px;
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    filter: drop-shadow(0 6px 12px rgba(146, 64, 14, 0.28));
+}
+
+.ewip-duck-ambient-cluster.is-left {
+    left: 10px;
+}
+
+.ewip-duck-ambient-cluster.is-right {
+    right: 10px;
+}
+
+.ewip-duck-ambient-item.is-main {
+    width: 48px;
+    height: 44px;
+    animation: ewipCuteDuckBob 2.8s ease-in-out infinite;
+}
+
+.ewip-duck-ambient-item.is-mini {
+    width: 34px;
+    height: 31px;
+    animation: ewipCuteDuckBob 2.3s ease-in-out infinite 0.4s;
+}
+
+@keyframes ewipCuteDuckBob {
+    0%, 100% {
+        transform: translateY(0px) rotate(-3deg);
+    }
+    50% {
+        transform: translateY(-4px) rotate(4deg);
+    }
+}
+
+
