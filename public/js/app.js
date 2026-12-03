@@ -790,6 +790,74 @@ function getDuckParadeThemeStyle(themeId) {
             scarf: '#fb7185',
             accessory: 'cute-duck-sprout',
             winTitlebar: false
+        },
+        'minecraft': {
+            boardStyle: 'background:linear-gradient(180deg,#4a321e 0%,#3a2515 100%);color:#fef3c7;border:3px solid #2b1a0e;border-top:5px solid #5ea832;border-radius:0px;font-family:"JetBrains Mono",monospace;box-shadow:inset 2px 2px 0 rgba(255,255,255,0.16),inset -2px -2px 0 rgba(0,0,0,0.45),4px 4px 0 rgba(0,0,0,0.55);',
+            pctColor: '#55ffff',
+            poleStyle: 'background:linear-gradient(90deg,#6e4c2e,#8f653f,#52361f);border:2px solid #2b1a0e;border-radius:0px;',
+            finialStyle: 'background:#38bdf8;border:2px solid #0e7490;border-radius:0px;',
+            scarf: '#38bdf8',
+            accessory: 'minecraft-diamond-helmet',
+            isMinecraft: true,
+            winTitlebar: false
+        },
+        'royal-burgundy': {
+            boardStyle: 'background:linear-gradient(135deg,#2a0814 0%,#4d0f24 60%,#330918 100%);color:#fef3e2;border:2px solid #e5b963;border-radius:12px;box-shadow:0 10px 24px rgba(42,8,20,0.55),inset 0 0 0 1px rgba(251,191,36,0.3);',
+            pctColor: '#fcd34d',
+            poleStyle: 'background:linear-gradient(90deg,#9e6d1c,#f4d47c,#9e6d1c);border:1px solid #6b4510;',
+            finialStyle: 'background:#be123c;border:1.5px solid #fcd34d;',
+            scarf: '#9f1239',
+            accessory: 'royal-burgundy-crown',
+            winTitlebar: false
+        },
+        'sakura-blossom': {
+            boardStyle: 'background:linear-gradient(135deg,#fff5f8 0%,#fce7f3 100%);color:#831843;border:2px solid #f472b6;border-radius:14px;box-shadow:0 10px 22px -6px rgba(236,72,153,0.32),inset 0 0 0 2px rgba(255,255,255,0.85);',
+            pctColor: '#db2777',
+            poleStyle: 'background:linear-gradient(90deg,#be185d,#f472b6,#9d174d);border:1px solid #9d174d;',
+            finialStyle: 'background:#fbcfe8;border:1.5px solid #ec4899;',
+            scarf: '#f472b6',
+            bodyTint: '#fef3c7',
+            wingTint: '#fde68a',
+            accessory: 'sakura-blossom',
+            winTitlebar: false
+        },
+        'sunflower-bloom': {
+            boardStyle: 'background:linear-gradient(135deg,#fffbeb 0%,#fef08a 100%);color:#5c2d0c;border:2.5px solid #ca8a04;border-radius:14px;box-shadow:0 10px 22px -6px rgba(180,83,9,0.35),inset 0 0 0 1.5px #ffffff;',
+            pctColor: '#b45309',
+            poleStyle: 'background:linear-gradient(90deg,#15803d,#22c55e,#166534);border:1px solid #14532d;',
+            finialStyle: 'background:#facc15;border:2px solid #78350f;',
+            scarf: '#16a34a',
+            accessory: 'sunflower-hat',
+            winTitlebar: false
+        },
+        'klepon-cake': {
+            boardStyle: 'background:linear-gradient(135deg,#f0fdf4 0%,#dcfce7 100%);color:#14532d;border:2.5px solid #16a34a;border-radius:14px;box-shadow:0 10px 22px -6px rgba(21,128,61,0.34),inset 0 0 0 2px rgba(255,255,255,0.9);',
+            pctColor: '#92400e',
+            poleStyle: 'background:linear-gradient(90deg,#78350f,#b45309,#6b2d0b);border:1px solid #451a03;',
+            finialStyle: 'background:#22c55e;border:2px solid #ffffff;',
+            scarf: '#92400e',
+            accessory: 'klepon-hat',
+            winTitlebar: false
+        },
+        'shining-diamond': {
+            boardStyle: 'background:linear-gradient(135deg,#ffffff 0%,#e0f7ff 55%,#f3e8ff 100%);color:#0f172a;border:2px solid #38bdf8;border-radius:12px;box-shadow:0 10px 24px -4px rgba(56,189,248,0.42),inset 0 0 0 1.5px rgba(255,255,255,0.95);',
+            pctColor: '#0284c7',
+            poleStyle: 'background:linear-gradient(90deg,#94a3b8,#f8fafc,#38bdf8);border:1px solid #0284c7;',
+            finialStyle: 'background:#e0f2fe;border:1.5px solid #0284c7;',
+            scarf: '#0ea5e9',
+            bodyTint: '#fef9c3',
+            wingTint: '#fde68a',
+            accessory: 'diamond-tiara',
+            winTitlebar: false
+        },
+        'bali-beach': {
+            boardStyle: 'background:linear-gradient(135deg,#fff7ed 0%,#ffedd5 55%,#e0f2fe 100%);color:#0c4a6e;border:2px solid #0891b2;border-radius:14px;box-shadow:0 10px 22px -6px rgba(8,145,178,0.35),inset 0 0 0 1.5px rgba(255,255,255,0.85);',
+            pctColor: '#ea580c',
+            poleStyle: 'background:linear-gradient(90deg,#9a3412,#d97706,#7c2d12);border:1px solid #78350f;',
+            finialStyle: 'background:#ffffff;border:2px solid #f59e0b;',
+            scarf: '#06b6d4',
+            accessory: 'bali-kamboja',
+            winTitlebar: false
         }
     };
     return styles[themeId] || styles['default'];
@@ -877,6 +945,67 @@ function buildDuckAccessorySvg(accessoryType) {
                     <path d="M64 6 C58 3 55 8 61 10 C63 10.5 64 8 64 6 Z" fill="#4ade80" stroke="#15803d" stroke-width="1"/>
                     <path d="M64 6 C70 3 73 8 67 10 C65 10.5 64 8 64 6 Z" fill="#22c55e" stroke="#15803d" stroke-width="1"/>
                     <circle cx="56" cy="18" r="2.8" fill="#fef08a" stroke="#f59e0b" stroke-width="1"/>`;
+        case 'minecraft-diamond-helmet':
+            return `<rect x="46" y="8" width="30" height="11" fill="#38bdf8" stroke="#0c4a6e" stroke-width="2"/>
+                    <rect x="46" y="17" width="8" height="12" fill="#0ea5e9" stroke="#0c4a6e" stroke-width="1.8"/>
+                    <rect x="59" y="17" width="6" height="6" fill="#0284c7" stroke="#0c4a6e" stroke-width="1.5"/>
+                    <rect x="50" y="10" width="9" height="4" fill="#bae6fd"/>
+                    <rect x="65" y="10" width="7" height="3" fill="#7dd3fc"/>`;
+        case 'royal-burgundy-crown':
+            return `<path d="M51 21 C53 11 71 11 73 21 Z" fill="#7f1d1d" stroke="#f5c969" stroke-width="1.2"/>
+                    <path d="M50 21.5 L52 10.5 L57.5 16 L62.5 7.5 L67.5 16 L73 10.5 L75 21.5 Z" fill="#f5c969" stroke="#7c2d12" stroke-width="1.3" stroke-linejoin="round"/>
+                    <circle cx="62.5" cy="17" r="2.4" fill="#be123c" stroke="#fef08a" stroke-width="0.9"/>
+                    <circle cx="55" cy="18" r="1.4" fill="#e11d48"/>
+                    <circle cx="70" cy="18" r="1.4" fill="#e11d48"/>`;
+        case 'sakura-blossom':
+            return `<g transform="translate(56 17)">
+                        <circle cx="0" cy="-4.2" r="3.4" fill="#fbcfe8" stroke="#db2777" stroke-width="0.9"/>
+                        <circle cx="4" cy="-1.2" r="3.4" fill="#f9a8d4" stroke="#db2777" stroke-width="0.9"/>
+                        <circle cx="2.5" cy="3.4" r="3.4" fill="#fbcfe8" stroke="#db2777" stroke-width="0.9"/>
+                        <circle cx="-2.5" cy="3.4" r="3.4" fill="#f9a8d4" stroke="#db2777" stroke-width="0.9"/>
+                        <circle cx="-4" cy="-1.2" r="3.4" fill="#fbcfe8" stroke="#db2777" stroke-width="0.9"/>
+                        <circle cx="0" cy="0" r="2.1" fill="#fde047" stroke="#db2777" stroke-width="0.7"/>
+                    </g>
+                    <path d="M43 12 Q46 9 48 13 Q45 15 43 12 Z" fill="#f9a8d4" opacity="0.88"/>`;
+        case 'sunflower-hat':
+            return `<g transform="translate(62 15.5)">
+                        <ellipse cx="-8" cy="1" rx="4.2" ry="2.2" transform="rotate(-15 -8 1)" fill="#facc15" stroke="#b45309" stroke-width="0.9"/>
+                        <ellipse cx="-5" cy="-4" rx="4.2" ry="2.2" transform="rotate(-55 -5 -4)" fill="#fde047" stroke="#b45309" stroke-width="0.9"/>
+                        <ellipse cx="0" cy="-6" rx="2.3" ry="4.4" fill="#facc15" stroke="#b45309" stroke-width="0.9"/>
+                        <ellipse cx="5" cy="-4" rx="4.2" ry="2.2" transform="rotate(55 5 -4)" fill="#fde047" stroke="#b45309" stroke-width="0.9"/>
+                        <ellipse cx="8" cy="1" rx="4.2" ry="2.2" transform="rotate(15 8 1)" fill="#facc15" stroke="#b45309" stroke-width="0.9"/>
+                        <circle cx="0" cy="0" r="4.8" fill="#5c2d0c" stroke="#f59e0b" stroke-width="1"/>
+                        <circle cx="-1.5" cy="-1" r="0.9" fill="#d97706"/>
+                        <circle cx="1.6" cy="-0.8" r="0.9" fill="#d97706"/>
+                        <circle cx="0" cy="1.5" r="0.9" fill="#d97706"/>
+                    </g>
+                    <path d="M49 20 C45 17 44 13 49 14 C52 15 52 19 49 20 Z" fill="#22c55e" stroke="#15803d" stroke-width="1"/>`;
+        case 'klepon-hat':
+            return `<path d="M51 20.5 Q62 24 73 20.5" fill="none" stroke="#15803d" stroke-width="2.4" stroke-linecap="round"/>
+                    <circle cx="62" cy="13.5" r="7.5" fill="#22c55e" stroke="#14532d" stroke-width="1.5"/>
+                    <path d="M56 12 Q62 8 68 12 Q65 14 63 13 Q60 15 58 13 Z" fill="#92400e" opacity="0.82"/>
+                    <line x1="57" y1="10" x2="59.5" y2="9" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
+                    <line x1="63" y1="8.5" x2="66" y2="9.5" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
+                    <line x1="59" y1="15.5" x2="62" y2="16" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>
+                    <line x1="65" y1="14" x2="67.5" y2="15.2" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>`;
+        case 'diamond-tiara':
+            return `<path d="M52 21 L56 13.5 L62.5 8 L69 13.5 L73 21 Z" fill="#e0f7ff" stroke="#0284c7" stroke-width="1.4" stroke-linejoin="round"/>
+                    <polygon points="62.5,6.5 68,13 62.5,19 57,13" fill="#7dd3fc" stroke="#0284c7" stroke-width="1.2"/>
+                    <polygon points="62.5,6.5 65.5,13 62.5,19 59.5,13" fill="#ffffff" opacity="0.85"/>
+                    <path d="M48 11 L49 8 L50 11 L53 12 L50 13 L49 16 L48 13 L45 12 Z" fill="#38bdf8"/>
+                    <path d="M76 9 L76.8 6.8 L77.6 9 L79.8 9.8 L77.6 10.6 L76.8 12.8 L76 10.6 L73.8 9.8 Z" fill="#a855f7"/>`;
+        case 'bali-kamboja':
+            return `<rect x="61" y="23.8" width="12.5" height="4.8" rx="2.1" fill="#0f172a" stroke="#06b6d4" stroke-width="1.2"/>
+                    <line x1="63" y1="25.4" x2="66.5" y2="25.4" stroke="#fb923c" stroke-width="1.1" stroke-linecap="round"/>
+                    <g transform="translate(55 18)">
+                        <ellipse cx="0" cy="-4.6" rx="2.7" ry="4.2" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8"/>
+                        <ellipse cx="4.4" cy="-1.4" rx="4.2" ry="2.7" transform="rotate(-18 4.4 -1.4)" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8"/>
+                        <ellipse cx="2.7" cy="3.8" rx="2.7" ry="4.2" transform="rotate(-36 2.7 3.8)" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8"/>
+                        <ellipse cx="-2.7" cy="3.8" rx="2.7" ry="4.2" transform="rotate(36 -2.7 3.8)" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8"/>
+                        <ellipse cx="-4.4" cy="-1.4" rx="4.2" ry="2.7" transform="rotate(18 -4.4 -1.4)" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8"/>
+                        <circle cx="0" cy="0" r="2.7" fill="#facc15"/>
+                        <circle cx="0" cy="0" r="1.2" fill="#f97316"/>
+                    </g>`;
         default:
             return '';
     }
@@ -884,10 +1013,55 @@ function buildDuckAccessorySvg(accessoryType) {
 
 function buildDuckSvg(themeStyle, variant) {
     // Leader = warm bright duck yellow; small ducks = cheerful yellow; tiniest = soft lemon fluff
-    const bodyFill = variant === 'tiny' ? '#fef08a' : (variant === 'leader' ? '#facc15' : '#fde047');
-    const wingFill = variant === 'tiny' ? '#fde047' : '#eab308';
+    const defaultBodyFill = variant === 'tiny' ? '#fef08a' : (variant === 'leader' ? '#facc15' : '#fde047');
+    const defaultWingFill = variant === 'tiny' ? '#fde047' : '#eab308';
+    const bodyFill = themeStyle.bodyTint && variant !== 'leader' ? themeStyle.bodyTint : (themeStyle.bodyTint && variant === 'leader' ? '#fde047' : defaultBodyFill);
+    const wingFill = themeStyle.wingTint || defaultWingFill;
     const outline = '#92400e';
     const accessorySvg = buildDuckAccessorySvg(themeStyle.accessory);
+
+    if (themeStyle.isMinecraft) {
+        // Blocky Voxel Minecraft Duck (preserves .ewip-duck-foot-back, .ewip-duck-foot-front, .ewip-duck-wing for gait animations)
+        const mcBody = variant === 'tiny' ? '#fef08a' : (variant === 'leader' ? '#facc15' : '#fde047');
+        const mcShade = variant === 'tiny' ? '#fde047' : '#eab308';
+        const mcStroke = '#2b1a0e';
+        return `
+            <svg viewBox="0 0 92 88" class="w-full h-full overflow-visible" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <!-- Back Pixel Leg -->
+                <g class="ewip-duck-foot-back">
+                    <rect x="33" y="62" width="5" height="16" fill="#c2410c" stroke="${mcStroke}" stroke-width="1.5"/>
+                    <rect x="31" y="76" width="14" height="5" fill="#ea580c" stroke="${mcStroke}" stroke-width="1.5"/>
+                </g>
+                <!-- Blocky Tail & Body -->
+                <rect x="10" y="37" width="11" height="10" fill="${mcShade}" stroke="${mcStroke}" stroke-width="2"/>
+                <rect x="18" y="40" width="44" height="25" fill="${mcBody}" stroke="${mcStroke}" stroke-width="2"/>
+                <rect x="20" y="59" width="40" height="4" fill="${mcShade}"/>
+                <!-- Front Pixel Leg -->
+                <g class="ewip-duck-foot-front">
+                    <rect x="44" y="63" width="6" height="16" fill="#ea580c" stroke="${mcStroke}" stroke-width="1.5"/>
+                    <rect x="42" y="77" width="15" height="5" fill="#f97316" stroke="${mcStroke}" stroke-width="1.5"/>
+                </g>
+                <!-- Blocky Wing -->
+                <g class="ewip-duck-wing">
+                    <rect x="25" y="46" width="26" height="13" fill="${mcShade}" stroke="${mcStroke}" stroke-width="1.8"/>
+                    <rect x="27" y="48" width="22" height="3" fill="#fef08a" opacity="0.5"/>
+                </g>
+                <!-- Blocky Neck & Head -->
+                <rect x="48" y="16" width="26" height="26" fill="${mcBody}" stroke="${mcStroke}" stroke-width="2"/>
+                <!-- Diamond Scarf Block -->
+                <rect x="47" y="39" width="25" height="5" fill="${themeStyle.scarf}" stroke="${mcStroke}" stroke-width="1.5"/>
+                <rect x="48" y="44" width="6" height="7" fill="${themeStyle.scarf}" stroke="${mcStroke}" stroke-width="1.3"/>
+                <!-- Blocky Orange Beak -->
+                <rect x="74" y="26" width="12" height="8" fill="#f97316" stroke="${mcStroke}" stroke-width="1.8"/>
+                <rect x="75" y="31" width="10" height="2" fill="#c2410c"/>
+                <!-- Pixel Eye -->
+                <rect x="64" y="23" width="5" height="5" fill="#111827"/>
+                <rect x="67" y="23" width="2" height="2" fill="#ffffff"/>
+                <!-- Minecraft Diamond Helmet Accessory -->
+                ${accessorySvg}
+            </svg>
+        `;
+    }
 
     return `
         <svg viewBox="0 0 92 88" class="w-full h-full overflow-visible" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -2304,6 +2478,84 @@ const batikChartPlugin = {
                             ctx.stroke();
                         }
                     }
+                } else if (ct.plotWatermarkStyle === 'blocks') {
+                    // Minecraft Voxel Pixel Cubes Watermark
+                    const stepX = 68;
+                    const stepY = 58;
+                    for (let x = left + 20; x < right + stepX; x += stepX) {
+                        for (let y = top + 20; y < bottom + stepY; y += stepY) {
+                            ctx.strokeRect(x - 8, y - 8, 16, 16);
+                            ctx.beginPath();
+                            ctx.moveTo(x - 8, y - 3);
+                            ctx.lineTo(x - 3, y - 3);
+                            ctx.lineTo(x - 3, y - 1);
+                            ctx.lineTo(x + 3, y - 1);
+                            ctx.lineTo(x + 3, y - 3);
+                            ctx.lineTo(x + 8, y - 3);
+                            ctx.stroke();
+                        }
+                    }
+                } else if (ct.plotWatermarkStyle === 'diamonds') {
+                    // Faceted Crystal / Royal Gem & 4-Point Sparkle Watermark
+                    const stepX = 76;
+                    const stepY = 64;
+                    for (let x = left + 22; x < right + stepX; x += stepX) {
+                        for (let y = top + 22; y < bottom + stepY; y += stepY) {
+                            ctx.beginPath();
+                            ctx.moveTo(x - 6, y - 6);
+                            ctx.lineTo(x + 6, y - 6);
+                            ctx.lineTo(x + 10, y - 1);
+                            ctx.lineTo(x, y + 10);
+                            ctx.lineTo(x - 10, y - 1);
+                            ctx.closePath();
+                            ctx.moveTo(x - 10, y - 1);
+                            ctx.lineTo(x + 10, y - 1);
+                            ctx.moveTo(x - 4, y - 1);
+                            ctx.lineTo(x, y + 10);
+                            ctx.lineTo(x + 4, y - 1);
+                            ctx.stroke();
+                            const sx = x + stepX * 0.5;
+                            const sy = y + stepY * 0.45;
+                            ctx.beginPath();
+                            ctx.moveTo(sx, sy - 5); ctx.lineTo(sx, sy + 5);
+                            ctx.moveTo(sx - 5, sy); ctx.lineTo(sx + 5, sy);
+                            ctx.stroke();
+                        }
+                    }
+                } else if (ct.plotWatermarkStyle === 'sunflowers') {
+                    // Sunflower Seed Center & Radial Petals Watermark
+                    const stepX = 76;
+                    const stepY = 64;
+                    for (let x = left + 24; x < right + stepX; x += stepX) {
+                        for (let y = top + 24; y < bottom + stepY; y += stepY) {
+                            ctx.beginPath();
+                            ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+                            ctx.stroke();
+                            for (let p = 0; p < 8; p++) {
+                                const ang = (p * Math.PI) / 4;
+                                ctx.beginPath();
+                                ctx.ellipse(x + Math.cos(ang) * 8.2, y + Math.sin(ang) * 8.2, 3.2, 1.6, ang, 0, Math.PI * 2);
+                                ctx.stroke();
+                            }
+                        }
+                    }
+                } else if (ct.plotWatermarkStyle === 'klepon') {
+                    // Klepon Pandan Spheres with Shredded Coconut Flakes Watermark
+                    const stepX = 74;
+                    const stepY = 62;
+                    for (let x = left + 22; x < right + stepX; x += stepX) {
+                        for (let y = top + 22; y < bottom + stepY; y += stepY) {
+                            ctx.beginPath();
+                            ctx.arc(x, y, 8.5, 0, Math.PI * 2);
+                            ctx.stroke();
+                            // Tiny coconut sprinkle marks
+                            ctx.beginPath();
+                            ctx.moveTo(x - 4, y - 3); ctx.lineTo(x - 1, y - 4);
+                            ctx.moveTo(x + 2, y - 2); ctx.lineTo(x + 5, y - 1);
+                            ctx.moveTo(x - 3, y + 3); ctx.lineTo(x + 1, y + 4);
+                            ctx.stroke();
+                        }
+                    }
                 } else {
                     const step = 36;
                     for (let x = left; x < right + step; x += step) {
@@ -2699,8 +2951,10 @@ function createOrUpdateChart(ctxId, type, data, options) {
     }
     const theme = window.getThemeConfig ? window.getThemeConfig() : null;
     const isWin98 = theme && theme.id === 'windows-98';
+    const isMinecraft = theme && theme.id === 'minecraft';
+    const isBlocky = isWin98 || isMinecraft;
     const ct = getActiveChartTheme();
-    if (isWin98 && data && Array.isArray(data.datasets)) {
+    if (isBlocky && data && Array.isArray(data.datasets)) {
         data.datasets.forEach(ds => {
             if (ds && (type === 'bar' || ds.type === 'bar')) {
                 ds.borderRadius = 0;
@@ -2712,12 +2966,12 @@ function createOrUpdateChart(ctxId, type, data, options) {
     options.plugins.tooltip = Object.assign({
         backgroundColor: ct.tooltipBg,
         borderColor: ct.tooltipBorder,
-        borderWidth: 1,
+        borderWidth: isMinecraft ? 2 : 1,
         titleColor: ct.tooltipTitle,
         bodyColor: ct.tooltipBody,
         padding: 10,
-        cornerRadius: isWin98 ? 0 : 8,
-        titleFont: { family: isWin98 ? 'Tahoma, sans-serif' : 'Plus Jakarta Sans, Inter, sans-serif', weight: '700', size: 11 },
+        cornerRadius: isBlocky ? 0 : 8,
+        titleFont: { family: isMinecraft ? 'JetBrains Mono, monospace' : (isWin98 ? 'Tahoma, sans-serif' : 'Plus Jakarta Sans, Inter, sans-serif'), weight: '700', size: 11 },
         bodyFont: { family: 'JetBrains Mono, monospace', weight: '600', size: 11 }
     }, options.plugins.tooltip || {});
 
