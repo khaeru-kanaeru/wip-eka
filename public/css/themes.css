@@ -1326,9 +1326,9 @@ body[data-theme="macos-glass"] {
 }
 
 body[data-theme="macos-glass"] .ewip-navbar {
-    background: rgba(255, 255, 255, 0.62);
-    backdrop-filter: blur(26px) saturate(200%);
-    -webkit-backdrop-filter: blur(26px) saturate(200%);
+    background: rgba(255, 255, 255, 0.66);
+    backdrop-filter: blur(14px) saturate(165%);
+    -webkit-backdrop-filter: blur(14px) saturate(165%);
     border-bottom: 1px solid rgba(255, 255, 255, 0.78);
     box-shadow: 0 8px 28px -12px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.92);
 }
@@ -1344,9 +1344,9 @@ body[data-theme="macos-glass"] .ewip-brand-title { color: #0f172a; letter-spacin
 body[data-theme="macos-glass"] .ewip-brand-sub { color: #64748b; }
 
 body[data-theme="macos-glass"] .ewip-nav-pill-bar {
-    background: rgba(255, 255, 255, 0.48);
-    backdrop-filter: blur(18px) saturate(180%);
-    -webkit-backdrop-filter: blur(18px) saturate(180%);
+    background: rgba(255, 255, 255, 0.52);
+    backdrop-filter: blur(12px) saturate(155%);
+    -webkit-backdrop-filter: blur(12px) saturate(155%);
     border: 1px solid rgba(255, 255, 255, 0.82);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 4px 14px -6px rgba(15, 23, 42, 0.08);
     border-radius: 9999px;
@@ -1367,9 +1367,9 @@ body[data-theme="macos-glass"] .ewip-nav-icon-btn:hover {
 }
 
 body[data-theme="macos-glass"] #global-threshold-bar {
-    background: rgba(255, 255, 255, 0.44);
-    backdrop-filter: blur(20px) saturate(180%);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    background: rgba(255, 255, 255, 0.48);
+    backdrop-filter: blur(12px) saturate(155%);
+    -webkit-backdrop-filter: blur(12px) saturate(155%);
     border-bottom: 1px solid rgba(255, 255, 255, 0.72);
 }
 
@@ -1387,9 +1387,9 @@ body[data-theme="macos-glass"] .ewip-threshold-select-cutoff { color: #007aff; }
 body[data-theme="macos-glass"] .ewip-threshold-select-delay { color: #ff3b30; }
 
 body[data-theme="macos-glass"] .bento-box {
-    background: rgba(255, 255, 255, 0.56) !important;
-    backdrop-filter: blur(22px) saturate(190%);
-    -webkit-backdrop-filter: blur(22px) saturate(190%);
+    background: rgba(255, 255, 255, 0.62) !important;
+    backdrop-filter: blur(12px) saturate(155%);
+    -webkit-backdrop-filter: blur(12px) saturate(155%);
     border: 1px solid rgba(255, 255, 255, 0.80) !important;
     border-radius: 1.1rem;
     box-shadow:
@@ -1406,9 +1406,9 @@ body[data-theme="macos-glass"] .bento-box:hover {
 }
 
 body[data-theme="macos-glass"] #theme-picker-popover {
-    background: rgba(255, 255, 255, 0.74);
-    backdrop-filter: blur(28px) saturate(210%);
-    -webkit-backdrop-filter: blur(28px) saturate(210%);
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(16px) saturate(165%);
+    -webkit-backdrop-filter: blur(16px) saturate(165%);
     border: 1px solid rgba(255, 255, 255, 0.88);
     box-shadow: 0 24px 54px -12px rgba(15, 23, 42, 0.22), inset 0 1px 0 #ffffff;
     border-radius: 1.2rem;
@@ -1509,15 +1509,15 @@ body[data-theme="macos-glass"] .excel-table .footer-row td {
 
 body[data-theme="macos-glass"] .fixed.inset-0 > div.rounded-xl,
 body[data-theme="macos-glass"] .fixed.inset-0 > div.rounded-2xl {
-    background: rgba(255, 255, 255, 0.86) !important;
-    backdrop-filter: blur(26px) saturate(200%);
-    -webkit-backdrop-filter: blur(26px) saturate(200%);
+    background: rgba(255, 255, 255, 0.88) !important;
+    backdrop-filter: blur(14px) saturate(165%);
+    -webkit-backdrop-filter: blur(14px) saturate(165%);
     border: 1px solid rgba(255, 255, 255, 0.9) !important;
     box-shadow: 0 28px 60px -14px rgba(15, 23, 42, 0.25) !important;
 }
 
-body[data-theme="macos-glass"] #loading-overlay { background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(22px); }
-body[data-theme="macos-glass"] .ewip-loading-card { background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.28); backdrop-filter: blur(18px); }
+body[data-theme="macos-glass"] #loading-overlay { background: rgba(15, 23, 42, 0.74); backdrop-filter: blur(12px); }
+body[data-theme="macos-glass"] .ewip-loading-card { background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.28); backdrop-filter: blur(10px); }
 body[data-theme="macos-glass"] .ewip-loading-accent { color: #7dd3fc; }
 body[data-theme="macos-glass"] .ewip-loading-sub { color: #e2e8f0; }
 body[data-theme="macos-glass"] .ewip-loading-track { background: rgba(255, 255, 255, 0.18); border-color: rgba(255, 255, 255, 0.28); }
@@ -5109,6 +5109,1839 @@ body[data-theme="bali-beach"] .text-brand-700 { color: #0891b2 !important; }
 body[data-theme="bali-beach"] .bg-brand-50 { background-color: #ecfeff !important; }
 body[data-theme="bali-beach"] .border-brand-100 { border-color: #67e8f9 !important; }
 body[data-theme="bali-beach"] .bg-brand-500 { background-color: #0891b2 !important; color: #ffffff !important; }
+
+/* =========================================================
+   THEME 26: WHATSAPP (EMERALD CHAT UI)
+   ========================================================= */
+body[data-theme="whatsapp"] {
+    --bg-app: #efeae2;
+    --surface: #ffffff;
+    --surface-2: #e7fce3;
+    --surface-hover: #d9fdd3;
+    --surface-inset: #e5dfd5;
+    --border-subtle: rgba(0, 128, 105, 0.22);
+    --border-strong: rgba(0, 168, 132, 0.52);
+    --text-primary: #111b21;
+    --text-secondary: #075E54;
+    --text-muted: #54656f;
+    --accent-main: #008069;
+    --accent-bright: #25D366;
+    --accent-on: #ffffff;
+    --shadow-card: 0 6px 18px -6px rgba(17, 27, 33, 0.12), 0 0 0 1px rgba(0, 128, 105, 0.14);
+    --radius-card: 16px;
+    --radius-btn: 10px;
+    --scroll-track: #e5dfd5;
+    --scroll-thumb: #00a884;
+    --scroll-thumb-hover: #075E54;
+
+    background-color: #efeae2;
+    background-image:
+        radial-gradient(circle at 12% 14%, rgba(37, 211, 102, 0.10), transparent 36%),
+        radial-gradient(circle at 86% 85%, rgba(52, 183, 241, 0.10), transparent 40%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23008069' stroke-width='1.2' opacity='0.09'%3E%3Crect x='14' y='16' width='26' height='16' rx='6'/%3E%3Cpath d='M18 32 l-4 5 l7 -5'/%3E%3Ccircle cx='86' cy='30' r='10'/%3E%3Cpath d='M82 30 l3 3 l5 -6'/%3E%3Crect x='62' y='74' width='32' height='18' rx='7'/%3E%3Cpath d='M90 92 l5 5 l-9 -5'/%3E%3Cpath d='M22 86 l4 4 l6 -8 M27 86 l4 4 l6 -8'/%3E%3C/g%3E%3C/svg%3E");
+    color: var(--text-primary);
+}
+
+body[data-theme="whatsapp"] .ewip-navbar {
+    background: linear-gradient(90deg, #075E54 0%, #008069 100%);
+    border-bottom: 3px solid #25D366;
+    box-shadow: 0 8px 22px -8px rgba(7, 94, 84, 0.45);
+    color: #ffffff;
+}
+body[data-theme="whatsapp"] .ewip-brand-box { background: rgba(255, 255, 255, 0.96); border: 1.5px solid #25D366; }
+body[data-theme="whatsapp"] .ewip-brand-title { color: #ffffff; }
+body[data-theme="whatsapp"] .ewip-brand-sub { color: #d9fdd3; }
+body[data-theme="whatsapp"] .ewip-nav-pill-bar { background: rgba(11, 20, 26, 0.25); border: 1px solid rgba(217, 253, 211, 0.35); }
+body[data-theme="whatsapp"] .ewip-nav-icon-btn,
+body[data-theme="whatsapp"] .ewip-utility-btn { background: rgba(11, 20, 26, 0.32); border: 1px solid rgba(37, 211, 102, 0.48); color: #d9fdd3; }
+body[data-theme="whatsapp"] .ewip-nav-icon-btn:hover,
+body[data-theme="whatsapp"] .ewip-utility-btn:hover { background: #25D366; color: #0b141a; }
+body[data-theme="whatsapp"] .ewip-btn-chat { background: #25D366; border: 1px solid #d9fdd3; color: #0b141a; font-weight: 800; }
+body[data-theme="whatsapp"] .ewip-btn-theme { background: #d9fdd3; border: 1.5px solid #25D366; color: #075E54; }
+
+body[data-theme="whatsapp"] .ewip-global-bar { background: linear-gradient(90deg, #ffffff 0%, #f0f9f4 100%); border-bottom: 1.5px solid #d1d7db; }
+body[data-theme="whatsapp"] .ewip-global-bar-icon { background: #d9fdd3; border: 1px solid #00a884; color: #075E54; }
+body[data-theme="whatsapp"] .ewip-global-bar-title { color: #075E54; }
+body[data-theme="whatsapp"] .ewip-global-bar-sub { color: #54656f; }
+body[data-theme="whatsapp"] .ewip-global-bar-sep { background: rgba(0, 128, 105, 0.2); }
+body[data-theme="whatsapp"] .ewip-global-bar-input,
+body[data-theme="whatsapp"] .ewip-global-bar-select { background: #ffffff; border: 1px solid #00a884; color: #111b21; }
+body[data-theme="whatsapp"] .ewip-global-bar-pill-gold { background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; }
+body[data-theme="whatsapp"] .ewip-global-bar-pill-red { background: #fee2e2; border: 1px solid #ef4444; color: #b91c1c; }
+
+body[data-theme="whatsapp"] .ewip-btn-primary { background: linear-gradient(135deg, #00a884 0%, #008069 100%); color: #ffffff; border: 1px solid #25D366; }
+body[data-theme="whatsapp"] .ewip-btn-primary:hover { filter: brightness(1.07); }
+body[data-theme="whatsapp"] .ewip-btn-secondary { background: #ffffff; color: #075E54; border: 1px solid #00a884; }
+body[data-theme="whatsapp"] .ewip-btn-secondary:hover { background: #d9fdd3; }
+
+body[data-theme="whatsapp"] .bento-card { background: rgba(255, 255, 255, 0.98); border: 1.5px solid #d1d7db; box-shadow: var(--shadow-card); }
+body[data-theme="whatsapp"] .ewip-kpi-hero { background: linear-gradient(135deg, #075E54 0%, #008069 65%, #00a884 100%); border: 2px solid #25D366; color: #ffffff; }
+body[data-theme="whatsapp"] .ewip-kpi-hero .ewip-kpi-label { color: #d9fdd3; }
+body[data-theme="whatsapp"] .ewip-kpi-hero .ewip-kpi-value { color: #ffffff; }
+body[data-theme="whatsapp"] .ewip-kpi-hero .ewip-kpi-sub { color: #bbf7d0; }
+body[data-theme="whatsapp"] .ewip-kpi-hero .ewip-kpi-ghost { color: #25D366; opacity: 0.25; }
+
+body[data-theme="whatsapp"] .ewip-kpi-label-onsched { color: #008069; }
+body[data-theme="whatsapp"] .ewip-kpi-val-onsched { color: #075E54; }
+body[data-theme="whatsapp"] .ewip-kpi-label-cnd2 { color: #b45309; }
+body[data-theme="whatsapp"] .ewip-kpi-val-cnd2 { color: #78350f; }
+body[data-theme="whatsapp"] .ewip-kpi-label-cnd3 { color: #dc2626; }
+body[data-theme="whatsapp"] .ewip-kpi-val-cnd3 { color: #991b1b; }
+body[data-theme="whatsapp"] .ewip-kpi-label-closed { color: #0284c7; }
+body[data-theme="whatsapp"] .ewip-kpi-val-closed { color: #0c4a6e; }
+body[data-theme="whatsapp"] .ewip-kpi-sub { color: #54656f; }
+
+body[data-theme="whatsapp"] .ewip-head-overdue { background: linear-gradient(90deg, #fee2e2, #fff5f5); border-color: rgba(220, 38, 38, 0.3); }
+body[data-theme="whatsapp"] .ewip-head-closed { background: linear-gradient(90deg, #d9fdd3, #f0fdf4); border-color: rgba(0, 168, 132, 0.35); }
+body[data-theme="whatsapp"] .ewip-head-sh { background: linear-gradient(90deg, #e0f2fe, #f0f9ff); border-color: rgba(52, 183, 241, 0.4); }
+body[data-theme="whatsapp"] .ewip-panel-title { color: #075E54; }
+body[data-theme="whatsapp"] .ewip-panel-sub { color: #54656f; }
+body[data-theme="whatsapp"] .ewip-accent-text { color: #008069; }
+body[data-theme="whatsapp"] .ewip-accent-icon { color: #00a884; }
+
+body[data-theme="whatsapp"] .ewip-mid-kpi-load { background: linear-gradient(135deg, #ffffff, #f0f2f5); border-color: #d1d7db; }
+body[data-theme="whatsapp"] .ewip-mid-kpi-load .ewip-mid-label { color: #54656f; }
+body[data-theme="whatsapp"] .ewip-mid-kpi-load .ewip-mid-val { color: #111b21; }
+body[data-theme="whatsapp"] .ewip-mid-kpi-onsched { background: linear-gradient(135deg, #ffffff, #d9fdd3); border-color: #00a884; }
+body[data-theme="whatsapp"] .ewip-mid-kpi-onsched .ewip-mid-label { color: #008069; }
+body[data-theme="whatsapp"] .ewip-mid-kpi-onsched .ewip-mid-val { color: #075E54; }
+body[data-theme="whatsapp"] .ewip-mid-kpi-delay { background: linear-gradient(135deg, #fffafa, #fee2e2); border-color: #ef4444; }
+body[data-theme="whatsapp"] .ewip-mid-kpi-delay .ewip-mid-label { color: #dc2626; }
+body[data-theme="whatsapp"] .ewip-mid-kpi-delay .ewip-mid-val { color: #991b1b; }
+body[data-theme="whatsapp"] .ewip-mid-kpi-sh { background: linear-gradient(135deg, #ffffff, #e0f2fe); border-color: #34B7F1; }
+body[data-theme="whatsapp"] .ewip-mid-kpi-sh .ewip-mid-label { color: #0284c7; }
+body[data-theme="whatsapp"] .ewip-mid-kpi-sh .ewip-mid-val { color: #0c4a6e; }
+body[data-theme="whatsapp"] .ewip-mid-kpi-paylater { background: linear-gradient(135deg, #fffbeb, #fef3c7); border-color: #f59e0b; }
+body[data-theme="whatsapp"] .ewip-mid-kpi-paylater .ewip-mid-label { color: #b45309; }
+body[data-theme="whatsapp"] .ewip-mid-kpi-paylater .ewip-mid-val { color: #78350f; }
+
+body[data-theme="whatsapp"] .ewip-badge-overdue { background: #dc2626; color: #ffffff; border-color: #fecaca; }
+body[data-theme="whatsapp"] .ewip-badge-closed { background: #008069; color: #ffffff; border-color: #bbf7d0; }
+body[data-theme="whatsapp"] .ewip-badge-sh { background: #0284c7; color: #ffffff; border-color: #bae6fd; }
+body[data-theme="whatsapp"] .ewip-mini-export-red { background: #ffffff; color: #dc2626; border-color: rgba(220, 38, 38, 0.35); }
+body[data-theme="whatsapp"] .ewip-mini-export-green { background: #ffffff; color: #008069; border-color: rgba(0, 128, 105, 0.4); }
+body[data-theme="whatsapp"] .ewip-cat-bar,
+body[data-theme="whatsapp"] .ewip-subtab-bar { background: #f0f2f5; border-color: #d1d7db; }
+body[data-theme="whatsapp"] .ewip-upload-icon { background: #d9fdd3; border-color: #25D366; color: #075E54; }
+body[data-theme="whatsapp"] .ewip-upload-strip { height: 3.5px; background: linear-gradient(90deg, #075E54, #00A884, #25D366, #34B7F1); }
+body[data-theme="whatsapp"] .ewip-section-divider { border-color: rgba(0, 128, 105, 0.22); }
+body[data-theme="whatsapp"] .ewip-trend-select { background: #ffffff; color: #075E54; border-color: #00a884; }
+
+body[data-theme="whatsapp"] .excel-table th { background: linear-gradient(180deg, #075E54, #005c4b); color: #d9fdd3; border-color: #00a884; }
+body[data-theme="whatsapp"] .excel-table td { background: #ffffff; color: #111b21; border-color: #e9edef; }
+body[data-theme="whatsapp"] .excel-table tbody tr:hover td { background: #e7fce3; }
+body[data-theme="whatsapp"] .excel-table .footer-row td { background: #d9fdd3; color: #075E54; border-top: 2px solid #00a884; }
+
+body[data-theme="whatsapp"] .ewip-fifo-daily-scroll { background: #ffffff; border-color: #00a884; }
+body[data-theme="whatsapp"] .ewip-fifo-daily-table th.ewip-fifo-sticky-col,
+body[data-theme="whatsapp"] .ewip-fifo-daily-table th.ewip-fifo-date-col { background: linear-gradient(180deg, #075E54, #005c4b); color: #d9fdd3; border-color: #00a884; }
+body[data-theme="whatsapp"] .ewip-fifo-daily-table th.ewip-fifo-today-col { background: linear-gradient(135deg, #25D366, #00a884); color: #0b141a; font-weight: 900; box-shadow: inset 0 -2px 0 #075E54; }
+body[data-theme="whatsapp"] .ewip-fifo-daily-table td.ewip-fifo-sticky-col { background: #e7fce3; border-right-color: #00a884; }
+body[data-theme="whatsapp"] .ewip-fifo-daily-table td.ewip-fifo-today-col { background: rgba(37, 211, 102, 0.14); font-weight: 800; }
+body[data-theme="whatsapp"] .ewip-fifo-daily-table tbody tr:hover td { background: #e7fce3; }
+
+body[data-theme="whatsapp"] #theme-picker-popover { background: #efeae2; border: 1.5px solid #00a884; box-shadow: 0 22px 48px -12px rgba(7, 94, 84, 0.35); }
+body[data-theme="whatsapp"] .theme-option-card { background: #ffffff; color: #111b21; }
+body[data-theme="whatsapp"] .theme-option-card:hover { background: #e7fce3; border-color: #00a884; }
+body[data-theme="whatsapp"] .theme-option-card.is-active { background: #d9fdd3; border-color: #075E54; box-shadow: 0 0 0 2px rgba(37, 211, 102, 0.55); }
+
+body[data-theme="whatsapp"] #loading-overlay { background: linear-gradient(135deg, #0b141a 0%, #075E54 55%, #008069 100%); }
+body[data-theme="whatsapp"] .ewip-loading-card { background: rgba(11, 20, 26, 0.9); border: 1.5px solid #25D366; color: #ffffff; }
+body[data-theme="whatsapp"] .ewip-loading-accent { color: #25D366; }
+body[data-theme="whatsapp"] .ewip-loading-sub { color: #d9fdd3; }
+body[data-theme="whatsapp"] .ewip-loading-track { background: #0b141a; border-color: #25D366; }
+body[data-theme="whatsapp"] #loading-bar { background: linear-gradient(90deg, #00a884, #25D366, #34B7F1); }
+body[data-theme="whatsapp"] #loading-badge { background: #25D366; color: #0b141a; border: 1px solid #d9fdd3; }
+
+body[data-theme="whatsapp"] .toast.success { background: #008069; border: 1px solid #25D366; color: #ffffff; }
+body[data-theme="whatsapp"] .toast.error { background: #dc2626; border: 1px solid #fecaca; color: #ffffff; }
+body[data-theme="whatsapp"] .toast.info { background: #075E54; border: 1px solid #34B7F1; color: #d9fdd3; }
+body[data-theme="whatsapp"] .text-brand-500,
+body[data-theme="whatsapp"] .text-brand-600,
+body[data-theme="whatsapp"] .text-brand-700 { color: #008069 !important; }
+body[data-theme="whatsapp"] .bg-brand-50 { background-color: #e7fce3 !important; }
+body[data-theme="whatsapp"] .border-brand-100 { border-color: #86efac !important; }
+body[data-theme="whatsapp"] .bg-brand-500 { background-color: #008069 !important; color: #ffffff !important; }
+
+/* =========================================================
+   THEME 27: FACEBOOK (META CLASSIC BLUE UI)
+   ========================================================= */
+body[data-theme="facebook"] {
+    --bg-app: #f0f2f5;
+    --surface: #ffffff;
+    --surface-2: #e7f3ff;
+    --surface-hover: #dbeafe;
+    --surface-inset: #e4e6eb;
+    --border-subtle: rgba(24, 119, 242, 0.22);
+    --border-strong: rgba(24, 119, 242, 0.55);
+    --text-primary: #1c1e21;
+    --text-secondary: #1877F2;
+    --text-muted: #65676b;
+    --accent-main: #1877F2;
+    --accent-bright: #42B72A;
+    --accent-on: #ffffff;
+    --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.08), 0 0 0 1px #dddfe2;
+    --radius-card: 12px;
+    --radius-btn: 8px;
+    --scroll-track: #e4e6eb;
+    --scroll-thumb: #1877F2;
+    --scroll-thumb-hover: #145dbf;
+
+    background-color: #f0f2f5;
+    background-image:
+        radial-gradient(circle at 10% 10%, rgba(24, 119, 242, 0.09), transparent 36%),
+        radial-gradient(circle at 90% 88%, rgba(66, 183, 42, 0.08), transparent 38%);
+    color: var(--text-primary);
+}
+
+body[data-theme="facebook"] .ewip-navbar {
+    background: linear-gradient(90deg, #1877F2 0%, #0f5ad1 100%);
+    border-bottom: 2px solid #93c5fd;
+    box-shadow: 0 6px 20px -6px rgba(24, 119, 242, 0.45);
+    color: #ffffff;
+}
+body[data-theme="facebook"] .ewip-brand-box { background: #ffffff; border: 1.5px solid #dbeafe; }
+body[data-theme="facebook"] .ewip-brand-title { color: #ffffff; }
+body[data-theme="facebook"] .ewip-brand-sub { color: #dbeafe; }
+body[data-theme="facebook"] .ewip-nav-pill-bar { background: rgba(12, 60, 140, 0.38); border: 1px solid rgba(255, 255, 255, 0.25); }
+body[data-theme="facebook"] .ewip-nav-icon-btn,
+body[data-theme="facebook"] .ewip-utility-btn { background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.32); color: #ffffff; }
+body[data-theme="facebook"] .ewip-nav-icon-btn:hover,
+body[data-theme="facebook"] .ewip-utility-btn:hover { background: #ffffff; color: #1877F2; }
+body[data-theme="facebook"] .ewip-btn-chat { background: #42B72A; border: 1px solid #ffffff; color: #ffffff; }
+body[data-theme="facebook"] .ewip-btn-theme { background: #e7f3ff; border: 1.5px solid #ffffff; color: #1877F2; }
+
+body[data-theme="facebook"] .ewip-global-bar { background: #ffffff; border-bottom: 1px solid #dddfe2; }
+body[data-theme="facebook"] .ewip-global-bar-icon { background: #e7f3ff; border: 1px solid #1877F2; color: #1877F2; }
+body[data-theme="facebook"] .ewip-global-bar-title { color: #1877F2; }
+body[data-theme="facebook"] .ewip-global-bar-sub { color: #65676b; }
+body[data-theme="facebook"] .ewip-global-bar-sep { background: #dddfe2; }
+body[data-theme="facebook"] .ewip-global-bar-input,
+body[data-theme="facebook"] .ewip-global-bar-select { background: #f0f2f5; border: 1px solid #ccd0d5; color: #1c1e21; }
+body[data-theme="facebook"] .ewip-global-bar-pill-gold { background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; }
+body[data-theme="facebook"] .ewip-global-bar-pill-red { background: #ffe4e6; border: 1px solid #f02849; color: #be123c; }
+
+body[data-theme="facebook"] .ewip-btn-primary { background: #1877F2; color: #ffffff; border: 1px solid #145dbf; }
+body[data-theme="facebook"] .ewip-btn-primary:hover { background: #145dbf; }
+body[data-theme="facebook"] .ewip-btn-secondary { background: #e7f3ff; color: #1877F2; border: 1px solid #93c5fd; }
+body[data-theme="facebook"] .ewip-btn-secondary:hover { background: #dbeafe; }
+
+body[data-theme="facebook"] .bento-card { background: #ffffff; border: 1px solid #dddfe2; box-shadow: var(--shadow-card); }
+body[data-theme="facebook"] .ewip-kpi-hero { background: linear-gradient(135deg, #1877F2 0%, #0f5ad1 100%); border: 2px solid #93c5fd; color: #ffffff; }
+body[data-theme="facebook"] .ewip-kpi-hero .ewip-kpi-label { color: #dbeafe; }
+body[data-theme="facebook"] .ewip-kpi-hero .ewip-kpi-value { color: #ffffff; }
+body[data-theme="facebook"] .ewip-kpi-hero .ewip-kpi-sub { color: #e7f3ff; }
+body[data-theme="facebook"] .ewip-kpi-hero .ewip-kpi-ghost { color: #ffffff; opacity: 0.22; }
+
+body[data-theme="facebook"] .ewip-kpi-label-onsched { color: #1877F2; }
+body[data-theme="facebook"] .ewip-kpi-val-onsched { color: #1e3a8a; }
+body[data-theme="facebook"] .ewip-kpi-label-cnd2 { color: #d97706; }
+body[data-theme="facebook"] .ewip-kpi-val-cnd2 { color: #92400e; }
+body[data-theme="facebook"] .ewip-kpi-label-cnd3 { color: #f02849; }
+body[data-theme="facebook"] .ewip-kpi-val-cnd3 { color: #9f1239; }
+body[data-theme="facebook"] .ewip-kpi-label-closed { color: #36a420; }
+body[data-theme="facebook"] .ewip-kpi-val-closed { color: #166534; }
+body[data-theme="facebook"] .ewip-kpi-sub { color: #65676b; }
+
+body[data-theme="facebook"] .ewip-head-overdue { background: #fff1f2; border-color: #fda4af; }
+body[data-theme="facebook"] .ewip-head-closed { background: #f0fdf4; border-color: #86efac; }
+body[data-theme="facebook"] .ewip-head-sh { background: #e7f3ff; border-color: #93c5fd; }
+body[data-theme="facebook"] .ewip-panel-title { color: #1c1e21; }
+body[data-theme="facebook"] .ewip-panel-sub { color: #65676b; }
+body[data-theme="facebook"] .ewip-accent-text { color: #1877F2; }
+body[data-theme="facebook"] .ewip-accent-icon { color: #1877F2; }
+
+body[data-theme="facebook"] .ewip-mid-kpi-load { background: #ffffff; border-color: #dddfe2; }
+body[data-theme="facebook"] .ewip-mid-kpi-load .ewip-mid-label { color: #65676b; }
+body[data-theme="facebook"] .ewip-mid-kpi-load .ewip-mid-val { color: #1c1e21; }
+body[data-theme="facebook"] .ewip-mid-kpi-onsched { background: #e7f3ff; border-color: #1877F2; }
+body[data-theme="facebook"] .ewip-mid-kpi-onsched .ewip-mid-label { color: #1877F2; }
+body[data-theme="facebook"] .ewip-mid-kpi-onsched .ewip-mid-val { color: #1e3a8a; }
+body[data-theme="facebook"] .ewip-mid-kpi-delay { background: #fff1f2; border-color: #f02849; }
+body[data-theme="facebook"] .ewip-mid-kpi-delay .ewip-mid-label { color: #f02849; }
+body[data-theme="facebook"] .ewip-mid-kpi-delay .ewip-mid-val { color: #881337; }
+body[data-theme="facebook"] .ewip-mid-kpi-sh { background: #f0fdf4; border-color: #42B72A; }
+body[data-theme="facebook"] .ewip-mid-kpi-sh .ewip-mid-label { color: #2f941c; }
+body[data-theme="facebook"] .ewip-mid-kpi-sh .ewip-mid-val { color: #14532d; }
+body[data-theme="facebook"] .ewip-mid-kpi-paylater { background: #fffbeb; border-color: #f59e0b; }
+body[data-theme="facebook"] .ewip-mid-kpi-paylater .ewip-mid-label { color: #b45309; }
+body[data-theme="facebook"] .ewip-mid-kpi-paylater .ewip-mid-val { color: #78350f; }
+
+body[data-theme="facebook"] .ewip-badge-overdue { background: #f02849; color: #ffffff; border-color: #fecdd3; }
+body[data-theme="facebook"] .ewip-badge-closed { background: #42B72A; color: #ffffff; border-color: #bbf7d0; }
+body[data-theme="facebook"] .ewip-badge-sh { background: #1877F2; color: #ffffff; border-color: #bfdbfe; }
+body[data-theme="facebook"] .ewip-mini-export-red { background: #ffffff; color: #f02849; border-color: #fda4af; }
+body[data-theme="facebook"] .ewip-mini-export-green { background: #ffffff; color: #1877F2; border-color: #93c5fd; }
+body[data-theme="facebook"] .ewip-cat-bar,
+body[data-theme="facebook"] .ewip-subtab-bar { background: #e4e6eb; border-color: #ccd0d5; }
+body[data-theme="facebook"] .ewip-upload-icon { background: #e7f3ff; border-color: #1877F2; color: #1877F2; }
+body[data-theme="facebook"] .ewip-upload-strip { height: 3.5px; background: linear-gradient(90deg, #1877F2, #60a5fa, #42B72A); }
+body[data-theme="facebook"] .ewip-section-divider { border-color: #dddfe2; }
+body[data-theme="facebook"] .ewip-trend-select { background: #ffffff; color: #1877F2; border-color: #1877F2; }
+
+body[data-theme="facebook"] .excel-table th { background: #1877F2; color: #ffffff; border-color: #60a5fa; }
+body[data-theme="facebook"] .excel-table td { background: #ffffff; color: #1c1e21; border-color: #ebedf0; }
+body[data-theme="facebook"] .excel-table tbody tr:hover td { background: #e7f3ff; }
+body[data-theme="facebook"] .excel-table .footer-row td { background: #e7f3ff; color: #145dbf; border-top: 2px solid #1877F2; }
+
+body[data-theme="facebook"] .ewip-fifo-daily-scroll { background: #ffffff; border-color: #1877F2; }
+body[data-theme="facebook"] .ewip-fifo-daily-table th.ewip-fifo-sticky-col,
+body[data-theme="facebook"] .ewip-fifo-daily-table th.ewip-fifo-date-col { background: #1877F2; color: #ffffff; border-color: #60a5fa; }
+body[data-theme="facebook"] .ewip-fifo-daily-table th.ewip-fifo-today-col { background: #42B72A; color: #ffffff; box-shadow: inset 0 -2px 0 #ffffff; }
+body[data-theme="facebook"] .ewip-fifo-daily-table td.ewip-fifo-sticky-col { background: #e7f3ff; border-right-color: #1877F2; }
+body[data-theme="facebook"] .ewip-fifo-daily-table td.ewip-fifo-today-col { background: rgba(66, 183, 42, 0.12); font-weight: 800; }
+body[data-theme="facebook"] .ewip-fifo-daily-table tbody tr:hover td { background: #e7f3ff; }
+
+body[data-theme="facebook"] #theme-picker-popover { background: #f0f2f5; border: 1.5px solid #1877F2; box-shadow: 0 22px 48px -12px rgba(24, 119, 242, 0.28); }
+body[data-theme="facebook"] .theme-option-card { background: #ffffff; color: #1c1e21; }
+body[data-theme="facebook"] .theme-option-card:hover { background: #e7f3ff; border-color: #1877F2; }
+body[data-theme="facebook"] .theme-option-card.is-active { background: #dbeafe; border-color: #1877F2; box-shadow: 0 0 0 2px rgba(24, 119, 242, 0.45); }
+
+body[data-theme="facebook"] #loading-overlay { background: linear-gradient(135deg, #0c3c8c 0%, #1877F2 60%, #4599ff 100%); }
+body[data-theme="facebook"] .ewip-loading-card { background: rgba(12, 34, 78, 0.9); border: 1.5px solid #93c5fd; color: #ffffff; }
+body[data-theme="facebook"] .ewip-loading-accent { color: #93c5fd; }
+body[data-theme="facebook"] .ewip-loading-sub { color: #dbeafe; }
+body[data-theme="facebook"] .ewip-loading-track { background: #0f2554; border-color: #93c5fd; }
+body[data-theme="facebook"] #loading-bar { background: linear-gradient(90deg, #60a5fa, #ffffff, #42B72A); }
+body[data-theme="facebook"] #loading-badge { background: #42B72A; color: #ffffff; border: 1px solid #ffffff; }
+
+body[data-theme="facebook"] .toast.success { background: #42B72A; border: 1px solid #bbf7d0; color: #ffffff; }
+body[data-theme="facebook"] .toast.error { background: #f02849; border: 1px solid #fecdd3; color: #ffffff; }
+body[data-theme="facebook"] .toast.info { background: #1877F2; border: 1px solid #93c5fd; color: #ffffff; }
+body[data-theme="facebook"] .text-brand-500,
+body[data-theme="facebook"] .text-brand-600,
+body[data-theme="facebook"] .text-brand-700 { color: #1877F2 !important; }
+body[data-theme="facebook"] .bg-brand-50 { background-color: #e7f3ff !important; }
+body[data-theme="facebook"] .border-brand-100 { border-color: #93c5fd !important; }
+body[data-theme="facebook"] .bg-brand-500 { background-color: #1877F2 !important; color: #ffffff !important; }
+
+/* =========================================================
+   THEME 28: INSTAGRAM (SUNSET STORY GRADIENT UI)
+   ========================================================= */
+body[data-theme="instagram"] {
+    --bg-app: #fafafa;
+    --surface: #ffffff;
+    --surface-2: #fdf2f8;
+    --surface-hover: #fce7f3;
+    --surface-inset: #f3f0f5;
+    --border-subtle: rgba(225, 48, 108, 0.22);
+    --border-strong: rgba(193, 53, 132, 0.55);
+    --text-primary: #262626;
+    --text-secondary: #C13584;
+    --text-muted: #737373;
+    --accent-main: #E1306C;
+    --accent-bright: #F77737;
+    --accent-on: #ffffff;
+    --shadow-card: 0 8px 22px -10px rgba(193, 53, 132, 0.16), 0 0 0 1px rgba(219, 219, 219, 0.85);
+    --radius-card: 16px;
+    --radius-btn: 10px;
+    --scroll-track: #fce7f3;
+    --scroll-thumb: #E1306C;
+    --scroll-thumb-hover: #833AB4;
+
+    background-color: #fafafa;
+    background-image:
+        radial-gradient(circle at 8% 12%, rgba(247, 119, 55, 0.12), transparent 36%),
+        radial-gradient(circle at 88% 14%, rgba(131, 58, 180, 0.10), transparent 38%),
+        radial-gradient(circle at 80% 88%, rgba(225, 48, 108, 0.10), transparent 40%);
+    color: var(--text-primary);
+}
+
+body[data-theme="instagram"] .ewip-navbar {
+    background: linear-gradient(90deg, #833AB4 0%, #C13584 42%, #E1306C 74%, #F77737 100%);
+    border-bottom: 2px solid #FCAF45;
+    box-shadow: 0 8px 24px -8px rgba(193, 53, 132, 0.48);
+    color: #ffffff;
+}
+body[data-theme="instagram"] .ewip-brand-box { background: #ffffff; border: 2px solid #FCAF45; }
+body[data-theme="instagram"] .ewip-brand-title { color: #ffffff; }
+body[data-theme="instagram"] .ewip-brand-sub { color: #fdf2f8; }
+body[data-theme="instagram"] .ewip-nav-pill-bar { background: rgba(0, 0, 0, 0.22); border: 1px solid rgba(255, 255, 255, 0.28); }
+body[data-theme="instagram"] .ewip-nav-icon-btn,
+body[data-theme="instagram"] .ewip-utility-btn { background: rgba(0, 0, 0, 0.22); border: 1px solid rgba(255, 255, 255, 0.35); color: #ffffff; }
+body[data-theme="instagram"] .ewip-nav-icon-btn:hover,
+body[data-theme="instagram"] .ewip-utility-btn:hover { background: #ffffff; color: #C13584; }
+body[data-theme="instagram"] .ewip-btn-chat { background: #0095F6; border: 1px solid #ffffff; color: #ffffff; }
+body[data-theme="instagram"] .ewip-btn-theme { background: #ffffff; border: 1.5px solid #FCAF45; color: #C13584; }
+
+body[data-theme="instagram"] .ewip-global-bar { background: #ffffff; border-bottom: 1px solid #dbdbdb; }
+body[data-theme="instagram"] .ewip-global-bar-icon { background: #fdf2f8; border: 1px solid #E1306C; color: #C13584; }
+body[data-theme="instagram"] .ewip-global-bar-title { color: #833AB4; }
+body[data-theme="instagram"] .ewip-global-bar-sub { color: #C13584; }
+body[data-theme="instagram"] .ewip-global-bar-sep { background: #efefef; }
+body[data-theme="instagram"] .ewip-global-bar-input,
+body[data-theme="instagram"] .ewip-global-bar-select { background: #fafafa; border: 1px solid #dbdbdb; color: #262626; }
+body[data-theme="instagram"] .ewip-global-bar-pill-gold { background: #fff7ed; border: 1px solid #F77737; color: #c2410c; }
+body[data-theme="instagram"] .ewip-global-bar-pill-red { background: #fdf2f8; border: 1px solid #E1306C; color: #be123c; }
+
+body[data-theme="instagram"] .ewip-btn-primary { background: linear-gradient(135deg, #833AB4 0%, #E1306C 58%, #F77737 100%); color: #ffffff; border: 1px solid #fbcfe8; }
+body[data-theme="instagram"] .ewip-btn-primary:hover { filter: brightness(1.06); }
+body[data-theme="instagram"] .ewip-btn-secondary { background: #ffffff; color: #C13584; border: 1px solid #E1306C; }
+body[data-theme="instagram"] .ewip-btn-secondary:hover { background: #fdf2f8; }
+
+body[data-theme="instagram"] .bento-card { background: #ffffff; border: 1px solid #dbdbdb; box-shadow: var(--shadow-card); }
+body[data-theme="instagram"] .ewip-kpi-hero { background: linear-gradient(135deg, #833AB4 0%, #E1306C 52%, #F77737 100%); border: 2px solid #FCAF45; color: #ffffff; }
+body[data-theme="instagram"] .ewip-kpi-hero .ewip-kpi-label { color: #fef08a; }
+body[data-theme="instagram"] .ewip-kpi-hero .ewip-kpi-value { color: #ffffff; }
+body[data-theme="instagram"] .ewip-kpi-hero .ewip-kpi-sub { color: #fdf2f8; }
+body[data-theme="instagram"] .ewip-kpi-hero .ewip-kpi-ghost { color: #ffffff; opacity: 0.24; }
+
+body[data-theme="instagram"] .ewip-kpi-label-onsched { color: #0095F6; }
+body[data-theme="instagram"] .ewip-kpi-val-onsched { color: #0c4a6e; }
+body[data-theme="instagram"] .ewip-kpi-label-cnd2 { color: #F77737; }
+body[data-theme="instagram"] .ewip-kpi-val-cnd2 { color: #9a3412; }
+body[data-theme="instagram"] .ewip-kpi-label-cnd3 { color: #E1306C; }
+body[data-theme="instagram"] .ewip-kpi-val-cnd3 { color: #831843; }
+body[data-theme="instagram"] .ewip-kpi-label-closed { color: #833AB4; }
+body[data-theme="instagram"] .ewip-kpi-val-closed { color: #4c1d95; }
+body[data-theme="instagram"] .ewip-kpi-sub { color: #737373; }
+
+body[data-theme="instagram"] .ewip-head-overdue { background: #fdf2f8; border-color: #f9a8d4; }
+body[data-theme="instagram"] .ewip-head-closed { background: #f0f9ff; border-color: #bae6fd; }
+body[data-theme="instagram"] .ewip-head-sh { background: #f5f3ff; border-color: #ddd6fe; }
+body[data-theme="instagram"] .ewip-panel-title { color: #262626; }
+body[data-theme="instagram"] .ewip-panel-sub { color: #737373; }
+body[data-theme="instagram"] .ewip-accent-text { color: #E1306C; }
+body[data-theme="instagram"] .ewip-accent-icon { color: #C13584; }
+
+body[data-theme="instagram"] .ewip-mid-kpi-load { background: #ffffff; border-color: #dbdbdb; }
+body[data-theme="instagram"] .ewip-mid-kpi-load .ewip-mid-label { color: #737373; }
+body[data-theme="instagram"] .ewip-mid-kpi-load .ewip-mid-val { color: #262626; }
+body[data-theme="instagram"] .ewip-mid-kpi-onsched { background: #f0f9ff; border-color: #0095F6; }
+body[data-theme="instagram"] .ewip-mid-kpi-onsched .ewip-mid-label { color: #0095F6; }
+body[data-theme="instagram"] .ewip-mid-kpi-onsched .ewip-mid-val { color: #0c4a6e; }
+body[data-theme="instagram"] .ewip-mid-kpi-delay { background: #fdf2f8; border-color: #E1306C; }
+body[data-theme="instagram"] .ewip-mid-kpi-delay .ewip-mid-label { color: #E1306C; }
+body[data-theme="instagram"] .ewip-mid-kpi-delay .ewip-mid-val { color: #831843; }
+body[data-theme="instagram"] .ewip-mid-kpi-sh { background: #f5f3ff; border-color: #833AB4; }
+body[data-theme="instagram"] .ewip-mid-kpi-sh .ewip-mid-label { color: #833AB4; }
+body[data-theme="instagram"] .ewip-mid-kpi-sh .ewip-mid-val { color: #4c1d95; }
+body[data-theme="instagram"] .ewip-mid-kpi-paylater { background: #fff7ed; border-color: #F77737; }
+body[data-theme="instagram"] .ewip-mid-kpi-paylater .ewip-mid-label { color: #c2410c; }
+body[data-theme="instagram"] .ewip-mid-kpi-paylater .ewip-mid-val { color: #7c2d12; }
+
+body[data-theme="instagram"] .ewip-badge-overdue { background: #E1306C; color: #ffffff; border-color: #fbcfe8; }
+body[data-theme="instagram"] .ewip-badge-closed { background: #0095F6; color: #ffffff; border-color: #bae6fd; }
+body[data-theme="instagram"] .ewip-badge-sh { background: #833AB4; color: #ffffff; border-color: #ddd6fe; }
+body[data-theme="instagram"] .ewip-mini-export-red { background: #ffffff; color: #E1306C; border-color: #f9a8d4; }
+body[data-theme="instagram"] .ewip-mini-export-green { background: #ffffff; color: #833AB4; border-color: #c4b5fd; }
+body[data-theme="instagram"] .ewip-cat-bar,
+body[data-theme="instagram"] .ewip-subtab-bar { background: #fdf2f8; border-color: #fbcfe8; }
+body[data-theme="instagram"] .ewip-upload-icon { background: #fdf2f8; border-color: #E1306C; color: #C13584; }
+body[data-theme="instagram"] .ewip-upload-strip { height: 3.5px; background: linear-gradient(90deg, #833AB4, #C13584, #E1306C, #F77737, #FCAF45); }
+body[data-theme="instagram"] .ewip-section-divider { border-color: #efefef; }
+body[data-theme="instagram"] .ewip-trend-select { background: #ffffff; color: #C13584; border-color: #E1306C; }
+
+body[data-theme="instagram"] .excel-table th { background: linear-gradient(90deg, #833AB4, #C13584); color: #ffffff; border-color: #f472b6; }
+body[data-theme="instagram"] .excel-table td { background: #ffffff; color: #262626; border-color: #efefef; }
+body[data-theme="instagram"] .excel-table tbody tr:hover td { background: #fdf2f8; }
+body[data-theme="instagram"] .excel-table .footer-row td { background: #fdf2f8; color: #833AB4; border-top: 2px solid #E1306C; }
+
+body[data-theme="instagram"] .ewip-fifo-daily-scroll { background: #ffffff; border-color: #E1306C; }
+body[data-theme="instagram"] .ewip-fifo-daily-table th.ewip-fifo-sticky-col,
+body[data-theme="instagram"] .ewip-fifo-daily-table th.ewip-fifo-date-col { background: linear-gradient(180deg, #833AB4, #C13584); color: #ffffff; border-color: #f472b6; }
+body[data-theme="instagram"] .ewip-fifo-daily-table th.ewip-fifo-today-col { background: linear-gradient(135deg, #F77737, #E1306C); color: #ffffff; box-shadow: inset 0 -2px 0 #FCAF45; }
+body[data-theme="instagram"] .ewip-fifo-daily-table td.ewip-fifo-sticky-col { background: #fdf2f8; border-right-color: #E1306C; }
+body[data-theme="instagram"] .ewip-fifo-daily-table td.ewip-fifo-today-col { background: rgba(225, 48, 108, 0.10); font-weight: 800; }
+body[data-theme="instagram"] .ewip-fifo-daily-table tbody tr:hover td { background: #fdf2f8; }
+
+body[data-theme="instagram"] #theme-picker-popover { background: #fafafa; border: 1.5px solid #E1306C; box-shadow: 0 22px 48px -12px rgba(193, 53, 132, 0.3); }
+body[data-theme="instagram"] .theme-option-card { background: #ffffff; color: #262626; }
+body[data-theme="instagram"] .theme-option-card:hover { background: #fdf2f8; border-color: #E1306C; }
+body[data-theme="instagram"] .theme-option-card.is-active { background: #fce7f3; border-color: #833AB4; box-shadow: 0 0 0 2px rgba(225, 48, 108, 0.45); }
+
+body[data-theme="instagram"] #loading-overlay { background: linear-gradient(135deg, #5851DB 0%, #833AB4 30%, #C13584 62%, #E1306C 82%, #F77737 100%); }
+body[data-theme="instagram"] .ewip-loading-card { background: rgba(26, 12, 34, 0.88); border: 1.5px solid #FCAF45; color: #ffffff; }
+body[data-theme="instagram"] .ewip-loading-accent { color: #FCAF45; }
+body[data-theme="instagram"] .ewip-loading-sub { color: #fbcfe8; }
+body[data-theme="instagram"] .ewip-loading-track { background: #1e0c26; border-color: #FCAF45; }
+body[data-theme="instagram"] #loading-bar { background: linear-gradient(90deg, #833AB4, #E1306C, #FCAF45); }
+body[data-theme="instagram"] #loading-badge { background: #E1306C; color: #ffffff; border: 1px solid #FCAF45; }
+
+body[data-theme="instagram"] .toast.success { background: #0095F6; border: 1px solid #bae6fd; color: #ffffff; }
+body[data-theme="instagram"] .toast.error { background: #E1306C; border: 1px solid #fbcfe8; color: #ffffff; }
+body[data-theme="instagram"] .toast.info { background: #833AB4; border: 1px solid #FCAF45; color: #ffffff; }
+body[data-theme="instagram"] .text-brand-500,
+body[data-theme="instagram"] .text-brand-600,
+body[data-theme="instagram"] .text-brand-700 { color: #C13584 !important; }
+body[data-theme="instagram"] .bg-brand-50 { background-color: #fdf2f8 !important; }
+body[data-theme="instagram"] .border-brand-100 { border-color: #f9a8d4 !important; }
+body[data-theme="instagram"] .bg-brand-500 { background-color: #E1306C !important; color: #ffffff !important; }
+
+/* =========================================================
+   THEME 29: SNAPCHAT (SNAP YELLOW SPOTLIGHT UI)
+   ========================================================= */
+body[data-theme="snapchat"] {
+    --bg-app: #fffef2;
+    --surface: #ffffff;
+    --surface-2: #fef9c3;
+    --surface-hover: #FFFC00;
+    --surface-inset: #f4f4f5;
+    --border-subtle: rgba(17, 17, 17, 0.22);
+    --border-strong: #111111;
+    --text-primary: #111111;
+    --text-secondary: #111111;
+    --text-muted: #52525b;
+    --accent-main: #0FADFF;
+    --accent-bright: #FFFC00;
+    --accent-on: #111111;
+    --shadow-card: 0 4px 0 rgba(17, 17, 17, 0.85), 0 0 0 1.5px #111111;
+    --radius-card: 16px;
+    --radius-btn: 12px;
+    --scroll-track: #fef9c3;
+    --scroll-thumb: #111111;
+    --scroll-thumb-hover: #0FADFF;
+
+    background-color: #fffef2;
+    background-image:
+        radial-gradient(circle at 12% 14%, rgba(255, 252, 0, 0.45), transparent 36%),
+        radial-gradient(circle at 88% 82%, rgba(15, 173, 255, 0.14), transparent 38%);
+    color: var(--text-primary);
+}
+
+body[data-theme="snapchat"] .ewip-navbar {
+    background: #FFFC00;
+    border-bottom: 3px solid #111111;
+    box-shadow: 0 6px 20px -6px rgba(17, 17, 17, 0.25);
+    color: #111111;
+}
+body[data-theme="snapchat"] .ewip-brand-box { background: #ffffff; border: 2px solid #111111; }
+body[data-theme="snapchat"] .ewip-brand-title { color: #111111; }
+body[data-theme="snapchat"] .ewip-brand-sub { color: #3f3f46; }
+body[data-theme="snapchat"] .ewip-nav-pill-bar { background: rgba(255, 255, 255, 0.7); border: 1.5px solid #111111; }
+body[data-theme="snapchat"] .ewip-nav-icon-btn,
+body[data-theme="snapchat"] .ewip-utility-btn { background: #ffffff; border: 1.5px solid #111111; color: #111111; }
+body[data-theme="snapchat"] .ewip-nav-icon-btn:hover,
+body[data-theme="snapchat"] .ewip-utility-btn:hover { background: #111111; color: #FFFC00; }
+body[data-theme="snapchat"] .ewip-btn-chat { background: #0FADFF; border: 1.5px solid #111111; color: #111111; font-weight: 900; }
+body[data-theme="snapchat"] .ewip-btn-theme { background: #111111; border: 1.5px solid #111111; color: #FFFC00; }
+
+body[data-theme="snapchat"] .ewip-global-bar { background: #ffffff; border-bottom: 2px solid #111111; }
+body[data-theme="snapchat"] .ewip-global-bar-icon { background: #FFFC00; border: 1.5px solid #111111; color: #111111; }
+body[data-theme="snapchat"] .ewip-global-bar-title { color: #111111; }
+body[data-theme="snapchat"] .ewip-global-bar-sub { color: #52525b; }
+body[data-theme="snapchat"] .ewip-global-bar-sep { background: rgba(17, 17, 17, 0.2); }
+body[data-theme="snapchat"] .ewip-global-bar-input,
+body[data-theme="snapchat"] .ewip-global-bar-select { background: #fffef5; border: 1.5px solid #111111; color: #111111; }
+body[data-theme="snapchat"] .ewip-global-bar-pill-gold { background: #FFFC00; border: 1.5px solid #111111; color: #111111; }
+body[data-theme="snapchat"] .ewip-global-bar-pill-red { background: #fff1f2; border: 1.5px solid #f23c57; color: #be123c; }
+
+body[data-theme="snapchat"] .ewip-btn-primary { background: #111111; color: #FFFC00; border: 1.5px solid #111111; font-weight: 800; }
+body[data-theme="snapchat"] .ewip-btn-primary:hover { background: #27272a; }
+body[data-theme="snapchat"] .ewip-btn-secondary { background: #ffffff; color: #111111; border: 1.5px solid #111111; font-weight: 700; }
+body[data-theme="snapchat"] .ewip-btn-secondary:hover { background: #FFFC00; }
+
+body[data-theme="snapchat"] .bento-card { background: #ffffff; border: 2px solid #111111; box-shadow: 0 4px 0 rgba(17, 17, 17, 0.85); }
+body[data-theme="snapchat"] .ewip-kpi-hero { background: #FFFC00; border: 2.5px solid #111111; color: #111111; }
+body[data-theme="snapchat"] .ewip-kpi-hero .ewip-kpi-label { color: #111111; }
+body[data-theme="snapchat"] .ewip-kpi-hero .ewip-kpi-value { color: #111111; }
+body[data-theme="snapchat"] .ewip-kpi-hero .ewip-kpi-sub { color: #27272a; }
+body[data-theme="snapchat"] .ewip-kpi-hero .ewip-kpi-ghost { color: #111111; opacity: 0.14; }
+
+body[data-theme="snapchat"] .ewip-kpi-label-onsched { color: #0284c7; }
+body[data-theme="snapchat"] .ewip-kpi-val-onsched { color: #111111; }
+body[data-theme="snapchat"] .ewip-kpi-label-cnd2 { color: #b45309; }
+body[data-theme="snapchat"] .ewip-kpi-val-cnd2 { color: #111111; }
+body[data-theme="snapchat"] .ewip-kpi-label-cnd3 { color: #f23c57; }
+body[data-theme="snapchat"] .ewip-kpi-val-cnd3 { color: #881337; }
+body[data-theme="snapchat"] .ewip-kpi-label-closed { color: #7e22ce; }
+body[data-theme="snapchat"] .ewip-kpi-val-closed { color: #111111; }
+body[data-theme="snapchat"] .ewip-kpi-sub { color: #52525b; }
+
+body[data-theme="snapchat"] .ewip-head-overdue { background: #fff1f2; border-color: #f23c57; }
+body[data-theme="snapchat"] .ewip-head-closed { background: #f0f9ff; border-color: #0FADFF; }
+body[data-theme="snapchat"] .ewip-head-sh { background: #fef9c3; border-color: #111111; }
+body[data-theme="snapchat"] .ewip-panel-title { color: #111111; }
+body[data-theme="snapchat"] .ewip-panel-sub { color: #52525b; }
+body[data-theme="snapchat"] .ewip-accent-text { color: #0284c7; }
+body[data-theme="snapchat"] .ewip-accent-icon { color: #111111; }
+
+body[data-theme="snapchat"] .ewip-mid-kpi-load { background: #ffffff; border-color: #111111; }
+body[data-theme="snapchat"] .ewip-mid-kpi-load .ewip-mid-label { color: #52525b; }
+body[data-theme="snapchat"] .ewip-mid-kpi-load .ewip-mid-val { color: #111111; }
+body[data-theme="snapchat"] .ewip-mid-kpi-onsched { background: #f0f9ff; border-color: #0FADFF; }
+body[data-theme="snapchat"] .ewip-mid-kpi-onsched .ewip-mid-label { color: #0284c7; }
+body[data-theme="snapchat"] .ewip-mid-kpi-onsched .ewip-mid-val { color: #111111; }
+body[data-theme="snapchat"] .ewip-mid-kpi-delay { background: #fff1f2; border-color: #f23c57; }
+body[data-theme="snapchat"] .ewip-mid-kpi-delay .ewip-mid-label { color: #e11d48; }
+body[data-theme="snapchat"] .ewip-mid-kpi-delay .ewip-mid-val { color: #881337; }
+body[data-theme="snapchat"] .ewip-mid-kpi-sh { background: #fefce8; border-color: #111111; }
+body[data-theme="snapchat"] .ewip-mid-kpi-sh .ewip-mid-label { color: #854d0e; }
+body[data-theme="snapchat"] .ewip-mid-kpi-sh .ewip-mid-val { color: #111111; }
+body[data-theme="snapchat"] .ewip-mid-kpi-paylater { background: #f5f3ff; border-color: #9333ea; }
+body[data-theme="snapchat"] .ewip-mid-kpi-paylater .ewip-mid-label { color: #7e22ce; }
+body[data-theme="snapchat"] .ewip-mid-kpi-paylater .ewip-mid-val { color: #581c87; }
+
+body[data-theme="snapchat"] .ewip-badge-overdue { background: #f23c57; color: #ffffff; border-color: #111111; }
+body[data-theme="snapchat"] .ewip-badge-closed { background: #0FADFF; color: #111111; border-color: #111111; }
+body[data-theme="snapchat"] .ewip-badge-sh { background: #FFFC00; color: #111111; border-color: #111111; }
+body[data-theme="snapchat"] .ewip-mini-export-red { background: #ffffff; color: #e11d48; border-color: #111111; }
+body[data-theme="snapchat"] .ewip-mini-export-green { background: #ffffff; color: #0284c7; border-color: #111111; }
+body[data-theme="snapchat"] .ewip-cat-bar,
+body[data-theme="snapchat"] .ewip-subtab-bar { background: #fef9c3; border-color: #111111; }
+body[data-theme="snapchat"] .ewip-upload-icon { background: #FFFC00; border-color: #111111; color: #111111; }
+body[data-theme="snapchat"] .ewip-upload-strip { height: 4px; background: linear-gradient(90deg, #111111, #FFFC00, #0FADFF, #f23c57); }
+body[data-theme="snapchat"] .ewip-section-divider { border-color: rgba(17, 17, 17, 0.25); }
+body[data-theme="snapchat"] .ewip-trend-select { background: #ffffff; color: #111111; border-color: #111111; }
+
+body[data-theme="snapchat"] .excel-table th { background: #111111; color: #FFFC00; border-color: #3f3f46; }
+body[data-theme="snapchat"] .excel-table td { background: #ffffff; color: #111111; border-color: #e4e4e7; }
+body[data-theme="snapchat"] .excel-table tbody tr:hover td { background: #fef9c3; }
+body[data-theme="snapchat"] .excel-table .footer-row td { background: #FFFC00; color: #111111; border-top: 2px solid #111111; }
+
+body[data-theme="snapchat"] .ewip-fifo-daily-scroll { background: #ffffff; border-color: #111111; }
+body[data-theme="snapchat"] .ewip-fifo-daily-table th.ewip-fifo-sticky-col,
+body[data-theme="snapchat"] .ewip-fifo-daily-table th.ewip-fifo-date-col { background: #111111; color: #FFFC00; border-color: #3f3f46; }
+body[data-theme="snapchat"] .ewip-fifo-daily-table th.ewip-fifo-today-col { background: #0FADFF; color: #111111; box-shadow: inset 0 -2px 0 #111111; }
+body[data-theme="snapchat"] .ewip-fifo-daily-table td.ewip-fifo-sticky-col { background: #fefce8; border-right-color: #111111; }
+body[data-theme="snapchat"] .ewip-fifo-daily-table td.ewip-fifo-today-col { background: rgba(255, 252, 0, 0.28); font-weight: 800; }
+body[data-theme="snapchat"] .ewip-fifo-daily-table tbody tr:hover td { background: #fef9c3; }
+
+body[data-theme="snapchat"] #theme-picker-popover { background: #fffef2; border: 2px solid #111111; box-shadow: 0 22px 48px -12px rgba(17, 17, 17, 0.35); }
+body[data-theme="snapchat"] .theme-option-card { background: #ffffff; color: #111111; }
+body[data-theme="snapchat"] .theme-option-card:hover { background: #fef9c3; border-color: #111111; }
+body[data-theme="snapchat"] .theme-option-card.is-active { background: #FFFC00; border-color: #111111; box-shadow: 0 0 0 2px #111111; }
+
+body[data-theme="snapchat"] #loading-overlay { background: #FFFC00; }
+body[data-theme="snapchat"] .ewip-loading-card { background: #111111; border: 2px solid #ffffff; color: #ffffff; }
+body[data-theme="snapchat"] .ewip-loading-accent { color: #FFFC00; }
+body[data-theme="snapchat"] .ewip-loading-sub { color: #d4d4d8; }
+body[data-theme="snapchat"] .ewip-loading-track { background: #27272a; border-color: #FFFC00; }
+body[data-theme="snapchat"] #loading-bar { background: linear-gradient(90deg, #FFFC00, #0FADFF); }
+body[data-theme="snapchat"] #loading-badge { background: #FFFC00; color: #111111; border: 1px solid #111111; }
+
+body[data-theme="snapchat"] .toast.success { background: #111111; border: 1.5px solid #FFFC00; color: #FFFC00; }
+body[data-theme="snapchat"] .toast.error { background: #f23c57; border: 1.5px solid #111111; color: #ffffff; }
+body[data-theme="snapchat"] .toast.info { background: #0FADFF; border: 1.5px solid #111111; color: #111111; }
+body[data-theme="snapchat"] .text-brand-500,
+body[data-theme="snapchat"] .text-brand-600,
+body[data-theme="snapchat"] .text-brand-700 { color: #0284c7 !important; }
+body[data-theme="snapchat"] .bg-brand-50 { background-color: #fef9c3 !important; }
+body[data-theme="snapchat"] .border-brand-100 { border-color: #111111 !important; }
+body[data-theme="snapchat"] .bg-brand-500 { background-color: #111111 !important; color: #FFFC00 !important; }
+
+/* =========================================================
+   THEME 30: TIKTOK (NEON DARK STUDIO UI)
+   ========================================================= */
+body[data-theme="tiktok"] {
+    --bg-app: #0b0b0f;
+    --surface: #14141b;
+    --surface-2: #1b1b26;
+    --surface-hover: #252534;
+    --surface-inset: #101016;
+    --border-subtle: rgba(255, 255, 255, 0.14);
+    --border-strong: rgba(37, 244, 238, 0.58);
+    --text-primary: #f4f4f5;
+    --text-secondary: #25F4EE;
+    --text-muted: #a1a1aa;
+    --accent-main: #25F4EE;
+    --accent-bright: #FE2C55;
+    --accent-on: #0b0b0f;
+    --shadow-card: 0 12px 28px -10px rgba(0, 0, 0, 0.72), -2px 0 10px -4px rgba(37, 244, 238, 0.18), 2px 0 10px -4px rgba(254, 44, 85, 0.18);
+    --radius-card: 16px;
+    --radius-btn: 10px;
+    --scroll-track: #14141b;
+    --scroll-thumb: #FE2C55;
+    --scroll-thumb-hover: #25F4EE;
+
+    background-color: #0b0b0f;
+    background-image:
+        radial-gradient(circle at 12% 14%, rgba(37, 244, 238, 0.14), transparent 36%),
+        radial-gradient(circle at 86% 18%, rgba(254, 44, 85, 0.14), transparent 38%),
+        radial-gradient(circle at 78% 88%, rgba(168, 85, 247, 0.10), transparent 42%);
+    color: var(--text-primary);
+}
+
+body[data-theme="tiktok"] .ewip-navbar {
+    background: linear-gradient(90deg, #0b0b0f 0%, #161620 50%, #0b0b0f 100%);
+    border-bottom: 2px solid #25F4EE;
+    box-shadow: 0 6px 24px -6px rgba(254, 44, 85, 0.42);
+    color: #ffffff;
+}
+body[data-theme="tiktok"] .ewip-brand-box { background: #181822; border: 1.5px solid #25F4EE; box-shadow: -2px 0 0 #25F4EE, 2px 0 0 #FE2C55; }
+body[data-theme="tiktok"] .ewip-brand-title { color: #ffffff; text-shadow: -1px 0 #25F4EE, 1px 0 #FE2C55; }
+body[data-theme="tiktok"] .ewip-brand-sub { color: #25F4EE; }
+body[data-theme="tiktok"] .ewip-nav-pill-bar { background: #14141b; border: 1px solid #272733; }
+body[data-theme="tiktok"] .ewip-nav-icon-btn,
+body[data-theme="tiktok"] .ewip-utility-btn { background: #181822; border: 1px solid rgba(37, 244, 238, 0.45); color: #25F4EE; }
+body[data-theme="tiktok"] .ewip-nav-icon-btn:hover,
+body[data-theme="tiktok"] .ewip-utility-btn:hover { background: #FE2C55; border-color: #ffffff; color: #ffffff; }
+body[data-theme="tiktok"] .ewip-btn-chat { background: #FE2C55; border: 1px solid #25F4EE; color: #ffffff; }
+body[data-theme="tiktok"] .ewip-btn-theme { background: #14141b; border: 1.5px solid #FE2C55; color: #25F4EE; box-shadow: -2px 0 0 #25F4EE; }
+
+body[data-theme="tiktok"] .ewip-global-bar { background: #121218; border-bottom: 1px solid #272733; }
+body[data-theme="tiktok"] .ewip-global-bar-icon { background: #181822; border: 1px solid #25F4EE; color: #25F4EE; }
+body[data-theme="tiktok"] .ewip-global-bar-title { color: #ffffff; }
+body[data-theme="tiktok"] .ewip-global-bar-sub { color: #25F4EE; }
+body[data-theme="tiktok"] .ewip-global-bar-sep { background: #272733; }
+body[data-theme="tiktok"] .ewip-global-bar-input,
+body[data-theme="tiktok"] .ewip-global-bar-select { background: #1b1b26; border: 1px solid #3f3f52; color: #ffffff; }
+body[data-theme="tiktok"] .ewip-global-bar-pill-gold { background: #292010; border: 1px solid #facc15; color: #fde047; }
+body[data-theme="tiktok"] .ewip-global-bar-pill-red { background: #2a121b; border: 1px solid #FE2C55; color: #fda4af; }
+
+body[data-theme="tiktok"] .ewip-btn-primary { background: #FE2C55; color: #ffffff; border: 1px solid #25F4EE; }
+body[data-theme="tiktok"] .ewip-btn-primary:hover { filter: brightness(1.09); }
+body[data-theme="tiktok"] .ewip-btn-secondary { background: #181822; color: #25F4EE; border: 1px solid #25F4EE; }
+body[data-theme="tiktok"] .ewip-btn-secondary:hover { background: #25F4EE; color: #0b0b0f; }
+
+body[data-theme="tiktok"] .bento-card { background: #14141b; border: 1px solid #272733; box-shadow: var(--shadow-card); }
+body[data-theme="tiktok"] .ewip-kpi-hero { background: linear-gradient(135deg, #101018 0%, #1c101b 52%, #0e2428 100%); border: 2px solid #25F4EE; box-shadow: -3px 0 12px rgba(37, 244, 238, 0.25), 3px 0 12px rgba(254, 44, 85, 0.25); color: #ffffff; }
+body[data-theme="tiktok"] .ewip-kpi-hero .ewip-kpi-label { color: #25F4EE; }
+body[data-theme="tiktok"] .ewip-kpi-hero .ewip-kpi-value { color: #ffffff; }
+body[data-theme="tiktok"] .ewip-kpi-hero .ewip-kpi-sub { color: #fda4af; }
+body[data-theme="tiktok"] .ewip-kpi-hero .ewip-kpi-ghost { color: #FE2C55; opacity: 0.28; }
+
+body[data-theme="tiktok"] .ewip-kpi-label-onsched { color: #25F4EE; }
+body[data-theme="tiktok"] .ewip-kpi-val-onsched { color: #ffffff; }
+body[data-theme="tiktok"] .ewip-kpi-label-cnd2 { color: #facc15; }
+body[data-theme="tiktok"] .ewip-kpi-val-cnd2 { color: #fde047; }
+body[data-theme="tiktok"] .ewip-kpi-label-cnd3 { color: #FE2C55; }
+body[data-theme="tiktok"] .ewip-kpi-val-cnd3 { color: #fda4af; }
+body[data-theme="tiktok"] .ewip-kpi-label-closed { color: #c084fc; }
+body[data-theme="tiktok"] .ewip-kpi-val-closed { color: #f3e8ff; }
+body[data-theme="tiktok"] .ewip-kpi-sub { color: #a1a1aa; }
+
+body[data-theme="tiktok"] .ewip-head-overdue { background: #2a121b; border-color: rgba(254, 44, 85, 0.45); }
+body[data-theme="tiktok"] .ewip-head-closed { background: #102226; border-color: rgba(37, 244, 238, 0.4); }
+body[data-theme="tiktok"] .ewip-head-sh { background: #1f162b; border-color: rgba(168, 85, 247, 0.45); }
+body[data-theme="tiktok"] .ewip-panel-title { color: #ffffff; }
+body[data-theme="tiktok"] .ewip-panel-sub { color: #a1a1aa; }
+body[data-theme="tiktok"] .ewip-accent-text { color: #25F4EE; }
+body[data-theme="tiktok"] .ewip-accent-icon { color: #FE2C55; }
+
+body[data-theme="tiktok"] .ewip-mid-kpi-load { background: #181822; border-color: #272733; }
+body[data-theme="tiktok"] .ewip-mid-kpi-load .ewip-mid-label { color: #a1a1aa; }
+body[data-theme="tiktok"] .ewip-mid-kpi-load .ewip-mid-val { color: #ffffff; }
+body[data-theme="tiktok"] .ewip-mid-kpi-onsched { background: #102226; border-color: #25F4EE; }
+body[data-theme="tiktok"] .ewip-mid-kpi-onsched .ewip-mid-label { color: #25F4EE; }
+body[data-theme="tiktok"] .ewip-mid-kpi-onsched .ewip-mid-val { color: #ffffff; }
+body[data-theme="tiktok"] .ewip-mid-kpi-delay { background: #2a121b; border-color: #FE2C55; }
+body[data-theme="tiktok"] .ewip-mid-kpi-delay .ewip-mid-label { color: #FE2C55; }
+body[data-theme="tiktok"] .ewip-mid-kpi-delay .ewip-mid-val { color: #ffffff; }
+body[data-theme="tiktok"] .ewip-mid-kpi-sh { background: #1f162b; border-color: #a855f7; }
+body[data-theme="tiktok"] .ewip-mid-kpi-sh .ewip-mid-label { color: #c084fc; }
+body[data-theme="tiktok"] .ewip-mid-kpi-sh .ewip-mid-val { color: #f3e8ff; }
+body[data-theme="tiktok"] .ewip-mid-kpi-paylater { background: #292010; border-color: #facc15; }
+body[data-theme="tiktok"] .ewip-mid-kpi-paylater .ewip-mid-label { color: #facc15; }
+body[data-theme="tiktok"] .ewip-mid-kpi-paylater .ewip-mid-val { color: #fef08a; }
+
+body[data-theme="tiktok"] .ewip-badge-overdue { background: #FE2C55; color: #ffffff; border-color: #fda4af; }
+body[data-theme="tiktok"] .ewip-badge-closed { background: #25F4EE; color: #0b0b0f; border-color: #ffffff; }
+body[data-theme="tiktok"] .ewip-badge-sh { background: #a855f7; color: #ffffff; border-color: #e9d5ff; }
+body[data-theme="tiktok"] .ewip-mini-export-red { background: #181822; color: #FE2C55; border-color: rgba(254, 44, 85, 0.55); }
+body[data-theme="tiktok"] .ewip-mini-export-green { background: #181822; color: #25F4EE; border-color: rgba(37, 244, 238, 0.55); }
+body[data-theme="tiktok"] .ewip-cat-bar,
+body[data-theme="tiktok"] .ewip-subtab-bar { background: #181822; border-color: #272733; }
+body[data-theme="tiktok"] .ewip-upload-icon { background: #181822; border-color: #25F4EE; color: #25F4EE; }
+body[data-theme="tiktok"] .ewip-upload-strip { height: 3.5px; background: linear-gradient(90deg, #25F4EE, #ffffff, #FE2C55); }
+body[data-theme="tiktok"] .ewip-section-divider { border-color: #272733; }
+body[data-theme="tiktok"] .ewip-trend-select { background: #181822; color: #25F4EE; border-color: #25F4EE; }
+
+body[data-theme="tiktok"] .excel-table th { background: #181822; color: #25F4EE; border-color: #3f3f52; }
+body[data-theme="tiktok"] .excel-table td { background: #14141b; color: #f4f4f5; border-color: #272733; }
+body[data-theme="tiktok"] .excel-table tbody tr:hover td { background: #1e1e2a; }
+body[data-theme="tiktok"] .excel-table .footer-row td { background: #102226; color: #25F4EE; border-top: 2px solid #FE2C55; }
+
+body[data-theme="tiktok"] .ewip-fifo-daily-scroll { background: #14141b; border-color: #25F4EE; }
+body[data-theme="tiktok"] .ewip-fifo-daily-table th.ewip-fifo-sticky-col,
+body[data-theme="tiktok"] .ewip-fifo-daily-table th.ewip-fifo-date-col { background: #181822; color: #25F4EE; border-color: #3f3f52; }
+body[data-theme="tiktok"] .ewip-fifo-daily-table th.ewip-fifo-today-col { background: #FE2C55; color: #ffffff; box-shadow: inset 0 -2px 0 #25F4EE; }
+body[data-theme="tiktok"] .ewip-fifo-daily-table td.ewip-fifo-sticky-col { background: #121c22; border-right-color: #25F4EE; }
+body[data-theme="tiktok"] .ewip-fifo-daily-table td.ewip-fifo-today-col { background: rgba(254, 44, 85, 0.16); font-weight: 800; }
+body[data-theme="tiktok"] .ewip-fifo-daily-table tbody tr:hover td { background: #1e1e2a; }
+
+body[data-theme="tiktok"] #theme-picker-popover { background: #14141b; border: 1.5px solid #25F4EE; box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.85), -2px 0 16px rgba(37, 244, 238, 0.25), 2px 0 16px rgba(254, 44, 85, 0.25); }
+body[data-theme="tiktok"] .theme-option-card { background: #1b1b26; color: #f4f4f5; }
+body[data-theme="tiktok"] .theme-option-card:hover { background: #252534; border-color: #25F4EE; }
+body[data-theme="tiktok"] .theme-option-card.is-active { background: #2a121b; border-color: #FE2C55; box-shadow: 0 0 0 2px #25F4EE; }
+
+body[data-theme="tiktok"] #loading-overlay { background: radial-gradient(circle at 25% 25%, rgba(37, 244, 238, 0.22), transparent 46%), radial-gradient(circle at 75% 75%, rgba(254, 44, 85, 0.22), transparent 46%), #0b0b0f; }
+body[data-theme="tiktok"] .ewip-loading-card { background: #14141b; border: 1.5px solid #25F4EE; box-shadow: -3px 0 0 #25F4EE, 3px 0 0 #FE2C55; color: #ffffff; }
+body[data-theme="tiktok"] .ewip-loading-accent { color: #25F4EE; }
+body[data-theme="tiktok"] .ewip-loading-sub { color: #fda4af; }
+body[data-theme="tiktok"] .ewip-loading-track { background: #0b0b0f; border-color: #25F4EE; }
+body[data-theme="tiktok"] #loading-bar { background: linear-gradient(90deg, #25F4EE, #ffffff, #FE2C55); }
+body[data-theme="tiktok"] #loading-badge { background: #FE2C55; color: #ffffff; border: 1px solid #25F4EE; }
+
+body[data-theme="tiktok"] .toast.success { background: #102226; border: 1px solid #25F4EE; color: #25F4EE; }
+body[data-theme="tiktok"] .toast.error { background: #FE2C55; border: 1px solid #ffffff; color: #ffffff; }
+body[data-theme="tiktok"] .toast.info { background: #181822; border: 1px solid #FE2C55; color: #ffffff; }
+body[data-theme="tiktok"] .text-brand-500,
+body[data-theme="tiktok"] .text-brand-600,
+body[data-theme="tiktok"] .text-brand-700 { color: #25F4EE !important; }
+body[data-theme="tiktok"] .bg-brand-50 { background-color: #181822 !important; }
+body[data-theme="tiktok"] .border-brand-100 { border-color: #25F4EE !important; }
+body[data-theme="tiktok"] .bg-brand-500 { background-color: #FE2C55 !important; color: #ffffff !important; }
+
+/* =========================================================
+   THEME 31: PINTEREST (PINBOARD CRIMSON UI)
+   ========================================================= */
+body[data-theme="pinterest"] {
+    --bg-app: #fff9f9;
+    --surface: #ffffff;
+    --surface-2: #fff1f2;
+    --surface-hover: #ffe0e4;
+    --surface-inset: #f5e6e8;
+    --border-subtle: rgba(230, 0, 35, 0.22);
+    --border-strong: rgba(230, 0, 35, 0.56);
+    --text-primary: #111111;
+    --text-secondary: #E60023;
+    --text-muted: #5f5f5f;
+    --accent-main: #E60023;
+    --accent-bright: #0f766e;
+    --accent-on: #ffffff;
+    --shadow-card: 0 8px 22px -10px rgba(230, 0, 35, 0.14), 0 0 0 1px rgba(241, 217, 220, 0.9);
+    --radius-card: 18px;
+    --radius-btn: 999px;
+    --scroll-track: #ffe4e6;
+    --scroll-thumb: #E60023;
+    --scroll-thumb-hover: #ad081b;
+
+    background-color: #fff9f9;
+    background-image:
+        radial-gradient(circle at 10% 12%, rgba(230, 0, 35, 0.08), transparent 36%),
+        radial-gradient(circle at 90% 86%, rgba(15, 118, 110, 0.08), transparent 38%);
+    color: var(--text-primary);
+}
+
+body[data-theme="pinterest"] .ewip-navbar {
+    background: linear-gradient(90deg, #b8001b 0%, #E60023 100%);
+    border-bottom: 2px solid #fecdd3;
+    box-shadow: 0 8px 24px -8px rgba(230, 0, 35, 0.42);
+    color: #ffffff;
+}
+body[data-theme="pinterest"] .ewip-brand-box { background: #ffffff; border: 1.5px solid #fecdd3; }
+body[data-theme="pinterest"] .ewip-brand-title { color: #ffffff; }
+body[data-theme="pinterest"] .ewip-brand-sub { color: #ffe4e6; }
+body[data-theme="pinterest"] .ewip-nav-pill-bar { background: rgba(17, 17, 17, 0.22); border: 1px solid rgba(255, 255, 255, 0.25); }
+body[data-theme="pinterest"] .ewip-nav-icon-btn,
+body[data-theme="pinterest"] .ewip-utility-btn { background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.35); color: #ffffff; }
+body[data-theme="pinterest"] .ewip-nav-icon-btn:hover,
+body[data-theme="pinterest"] .ewip-utility-btn:hover { background: #ffffff; color: #E60023; }
+body[data-theme="pinterest"] .ewip-btn-chat { background: #111111; border: 1px solid #ffffff; color: #ffffff; }
+body[data-theme="pinterest"] .ewip-btn-theme { background: #ffffff; border: 1.5px solid #fecdd3; color: #E60023; }
+
+body[data-theme="pinterest"] .ewip-global-bar { background: #ffffff; border-bottom: 1px solid #f1d9dc; }
+body[data-theme="pinterest"] .ewip-global-bar-icon { background: #ffe0e4; border: 1px solid #E60023; color: #E60023; }
+body[data-theme="pinterest"] .ewip-global-bar-title { color: #111111; }
+body[data-theme="pinterest"] .ewip-global-bar-sub { color: #E60023; }
+body[data-theme="pinterest"] .ewip-global-bar-sep { background: #f1d9dc; }
+body[data-theme="pinterest"] .ewip-global-bar-input,
+body[data-theme="pinterest"] .ewip-global-bar-select { background: #fff9f9; border: 1px solid #e2c5c9; color: #111111; }
+body[data-theme="pinterest"] .ewip-global-bar-pill-gold { background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; }
+body[data-theme="pinterest"] .ewip-global-bar-pill-red { background: #ffe0e4; border: 1px solid #E60023; color: #ad081b; }
+
+body[data-theme="pinterest"] .ewip-btn-primary { background: #E60023; color: #ffffff; border: 1px solid #ad081b; }
+body[data-theme="pinterest"] .ewip-btn-primary:hover { background: #ad081b; }
+body[data-theme="pinterest"] .ewip-btn-secondary { background: #ffffff; color: #111111; border: 1px solid #e2c5c9; }
+body[data-theme="pinterest"] .ewip-btn-secondary:hover { background: #ffe0e4; color: #E60023; border-color: #E60023; }
+
+body[data-theme="pinterest"] .bento-card { background: #ffffff; border: 1.5px solid #f1d9dc; box-shadow: var(--shadow-card); }
+body[data-theme="pinterest"] .ewip-kpi-hero { background: linear-gradient(135deg, #b8001b 0%, #E60023 65%, #ff2e4c 100%); border: 2px solid #fecdd3; color: #ffffff; }
+body[data-theme="pinterest"] .ewip-kpi-hero .ewip-kpi-label { color: #ffe4e6; }
+body[data-theme="pinterest"] .ewip-kpi-hero .ewip-kpi-value { color: #ffffff; }
+body[data-theme="pinterest"] .ewip-kpi-hero .ewip-kpi-sub { color: #fecdd3; }
+body[data-theme="pinterest"] .ewip-kpi-hero .ewip-kpi-ghost { color: #ffffff; opacity: 0.22; }
+
+body[data-theme="pinterest"] .ewip-kpi-label-onsched { color: #0f766e; }
+body[data-theme="pinterest"] .ewip-kpi-val-onsched { color: #134e4a; }
+body[data-theme="pinterest"] .ewip-kpi-label-cnd2 { color: #d97706; }
+body[data-theme="pinterest"] .ewip-kpi-val-cnd2 { color: #92400e; }
+body[data-theme="pinterest"] .ewip-kpi-label-cnd3 { color: #E60023; }
+body[data-theme="pinterest"] .ewip-kpi-val-cnd3 { color: #7f0013; }
+body[data-theme="pinterest"] .ewip-kpi-label-closed { color: #1d4ed8; }
+body[data-theme="pinterest"] .ewip-kpi-val-closed { color: #1e3a8a; }
+body[data-theme="pinterest"] .ewip-kpi-sub { color: #5f5f5f; }
+
+body[data-theme="pinterest"] .ewip-head-overdue { background: #fff1f2; border-color: #fda4af; }
+body[data-theme="pinterest"] .ewip-head-closed { background: #f0fdfa; border-color: #99f6e4; }
+body[data-theme="pinterest"] .ewip-head-sh { background: #eff6ff; border-color: #bfdbfe; }
+body[data-theme="pinterest"] .ewip-panel-title { color: #111111; }
+body[data-theme="pinterest"] .ewip-panel-sub { color: #5f5f5f; }
+body[data-theme="pinterest"] .ewip-accent-text { color: #E60023; }
+body[data-theme="pinterest"] .ewip-accent-icon { color: #E60023; }
+
+body[data-theme="pinterest"] .ewip-mid-kpi-load { background: #ffffff; border-color: #f1d9dc; }
+body[data-theme="pinterest"] .ewip-mid-kpi-load .ewip-mid-label { color: #5f5f5f; }
+body[data-theme="pinterest"] .ewip-mid-kpi-load .ewip-mid-val { color: #111111; }
+body[data-theme="pinterest"] .ewip-mid-kpi-onsched { background: #f0fdfa; border-color: #0f766e; }
+body[data-theme="pinterest"] .ewip-mid-kpi-onsched .ewip-mid-label { color: #0f766e; }
+body[data-theme="pinterest"] .ewip-mid-kpi-onsched .ewip-mid-val { color: #134e4a; }
+body[data-theme="pinterest"] .ewip-mid-kpi-delay { background: #fff1f2; border-color: #E60023; }
+body[data-theme="pinterest"] .ewip-mid-kpi-delay .ewip-mid-label { color: #E60023; }
+body[data-theme="pinterest"] .ewip-mid-kpi-delay .ewip-mid-val { color: #7f0013; }
+body[data-theme="pinterest"] .ewip-mid-kpi-sh { background: #eff6ff; border-color: #3b82f6; }
+body[data-theme="pinterest"] .ewip-mid-kpi-sh .ewip-mid-label { color: #1d4ed8; }
+body[data-theme="pinterest"] .ewip-mid-kpi-sh .ewip-mid-val { color: #1e3a8a; }
+body[data-theme="pinterest"] .ewip-mid-kpi-paylater { background: #fffbeb; border-color: #f59e0b; }
+body[data-theme="pinterest"] .ewip-mid-kpi-paylater .ewip-mid-label { color: #b45309; }
+body[data-theme="pinterest"] .ewip-mid-kpi-paylater .ewip-mid-val { color: #78350f; }
+
+body[data-theme="pinterest"] .ewip-badge-overdue { background: #E60023; color: #ffffff; border-color: #fecdd3; }
+body[data-theme="pinterest"] .ewip-badge-closed { background: #0f766e; color: #ffffff; border-color: #99f6e4; }
+body[data-theme="pinterest"] .ewip-badge-sh { background: #1d4ed8; color: #ffffff; border-color: #bfdbfe; }
+body[data-theme="pinterest"] .ewip-mini-export-red { background: #ffffff; color: #E60023; border-color: #fda4af; }
+body[data-theme="pinterest"] .ewip-mini-export-green { background: #ffffff; color: #0f766e; border-color: #5eead4; }
+body[data-theme="pinterest"] .ewip-cat-bar,
+body[data-theme="pinterest"] .ewip-subtab-bar { background: #ffe4e6; border-color: #fecdd3; }
+body[data-theme="pinterest"] .ewip-upload-icon { background: #ffe0e4; border-color: #E60023; color: #E60023; }
+body[data-theme="pinterest"] .ewip-upload-strip { height: 3.5px; background: linear-gradient(90deg, #E60023, #ff4d6d, #111111, #0f766e); }
+body[data-theme="pinterest"] .ewip-section-divider { border-color: #f1d9dc; }
+body[data-theme="pinterest"] .ewip-trend-select { background: #ffffff; color: #111111; border-color: #E60023; }
+
+body[data-theme="pinterest"] .excel-table th { background: #111111; color: #ffffff; border-color: #E60023; }
+body[data-theme="pinterest"] .excel-table td { background: #ffffff; color: #111111; border-color: #f5e6e8; }
+body[data-theme="pinterest"] .excel-table tbody tr:hover td { background: #fff1f2; }
+body[data-theme="pinterest"] .excel-table .footer-row td { background: #ffe0e4; color: #ad081b; border-top: 2px solid #E60023; }
+
+body[data-theme="pinterest"] .ewip-fifo-daily-scroll { background: #ffffff; border-color: #E60023; }
+body[data-theme="pinterest"] .ewip-fifo-daily-table th.ewip-fifo-sticky-col,
+body[data-theme="pinterest"] .ewip-fifo-daily-table th.ewip-fifo-date-col { background: #111111; color: #ffffff; border-color: #3f3f46; }
+body[data-theme="pinterest"] .ewip-fifo-daily-table th.ewip-fifo-today-col { background: #E60023; color: #ffffff; box-shadow: inset 0 -2px 0 #ffffff; }
+body[data-theme="pinterest"] .ewip-fifo-daily-table td.ewip-fifo-sticky-col { background: #fff1f2; border-right-color: #E60023; }
+body[data-theme="pinterest"] .ewip-fifo-daily-table td.ewip-fifo-today-col { background: rgba(230, 0, 35, 0.10); font-weight: 800; }
+body[data-theme="pinterest"] .ewip-fifo-daily-table tbody tr:hover td { background: #fff1f2; }
+
+body[data-theme="pinterest"] #theme-picker-popover { background: #fff9f9; border: 1.5px solid #E60023; box-shadow: 0 22px 48px -12px rgba(230, 0, 35, 0.28); }
+body[data-theme="pinterest"] .theme-option-card { background: #ffffff; color: #111111; }
+body[data-theme="pinterest"] .theme-option-card:hover { background: #fff1f2; border-color: #E60023; }
+body[data-theme="pinterest"] .theme-option-card.is-active { background: #ffe0e4; border-color: #E60023; box-shadow: 0 0 0 2px rgba(230, 0, 35, 0.42); }
+
+body[data-theme="pinterest"] #loading-overlay { background: linear-gradient(135deg, #111111 0%, #8a0015 52%, #E60023 100%); }
+body[data-theme="pinterest"] .ewip-loading-card { background: rgba(17, 17, 17, 0.92); border: 1.5px solid #fecdd3; color: #ffffff; }
+body[data-theme="pinterest"] .ewip-loading-accent { color: #ff4d6d; }
+body[data-theme="pinterest"] .ewip-loading-sub { color: #ffe4e6; }
+body[data-theme="pinterest"] .ewip-loading-track { background: #262626; border-color: #E60023; }
+body[data-theme="pinterest"] #loading-bar { background: linear-gradient(90deg, #ffffff, #ff4d6d, #E60023); }
+body[data-theme="pinterest"] #loading-badge { background: #E60023; color: #ffffff; border: 1px solid #fecdd3; }
+
+body[data-theme="pinterest"] .toast.success { background: #0f766e; border: 1px solid #99f6e4; color: #ffffff; }
+body[data-theme="pinterest"] .toast.error { background: #E60023; border: 1px solid #fecdd3; color: #ffffff; }
+body[data-theme="pinterest"] .toast.info { background: #111111; border: 1px solid #E60023; color: #ffffff; }
+body[data-theme="pinterest"] .text-brand-500,
+body[data-theme="pinterest"] .text-brand-600,
+body[data-theme="pinterest"] .text-brand-700 { color: #E60023 !important; }
+body[data-theme="pinterest"] .bg-brand-50 { background-color: #fff1f2 !important; }
+body[data-theme="pinterest"] .border-brand-100 { border-color: #fda4af !important; }
+body[data-theme="pinterest"] .bg-brand-500 { background-color: #E60023 !important; color: #ffffff !important; }
+
+/* =========================================================
+   THEME 32: FERRARI (SCUDERIA ROSSO CORSA UI)
+   ========================================================= */
+body[data-theme="ferrari"] {
+    --bg-app: #fff7f5;
+    --surface: #ffffff;
+    --surface-2: #fef2f2;
+    --surface-hover: #fee2e2;
+    --surface-inset: #f5e2df;
+    --border-subtle: rgba(212, 0, 0, 0.22);
+    --border-strong: rgba(20, 20, 20, 0.55);
+    --text-primary: #141414;
+    --text-secondary: #D40000;
+    --text-muted: #525252;
+    --accent-main: #D40000;
+    --accent-bright: #FACC15;
+    --accent-on: #ffffff;
+    --shadow-card: 0 8px 22px -10px rgba(212, 0, 0, 0.16), 0 0 0 1px rgba(254, 202, 202, 0.85);
+    --radius-card: 14px;
+    --radius-btn: 8px;
+    --scroll-track: #fee2e2;
+    --scroll-thumb: #D40000;
+    --scroll-thumb-hover: #990000;
+
+    background-color: #fff7f5;
+    background-image:
+        linear-gradient(120deg, rgba(212, 0, 0, 0.04) 0%, transparent 45%),
+        radial-gradient(circle at 90% 10%, rgba(250, 204, 21, 0.14), transparent 36%);
+    color: var(--text-primary);
+}
+
+body[data-theme="ferrari"] .ewip-navbar {
+    background: linear-gradient(90deg, #990000 0%, #D40000 58%, #141414 100%);
+    border-bottom: 2.5px solid #FACC15;
+    box-shadow: 0 8px 24px -8px rgba(212, 0, 0, 0.45);
+    color: #ffffff;
+}
+body[data-theme="ferrari"] .ewip-brand-box { background: #FACC15; border: 1.5px solid #141414; color: #141414; }
+body[data-theme="ferrari"] .ewip-brand-title { color: #ffffff; }
+body[data-theme="ferrari"] .ewip-brand-sub { color: #fef08a; }
+body[data-theme="ferrari"] .ewip-nav-pill-bar { background: rgba(20, 20, 20, 0.32); border: 1px solid rgba(250, 204, 21, 0.35); }
+body[data-theme="ferrari"] .ewip-nav-icon-btn,
+body[data-theme="ferrari"] .ewip-utility-btn { background: rgba(20, 20, 20, 0.42); border: 1px solid rgba(250, 204, 21, 0.45); color: #FACC15; }
+body[data-theme="ferrari"] .ewip-nav-icon-btn:hover,
+body[data-theme="ferrari"] .ewip-utility-btn:hover { background: #FACC15; color: #141414; }
+body[data-theme="ferrari"] .ewip-btn-chat { background: #141414; border: 1px solid #FACC15; color: #FACC15; }
+body[data-theme="ferrari"] .ewip-btn-theme { background: #FACC15; border: 1.5px solid #141414; color: #141414; }
+
+body[data-theme="ferrari"] .ewip-global-bar { background: #ffffff; border-bottom: 1.5px solid #fecaca; }
+body[data-theme="ferrari"] .ewip-global-bar-icon { background: #141414; border: 1px solid #FACC15; color: #FACC15; }
+body[data-theme="ferrari"] .ewip-global-bar-title { color: #141414; }
+body[data-theme="ferrari"] .ewip-global-bar-sub { color: #D40000; }
+body[data-theme="ferrari"] .ewip-global-bar-sep { background: #fecaca; }
+body[data-theme="ferrari"] .ewip-global-bar-input,
+body[data-theme="ferrari"] .ewip-global-bar-select { background: #fff7f5; border: 1px solid #fca5a5; color: #141414; }
+body[data-theme="ferrari"] .ewip-global-bar-pill-gold { background: #fefce8; border: 1px solid #eab308; color: #854d0e; }
+body[data-theme="ferrari"] .ewip-global-bar-pill-red { background: #fef2f2; border: 1px solid #D40000; color: #991b1b; }
+
+body[data-theme="ferrari"] .ewip-btn-primary { background: #D40000; color: #ffffff; border: 1px solid #141414; }
+body[data-theme="ferrari"] .ewip-btn-primary:hover { background: #990000; }
+body[data-theme="ferrari"] .ewip-btn-secondary { background: #ffffff; color: #141414; border: 1px solid #fca5a5; }
+body[data-theme="ferrari"] .ewip-btn-secondary:hover { background: #fef08a; border-color: #141414; }
+
+body[data-theme="ferrari"] .bento-card { background: #ffffff; border: 1.5px solid #fecaca; box-shadow: var(--shadow-card); }
+body[data-theme="ferrari"] .ewip-kpi-hero { background: linear-gradient(135deg, #141414 0%, #7f0000 55%, #D40000 100%); border: 2px solid #FACC15; color: #ffffff; }
+body[data-theme="ferrari"] .ewip-kpi-hero .ewip-kpi-label { color: #FACC15; }
+body[data-theme="ferrari"] .ewip-kpi-hero .ewip-kpi-value { color: #ffffff; }
+body[data-theme="ferrari"] .ewip-kpi-hero .ewip-kpi-sub { color: #fecaca; }
+body[data-theme="ferrari"] .ewip-kpi-hero .ewip-kpi-ghost { color: #FACC15; opacity: 0.25; }
+
+body[data-theme="ferrari"] .ewip-kpi-label-onsched { color: #15803d; }
+body[data-theme="ferrari"] .ewip-kpi-val-onsched { color: #14532d; }
+body[data-theme="ferrari"] .ewip-kpi-label-cnd2 { color: #ca8a04; }
+body[data-theme="ferrari"] .ewip-kpi-val-cnd2 { color: #854d0e; }
+body[data-theme="ferrari"] .ewip-kpi-label-cnd3 { color: #D40000; }
+body[data-theme="ferrari"] .ewip-kpi-val-cnd3 { color: #7f1d1d; }
+body[data-theme="ferrari"] .ewip-kpi-label-closed { color: #141414; }
+body[data-theme="ferrari"] .ewip-kpi-val-closed { color: #262626; }
+body[data-theme="ferrari"] .ewip-kpi-sub { color: #525252; }
+
+body[data-theme="ferrari"] .ewip-head-overdue { background: #fef2f2; border-color: #fca5a5; }
+body[data-theme="ferrari"] .ewip-head-closed { background: #f0fdf4; border-color: #86efac; }
+body[data-theme="ferrari"] .ewip-head-sh { background: #fefce8; border-color: #fde047; }
+body[data-theme="ferrari"] .ewip-panel-title { color: #141414; }
+body[data-theme="ferrari"] .ewip-panel-sub { color: #525252; }
+body[data-theme="ferrari"] .ewip-accent-text { color: #D40000; }
+body[data-theme="ferrari"] .ewip-accent-icon { color: #D40000; }
+
+body[data-theme="ferrari"] .ewip-mid-kpi-load { background: #ffffff; border-color: #141414; }
+body[data-theme="ferrari"] .ewip-mid-kpi-load .ewip-mid-label { color: #525252; }
+body[data-theme="ferrari"] .ewip-mid-kpi-load .ewip-mid-val { color: #141414; }
+body[data-theme="ferrari"] .ewip-mid-kpi-onsched { background: #f0fdf4; border-color: #15803d; }
+body[data-theme="ferrari"] .ewip-mid-kpi-onsched .ewip-mid-label { color: #15803d; }
+body[data-theme="ferrari"] .ewip-mid-kpi-onsched .ewip-mid-val { color: #14532d; }
+body[data-theme="ferrari"] .ewip-mid-kpi-delay { background: #fef2f2; border-color: #D40000; }
+body[data-theme="ferrari"] .ewip-mid-kpi-delay .ewip-mid-label { color: #D40000; }
+body[data-theme="ferrari"] .ewip-mid-kpi-delay .ewip-mid-val { color: #7f1d1d; }
+body[data-theme="ferrari"] .ewip-mid-kpi-sh { background: #fefce8; border-color: #eab308; }
+body[data-theme="ferrari"] .ewip-mid-kpi-sh .ewip-mid-label { color: #a16207; }
+body[data-theme="ferrari"] .ewip-mid-kpi-sh .ewip-mid-val { color: #713f12; }
+body[data-theme="ferrari"] .ewip-mid-kpi-paylater { background: #f4f4f5; border-color: #52525b; }
+body[data-theme="ferrari"] .ewip-mid-kpi-paylater .ewip-mid-label { color: #27272a; }
+body[data-theme="ferrari"] .ewip-mid-kpi-paylater .ewip-mid-val { color: #141414; }
+
+body[data-theme="ferrari"] .ewip-badge-overdue { background: #D40000; color: #ffffff; border-color: #141414; }
+body[data-theme="ferrari"] .ewip-badge-closed { background: #15803d; color: #ffffff; border-color: #86efac; }
+body[data-theme="ferrari"] .ewip-badge-sh { background: #141414; color: #FACC15; border-color: #FACC15; }
+body[data-theme="ferrari"] .ewip-mini-export-red { background: #ffffff; color: #D40000; border-color: #fca5a5; }
+body[data-theme="ferrari"] .ewip-mini-export-green { background: #ffffff; color: #15803d; border-color: #86efac; }
+body[data-theme="ferrari"] .ewip-cat-bar,
+body[data-theme="ferrari"] .ewip-subtab-bar { background: #fee2e2; border-color: #fca5a5; }
+body[data-theme="ferrari"] .ewip-upload-icon { background: #141414; border-color: #FACC15; color: #FACC15; }
+body[data-theme="ferrari"] .ewip-upload-strip { height: 3.5px; background: linear-gradient(90deg, #15803d 0%, #ffffff 33%, #D40000 66%, #FACC15 100%); }
+body[data-theme="ferrari"] .ewip-section-divider { border-color: #fecaca; }
+body[data-theme="ferrari"] .ewip-trend-select { background: #ffffff; color: #141414; border-color: #D40000; }
+
+body[data-theme="ferrari"] .excel-table th { background: #141414; color: #FACC15; border-color: #D40000; }
+body[data-theme="ferrari"] .excel-table td { background: #ffffff; color: #141414; border-color: #fee2e2; }
+body[data-theme="ferrari"] .excel-table tbody tr:hover td { background: #fef2f2; }
+body[data-theme="ferrari"] .excel-table .footer-row td { background: #fef08a; color: #141414; border-top: 2px solid #D40000; }
+
+body[data-theme="ferrari"] .ewip-fifo-daily-scroll { background: #ffffff; border-color: #D40000; }
+body[data-theme="ferrari"] .ewip-fifo-daily-table th.ewip-fifo-sticky-col,
+body[data-theme="ferrari"] .ewip-fifo-daily-table th.ewip-fifo-date-col { background: #141414; color: #FACC15; border-color: #404040; }
+body[data-theme="ferrari"] .ewip-fifo-daily-table th.ewip-fifo-today-col { background: #D40000; color: #ffffff; box-shadow: inset 0 -2px 0 #FACC15; }
+body[data-theme="ferrari"] .ewip-fifo-daily-table td.ewip-fifo-sticky-col { background: #fef2f2; border-right-color: #D40000; }
+body[data-theme="ferrari"] .ewip-fifo-daily-table td.ewip-fifo-today-col { background: rgba(212, 0, 0, 0.10); font-weight: 800; }
+body[data-theme="ferrari"] .ewip-fifo-daily-table tbody tr:hover td { background: #fef2f2; }
+
+body[data-theme="ferrari"] #theme-picker-popover { background: #fff7f5; border: 1.5px solid #D40000; box-shadow: 0 22px 48px -12px rgba(212, 0, 0, 0.30); }
+body[data-theme="ferrari"] .theme-option-card { background: #ffffff; color: #141414; }
+body[data-theme="ferrari"] .theme-option-card:hover { background: #fef2f2; border-color: #D40000; }
+body[data-theme="ferrari"] .theme-option-card.is-active { background: #fef08a; border-color: #141414; box-shadow: 0 0 0 2px rgba(212, 0, 0, 0.48); }
+
+body[data-theme="ferrari"] #loading-overlay { background: linear-gradient(135deg, #141414 0%, #7f0000 55%, #D40000 100%); }
+body[data-theme="ferrari"] .ewip-loading-card { background: rgba(20, 20, 20, 0.94); border: 1.5px solid #FACC15; color: #ffffff; }
+body[data-theme="ferrari"] .ewip-loading-accent { color: #FACC15; }
+body[data-theme="ferrari"] .ewip-loading-sub { color: #fecaca; }
+body[data-theme="ferrari"] .ewip-loading-track { background: #262626; border-color: #D40000; }
+body[data-theme="ferrari"] #loading-bar { background: linear-gradient(90deg, #15803d, #FACC15, #D40000); }
+body[data-theme="ferrari"] #loading-badge { background: #FACC15; color: #141414; border: 1px solid #141414; }
+
+body[data-theme="ferrari"] .toast.success { background: #15803d; border: 1px solid #86efac; color: #ffffff; }
+body[data-theme="ferrari"] .toast.error { background: #D40000; border: 1px solid #FACC15; color: #ffffff; }
+body[data-theme="ferrari"] .toast.info { background: #141414; border: 1px solid #FACC15; color: #FACC15; }
+body[data-theme="ferrari"] .text-brand-500,
+body[data-theme="ferrari"] .text-brand-600,
+body[data-theme="ferrari"] .text-brand-700 { color: #D40000 !important; }
+body[data-theme="ferrari"] .bg-brand-50 { background-color: #fef2f2 !important; }
+body[data-theme="ferrari"] .border-brand-100 { border-color: #fca5a5 !important; }
+body[data-theme="ferrari"] .bg-brand-500 { background-color: #D40000 !important; color: #ffffff !important; }
+
+/* =========================================================
+   THEME 33: LAMBORGHINI (CARBON GIALLO STEALTH UI)
+   ========================================================= */
+body[data-theme="lamborghini"] {
+    --bg-app: #0b0c10;
+    --surface: #14161c;
+    --surface-2: #1a1d24;
+    --surface-hover: #232833;
+    --surface-inset: #0e1015;
+    --border-subtle: rgba(255, 209, 0, 0.24);
+    --border-strong: rgba(255, 209, 0, 0.58);
+    --text-primary: #f8fafc;
+    --text-secondary: #FFD100;
+    --text-muted: #9ca3af;
+    --accent-main: #FFD100;
+    --accent-bright: #FF6B00;
+    --accent-on: #0b0c10;
+    --shadow-card: 0 12px 28px -12px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 209, 0, 0.14);
+    --radius-card: 10px;
+    --radius-btn: 6px;
+    --scroll-track: #14161c;
+    --scroll-thumb: #FFD100;
+    --scroll-thumb-hover: #FF6B00;
+
+    background-color: #0b0c10;
+    background-image:
+        radial-gradient(circle at 16% 18%, rgba(255, 209, 0, 0.11), transparent 36%),
+        radial-gradient(circle at 86% 84%, rgba(255, 107, 0, 0.11), transparent 38%),
+        repeating-linear-gradient(60deg, rgba(255, 255, 255, 0.015) 0 2px, transparent 2px 14px);
+    color: var(--text-primary);
+}
+
+body[data-theme="lamborghini"] .ewip-navbar {
+    background: linear-gradient(90deg, #0b0c10 0%, #1c1f27 52%, #0b0c10 100%);
+    border-bottom: 2px solid #FFD100;
+    box-shadow: 0 6px 24px -6px rgba(255, 209, 0, 0.28);
+    color: #f8fafc;
+}
+body[data-theme="lamborghini"] .ewip-brand-box { background: #1a1d24; border: 1.5px solid #FFD100; color: #FFD100; }
+body[data-theme="lamborghini"] .ewip-brand-title { color: #ffffff; }
+body[data-theme="lamborghini"] .ewip-brand-sub { color: #FFD100; }
+body[data-theme="lamborghini"] .ewip-nav-pill-bar { background: #14161c; border: 1px solid #2a2f3a; }
+body[data-theme="lamborghini"] .ewip-nav-icon-btn,
+body[data-theme="lamborghini"] .ewip-utility-btn { background: #1a1d24; border: 1px solid rgba(255, 209, 0, 0.42); color: #FFD100; }
+body[data-theme="lamborghini"] .ewip-nav-icon-btn:hover,
+body[data-theme="lamborghini"] .ewip-utility-btn:hover { background: #FFD100; color: #0b0c10; }
+body[data-theme="lamborghini"] .ewip-btn-chat { background: #FF6B00; border: 1px solid #FFD100; color: #ffffff; }
+body[data-theme="lamborghini"] .ewip-btn-theme { background: #14161c; border: 1.5px solid #FFD100; color: #FFD100; }
+
+body[data-theme="lamborghini"] .ewip-global-bar { background: #12141a; border-bottom: 1px solid #2a2f3a; }
+body[data-theme="lamborghini"] .ewip-global-bar-icon { background: #26200c; border: 1px solid #FFD100; color: #FFD100; }
+body[data-theme="lamborghini"] .ewip-global-bar-title { color: #ffffff; }
+body[data-theme="lamborghini"] .ewip-global-bar-sub { color: #FFD100; }
+body[data-theme="lamborghini"] .ewip-global-bar-sep { background: #2a2f3a; }
+body[data-theme="lamborghini"] .ewip-global-bar-input,
+body[data-theme="lamborghini"] .ewip-global-bar-select { background: #1a1d24; border: 1px solid #3f4654; color: #ffffff; }
+body[data-theme="lamborghini"] .ewip-global-bar-pill-gold { background: #26200c; border: 1px solid #FFD100; color: #FFD100; }
+body[data-theme="lamborghini"] .ewip-global-bar-pill-red { background: #2c160b; border: 1px solid #FF6B00; color: #fdba74; }
+
+body[data-theme="lamborghini"] .ewip-btn-primary { background: #FFD100; color: #0b0c10; border: 1px solid #fef08a; font-weight: 800; }
+body[data-theme="lamborghini"] .ewip-btn-primary:hover { filter: brightness(1.08); }
+body[data-theme="lamborghini"] .ewip-btn-secondary { background: #1a1d24; color: #FFD100; border: 1px solid rgba(255, 209, 0, 0.5); }
+body[data-theme="lamborghini"] .ewip-btn-secondary:hover { background: #FFD100; color: #0b0c10; }
+
+body[data-theme="lamborghini"] .bento-card { background: #14161c; border: 1px solid #2a2f3a; box-shadow: var(--shadow-card); }
+body[data-theme="lamborghini"] .ewip-kpi-hero { background: linear-gradient(135deg, #14161c 0%, #2b230b 55%, #381e0b 100%); border: 2px solid #FFD100; color: #ffffff; }
+body[data-theme="lamborghini"] .ewip-kpi-hero .ewip-kpi-label { color: #FFD100; }
+body[data-theme="lamborghini"] .ewip-kpi-hero .ewip-kpi-value { color: #ffffff; }
+body[data-theme="lamborghini"] .ewip-kpi-hero .ewip-kpi-sub { color: #fdba74; }
+body[data-theme="lamborghini"] .ewip-kpi-hero .ewip-kpi-ghost { color: #FFD100; opacity: 0.22; }
+
+body[data-theme="lamborghini"] .ewip-kpi-label-onsched { color: #34d399; }
+body[data-theme="lamborghini"] .ewip-kpi-val-onsched { color: #ecfdf5; }
+body[data-theme="lamborghini"] .ewip-kpi-label-cnd2 { color: #FFD100; }
+body[data-theme="lamborghini"] .ewip-kpi-val-cnd2 { color: #fef08a; }
+body[data-theme="lamborghini"] .ewip-kpi-label-cnd3 { color: #FF6B00; }
+body[data-theme="lamborghini"] .ewip-kpi-val-cnd3 { color: #fed7aa; }
+body[data-theme="lamborghini"] .ewip-kpi-label-closed { color: #22d3ee; }
+body[data-theme="lamborghini"] .ewip-kpi-val-closed { color: #cffafe; }
+body[data-theme="lamborghini"] .ewip-kpi-sub { color: #9ca3af; }
+
+body[data-theme="lamborghini"] .ewip-head-overdue { background: #2a1215; border-color: rgba(239, 68, 68, 0.45); }
+body[data-theme="lamborghini"] .ewip-head-closed { background: #0d221c; border-color: rgba(16, 185, 129, 0.45); }
+body[data-theme="lamborghini"] .ewip-head-sh { background: #26200c; border-color: rgba(255, 209, 0, 0.45); }
+body[data-theme="lamborghini"] .ewip-panel-title { color: #ffffff; }
+body[data-theme="lamborghini"] .ewip-panel-sub { color: #9ca3af; }
+body[data-theme="lamborghini"] .ewip-accent-text { color: #FFD100; }
+body[data-theme="lamborghini"] .ewip-accent-icon { color: #FF6B00; }
+
+body[data-theme="lamborghini"] .ewip-mid-kpi-load { background: #1a1d24; border-color: #2a2f3a; }
+body[data-theme="lamborghini"] .ewip-mid-kpi-load .ewip-mid-label { color: #9ca3af; }
+body[data-theme="lamborghini"] .ewip-mid-kpi-load .ewip-mid-val { color: #ffffff; }
+body[data-theme="lamborghini"] .ewip-mid-kpi-onsched { background: #0d221c; border-color: #10b981; }
+body[data-theme="lamborghini"] .ewip-mid-kpi-onsched .ewip-mid-label { color: #34d399; }
+body[data-theme="lamborghini"] .ewip-mid-kpi-onsched .ewip-mid-val { color: #ffffff; }
+body[data-theme="lamborghini"] .ewip-mid-kpi-delay { background: #2a1215; border-color: #ef4444; }
+body[data-theme="lamborghini"] .ewip-mid-kpi-delay .ewip-mid-label { color: #f87171; }
+body[data-theme="lamborghini"] .ewip-mid-kpi-delay .ewip-mid-val { color: #ffffff; }
+body[data-theme="lamborghini"] .ewip-mid-kpi-sh { background: #26200c; border-color: #FFD100; }
+body[data-theme="lamborghini"] .ewip-mid-kpi-sh .ewip-mid-label { color: #FFD100; }
+body[data-theme="lamborghini"] .ewip-mid-kpi-sh .ewip-mid-val { color: #fef08a; }
+body[data-theme="lamborghini"] .ewip-mid-kpi-paylater { background: #2c160b; border-color: #FF6B00; }
+body[data-theme="lamborghini"] .ewip-mid-kpi-paylater .ewip-mid-label { color: #fdba74; }
+body[data-theme="lamborghini"] .ewip-mid-kpi-paylater .ewip-mid-val { color: #ffedd5; }
+
+body[data-theme="lamborghini"] .ewip-badge-overdue { background: #ef4444; color: #ffffff; border-color: #fca5a5; }
+body[data-theme="lamborghini"] .ewip-badge-closed { background: #10b981; color: #0b0c10; border-color: #6ee7b7; }
+body[data-theme="lamborghini"] .ewip-badge-sh { background: #FFD100; color: #0b0c10; border-color: #fef08a; }
+body[data-theme="lamborghini"] .ewip-mini-export-red { background: #1a1d24; color: #f87171; border-color: rgba(239, 68, 68, 0.5); }
+body[data-theme="lamborghini"] .ewip-mini-export-green { background: #1a1d24; color: #34d399; border-color: rgba(16, 185, 129, 0.5); }
+body[data-theme="lamborghini"] .ewip-cat-bar,
+body[data-theme="lamborghini"] .ewip-subtab-bar { background: #1a1d24; border-color: #2a2f3a; }
+body[data-theme="lamborghini"] .ewip-upload-icon { background: #26200c; border-color: #FFD100; color: #FFD100; }
+body[data-theme="lamborghini"] .ewip-upload-strip { height: 3.5px; background: linear-gradient(90deg, #FFD100, #FF6B00, #22d3ee); }
+body[data-theme="lamborghini"] .ewip-section-divider { border-color: #2a2f3a; }
+body[data-theme="lamborghini"] .ewip-trend-select { background: #1a1d24; color: #FFD100; border-color: #FFD100; }
+
+body[data-theme="lamborghini"] .excel-table th { background: #1a1d24; color: #FFD100; border-color: #3f4654; }
+body[data-theme="lamborghini"] .excel-table td { background: #12141a; color: #f8fafc; border-color: #2a2f3a; }
+body[data-theme="lamborghini"] .excel-table tbody tr:hover td { background: #1f232d; }
+body[data-theme="lamborghini"] .excel-table .footer-row td { background: #26200c; color: #FFD100; border-top: 2px solid #FF6B00; }
+
+body[data-theme="lamborghini"] .ewip-fifo-daily-scroll { background: #12141a; border-color: #FFD100; }
+body[data-theme="lamborghini"] .ewip-fifo-daily-table th.ewip-fifo-sticky-col,
+body[data-theme="lamborghini"] .ewip-fifo-daily-table th.ewip-fifo-date-col { background: #1a1d24; color: #FFD100; border-color: #3f4654; }
+body[data-theme="lamborghini"] .ewip-fifo-daily-table th.ewip-fifo-today-col { background: #FF6B00; color: #ffffff; box-shadow: inset 0 -2px 0 #FFD100; }
+body[data-theme="lamborghini"] .ewip-fifo-daily-table td.ewip-fifo-sticky-col { background: #181a20; border-right-color: #FFD100; }
+body[data-theme="lamborghini"] .ewip-fifo-daily-table td.ewip-fifo-today-col { background: rgba(255, 209, 0, 0.14); font-weight: 800; }
+body[data-theme="lamborghini"] .ewip-fifo-daily-table tbody tr:hover td { background: #1f232d; }
+
+body[data-theme="lamborghini"] #theme-picker-popover { background: #14161c; border: 1.5px solid #FFD100; box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.88); }
+body[data-theme="lamborghini"] .theme-option-card { background: #1a1d24; color: #f8fafc; }
+body[data-theme="lamborghini"] .theme-option-card:hover { background: #232833; border-color: #FFD100; }
+body[data-theme="lamborghini"] .theme-option-card.is-active { background: #26200c; border-color: #FFD100; box-shadow: 0 0 0 2px rgba(255, 107, 0, 0.55); }
+
+body[data-theme="lamborghini"] #loading-overlay { background: radial-gradient(circle at 30% 30%, rgba(255, 209, 0, 0.18), transparent 45%), #0b0c10; }
+body[data-theme="lamborghini"] .ewip-loading-card { background: #14161c; border: 1.5px solid #FFD100; color: #ffffff; }
+body[data-theme="lamborghini"] .ewip-loading-accent { color: #FFD100; }
+body[data-theme="lamborghini"] .ewip-loading-sub { color: #fdba74; }
+body[data-theme="lamborghini"] .ewip-loading-track { background: #0b0c10; border-color: #FFD100; }
+body[data-theme="lamborghini"] #loading-bar { background: linear-gradient(90deg, #FFD100, #FF6B00); }
+body[data-theme="lamborghini"] #loading-badge { background: #FFD100; color: #0b0c10; border: 1px solid #fef08a; }
+
+body[data-theme="lamborghini"] .toast.success { background: #0d221c; border: 1px solid #10b981; color: #6ee7b7; }
+body[data-theme="lamborghini"] .toast.error { background: #dc2626; border: 1px solid #fca5a5; color: #ffffff; }
+body[data-theme="lamborghini"] .toast.info { background: #1a1d24; border: 1px solid #FFD100; color: #FFD100; }
+body[data-theme="lamborghini"] .text-brand-500,
+body[data-theme="lamborghini"] .text-brand-600,
+body[data-theme="lamborghini"] .text-brand-700 { color: #FFD100 !important; }
+body[data-theme="lamborghini"] .bg-brand-50 { background-color: #1a1d24 !important; }
+body[data-theme="lamborghini"] .border-brand-100 { border-color: #FFD100 !important; }
+body[data-theme="lamborghini"] .bg-brand-500 { background-color: #FFD100 !important; color: #0b0c10 !important; }
+
+/* =========================================================
+   THEME 34: GUCCI (FLORENTINE WEB HERITAGE UI)
+   ========================================================= */
+body[data-theme="gucci"] {
+    --bg-app: #faf6ee;
+    --surface: #ffffff;
+    --surface-2: #f4ecdc;
+    --surface-hover: #ebe0c9;
+    --surface-inset: #e5dac3;
+    --border-subtle: rgba(197, 155, 59, 0.34);
+    --border-strong: rgba(0, 104, 71, 0.56);
+    --text-primary: #14261c;
+    --text-secondary: #006847;
+    --text-muted: #5b5343;
+    --accent-main: #006847;
+    --accent-bright: #C59B3B;
+    --accent-on: #ffffff;
+    --shadow-card: 0 8px 22px -10px rgba(0, 104, 71, 0.14), 0 0 0 1px rgba(197, 155, 59, 0.32);
+    --radius-card: 14px;
+    --radius-btn: 8px;
+    --scroll-track: #efe6d5;
+    --scroll-thumb: #006847;
+    --scroll-thumb-hover: #004d34;
+
+    background-color: #faf6ee;
+    background-image:
+        radial-gradient(circle at 12% 14%, rgba(0, 104, 71, 0.08), transparent 38%),
+        radial-gradient(circle at 88% 84%, rgba(168, 27, 37, 0.08), transparent 38%);
+    color: var(--text-primary);
+}
+
+body[data-theme="gucci"] .ewip-navbar {
+    background: linear-gradient(90deg, #004d34 0%, #006847 36%, #A81B25 50%, #006847 64%, #004d34 100%);
+    border-bottom: 2.5px solid #C59B3B;
+    box-shadow: 0 8px 24px -8px rgba(0, 77, 52, 0.45);
+    color: #ffffff;
+}
+body[data-theme="gucci"] .ewip-brand-box { background: #faf6ee; border: 1.5px solid #C59B3B; color: #006847; }
+body[data-theme="gucci"] .ewip-brand-title { color: #fffdf8; }
+body[data-theme="gucci"] .ewip-brand-sub { color: #f5deb3; }
+body[data-theme="gucci"] .ewip-nav-pill-bar { background: rgba(13, 38, 28, 0.42); border: 1px solid rgba(197, 155, 59, 0.45); }
+body[data-theme="gucci"] .ewip-nav-icon-btn,
+body[data-theme="gucci"] .ewip-utility-btn { background: rgba(250, 246, 238, 0.14); border: 1px solid rgba(245, 222, 179, 0.45); color: #f5deb3; }
+body[data-theme="gucci"] .ewip-nav-icon-btn:hover,
+body[data-theme="gucci"] .ewip-utility-btn:hover { background: #faf6ee; color: #006847; }
+body[data-theme="gucci"] .ewip-btn-chat { background: #A81B25; border: 1px solid #C59B3B; color: #ffffff; }
+body[data-theme="gucci"] .ewip-btn-theme { background: #faf6ee; border: 1.5px solid #C59B3B; color: #006847; }
+
+body[data-theme="gucci"] .ewip-global-bar { background: #fffdf8; border-bottom: 1.5px solid #e5dac3; }
+body[data-theme="gucci"] .ewip-global-bar-icon { background: #eef7f3; border: 1px solid #006847; color: #006847; }
+body[data-theme="gucci"] .ewip-global-bar-title { color: #14261c; }
+body[data-theme="gucci"] .ewip-global-bar-sub { color: #006847; }
+body[data-theme="gucci"] .ewip-global-bar-sep { background: #e5dac3; }
+body[data-theme="gucci"] .ewip-global-bar-input,
+body[data-theme="gucci"] .ewip-global-bar-select { background: #faf6ee; border: 1px solid #C59B3B; color: #14261c; }
+body[data-theme="gucci"] .ewip-global-bar-pill-gold { background: #fbf6ea; border: 1px solid #C59B3B; color: #7c5812; }
+body[data-theme="gucci"] .ewip-global-bar-pill-red { background: #fdf2f2; border: 1px solid #A81B25; color: #88131d; }
+
+body[data-theme="gucci"] .ewip-btn-primary { background: #006847; color: #ffffff; border: 1px solid #C59B3B; }
+body[data-theme="gucci"] .ewip-btn-primary:hover { background: #004d34; }
+body[data-theme="gucci"] .ewip-btn-secondary { background: #fffdf8; color: #006847; border: 1px solid #C59B3B; }
+body[data-theme="gucci"] .ewip-btn-secondary:hover { background: #eef7f3; border-color: #006847; }
+
+body[data-theme="gucci"] .bento-card { background: #ffffff; border: 1.5px solid #e5dac3; box-shadow: var(--shadow-card); }
+body[data-theme="gucci"] .ewip-kpi-hero { background: linear-gradient(135deg, #004d34 0%, #006847 55%, #A81B25 100%); border: 2px solid #C59B3B; color: #ffffff; }
+body[data-theme="gucci"] .ewip-kpi-hero .ewip-kpi-label { color: #f5deb3; }
+body[data-theme="gucci"] .ewip-kpi-hero .ewip-kpi-value { color: #ffffff; }
+body[data-theme="gucci"] .ewip-kpi-hero .ewip-kpi-sub { color: #e8f5ee; }
+body[data-theme="gucci"] .ewip-kpi-hero .ewip-kpi-ghost { color: #C59B3B; opacity: 0.25; }
+
+body[data-theme="gucci"] .ewip-kpi-label-onsched { color: #006847; }
+body[data-theme="gucci"] .ewip-kpi-val-onsched { color: #00432d; }
+body[data-theme="gucci"] .ewip-kpi-label-cnd2 { color: #9c7221; }
+body[data-theme="gucci"] .ewip-kpi-val-cnd2 { color: #63450c; }
+body[data-theme="gucci"] .ewip-kpi-label-cnd3 { color: #A81B25; }
+body[data-theme="gucci"] .ewip-kpi-val-cnd3 { color: #741118; }
+body[data-theme="gucci"] .ewip-kpi-label-closed { color: #14261c; }
+body[data-theme="gucci"] .ewip-kpi-val-closed { color: #2d4035; }
+body[data-theme="gucci"] .ewip-kpi-sub { color: #5b5343; }
+
+body[data-theme="gucci"] .ewip-head-overdue { background: #fdf2f2; border-color: #f5b7bc; }
+body[data-theme="gucci"] .ewip-head-closed { background: #eef7f3; border-color: #a7d7c5; }
+body[data-theme="gucci"] .ewip-head-sh { background: #fbf6ea; border-color: #e3c782; }
+body[data-theme="gucci"] .ewip-panel-title { color: #14261c; }
+body[data-theme="gucci"] .ewip-panel-sub { color: #5b5343; }
+body[data-theme="gucci"] .ewip-accent-text { color: #006847; }
+body[data-theme="gucci"] .ewip-accent-icon { color: #A81B25; }
+
+body[data-theme="gucci"] .ewip-mid-kpi-load { background: #ffffff; border-color: #C59B3B; }
+body[data-theme="gucci"] .ewip-mid-kpi-load .ewip-mid-label { color: #5b5343; }
+body[data-theme="gucci"] .ewip-mid-kpi-load .ewip-mid-val { color: #14261c; }
+body[data-theme="gucci"] .ewip-mid-kpi-onsched { background: #eef7f3; border-color: #006847; }
+body[data-theme="gucci"] .ewip-mid-kpi-onsched .ewip-mid-label { color: #006847; }
+body[data-theme="gucci"] .ewip-mid-kpi-onsched .ewip-mid-val { color: #00432d; }
+body[data-theme="gucci"] .ewip-mid-kpi-delay { background: #fdf2f2; border-color: #A81B25; }
+body[data-theme="gucci"] .ewip-mid-kpi-delay .ewip-mid-label { color: #A81B25; }
+body[data-theme="gucci"] .ewip-mid-kpi-delay .ewip-mid-val { color: #741118; }
+body[data-theme="gucci"] .ewip-mid-kpi-sh { background: #fbf6ea; border-color: #C59B3B; }
+body[data-theme="gucci"] .ewip-mid-kpi-sh .ewip-mid-label { color: #7c5812; }
+body[data-theme="gucci"] .ewip-mid-kpi-sh .ewip-mid-val { color: #63450c; }
+body[data-theme="gucci"] .ewip-mid-kpi-paylater { background: #f3f0ea; border-color: #78716c; }
+body[data-theme="gucci"] .ewip-mid-kpi-paylater .ewip-mid-label { color: #44403c; }
+body[data-theme="gucci"] .ewip-mid-kpi-paylater .ewip-mid-val { color: #1c1917; }
+
+body[data-theme="gucci"] .ewip-badge-overdue { background: #A81B25; color: #ffffff; border-color: #f5b7bc; }
+body[data-theme="gucci"] .ewip-badge-closed { background: #006847; color: #ffffff; border-color: #C59B3B; }
+body[data-theme="gucci"] .ewip-badge-sh { background: #C59B3B; color: #14261c; border-color: #8a621c; }
+body[data-theme="gucci"] .ewip-mini-export-red { background: #ffffff; color: #A81B25; border-color: #f5b7bc; }
+body[data-theme="gucci"] .ewip-mini-export-green { background: #ffffff; color: #006847; border-color: #a7d7c5; }
+body[data-theme="gucci"] .ewip-cat-bar,
+body[data-theme="gucci"] .ewip-subtab-bar { background: #f4ecdc; border-color: #C59B3B; }
+body[data-theme="gucci"] .ewip-upload-icon { background: #eef7f3; border-color: #C59B3B; color: #006847; }
+body[data-theme="gucci"] .ewip-upload-strip { height: 4px; background: linear-gradient(90deg, #006847 0%, #006847 35%, #A81B25 35%, #A81B25 65%, #006847 65%, #006847 100%); }
+body[data-theme="gucci"] .ewip-section-divider { border-color: #e5dac3; }
+body[data-theme="gucci"] .ewip-trend-select { background: #fffdf8; color: #14261c; border-color: #C59B3B; }
+
+body[data-theme="gucci"] .excel-table th { background: #004d34; color: #f5deb3; border-color: #C59B3B; }
+body[data-theme="gucci"] .excel-table td { background: #ffffff; color: #14261c; border-color: #efe6d5; }
+body[data-theme="gucci"] .excel-table tbody tr:hover td { background: #eef7f3; }
+body[data-theme="gucci"] .excel-table .footer-row td { background: #f3e5c3; color: #14261c; border-top: 2px solid #006847; }
+
+body[data-theme="gucci"] .ewip-fifo-daily-scroll { background: #ffffff; border-color: #C59B3B; }
+body[data-theme="gucci"] .ewip-fifo-daily-table th.ewip-fifo-sticky-col,
+body[data-theme="gucci"] .ewip-fifo-daily-table th.ewip-fifo-date-col { background: #004d34; color: #f5deb3; border-color: #006847; }
+body[data-theme="gucci"] .ewip-fifo-daily-table th.ewip-fifo-today-col { background: #A81B25; color: #ffffff; box-shadow: inset 0 -2px 0 #C59B3B; }
+body[data-theme="gucci"] .ewip-fifo-daily-table td.ewip-fifo-sticky-col { background: #eef7f3; border-right-color: #C59B3B; }
+body[data-theme="gucci"] .ewip-fifo-daily-table td.ewip-fifo-today-col { background: rgba(168, 27, 37, 0.09); font-weight: 800; }
+body[data-theme="gucci"] .ewip-fifo-daily-table tbody tr:hover td { background: #eef7f3; }
+
+body[data-theme="gucci"] #theme-picker-popover { background: #faf6ee; border: 1.5px solid #C59B3B; box-shadow: 0 22px 48px -12px rgba(0, 77, 52, 0.28); }
+body[data-theme="gucci"] .theme-option-card { background: #ffffff; color: #14261c; }
+body[data-theme="gucci"] .theme-option-card:hover { background: #eef7f3; border-color: #006847; }
+body[data-theme="gucci"] .theme-option-card.is-active { background: #f5deb3; border-color: #006847; box-shadow: 0 0 0 2px rgba(197, 155, 59, 0.55); }
+
+body[data-theme="gucci"] #loading-overlay { background: linear-gradient(135deg, #003d29 0%, #006847 52%, #741118 100%); }
+body[data-theme="gucci"] .ewip-loading-card { background: rgba(13, 38, 28, 0.94); border: 1.5px solid #C59B3B; color: #ffffff; }
+body[data-theme="gucci"] .ewip-loading-accent { color: #f5deb3; }
+body[data-theme="gucci"] .ewip-loading-sub { color: #e8f5ee; }
+body[data-theme="gucci"] .ewip-loading-track { background: #082018; border-color: #C59B3B; }
+body[data-theme="gucci"] #loading-bar { background: linear-gradient(90deg, #006847, #C59B3B, #A81B25); }
+body[data-theme="gucci"] #loading-badge { background: #C59B3B; color: #14261c; border: 1px solid #fffdf8; }
+
+body[data-theme="gucci"] .toast.success { background: #006847; border: 1px solid #C59B3B; color: #ffffff; }
+body[data-theme="gucci"] .toast.error { background: #A81B25; border: 1px solid #f5deb3; color: #ffffff; }
+body[data-theme="gucci"] .toast.info { background: #14261c; border: 1px solid #C59B3B; color: #f5deb3; }
+body[data-theme="gucci"] .text-brand-500,
+body[data-theme="gucci"] .text-brand-600,
+body[data-theme="gucci"] .text-brand-700 { color: #006847 !important; }
+body[data-theme="gucci"] .bg-brand-50 { background-color: #eef7f3 !important; }
+body[data-theme="gucci"] .border-brand-100 { border-color: #a7d7c5 !important; }
+body[data-theme="gucci"] .bg-brand-500 { background-color: #006847 !important; color: #ffffff !important; }
+
+/* =========================================================
+   THEME 35: LOUIS VUITTON (MONOGRAM EBENE GOLD UI)
+   ========================================================= */
+body[data-theme="louis-vuitton"] {
+    --bg-app: #18100a;
+    --surface: #23170f;
+    --surface-2: #2e1e13;
+    --surface-hover: #3b2618;
+    --surface-inset: #1b120b;
+    --border-subtle: rgba(212, 162, 89, 0.28);
+    --border-strong: rgba(240, 202, 134, 0.62);
+    --text-primary: #fbf2e3;
+    --text-secondary: #f0ca86;
+    --text-muted: #c9b18f;
+    --accent-main: #D4A259;
+    --accent-bright: #f0ca86;
+    --accent-on: #18100a;
+    --shadow-card: 0 12px 28px -12px rgba(0, 0, 0, 0.86), 0 0 0 1px rgba(212, 162, 89, 0.16);
+    --radius-card: 14px;
+    --radius-btn: 8px;
+    --scroll-track: #18100a;
+    --scroll-thumb: #D4A259;
+    --scroll-thumb-hover: #f0ca86;
+
+    background-color: #18100a;
+    background-image:
+        radial-gradient(circle at 18% 18%, rgba(212, 162, 89, 0.12), transparent 40%),
+        radial-gradient(circle at 84% 82%, rgba(166, 108, 48, 0.12), transparent 42%);
+    color: var(--text-primary);
+}
+
+body[data-theme="louis-vuitton"] .ewip-navbar {
+    background: linear-gradient(90deg, #1b120b 0%, #382416 50%, #1b120b 100%);
+    border-bottom: 2px solid #D4A259;
+    box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.72);
+    color: #fbf2e3;
+}
+body[data-theme="louis-vuitton"] .ewip-brand-box { background: #2e1e13; border: 1.5px solid #D4A259; color: #f0ca86; }
+body[data-theme="louis-vuitton"] .ewip-brand-title { color: #fff8eb; }
+body[data-theme="louis-vuitton"] .ewip-brand-sub { color: #D4A259; }
+body[data-theme="louis-vuitton"] .ewip-nav-pill-bar { background: #1c120c; border: 1px solid #47301f; }
+body[data-theme="louis-vuitton"] .ewip-nav-icon-btn,
+body[data-theme="louis-vuitton"] .ewip-utility-btn { background: #2e1e13; border: 1px solid rgba(212, 162, 89, 0.48); color: #f0ca86; }
+body[data-theme="louis-vuitton"] .ewip-nav-icon-btn:hover,
+body[data-theme="louis-vuitton"] .ewip-utility-btn:hover { background: #D4A259; color: #18100a; }
+body[data-theme="louis-vuitton"] .ewip-btn-chat { background: #b45309; border: 1px solid #f0ca86; color: #ffffff; }
+body[data-theme="louis-vuitton"] .ewip-btn-theme { background: #2e1e13; border: 1.5px solid #D4A259; color: #f0ca86; }
+
+body[data-theme="louis-vuitton"] .ewip-global-bar { background: #20150d; border-bottom: 1px solid #47301f; }
+body[data-theme="louis-vuitton"] .ewip-global-bar-icon { background: #382517; border: 1px solid #D4A259; color: #f0ca86; }
+body[data-theme="louis-vuitton"] .ewip-global-bar-title { color: #fbf2e3; }
+body[data-theme="louis-vuitton"] .ewip-global-bar-sub { color: #D4A259; }
+body[data-theme="louis-vuitton"] .ewip-global-bar-sep { background: #47301f; }
+body[data-theme="louis-vuitton"] .ewip-global-bar-input,
+body[data-theme="louis-vuitton"] .ewip-global-bar-select { background: #2e1e13; border: 1px solid #5c3a21; color: #fbf2e3; }
+body[data-theme="louis-vuitton"] .ewip-global-bar-pill-gold { background: #382517; border: 1px solid #D4A259; color: #f0ca86; }
+body[data-theme="louis-vuitton"] .ewip-global-bar-pill-red { background: #331414; border: 1px solid #f87171; color: #fecaca; }
+
+body[data-theme="louis-vuitton"] .ewip-btn-primary { background: linear-gradient(90deg, #b8843b, #e8be75); color: #18100a; border: 1px solid #f5e6cc; font-weight: 800; }
+body[data-theme="louis-vuitton"] .ewip-btn-primary:hover { filter: brightness(1.08); }
+body[data-theme="louis-vuitton"] .ewip-btn-secondary { background: #2e1e13; color: #f0ca86; border: 1px solid rgba(212, 162, 89, 0.55); }
+body[data-theme="louis-vuitton"] .ewip-btn-secondary:hover { background: #D4A259; color: #18100a; }
+
+body[data-theme="louis-vuitton"] .bento-card { background: #23170f; border: 1px solid #47301f; box-shadow: var(--shadow-card); }
+body[data-theme="louis-vuitton"] .ewip-kpi-hero { background: linear-gradient(135deg, #2b1c12 0%, #4d321e 55%, #2b1c12 100%); border: 2px solid #D4A259; color: #fbf2e3; }
+body[data-theme="louis-vuitton"] .ewip-kpi-hero .ewip-kpi-label { color: #f0ca86; }
+body[data-theme="louis-vuitton"] .ewip-kpi-hero .ewip-kpi-value { color: #fff8eb; }
+body[data-theme="louis-vuitton"] .ewip-kpi-hero .ewip-kpi-sub { color: #e8d2b0; }
+body[data-theme="louis-vuitton"] .ewip-kpi-hero .ewip-kpi-ghost { color: #D4A259; opacity: 0.24; }
+
+body[data-theme="louis-vuitton"] .ewip-kpi-label-onsched { color: #f0ca86; }
+body[data-theme="louis-vuitton"] .ewip-kpi-val-onsched { color: #fff8eb; }
+body[data-theme="louis-vuitton"] .ewip-kpi-label-cnd2 { color: #fbbf24; }
+body[data-theme="louis-vuitton"] .ewip-kpi-val-cnd2 { color: #fde68a; }
+body[data-theme="louis-vuitton"] .ewip-kpi-label-cnd3 { color: #f87171; }
+body[data-theme="louis-vuitton"] .ewip-kpi-val-cnd3 { color: #fecaca; }
+body[data-theme="louis-vuitton"] .ewip-kpi-label-closed { color: #34d399; }
+body[data-theme="louis-vuitton"] .ewip-kpi-val-closed { color: #d1fae5; }
+body[data-theme="louis-vuitton"] .ewip-kpi-sub { color: #c9b18f; }
+
+body[data-theme="louis-vuitton"] .ewip-head-overdue { background: #331414; border-color: rgba(248, 113, 113, 0.45); }
+body[data-theme="louis-vuitton"] .ewip-head-closed { background: #10261d; border-color: rgba(16, 185, 129, 0.45); }
+body[data-theme="louis-vuitton"] .ewip-head-sh { background: #332212; border-color: rgba(212, 162, 89, 0.5); }
+body[data-theme="louis-vuitton"] .ewip-panel-title { color: #fbf2e3; }
+body[data-theme="louis-vuitton"] .ewip-panel-sub { color: #c9b18f; }
+body[data-theme="louis-vuitton"] .ewip-accent-text { color: #f0ca86; }
+body[data-theme="louis-vuitton"] .ewip-accent-icon { color: #D4A259; }
+
+body[data-theme="louis-vuitton"] .ewip-mid-kpi-load { background: #2e1e13; border-color: #47301f; }
+body[data-theme="louis-vuitton"] .ewip-mid-kpi-load .ewip-mid-label { color: #c9b18f; }
+body[data-theme="louis-vuitton"] .ewip-mid-kpi-load .ewip-mid-val { color: #fff8eb; }
+body[data-theme="louis-vuitton"] .ewip-mid-kpi-onsched { background: #2c1e14; border-color: #D4A259; }
+body[data-theme="louis-vuitton"] .ewip-mid-kpi-onsched .ewip-mid-label { color: #f0ca86; }
+body[data-theme="louis-vuitton"] .ewip-mid-kpi-onsched .ewip-mid-val { color: #ffffff; }
+body[data-theme="louis-vuitton"] .ewip-mid-kpi-delay { background: #331414; border-color: #ef4444; }
+body[data-theme="louis-vuitton"] .ewip-mid-kpi-delay .ewip-mid-label { color: #fca5a5; }
+body[data-theme="louis-vuitton"] .ewip-mid-kpi-delay .ewip-mid-val { color: #ffffff; }
+body[data-theme="louis-vuitton"] .ewip-mid-kpi-sh { background: #10261d; border-color: #10b981; }
+body[data-theme="louis-vuitton"] .ewip-mid-kpi-sh .ewip-mid-label { color: #6ee7b7; }
+body[data-theme="louis-vuitton"] .ewip-mid-kpi-sh .ewip-mid-val { color: #ecfdf5; }
+body[data-theme="louis-vuitton"] .ewip-mid-kpi-paylater { background: #331f0f; border-color: #ea580c; }
+body[data-theme="louis-vuitton"] .ewip-mid-kpi-paylater .ewip-mid-label { color: #fdba74; }
+body[data-theme="louis-vuitton"] .ewip-mid-kpi-paylater .ewip-mid-val { color: #ffedd5; }
+
+body[data-theme="louis-vuitton"] .ewip-badge-overdue { background: #b91c1c; color: #ffffff; border-color: #fca5a5; }
+body[data-theme="louis-vuitton"] .ewip-badge-closed { background: #10b981; color: #18100a; border-color: #6ee7b7; }
+body[data-theme="louis-vuitton"] .ewip-badge-sh { background: #f0ca86; color: #18100a; border-color: #fff8eb; }
+body[data-theme="louis-vuitton"] .ewip-mini-export-red { background: #2e1e13; color: #fca5a5; border-color: rgba(248, 113, 113, 0.5); }
+body[data-theme="louis-vuitton"] .ewip-mini-export-green { background: #2e1e13; color: #6ee7b7; border-color: rgba(16, 185, 129, 0.5); }
+body[data-theme="louis-vuitton"] .ewip-cat-bar,
+body[data-theme="louis-vuitton"] .ewip-subtab-bar { background: #2e1e13; border-color: #47301f; }
+body[data-theme="louis-vuitton"] .ewip-upload-icon { background: #382517; border-color: #D4A259; color: #f0ca86; }
+body[data-theme="louis-vuitton"] .ewip-upload-strip { height: 3.5px; background: linear-gradient(90deg, #5c3a21, #D4A259, #f5e6cc, #D4A259, #5c3a21); }
+body[data-theme="louis-vuitton"] .ewip-section-divider { border-color: #47301f; }
+body[data-theme="louis-vuitton"] .ewip-trend-select { background: #2e1e13; color: #f0ca86; border-color: #D4A259; }
+
+body[data-theme="louis-vuitton"] .excel-table th { background: #2e1e13; color: #f0ca86; border-color: #5c3a21; }
+body[data-theme="louis-vuitton"] .excel-table td { background: #23170f; color: #fbf2e3; border-color: #3b2618; }
+body[data-theme="louis-vuitton"] .excel-table tbody tr:hover td { background: #2e1e13; }
+body[data-theme="louis-vuitton"] .excel-table .footer-row td { background: #382517; color: #f0ca86; border-top: 2px solid #D4A259; }
+
+body[data-theme="louis-vuitton"] .ewip-fifo-daily-scroll { background: #23170f; border-color: #D4A259; }
+body[data-theme="louis-vuitton"] .ewip-fifo-daily-table th.ewip-fifo-sticky-col,
+body[data-theme="louis-vuitton"] .ewip-fifo-daily-table th.ewip-fifo-date-col { background: #2e1e13; color: #f0ca86; border-color: #5c3a21; }
+body[data-theme="louis-vuitton"] .ewip-fifo-daily-table th.ewip-fifo-today-col { background: #D4A259; color: #18100a; box-shadow: inset 0 -2px 0 #fff8eb; }
+body[data-theme="louis-vuitton"] .ewip-fifo-daily-table td.ewip-fifo-sticky-col { background: #281a11; border-right-color: #D4A259; }
+body[data-theme="louis-vuitton"] .ewip-fifo-daily-table td.ewip-fifo-today-col { background: rgba(212, 162, 89, 0.16); font-weight: 800; }
+body[data-theme="louis-vuitton"] .ewip-fifo-daily-table tbody tr:hover td { background: #2e1e13; }
+
+body[data-theme="louis-vuitton"] #theme-picker-popover { background: #23170f; border: 1.5px solid #D4A259; box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.88); }
+body[data-theme="louis-vuitton"] .theme-option-card { background: #2e1e13; color: #fbf2e3; }
+body[data-theme="louis-vuitton"] .theme-option-card:hover { background: #3b2618; border-color: #D4A259; }
+body[data-theme="louis-vuitton"] .theme-option-card.is-active { background: #47301f; border-color: #f0ca86; box-shadow: 0 0 0 2px rgba(212, 162, 89, 0.55); }
+
+body[data-theme="louis-vuitton"] #loading-overlay { background: radial-gradient(circle at 30% 30%, rgba(212, 162, 89, 0.18), transparent 46%), #18100a; }
+body[data-theme="louis-vuitton"] .ewip-loading-card { background: #23170f; border: 1.5px solid #D4A259; color: #fbf2e3; }
+body[data-theme="louis-vuitton"] .ewip-loading-accent { color: #f0ca86; }
+body[data-theme="louis-vuitton"] .ewip-loading-sub { color: #e8d2b0; }
+body[data-theme="louis-vuitton"] .ewip-loading-track { background: #18100a; border-color: #D4A259; }
+body[data-theme="louis-vuitton"] #loading-bar { background: linear-gradient(90deg, #b8843b, #f5e6cc, #D4A259); }
+body[data-theme="louis-vuitton"] #loading-badge { background: #D4A259; color: #18100a; border: 1px solid #f5e6cc; }
+
+body[data-theme="louis-vuitton"] .toast.success { background: #10261d; border: 1px solid #10b981; color: #6ee7b7; }
+body[data-theme="louis-vuitton"] .toast.error { background: #b91c1c; border: 1px solid #fca5a5; color: #ffffff; }
+body[data-theme="louis-vuitton"] .toast.info { background: #2e1e13; border: 1px solid #D4A259; color: #f0ca86; }
+body[data-theme="louis-vuitton"] .text-brand-500,
+body[data-theme="louis-vuitton"] .text-brand-600,
+body[data-theme="louis-vuitton"] .text-brand-700 { color: #f0ca86 !important; }
+body[data-theme="louis-vuitton"] .bg-brand-50 { background-color: #2e1e13 !important; }
+body[data-theme="louis-vuitton"] .border-brand-100 { border-color: #D4A259 !important; }
+body[data-theme="louis-vuitton"] .bg-brand-500 { background-color: #D4A259 !important; color: #18100a !important; }
+
+/* =========================================================
+   THEME 36: BURBERRY (NOVA CHECK TRENCH UI)
+   ========================================================= */
+body[data-theme="burberry"] {
+    --bg-app: #f4ead9;
+    --surface: #fffcf7;
+    --surface-2: #efe2cc;
+    --surface-hover: #e5d2b2;
+    --surface-inset: #decbb0;
+    --border-subtle: rgba(140, 109, 70, 0.34);
+    --border-strong: rgba(20, 20, 20, 0.56);
+    --text-primary: #141414;
+    --text-secondary: #6e5230;
+    --text-muted: #5b4b38;
+    --accent-main: #141414;
+    --accent-bright: #B91C1C;
+    --accent-on: #f5e3c6;
+    --shadow-card: 0 8px 22px -10px rgba(82, 59, 33, 0.16), 0 0 0 1px rgba(200, 164, 114, 0.45);
+    --radius-card: 12px;
+    --radius-btn: 8px;
+    --scroll-track: #eadbc3;
+    --scroll-thumb: #8c6d46;
+    --scroll-thumb-hover: #141414;
+
+    background-color: #f4ead9;
+    background-image:
+        repeating-linear-gradient(90deg, transparent 0 46px, rgba(20, 20, 20, 0.045) 46px 50px, transparent 50px 58px, rgba(185, 28, 28, 0.045) 58px 61px),
+        repeating-linear-gradient(0deg, transparent 0 46px, rgba(20, 20, 20, 0.045) 46px 50px, transparent 50px 58px, rgba(185, 28, 28, 0.045) 58px 61px);
+    color: var(--text-primary);
+}
+
+body[data-theme="burberry"] .ewip-navbar {
+    background: linear-gradient(90deg, #141414 0%, #3a2b1b 50%, #141414 100%);
+    border-bottom: 2.5px solid #C8A472;
+    box-shadow: 0 8px 24px -8px rgba(20, 20, 20, 0.48);
+    color: #f5e3c6;
+}
+body[data-theme="burberry"] .ewip-brand-box { background: #f4ead9; border: 1.5px solid #C8A472; color: #141414; }
+body[data-theme="burberry"] .ewip-brand-title { color: #fffcf7; }
+body[data-theme="burberry"] .ewip-brand-sub { color: #C8A472; }
+body[data-theme="burberry"] .ewip-nav-pill-bar { background: rgba(244, 234, 217, 0.1); border: 1px solid rgba(200, 164, 114, 0.35); }
+body[data-theme="burberry"] .ewip-nav-icon-btn,
+body[data-theme="burberry"] .ewip-utility-btn { background: rgba(244, 234, 217, 0.14); border: 1px solid rgba(200, 164, 114, 0.45); color: #f5e3c6; }
+body[data-theme="burberry"] .ewip-nav-icon-btn:hover,
+body[data-theme="burberry"] .ewip-utility-btn:hover { background: #f4ead9; color: #141414; }
+body[data-theme="burberry"] .ewip-btn-chat { background: #B91C1C; border: 1px solid #f5e3c6; color: #ffffff; }
+body[data-theme="burberry"] .ewip-btn-theme { background: #f4ead9; border: 1.5px solid #C8A472; color: #141414; }
+
+body[data-theme="burberry"] .ewip-global-bar { background: #fffcf7; border-bottom: 1.5px solid #decbb0; }
+body[data-theme="burberry"] .ewip-global-bar-icon { background: #141414; border: 1px solid #C8A472; color: #f5e3c6; }
+body[data-theme="burberry"] .ewip-global-bar-title { color: #141414; }
+body[data-theme="burberry"] .ewip-global-bar-sub { color: #B91C1C; }
+body[data-theme="burberry"] .ewip-global-bar-sep { background: #decbb0; }
+body[data-theme="burberry"] .ewip-global-bar-input,
+body[data-theme="burberry"] .ewip-global-bar-select { background: #faf4e8; border: 1px solid #C8A472; color: #141414; }
+body[data-theme="burberry"] .ewip-global-bar-pill-gold { background: #faf2e4; border: 1px solid #C8A472; color: #6e5230; }
+body[data-theme="burberry"] .ewip-global-bar-pill-red { background: #fef2f2; border: 1px solid #B91C1C; color: #991b1b; }
+
+body[data-theme="burberry"] .ewip-btn-primary { background: #141414; color: #f5e3c6; border: 1px solid #C8A472; }
+body[data-theme="burberry"] .ewip-btn-primary:hover { background: #2b2520; }
+body[data-theme="burberry"] .ewip-btn-secondary { background: #fffcf7; color: #141414; border: 1px solid #C8A472; }
+body[data-theme="burberry"] .ewip-btn-secondary:hover { background: #f4ead9; border-color: #141414; }
+
+body[data-theme="burberry"] .bento-card { background: #fffcf7; border: 1.5px solid #decbb0; box-shadow: var(--shadow-card); }
+body[data-theme="burberry"] .ewip-kpi-hero { background: linear-gradient(135deg, #141414 0%, #4a3723 62%, #7f1d1d 100%); border: 2px solid #C8A472; color: #fffcf7; }
+body[data-theme="burberry"] .ewip-kpi-hero .ewip-kpi-label { color: #e8d5b7; }
+body[data-theme="burberry"] .ewip-kpi-hero .ewip-kpi-value { color: #ffffff; }
+body[data-theme="burberry"] .ewip-kpi-hero .ewip-kpi-sub { color: #f5e3c6; }
+body[data-theme="burberry"] .ewip-kpi-hero .ewip-kpi-ghost { color: #C8A472; opacity: 0.25; }
+
+body[data-theme="burberry"] .ewip-kpi-label-onsched { color: #15803d; }
+body[data-theme="burberry"] .ewip-kpi-val-onsched { color: #14532d; }
+body[data-theme="burberry"] .ewip-kpi-label-cnd2 { color: #8c6d46; }
+body[data-theme="burberry"] .ewip-kpi-val-cnd2 { color: #523b21; }
+body[data-theme="burberry"] .ewip-kpi-label-cnd3 { color: #B91C1C; }
+body[data-theme="burberry"] .ewip-kpi-val-cnd3 { color: #7f1d1d; }
+body[data-theme="burberry"] .ewip-kpi-label-closed { color: #141414; }
+body[data-theme="burberry"] .ewip-kpi-val-closed { color: #262626; }
+body[data-theme="burberry"] .ewip-kpi-sub { color: #6e5230; }
+
+body[data-theme="burberry"] .ewip-head-overdue { background: #fef2f2; border-color: #fca5a5; }
+body[data-theme="burberry"] .ewip-head-closed { background: #f0fdf4; border-color: #86efac; }
+body[data-theme="burberry"] .ewip-head-sh { background: #faf2e4; border-color: #C8A472; }
+body[data-theme="burberry"] .ewip-panel-title { color: #141414; }
+body[data-theme="burberry"] .ewip-panel-sub { color: #6e5230; }
+body[data-theme="burberry"] .ewip-accent-text { color: #141414; }
+body[data-theme="burberry"] .ewip-accent-icon { color: #B91C1C; }
+
+body[data-theme="burberry"] .ewip-mid-kpi-load { background: #fffcf7; border-color: #141414; }
+body[data-theme="burberry"] .ewip-mid-kpi-load .ewip-mid-label { color: #6e5230; }
+body[data-theme="burberry"] .ewip-mid-kpi-load .ewip-mid-val { color: #141414; }
+body[data-theme="burberry"] .ewip-mid-kpi-onsched { background: #f0fdf4; border-color: #15803d; }
+body[data-theme="burberry"] .ewip-mid-kpi-onsched .ewip-mid-label { color: #15803d; }
+body[data-theme="burberry"] .ewip-mid-kpi-onsched .ewip-mid-val { color: #14532d; }
+body[data-theme="burberry"] .ewip-mid-kpi-delay { background: #fef2f2; border-color: #B91C1C; }
+body[data-theme="burberry"] .ewip-mid-kpi-delay .ewip-mid-label { color: #B91C1C; }
+body[data-theme="burberry"] .ewip-mid-kpi-delay .ewip-mid-val { color: #7f1d1d; }
+body[data-theme="burberry"] .ewip-mid-kpi-sh { background: #faf2e4; border-color: #C8A472; }
+body[data-theme="burberry"] .ewip-mid-kpi-sh .ewip-mid-label { color: #6e5230; }
+body[data-theme="burberry"] .ewip-mid-kpi-sh .ewip-mid-val { color: #523b21; }
+body[data-theme="burberry"] .ewip-mid-kpi-paylater { background: #f5f5f4; border-color: #57534e; }
+body[data-theme="burberry"] .ewip-mid-kpi-paylater .ewip-mid-label { color: #44403c; }
+body[data-theme="burberry"] .ewip-mid-kpi-paylater .ewip-mid-val { color: #141414; }
+
+body[data-theme="burberry"] .ewip-badge-overdue { background: #B91C1C; color: #ffffff; border-color: #fca5a5; }
+body[data-theme="burberry"] .ewip-badge-closed { background: #15803d; color: #ffffff; border-color: #86efac; }
+body[data-theme="burberry"] .ewip-badge-sh { background: #141414; color: #f5e3c6; border-color: #C8A472; }
+body[data-theme="burberry"] .ewip-mini-export-red { background: #fffcf7; color: #B91C1C; border-color: #fca5a5; }
+body[data-theme="burberry"] .ewip-mini-export-green { background: #fffcf7; color: #15803d; border-color: #86efac; }
+body[data-theme="burberry"] .ewip-cat-bar,
+body[data-theme="burberry"] .ewip-subtab-bar { background: #efe2cc; border-color: #C8A472; }
+body[data-theme="burberry"] .ewip-upload-icon { background: #141414; border-color: #C8A472; color: #f5e3c6; }
+body[data-theme="burberry"] .ewip-upload-strip { height: 4px; background: linear-gradient(90deg, #C8A472 0%, #141414 25%, #ffffff 50%, #B91C1C 75%, #C8A472 100%); }
+body[data-theme="burberry"] .ewip-section-divider { border-color: #decbb0; }
+body[data-theme="burberry"] .ewip-trend-select { background: #fffcf7; color: #141414; border-color: #8c6d46; }
+
+body[data-theme="burberry"] .excel-table th { background: #141414; color: #f5e3c6; border-color: #C8A472; }
+body[data-theme="burberry"] .excel-table td { background: #fffcf7; color: #141414; border-color: #eee2ce; }
+body[data-theme="burberry"] .excel-table tbody tr:hover td { background: #f4ead9; }
+body[data-theme="burberry"] .excel-table .footer-row td { background: #e8d5b7; color: #141414; border-top: 2px solid #B91C1C; }
+
+body[data-theme="burberry"] .ewip-fifo-daily-scroll { background: #fffcf7; border-color: #8c6d46; }
+body[data-theme="burberry"] .ewip-fifo-daily-table th.ewip-fifo-sticky-col,
+body[data-theme="burberry"] .ewip-fifo-daily-table th.ewip-fifo-date-col { background: #141414; color: #f5e3c6; border-color: #3a2b1b; }
+body[data-theme="burberry"] .ewip-fifo-daily-table th.ewip-fifo-today-col { background: #B91C1C; color: #ffffff; box-shadow: inset 0 -2px 0 #f5e3c6; }
+body[data-theme="burberry"] .ewip-fifo-daily-table td.ewip-fifo-sticky-col { background: #f4ead9; border-right-color: #8c6d46; }
+body[data-theme="burberry"] .ewip-fifo-daily-table td.ewip-fifo-today-col { background: rgba(185, 28, 28, 0.09); font-weight: 800; }
+body[data-theme="burberry"] .ewip-fifo-daily-table tbody tr:hover td { background: #f4ead9; }
+
+body[data-theme="burberry"] #theme-picker-popover { background: #f4ead9; border: 1.5px solid #141414; box-shadow: 0 22px 48px -12px rgba(20, 20, 20, 0.28); }
+body[data-theme="burberry"] .theme-option-card { background: #fffcf7; color: #141414; }
+body[data-theme="burberry"] .theme-option-card:hover { background: #efe2cc; border-color: #141414; }
+body[data-theme="burberry"] .theme-option-card.is-active { background: #e8d5b7; border-color: #141414; box-shadow: 0 0 0 2px rgba(185, 28, 28, 0.45); }
+
+body[data-theme="burberry"] #loading-overlay { background: linear-gradient(135deg, #141414 0%, #4a3723 55%, #7f1d1d 100%); }
+body[data-theme="burberry"] .ewip-loading-card { background: rgba(20, 20, 20, 0.94); border: 1.5px solid #C8A472; color: #f5e3c6; }
+body[data-theme="burberry"] .ewip-loading-accent { color: #f5e3c6; }
+body[data-theme="burberry"] .ewip-loading-sub { color: #e8d5b7; }
+body[data-theme="burberry"] .ewip-loading-track { background: #262626; border-color: #C8A472; }
+body[data-theme="burberry"] #loading-bar { background: linear-gradient(90deg, #C8A472, #ffffff, #B91C1C); }
+body[data-theme="burberry"] #loading-badge { background: #C8A472; color: #141414; border: 1px solid #fffcf7; }
+
+body[data-theme="burberry"] .toast.success { background: #15803d; border: 1px solid #86efac; color: #ffffff; }
+body[data-theme="burberry"] .toast.error { background: #B91C1C; border: 1px solid #fca5a5; color: #ffffff; }
+body[data-theme="burberry"] .toast.info { background: #141414; border: 1px solid #C8A472; color: #f5e3c6; }
+body[data-theme="burberry"] .text-brand-500,
+body[data-theme="burberry"] .text-brand-600,
+body[data-theme="burberry"] .text-brand-700 { color: #6e5230 !important; }
+body[data-theme="burberry"] .bg-brand-50 { background-color: #faf2e4 !important; }
+body[data-theme="burberry"] .border-brand-100 { border-color: #C8A472 !important; }
+body[data-theme="burberry"] .bg-brand-500 { background-color: #141414 !important; color: #f5e3c6 !important; }
+
+/* =========================================================
+   THEME 37: ROLLS ROYCE (STARLIGHT BESPOKE CHROME UI)
+   ========================================================= */
+body[data-theme="rolls-royce"] {
+    --bg-app: #090b12;
+    --surface: #111520;
+    --surface-2: #151b2b;
+    --surface-hover: #1e263b;
+    --surface-inset: #0b0e16;
+    --border-subtle: rgba(203, 213, 225, 0.24);
+    --border-strong: rgba(216, 184, 120, 0.56);
+    --text-primary: #f1f5f9;
+    --text-secondary: #D8B878;
+    --text-muted: #94a3b8;
+    --accent-main: #E2E8F0;
+    --accent-bright: #D8B878;
+    --accent-on: #090b12;
+    --shadow-card: 0 12px 30px -12px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(226, 232, 240, 0.14);
+    --radius-card: 16px;
+    --radius-btn: 8px;
+    --scroll-track: #090b12;
+    --scroll-thumb: #94a3b8;
+    --scroll-thumb-hover: #D8B878;
+
+    background-color: #090b12;
+    background-image:
+        radial-gradient(circle at 20% 22%, rgba(226, 232, 240, 0.08), transparent 40%),
+        radial-gradient(circle at 82% 80%, rgba(216, 184, 120, 0.09), transparent 42%),
+        radial-gradient(circle at 35% 65%, rgba(255, 255, 255, 0.35) 1px, transparent 1.5px),
+        radial-gradient(circle at 72% 30%, rgba(255, 255, 255, 0.30) 1px, transparent 1.5px);
+    background-size: 100% 100%, 100% 100%, 180px 180px, 220px 220px;
+    color: var(--text-primary);
+}
+
+body[data-theme="rolls-royce"] .ewip-navbar {
+    background: linear-gradient(90deg, #090b12 0%, #171e30 50%, #090b12 100%);
+    border-bottom: 2px solid #cbd5e1;
+    box-shadow: 0 8px 26px -6px rgba(0, 0, 0, 0.78);
+    color: #f8fafc;
+}
+body[data-theme="rolls-royce"] .ewip-brand-box { background: linear-gradient(135deg, #f8fafc, #cbd5e1); border: 1.5px solid #D8B878; color: #090b12; }
+body[data-theme="rolls-royce"] .ewip-brand-title { color: #f8fafc; }
+body[data-theme="rolls-royce"] .ewip-brand-sub { color: #D8B878; }
+body[data-theme="rolls-royce"] .ewip-nav-pill-bar { background: #111520; border: 1px solid #2a3347; }
+body[data-theme="rolls-royce"] .ewip-nav-icon-btn,
+body[data-theme="rolls-royce"] .ewip-utility-btn { background: #151b2b; border: 1px solid rgba(203, 213, 225, 0.4); color: #e2e8f0; }
+body[data-theme="rolls-royce"] .ewip-nav-icon-btn:hover,
+body[data-theme="rolls-royce"] .ewip-utility-btn:hover { background: #e2e8f0; color: #090b12; }
+body[data-theme="rolls-royce"] .ewip-btn-chat { background: #7c3aed; border: 1px solid #e2e8f0; color: #ffffff; }
+body[data-theme="rolls-royce"] .ewip-btn-theme { background: #151b2b; border: 1.5px solid #D8B878; color: #f8fafc; }
+
+body[data-theme="rolls-royce"] .ewip-global-bar { background: #0f131e; border-bottom: 1px solid #2a3347; }
+body[data-theme="rolls-royce"] .ewip-global-bar-icon { background: #1c2336; border: 1px solid #D8B878; color: #f8fafc; }
+body[data-theme="rolls-royce"] .ewip-global-bar-title { color: #f8fafc; }
+body[data-theme="rolls-royce"] .ewip-global-bar-sub { color: #D8B878; }
+body[data-theme="rolls-royce"] .ewip-global-bar-sep { background: #2a3347; }
+body[data-theme="rolls-royce"] .ewip-global-bar-input,
+body[data-theme="rolls-royce"] .ewip-global-bar-select { background: #151b2b; border: 1px solid #334155; color: #f8fafc; }
+body[data-theme="rolls-royce"] .ewip-global-bar-pill-gold { background: #251f12; border: 1px solid #D8B878; color: #f3e1b6; }
+body[data-theme="rolls-royce"] .ewip-global-bar-pill-red { background: #2a1019; border: 1px solid #fb7185; color: #fecdd3; }
+
+body[data-theme="rolls-royce"] .ewip-btn-primary { background: linear-gradient(90deg, #cbd5e1, #f8fafc); color: #090b12; border: 1px solid #D8B878; font-weight: 800; }
+body[data-theme="rolls-royce"] .ewip-btn-primary:hover { filter: brightness(1.06); }
+body[data-theme="rolls-royce"] .ewip-btn-secondary { background: #151b2b; color: #e2e8f0; border: 1px solid rgba(203, 213, 225, 0.45); }
+body[data-theme="rolls-royce"] .ewip-btn-secondary:hover { background: #D8B878; color: #090b12; border-color: #fef3c7; }
+
+body[data-theme="rolls-royce"] .bento-card { background: #111520; border: 1px solid #2a3347; box-shadow: var(--shadow-card); }
+body[data-theme="rolls-royce"] .ewip-kpi-hero { background: linear-gradient(135deg, #111520 0%, #1f2740 55%, #111520 100%); border: 2px solid #cbd5e1; color: #f8fafc; }
+body[data-theme="rolls-royce"] .ewip-kpi-hero .ewip-kpi-label { color: #D8B878; }
+body[data-theme="rolls-royce"] .ewip-kpi-hero .ewip-kpi-value { color: #ffffff; }
+body[data-theme="rolls-royce"] .ewip-kpi-hero .ewip-kpi-sub { color: #cbd5e1; }
+body[data-theme="rolls-royce"] .ewip-kpi-hero .ewip-kpi-ghost { color: #e2e8f0; opacity: 0.20; }
+
+body[data-theme="rolls-royce"] .ewip-kpi-label-onsched { color: #e2e8f0; }
+body[data-theme="rolls-royce"] .ewip-kpi-val-onsched { color: #ffffff; }
+body[data-theme="rolls-royce"] .ewip-kpi-label-cnd2 { color: #D8B878; }
+body[data-theme="rolls-royce"] .ewip-kpi-val-cnd2 { color: #fef3c7; }
+body[data-theme="rolls-royce"] .ewip-kpi-label-cnd3 { color: #fb7185; }
+body[data-theme="rolls-royce"] .ewip-kpi-val-cnd3 { color: #fecdd3; }
+body[data-theme="rolls-royce"] .ewip-kpi-label-closed { color: #34d399; }
+body[data-theme="rolls-royce"] .ewip-kpi-val-closed { color: #d1fae5; }
+body[data-theme="rolls-royce"] .ewip-kpi-sub { color: #94a3b8; }
+
+body[data-theme="rolls-royce"] .ewip-head-overdue { background: #2a1019; border-color: rgba(251, 113, 133, 0.45); }
+body[data-theme="rolls-royce"] .ewip-head-closed { background: #0d221c; border-color: rgba(52, 211, 153, 0.45); }
+body[data-theme="rolls-royce"] .ewip-head-sh { background: #251f12; border-color: rgba(216, 184, 120, 0.45); }
+body[data-theme="rolls-royce"] .ewip-panel-title { color: #f8fafc; }
+body[data-theme="rolls-royce"] .ewip-panel-sub { color: #94a3b8; }
+body[data-theme="rolls-royce"] .ewip-accent-text { color: #e2e8f0; }
+body[data-theme="rolls-royce"] .ewip-accent-icon { color: #D8B878; }
+
+body[data-theme="rolls-royce"] .ewip-mid-kpi-load { background: #151b2b; border-color: #2a3347; }
+body[data-theme="rolls-royce"] .ewip-mid-kpi-load .ewip-mid-label { color: #94a3b8; }
+body[data-theme="rolls-royce"] .ewip-mid-kpi-load .ewip-mid-val { color: #f8fafc; }
+body[data-theme="rolls-royce"] .ewip-mid-kpi-onsched { background: #161c2c; border-color: #cbd5e1; }
+body[data-theme="rolls-royce"] .ewip-mid-kpi-onsched .ewip-mid-label { color: #e2e8f0; }
+body[data-theme="rolls-royce"] .ewip-mid-kpi-onsched .ewip-mid-val { color: #ffffff; }
+body[data-theme="rolls-royce"] .ewip-mid-kpi-delay { background: #2a1019; border-color: #fb7185; }
+body[data-theme="rolls-royce"] .ewip-mid-kpi-delay .ewip-mid-label { color: #fda4af; }
+body[data-theme="rolls-royce"] .ewip-mid-kpi-delay .ewip-mid-val { color: #ffffff; }
+body[data-theme="rolls-royce"] .ewip-mid-kpi-sh { background: #251f12; border-color: #D8B878; }
+body[data-theme="rolls-royce"] .ewip-mid-kpi-sh .ewip-mid-label { color: #f3e1b6; }
+body[data-theme="rolls-royce"] .ewip-mid-kpi-sh .ewip-mid-val { color: #fef3c7; }
+body[data-theme="rolls-royce"] .ewip-mid-kpi-paylater { background: #201633; border-color: #8b5cf6; }
+body[data-theme="rolls-royce"] .ewip-mid-kpi-paylater .ewip-mid-label { color: #ddd6fe; }
+body[data-theme="rolls-royce"] .ewip-mid-kpi-paylater .ewip-mid-val { color: #f5f3ff; }
+
+body[data-theme="rolls-royce"] .ewip-badge-overdue { background: #be123c; color: #ffffff; border-color: #fda4af; }
+body[data-theme="rolls-royce"] .ewip-badge-closed { background: #10b981; color: #090b12; border-color: #6ee7b7; }
+body[data-theme="rolls-royce"] .ewip-badge-sh { background: #D8B878; color: #090b12; border-color: #fef3c7; }
+body[data-theme="rolls-royce"] .ewip-mini-export-red { background: #151b2b; color: #fda4af; border-color: rgba(251, 113, 133, 0.5); }
+body[data-theme="rolls-royce"] .ewip-mini-export-green { background: #151b2b; color: #6ee7b7; border-color: rgba(52, 211, 153, 0.5); }
+body[data-theme="rolls-royce"] .ewip-cat-bar,
+body[data-theme="rolls-royce"] .ewip-subtab-bar { background: #151b2b; border-color: #2a3347; }
+body[data-theme="rolls-royce"] .ewip-upload-icon { background: #1c2336; border-color: #cbd5e1; color: #f8fafc; }
+body[data-theme="rolls-royce"] .ewip-upload-strip { height: 3.5px; background: linear-gradient(90deg, #334155, #e2e8f0, #D8B878, #e2e8f0, #334155); }
+body[data-theme="rolls-royce"] .ewip-section-divider { border-color: #2a3347; }
+body[data-theme="rolls-royce"] .ewip-trend-select { background: #151b2b; color: #e2e8f0; border-color: #cbd5e1; }
+
+body[data-theme="rolls-royce"] .excel-table th { background: #151b2b; color: #e2e8f0; border-color: #334155; }
+body[data-theme="rolls-royce"] .excel-table td { background: #111520; color: #f1f5f9; border-color: #232c42; }
+body[data-theme="rolls-royce"] .excel-table tbody tr:hover td { background: #1a2234; }
+body[data-theme="rolls-royce"] .excel-table .footer-row td { background: #1c2336; color: #D8B878; border-top: 2px solid #cbd5e1; }
+
+body[data-theme="rolls-royce"] .ewip-fifo-daily-scroll { background: #111520; border-color: #cbd5e1; }
+body[data-theme="rolls-royce"] .ewip-fifo-daily-table th.ewip-fifo-sticky-col,
+body[data-theme="rolls-royce"] .ewip-fifo-daily-table th.ewip-fifo-date-col { background: #151b2b; color: #e2e8f0; border-color: #334155; }
+body[data-theme="rolls-royce"] .ewip-fifo-daily-table th.ewip-fifo-today-col { background: #D8B878; color: #090b12; box-shadow: inset 0 -2px 0 #ffffff; }
+body[data-theme="rolls-royce"] .ewip-fifo-daily-table td.ewip-fifo-sticky-col { background: #141a28; border-right-color: #cbd5e1; }
+body[data-theme="rolls-royce"] .ewip-fifo-daily-table td.ewip-fifo-today-col { background: rgba(216, 184, 120, 0.14); font-weight: 800; }
+body[data-theme="rolls-royce"] .ewip-fifo-daily-table tbody tr:hover td { background: #1a2234; }
+
+body[data-theme="rolls-royce"] #theme-picker-popover { background: #111520; border: 1.5px solid #cbd5e1; box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.9); }
+body[data-theme="rolls-royce"] .theme-option-card { background: #151b2b; color: #f1f5f9; }
+body[data-theme="rolls-royce"] .theme-option-card:hover { background: #1e263b; border-color: #cbd5e1; }
+body[data-theme="rolls-royce"] .theme-option-card.is-active { background: #1c2336; border-color: #D8B878; box-shadow: 0 0 0 2px rgba(226, 232, 240, 0.48); }
+
+body[data-theme="rolls-royce"] #loading-overlay { background: radial-gradient(circle at 30% 30%, rgba(226, 232, 240, 0.14), transparent 46%), #090b12; }
+body[data-theme="rolls-royce"] .ewip-loading-card { background: #111520; border: 1.5px solid #cbd5e1; color: #f8fafc; }
+body[data-theme="rolls-royce"] .ewip-loading-accent { color: #e2e8f0; }
+body[data-theme="rolls-royce"] .ewip-loading-sub { color: #D8B878; }
+body[data-theme="rolls-royce"] .ewip-loading-track { background: #090b12; border-color: #cbd5e1; }
+body[data-theme="rolls-royce"] #loading-bar { background: linear-gradient(90deg, #94a3b8, #f8fafc, #D8B878); }
+body[data-theme="rolls-royce"] #loading-badge { background: #e2e8f0; color: #090b12; border: 1px solid #D8B878; }
+
+body[data-theme="rolls-royce"] .toast.success { background: #0d221c; border: 1px solid #34d399; color: #6ee7b7; }
+body[data-theme="rolls-royce"] .toast.error { background: #be123c; border: 1px solid #fda4af; color: #ffffff; }
+body[data-theme="rolls-royce"] .toast.info { background: #151b2b; border: 1px solid #D8B878; color: #e2e8f0; }
+body[data-theme="rolls-royce"] .text-brand-500,
+body[data-theme="rolls-royce"] .text-brand-600,
+body[data-theme="rolls-royce"] .text-brand-700 { color: #e2e8f0 !important; }
+body[data-theme="rolls-royce"] .bg-brand-50 { background-color: #151b2b !important; }
+body[data-theme="rolls-royce"] .border-brand-100 { border-color: #cbd5e1 !important; }
+body[data-theme="rolls-royce"] .bg-brand-500 { background-color: #D8B878 !important; color: #090b12 !important; }
+
+
 
 
 

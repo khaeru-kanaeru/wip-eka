@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&family=Oswald:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
 
 /* =========================================================
    E-WIP BASE STRUCTURAL STYLES (PURE CSS — FRAMEWORK FREE)
@@ -88,12 +88,9 @@ html.ewip-theme-transitioning input,
 html.ewip-theme-transitioning select,
 html.ewip-theme-transitioning #theme-picker-popover {
     transition:
-        background-color 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-        color 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-        border-color 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-        box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-        backdrop-filter 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-        border-radius 0.32s cubic-bezier(0.22, 1, 0.36, 1) !important;
+        background-color 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+        color 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.34s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
 html.ewip-theme-transitioning canvas {
@@ -146,6 +143,7 @@ body.ewip-app #rocket-table-body td:nth-child(7) {
     border: 1px solid var(--border-subtle);
     box-shadow: var(--shadow-card);
     color: var(--text-primary);
+    contain: layout style;
     transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease, transform 0.2s ease;
 }
 
@@ -245,8 +243,7 @@ body.ewip-app #rocket-table-body td:nth-child(7) {
     box-shadow: 0 14px 28px -6px rgba(0, 0, 0, 0.35);
     opacity: 0;
     transform: translateY(15px);
-    transition: all 0.3s ease;
-    backdrop-filter: blur(8px);
+    transition: opacity 0.26s ease, transform 0.26s ease;
 }
 
 .toast.show {
@@ -467,6 +464,30 @@ body.ewip-app #rocket-table-body td:nth-child(7) {
     opacity: 0.45;
 }
 
+.ewip-fifo-daily-table.is-sticky-right th.ewip-fifo-sticky-col,
+.ewip-fifo-daily-table.is-sticky-right td.ewip-fifo-sticky-col {
+    left: auto;
+    right: 0;
+    border-right: 1px solid var(--border-subtle) !important;
+    border-left: 2px solid var(--accent-main, var(--border-strong)) !important;
+    box-shadow: -4px 0 12px -4px rgba(0, 0, 0, 0.18);
+}
+
+/* =========================================================
+   TREND HEADER CONTROLS (UNIFORM HEIGHT FOR SELECT & BUTTON)
+   ========================================================= */
+.ewip-trend-control {
+    height: 28px !important;
+    min-height: 28px !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    line-height: 1 !important;
+    vertical-align: middle;
+}
+
 /* =========================================================
    DATABASE BERSIH CLIENT-SIDE PAGINATION BAR (ALL THEMES)
    ========================================================= */
@@ -552,6 +573,7 @@ body.ewip-app #rocket-table-body td:nth-child(7) {
     height: 188px;
     pointer-events: none;
     overflow: hidden;
+    contain: layout style;
     z-index: 9998;
 }
 
@@ -566,6 +588,18 @@ body.ewip-app #rocket-table-body td:nth-child(7) {
     animation: ewipDuckMarch 17s linear forwards;
 }
 
+.ewip-duck-parade-track.is-rtl {
+    animation: ewipDuckMarchRtl 16s linear forwards;
+}
+
+.ewip-duck-parade-track.is-bowling {
+    animation: ewipDuckMarchBowling 19s linear forwards;
+}
+
+.ewip-duck-parade-track.is-solo {
+    animation: ewipDuckMarchSolo 13.5s linear forwards;
+}
+
 @keyframes ewipDuckMarch {
     0% {
         transform: translate3d(-115%, 0, 0);
@@ -575,13 +609,64 @@ body.ewip-app #rocket-table-body td:nth-child(7) {
     }
 }
 
+@keyframes ewipDuckMarchRtl {
+    0% {
+        transform: translate3d(calc(100vw + 130px), 0, 0);
+    }
+    100% {
+        transform: translate3d(-115%, 0, 0);
+    }
+}
+
+@keyframes ewipDuckMarchSolo {
+    0% {
+        transform: translate3d(-110px, 0, 0);
+    }
+    100% {
+        transform: translate3d(calc(100vw + 110px), 0, 0);
+    }
+}
+
+@keyframes ewipDuckMarchBowling {
+    0% {
+        transform: translate3d(-115%, 0, 0);
+    }
+    36% {
+        transform: translate3d(calc(50vw - 260px), 0, 0);
+    }
+    43% {
+        transform: translate3d(calc(50vw - 220px), 0, 0);
+    }
+    67.5% {
+        transform: translate3d(calc(50vw - 220px), 0, 0);
+    }
+    73% {
+        transform: translate3d(calc(50vw - 175px), 0, 0);
+    }
+    100% {
+        transform: translate3d(calc(100vw + 160px), 0, 0);
+    }
+}
+
+.ewip-duck-sprite {
+    width: 100%;
+    height: 100%;
+    display: block;
+    backface-visibility: hidden;
+    transform: translateZ(0);
+}
+
+.ewip-duck-parade-track.is-rtl .ewip-duck-sprite {
+    transform: scaleX(-1) translateZ(0);
+}
+
 .ewip-duck-unit {
     position: relative;
     display: inline-flex;
     align-items: flex-end;
     transform-origin: bottom center;
+    backface-visibility: hidden;
     animation: ewipDuckWaddle 0.96s ease-in-out infinite;
-    filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.22));
 }
 
 .ewip-duck-unit.is-leader {
@@ -593,13 +678,13 @@ body.ewip-app #rocket-table-body td:nth-child(7) {
     animation-duration: 0.84s;
 }
 
-.ewip-duck-unit.is-tiny.is-fallen {
+.ewip-duck-unit.is-fallen {
     animation: none !important;
     transform: translateY(0px) rotate(0deg) !important;
 }
 
 .ewip-duck-unit.is-tiny.is-sprinting {
-    animation-duration: 0.28s !important;
+    animation-duration: 0.26s !important;
 }
 
 .ewip-duck-tiny-stage {
@@ -610,6 +695,15 @@ body.ewip-app #rocket-table-body td:nth-child(7) {
     animation: ewipTinyDuckTrackOffset 17s linear forwards;
 }
 
+.ewip-duck-tiny-bowling-stage {
+    position: relative;
+    display: inline-flex;
+    align-items: flex-end;
+    z-index: 6;
+    will-change: transform;
+    animation: ewipTinyBowlingSurge 19s linear forwards;
+}
+
 .ewip-duck-tiny-posture {
     position: relative;
     display: inline-flex;
@@ -617,6 +711,43 @@ body.ewip-app #rocket-table-body td:nth-child(7) {
     transform-origin: 55% 82%;
     will-change: transform;
     animation: ewipTinyDuckPosture 17s linear forwards;
+}
+
+.ewip-duck-tiny-bowling-posture {
+    position: relative;
+    display: inline-flex;
+    align-items: flex-end;
+    transform-origin: 55% 82%;
+    will-change: transform;
+    animation: ewipTinyBowlingPosture 19s linear forwards;
+}
+
+.ewip-duck-crash-posture {
+    position: relative;
+    display: inline-flex;
+    align-items: flex-end;
+    transform-origin: 48% 84%;
+    will-change: transform;
+}
+
+.ewip-duck-crash-leader {
+    animation: ewipLeaderSitFall 19s linear forwards;
+}
+
+.ewip-duck-crash-4 {
+    animation: ewipSmallCrash4 19s linear forwards;
+}
+
+.ewip-duck-crash-3 {
+    animation: ewipSmallCrash3 19s linear forwards;
+}
+
+.ewip-duck-crash-2 {
+    animation: ewipSmallCrash2 19s linear forwards;
+}
+
+.ewip-duck-crash-1 {
+    animation: ewipSmallCrash1 19s linear forwards;
 }
 
 .ewip-duck-tiny-dizzy {
@@ -632,6 +763,39 @@ body.ewip-app #rocket-table-body td:nth-child(7) {
     animation: ewipTinyDuckDizzyFx 17s linear forwards;
 }
 
+.ewip-duck-crash-dizzy {
+    position: absolute;
+    top: 38px;
+    left: 14px;
+    width: 60px;
+    height: 36px;
+    pointer-events: none;
+    z-index: 6;
+    opacity: 0;
+    transform-origin: center bottom;
+    animation: ewipBowlingDizzyFx 19s linear forwards;
+}
+
+.ewip-duck-crash-dizzy.is-small {
+    top: -24px;
+    left: 2px;
+    width: 50px;
+    height: 32px;
+    animation: ewipBowlingSmallDizzyFx 19s linear forwards;
+}
+
+.ewip-duck-impact-burst {
+    position: absolute;
+    top: 66px;
+    left: 4px;
+    width: 46px;
+    height: 46px;
+    pointer-events: none;
+    z-index: 8;
+    opacity: 0;
+    animation: ewipBowlingImpactFx 19s linear forwards;
+}
+
 .ewip-duck-tiny-sprint-fx {
     position: absolute;
     bottom: 2px;
@@ -642,6 +806,10 @@ body.ewip-app #rocket-table-body td:nth-child(7) {
     z-index: 1;
     opacity: 0;
     animation: ewipTinyDuckSprintFx 17s linear forwards;
+}
+
+.ewip-duck-tiny-sprint-fx.is-bowling {
+    animation: ewipTinyBowlingSprintFx 19s linear forwards;
 }
 
 @keyframes ewipTinyDuckTrackOffset {
@@ -679,6 +847,301 @@ body.ewip-app #rocket-table-body td:nth-child(7) {
     }
     83%, 100% {
         transform: translate3d(0px, 0px, 0);
+    }
+}
+
+@keyframes ewipTinyBowlingSurge {
+    0%, 33% {
+        transform: translate3d(0px, 0px, 0);
+    }
+    36% {
+        transform: translate3d(58px, -2px, 0);
+    }
+    39.2% {
+        transform: translate3d(185px, 0px, 0);
+    }
+    42.2% {
+        transform: translate3d(330px, -4px, 0);
+    }
+    46% {
+        transform: translate3d(460px, 0px, 0);
+    }
+    50% {
+        transform: translate3d(530px, 0px, 0);
+    }
+    67.5% {
+        transform: translate3d(565px, 0px, 0);
+    }
+    100% {
+        transform: translate3d(595px, 0px, 0);
+    }
+}
+
+@keyframes ewipTinyBowlingPosture {
+    0%, 33% {
+        transform: translateY(0px) rotate(0deg);
+    }
+    35% {
+        transform: translateY(-4px) rotate(16deg);
+    }
+    38% {
+        transform: translateY(0px) rotate(14deg);
+    }
+    41% {
+        transform: translateY(-5px) rotate(18deg);
+    }
+    43.5% {
+        transform: translateY(-8px) rotate(15deg);
+    }
+    46.5% {
+        transform: translateY(-2px) rotate(14deg);
+    }
+    49.5% {
+        transform: translateY(-4px) rotate(10deg);
+    }
+    52%, 100% {
+        transform: translateY(0px) rotate(0deg);
+    }
+}
+
+@keyframes ewipLeaderSitFall {
+    0%, 41.8% {
+        transform: translate3d(0px, 0px, 0) rotate(0deg);
+    }
+    43% {
+        transform: translate3d(-8px, -10px, 0) rotate(-28deg);
+    }
+    44.8% {
+        transform: translate3d(-15px, 9px, 0) rotate(-62deg);
+    }
+    46.5% {
+        transform: translate3d(-13px, 5px, 0) rotate(-52deg);
+    }
+    48.2%, 63% {
+        transform: translate3d(-15px, 9px, 0) rotate(-58deg);
+    }
+    65.5% {
+        transform: translate3d(-7px, 2px, 0) rotate(-22deg);
+    }
+    67.5% {
+        transform: translate3d(0px, -8px, 0) rotate(8deg);
+    }
+    69.5%, 100% {
+        transform: translate3d(0px, 0px, 0) rotate(0deg);
+    }
+}
+
+@keyframes ewipSmallCrash4 {
+    0%, 43.2% {
+        transform: translate3d(0px, 0px, 0) rotate(0deg);
+    }
+    44.4% {
+        transform: translate3d(10px, -6px, 0) rotate(22deg);
+    }
+    46.2% {
+        transform: translate3d(-4px, 9px, 0) rotate(-66deg);
+    }
+    48%, 64.5% {
+        transform: translate3d(-4px, 9px, 0) rotate(-62deg);
+    }
+    66.8% {
+        transform: translate3d(0px, -6px, 0) rotate(8deg);
+    }
+    69%, 100% {
+        transform: translate3d(0px, 0px, 0) rotate(0deg);
+    }
+}
+
+@keyframes ewipSmallCrash3 {
+    0%, 44.7% {
+        transform: translate3d(0px, 0px, 0) rotate(0deg);
+    }
+    45.9% {
+        transform: translate3d(11px, -5px, 0) rotate(32deg);
+    }
+    47.7% {
+        transform: translate3d(3px, 10px, 0) rotate(74deg);
+    }
+    49.5%, 65.2% {
+        transform: translate3d(3px, 10px, 0) rotate(70deg);
+    }
+    67.5% {
+        transform: translate3d(0px, -6px, 0) rotate(-8deg);
+    }
+    69.6%, 100% {
+        transform: translate3d(0px, 0px, 0) rotate(0deg);
+    }
+}
+
+@keyframes ewipSmallCrash2 {
+    0%, 46.2% {
+        transform: translate3d(0px, 0px, 0) rotate(0deg);
+    }
+    47.4% {
+        transform: translate3d(10px, -5px, 0) rotate(24deg);
+    }
+    49.2% {
+        transform: translate3d(-4px, 9px, 0) rotate(-64deg);
+    }
+    51%, 66% {
+        transform: translate3d(-4px, 9px, 0) rotate(-60deg);
+    }
+    68.2% {
+        transform: translate3d(0px, -6px, 0) rotate(7deg);
+    }
+    70.2%, 100% {
+        transform: translate3d(0px, 0px, 0) rotate(0deg);
+    }
+}
+
+@keyframes ewipSmallCrash1 {
+    0%, 47.7% {
+        transform: translate3d(0px, 0px, 0) rotate(0deg);
+    }
+    48.9% {
+        transform: translate3d(9px, -6px, 0) rotate(34deg);
+    }
+    50.7% {
+        transform: translate3d(2px, 10px, 0) rotate(76deg);
+    }
+    52.5%, 66.6% {
+        transform: translate3d(2px, 10px, 0) rotate(72deg);
+    }
+    68.8% {
+        transform: translate3d(0px, -6px, 0) rotate(-8deg);
+    }
+    70.8%, 100% {
+        transform: translate3d(0px, 0px, 0) rotate(0deg);
+    }
+}
+
+@keyframes ewipBowlingDizzyFx {
+    0%, 42.5% {
+        opacity: 0;
+        transform: scale(0.5) translateY(8px);
+    }
+    45% {
+        opacity: 1;
+        transform: scale(1.1) translateY(0px) rotate(-8deg);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1) translateY(-2px) rotate(8deg);
+    }
+    56% {
+        opacity: 1;
+        transform: scale(1.06) translateY(0px) rotate(-6deg);
+    }
+    62% {
+        opacity: 1;
+        transform: scale(1) translateY(-2px) rotate(6deg);
+    }
+    66%, 100% {
+        opacity: 0;
+        transform: scale(0.6) translateY(-10px);
+    }
+}
+
+@keyframes ewipBowlingSmallDizzyFx {
+    0%, 46% {
+        opacity: 0;
+        transform: scale(0.5);
+    }
+    48.5% {
+        opacity: 1;
+        transform: scale(1.05) rotate(6deg);
+    }
+    54% {
+        opacity: 1;
+        transform: scale(0.95) rotate(-6deg);
+    }
+    60% {
+        opacity: 1;
+        transform: scale(1.04) rotate(5deg);
+    }
+    66.5%, 100% {
+        opacity: 0;
+        transform: scale(0.5);
+    }
+}
+
+@keyframes ewipBowlingImpactFx {
+    0%, 41.4% {
+        opacity: 0;
+        transform: scale(0.4) rotate(-15deg);
+    }
+    42.4% {
+        opacity: 1;
+        transform: scale(1.25) rotate(8deg);
+    }
+    44.5% {
+        opacity: 0.9;
+        transform: scale(1.05) rotate(-4deg);
+    }
+    46.5%, 100% {
+        opacity: 0;
+        transform: scale(1.4) rotate(12deg);
+    }
+}
+
+@keyframes ewipTinyBowlingSprintFx {
+    0%, 33% {
+        opacity: 0;
+        transform: translateX(6px) scaleX(0.6);
+    }
+    34.5% {
+        opacity: 1;
+        transform: translateX(0px) scaleX(1.15);
+    }
+    38% {
+        opacity: 0.9;
+        transform: translateX(-4px) scaleX(0.95);
+    }
+    41.5% {
+        opacity: 1;
+        transform: translateX(0px) scaleX(1.2);
+    }
+    45.5% {
+        opacity: 0.9;
+        transform: translateX(-3px) scaleX(1.05);
+    }
+    49% {
+        opacity: 0.85;
+        transform: translateX(0px) scaleX(1);
+    }
+    51.5%, 100% {
+        opacity: 0;
+        transform: translateX(6px) scaleX(0.5);
+    }
+}
+
+.ewip-duck-solo-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: flex-end;
+    padding-top: 72px;
+    padding-left: 8px;
+    padding-right: 12px;
+}
+
+.ewip-duck-balloon-rig {
+    position: absolute;
+    bottom: 18px;
+    left: 2px;
+    width: 48px;
+    height: 68px;
+    pointer-events: none;
+    z-index: 4;
+    transform-origin: 48% 96%;
+    animation: ewipBalloonFloat 2.1s ease-in-out infinite;
+}
+
+@keyframes ewipBalloonFloat {
+    0%, 100% {
+        transform: rotate(-5.5deg) translateY(0px);
+    }
+    50% {
+        transform: rotate(4.5deg) translateY(-4px);
     }
 }
 
@@ -865,18 +1328,18 @@ body.ewip-app #rocket-table-body td:nth-child(7) {
     animation-duration: 0.84s;
 }
 
-/* Saat bebek kecil terjatuh: kaki & sayap berhenti melangkah */
-.ewip-duck-unit.is-tiny.is-fallen .ewip-duck-foot-front {
+/* Saat bebek terjatuh: kaki & sayap berhenti melangkah */
+.ewip-duck-unit.is-fallen .ewip-duck-foot-front {
     animation: none !important;
     transform: translate(-3px, 0.5px) rotate(18deg) !important;
 }
 
-.ewip-duck-unit.is-tiny.is-fallen .ewip-duck-foot-back {
+.ewip-duck-unit.is-fallen .ewip-duck-foot-back {
     animation: none !important;
     transform: translate(-1px, 1px) rotate(10deg) !important;
 }
 
-.ewip-duck-unit.is-tiny.is-fallen .ewip-duck-wing {
+.ewip-duck-unit.is-fallen .ewip-duck-wing {
     animation: none !important;
     transform: rotate(12deg) translateY(-1px) !important;
 }
@@ -1010,6 +1473,10 @@ body.ewip-app #rocket-table-body td:nth-child(7) {
     animation: ewipSignSway 0.68s ease-in-out infinite;
 }
 
+.ewip-duck-parade-track.is-rtl .ewip-duck-sign-rig {
+    left: 28px;
+}
+
 @keyframes ewipSignSway {
     0%, 100% { transform: rotate(-2.4deg) translateY(0px); }
     50% { transform: rotate(2.4deg) translateY(-2px); }
@@ -1058,18 +1525,16 @@ body.ewip-app #rocket-table-body td:nth-child(7) {
 .ewip-num-up,
 .ewip-num-down {
     display: inline-block;
-    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), filter 0.24s ease;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     will-change: transform;
 }
 
 .ewip-num-up {
-    transform: scale(1.07);
-    filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.35));
+    transform: scale(1.06);
 }
 
 .ewip-num-down {
     transform: scale(0.95);
-    filter: drop-shadow(0 0 8px rgba(244, 63, 94, 0.32));
 }
 
 tr.ewip-row-fading-out {
@@ -1260,11 +1725,10 @@ tr.ewip-row-fade-in {
 .qa-radial-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(2, 6, 23, 0.16);
-    backdrop-filter: blur(1px);
+    background: rgba(2, 6, 23, 0.18);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.22s ease;
+    transition: opacity 0.2s ease;
     z-index: -1;
 }
 
@@ -1331,18 +1795,23 @@ tr.ewip-row-fade-in {
 }
 
 .qa-radial-root.is-open .qa-radial-item[data-slot="0"] {
-    transform: translate3d(-12px, -96px, 0) scale(1);
+    transform: translate3d(-4px, -154px, 0) scale(1);
     transition-delay: 0.02s;
 }
 
 .qa-radial-root.is-open .qa-radial-item[data-slot="1"] {
-    transform: translate3d(-76px, -68px, 0) scale(1);
-    transition-delay: 0.06s;
+    transform: translate3d(-60px, -118px, 0) scale(1);
+    transition-delay: 0.05s;
 }
 
 .qa-radial-root.is-open .qa-radial-item[data-slot="2"] {
-    transform: translate3d(-102px, -6px, 0) scale(1);
-    transition-delay: 0.1s;
+    transform: translate3d(-104px, -66px, 0) scale(1);
+    transition-delay: 0.08s;
+}
+
+.qa-radial-root.is-open .qa-radial-item[data-slot="3"] {
+    transform: translate3d(-126px, -6px, 0) scale(1);
+    transition-delay: 0.11s;
 }
 
 .qa-radial-root.is-open .qa-radial-item:hover {
@@ -1374,7 +1843,8 @@ tr.ewip-row-fade-in {
     transform: translateY(-50%) translateX(0);
 }
 
-.qa-radial-item[data-slot="2"] .qa-radial-label {
+.qa-radial-item[data-slot="2"] .qa-radial-label,
+.qa-radial-item[data-slot="3"] .qa-radial-label {
     right: 52px;
 }
 
@@ -1501,6 +1971,16 @@ body[data-theme-mode="dark"] .ewip-stale-wip-date {
         animation: none !important;
         transition: none !important;
     }
+}
+
+/* Pause infinite ambient/parade animations when browser tab is hidden to save CPU/GPU on low-spec PCs */
+html.ewip-tab-hidden .ewip-duck-parade-track,
+html.ewip-tab-hidden .ewip-duck-parade-stage *,
+html.ewip-tab-hidden [class*="ewip-cute-duck-"],
+html.ewip-tab-hidden .animate-pulse,
+html.ewip-tab-hidden .animate-shine,
+html.ewip-tab-hidden .qa-spinning {
+    animation-play-state: paused !important;
 }
 
 

@@ -68,8 +68,8 @@
     </script>
 
     <!-- Separated Pure CSS Architecture (No Frameworks) -->
-    <link rel="stylesheet" href="css/base.css?v=20261203a">
-    <link rel="stylesheet" href="css/themes.css?v=20261203a">
+    <link rel="stylesheet" href="css/base.css?v=20261204f">
+    <link rel="stylesheet" href="css/themes.css?v=20261204f">
 </head>
 <body class="ewip-app flex flex-col h-screen overflow-hidden font-sans text-sm relative" data-theme="royal-batik" data-theme-mode="dark">
 
@@ -287,7 +287,7 @@
         </div>
 
         <div class="flex items-center gap-2 relative z-10 shrink-0">
-            <button id="btn-tab-master" onclick="requireAccess(['111111'], () => switchTab('master'))" class="px-3 py-1.5 rounded-md text-xs font-bold transition flex items-center gap-1.5 shadow-sm whitespace-nowrap shrink-0">
+            <button id="btn-tab-master" onclick="requireAccess(['111111'], () => switchTab('master'))" class="hidden px-3 py-1.5 rounded-md text-xs font-bold transition flex items-center gap-1.5 shadow-sm whitespace-nowrap shrink-0">
                 <i data-lucide="lock" class="w-3.5 h-3.5"></i> Master Data (MPP)
             </button>
             <button id="btn-tab-input" onclick="requireAccess(['110603', '111111'], () => switchTab('input'))" class="px-3 py-1.5 rounded-md text-xs font-bold transition flex items-center gap-1.5 shadow-md whitespace-nowrap shrink-0">
@@ -453,22 +453,32 @@
 
                     <!-- Health Trend -->
                     <div class="bento-box p-5 flex flex-col h-[320px] lg:col-span-2">
-                        <div class="mb-3 shrink-0 flex justify-between items-start gap-2">
-                            <div>
-                                <h2 class="font-batik-display font-bold ewip-panel-title text-sm flex items-center gap-1.5 tracking-wide"><i data-lucide="trending-up" class="w-4 h-4 ewip-accent-icon"></i> Tren Kesehatan WIP (% On-Sched - <span id="daily-trend-title-cat" class="ewip-accent-text font-black tracking-widest">ALL</span>)</h2>
-                                <p class="text-[10px] ewip-panel-sub mt-1">Kalkulasi % On Schedule berbanding Total Load Aktif berdasar riwayat.</p>
+                        <div class="mb-3 shrink-0 flex flex-wrap sm:flex-nowrap justify-between items-center gap-2">
+                            <div class="min-w-0 flex-1">
+                                <h2 class="font-batik-display font-bold ewip-panel-title text-sm flex items-center gap-1.5 tracking-wide whitespace-nowrap min-w-0">
+                                    <i data-lucide="trending-up" class="w-4 h-4 ewip-accent-icon shrink-0"></i>
+                                    <span class="truncate">Tren Kesehatan WIP</span>
+                                    <span class="opacity-50 text-xs shrink-0">&bull;</span>
+                                    <span id="daily-trend-title-cat" class="ewip-accent-text font-black tracking-wider shrink-0">ALL</span>
+                                </h2>
+                                <p class="text-[10px] ewip-panel-sub mt-0.5 truncate" title="Persentase On-Schedule berbanding Total Load Aktif harian">% On-Schedule vs Total Load Aktif harian</p>
                             </div>
-                            <div class="flex items-center gap-1.5 shrink-0">
-                                <select id="trend-month-filter" onchange="renderOverviewDashboard()" class="ewip-trend-select px-2.5 py-1.5 rounded border text-[9px] font-bold outline-none cursor-pointer shadow-sm uppercase tracking-wider">
+                            <div class="flex items-center gap-1.5 shrink-0 flex-nowrap">
+                                <select id="trend-month-filter" onchange="onTrendMonthFilterChange('summary')" class="ewip-trend-select ewip-trend-control px-2.5 rounded-md border text-[10px] font-bold outline-none cursor-pointer shadow-sm uppercase tracking-wider">
                                     <option value="ALL">SEMUA WAKTU</option>
                                 </select>
-                                <button type="button" onclick="setOverviewSubTab('trend-daily')" class="ewip-btn-secondary px-2.5 py-1.5 rounded text-[9px] font-bold transition flex items-center gap-1 whitespace-nowrap shadow-sm" title="Buka Detail Trend FIFO Daily &amp; Rekap Tabel Per-Tanggal">
+                                <select id="trend-week-filter" onchange="onTrendWeekFilterChange('summary')" class="ewip-trend-select ewip-trend-control px-2.5 rounded-md border text-[10px] font-bold outline-none cursor-pointer shadow-sm uppercase tracking-wider">
+                                    <option value="ALL">SEMUA MINGGU</option>
+                                </select>
+                                <button type="button" onclick="setOverviewSubTab('trend-daily')" class="ewip-btn-secondary ewip-trend-control px-2.5 rounded-md text-[10px] font-bold transition gap-1 whitespace-nowrap shadow-sm" title="Buka Detail Trend FIFO Daily &amp; Rekap Tabel Per-Tanggal">
                                     <span>Detail Harian</span>
-                                    <i data-lucide="arrow-right" class="w-3 h-3"></i>
+                                    <i data-lucide="arrow-right" class="w-3 h-3 shrink-0"></i>
                                 </button>
                             </div>
                         </div>
-                        <div class="flex-1 relative w-full min-w-0"><canvas id="chartDailyTrend"></canvas></div>
+                        <div class="flex-1 relative w-full min-w-0">
+                            <canvas id="chartDailyTrend"></canvas>
+                        </div>
                     </div>
 
                     <!-- SH History Overview -->
@@ -568,9 +578,12 @@
                                 </h2>
                                 <p class="text-[11px] ewip-panel-sub mt-1">Grafik persentase On-Schedule harian serta garis tren performa FIFO.</p>
                             </div>
-                            <div class="flex items-center gap-2 shrink-0">
-                                <select id="fifo-daily-month-filter" onchange="renderTrendFifoDaily()" class="ewip-trend-select px-3 py-1.5 rounded border text-[10px] font-bold outline-none cursor-pointer shadow-sm uppercase tracking-wider">
+                            <div class="flex items-center gap-2 shrink-0 flex-wrap justify-end">
+                                <select id="fifo-daily-month-filter" onchange="onTrendMonthFilterChange('daily')" class="ewip-trend-select ewip-trend-control px-3 rounded-md border text-[10px] font-bold outline-none cursor-pointer shadow-sm uppercase tracking-wider">
                                     <option value="ALL">SEMUA WAKTU</option>
+                                </select>
+                                <select id="fifo-daily-week-filter" onchange="onTrendWeekFilterChange('daily')" class="ewip-trend-select ewip-trend-control px-3 rounded-md border text-[10px] font-bold outline-none cursor-pointer shadow-sm uppercase tracking-wider">
+                                    <option value="ALL">SEMUA MINGGU</option>
                                 </select>
                             </div>
                         </div>
@@ -598,6 +611,9 @@
                                 </button>
                                 <button type="button" onclick="scrollFifoDailyTable(7)" class="ewip-btn-secondary px-2.5 py-1.5 rounded-md text-[10px] font-bold transition flex items-center gap-1 shadow-sm" title="Geser 1 minggu ke depan">
                                     Minggu Berikutnya <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button type="button" id="btn-fifo-sticky-side" onclick="toggleFifoDailyStickySide()" class="ewip-btn-secondary px-2.5 py-1.5 rounded-md text-[10px] font-bold transition flex items-center gap-1 shadow-sm" title="Pindah posisi kolom Metrik Harian antara Freezed Kiri dan Freezed Kanan (dekat Hari Ini)">
+                                    <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i> <span id="fifo-sticky-side-label">Metrik: Kiri</span>
                                 </button>
                                 <button type="button" onclick="exportFifoDailyToExcel()" class="ewip-btn-primary px-3 py-1.5 rounded-md text-[10px] font-extrabold transition flex items-center gap-1.5 shadow-sm">
                                     <i data-lucide="download" class="w-3.5 h-3.5"></i> Export Excel
@@ -1726,12 +1742,17 @@
             <span class="qa-radial-label">Create New SH</span>
         </button>
 
-        <button type="button" class="qa-radial-item bg-emerald-600 hover:bg-emerald-700" data-slot="1" onclick="qaActionExportView()" aria-label="Export Tampilan Saat Ini" title="Export Tampilan Saat Ini">
+        <button type="button" class="qa-radial-item bg-violet-600 hover:bg-violet-700" data-slot="1" onclick="qaActionExportReport()" aria-label="Export Report Lengkap" title="Download Resume Tabel, Grand Total Loading Trend (PP CCT), &amp; Copy Report Text">
+            <i data-lucide="file-down" class="w-5 h-5"></i>
+            <span class="qa-radial-label">Export Report</span>
+        </button>
+
+        <button type="button" class="qa-radial-item bg-emerald-600 hover:bg-emerald-700" data-slot="2" onclick="qaActionExportView()" aria-label="Export Tampilan Saat Ini" title="Export Tampilan Saat Ini">
             <i data-lucide="download" class="w-5 h-5"></i>
             <span class="qa-radial-label">Export Current View</span>
         </button>
 
-        <button type="button" class="qa-radial-item bg-sky-600 hover:bg-sky-700" data-slot="2" onclick="qaActionRefreshDatabase()" aria-label="Refresh Database" title="Refresh Database">
+        <button type="button" class="qa-radial-item bg-sky-600 hover:bg-sky-700" data-slot="3" onclick="qaActionRefreshDatabase()" aria-label="Refresh Database" title="Refresh Database">
             <i id="qa-refresh-icon" data-lucide="refresh-cw" class="w-5 h-5"></i>
             <span class="qa-radial-label">Refresh Database</span>
         </button>
@@ -1742,7 +1763,7 @@
     </div>
 
     <!-- Separated Pure JavaScript Modules (No Frameworks) -->
-    <script src="js/themes.js?v=20261203a"></script>
-    <script src="js/app.js?v=20261203a"></script>
+    <script src="js/themes.js?v=20261204f"></script>
+    <script src="js/app.js?v=20261204f"></script>
 </body>
 </html>

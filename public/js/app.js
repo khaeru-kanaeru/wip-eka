@@ -31,6 +31,66 @@ window.activePaylaterDetailModalId = null;
 let drilldownRefreshSeq = 0;
 let shDetailRefreshSeq = 0;
 
+window.__ewipDirtyTabs = new Set();
+function markOtherTabsDirty(activeTab) {
+    ['overview', 'report', 'control', 'sh', 'paylater', 'rocket'].forEach(t => {
+        if (t !== activeTab) window.__ewipDirtyTabs.add(t);
+    });
+}
+
+if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', () => {
+        document.documentElement.classList.toggle('ewip-tab-hidden', Boolean(document.hidden));
+    });
+}
+
+window.refreshLucideIcons = function(rootEl) {
+    if (!window.lucide || typeof window.lucide.createIcons !== 'function') return;
+    if (rootEl) {
+        if (!rootEl.querySelector || !rootEl.querySelector('[data-lucide]')) return;
+        try {
+            window.lucide.createIcons({ root: rootEl });
+        } catch (e) {
+            window.lucide.createIcons();
+            return;
+        }
+        if (rootEl.querySelector('[data-lucide]')) {
+            window.lucide.createIcons();
+        }
+        return;
+    }
+    if (document.querySelector('[data-lucide]')) {
+        window.lucide.createIcons();
+    }
+};
+
+function hasWipPotensiSH(wipRow) {
+    if (!wipRow || typeof wipRow !== 'object') return false;
+    for (const k in wipRow) {
+        if (!Object.prototype.hasOwnProperty.call(wipRow, k)) continue;
+        if (k.includes('KETERANGAN') || k.includes('PROBLEM') || k.includes('POTENSI')) {
+            if (String(wipRow[k]).toUpperCase().includes('SH')) return true;
+        }
+    }
+    return false;
+}
+
+function buildShUidSets() {
+    const activeShUidSet = new Set();
+    const arrivedShUidSet = new Set();
+    if (Array.isArray(globalShMaterials)) {
+        for (let i = 0; i < globalShMaterials.length; i++) {
+            const sh = globalShMaterials[i];
+            if (!sh || !Array.isArray(sh.targetUids)) continue;
+            const targetSet = sh.tanggalKedatangan === null ? activeShUidSet : arrivedShUidSet;
+            for (let j = 0; j < sh.targetUids.length; j++) {
+                targetSet.add(sh.targetUids[j]);
+            }
+        }
+    }
+    return { activeShUidSet, arrivedShUidSet };
+}
+
 function initFirebaseEngine() {
     if (isFirebaseActive && db) return true;
     if (!firebaseConfig.apiKey || firebaseConfig.apiKey === "MASUKKAN_API_KEY_ANDA_DI_SINI") return false;
@@ -357,6 +417,7 @@ function scheduleRealtimeUiRefresh() {
             safeSetText('info-master-count', globalMasterData.length.toLocaleString() + ' Assy');
 
             const activeTab = window.currentActiveTab || 'overview';
+            markOtherTabsDirty(activeTab);
             if (activeTab === 'overview' && typeof renderOverviewDashboard === 'function') {
                 renderOverviewDashboard();
             } else if (activeTab === 'report' && typeof renderReportWIP === 'function') {
@@ -382,7 +443,7 @@ function scheduleRealtimeUiRefresh() {
                 }
             }
 
-            if (window.lucide) window.lucide.createIcons();
+            window.refreshLucideIcons(document.getElementById(`view-${activeTab}`));
 
             const overlay = document.getElementById('loading-overlay');
             const isOverlayVisible = overlay && !overlay.classList.contains('hidden');
@@ -858,6 +919,114 @@ function getDuckParadeThemeStyle(themeId) {
             scarf: '#06b6d4',
             accessory: 'bali-kamboja',
             winTitlebar: false
+        },
+        'whatsapp': {
+            boardStyle: 'background:linear-gradient(135deg,#075E54 0%,#008069 100%);color:#ffffff;border:2px solid #25D366;border-radius:14px;box-shadow:0 10px 22px -6px rgba(7,94,84,0.48),inset 0 0 0 1.5px rgba(217,253,211,0.3);',
+            pctColor: '#25D366',
+            poleStyle: 'background:linear-gradient(90deg,#075E54,#25D366,#075E54);border:1px solid #0b141a;',
+            finialStyle: 'background:#25D366;border:2px solid #ffffff;',
+            scarf: '#25D366',
+            accessory: 'whatsapp-cap',
+            winTitlebar: false
+        },
+        'facebook': {
+            boardStyle: 'background:linear-gradient(135deg,#1877F2 0%,#0f5ad1 100%);color:#ffffff;border:2px solid #ffffff;border-radius:12px;box-shadow:0 10px 22px -6px rgba(24,119,242,0.48),inset 0 0 0 1px rgba(147,197,253,0.45);',
+            pctColor: '#dbeafe',
+            poleStyle: 'background:linear-gradient(90deg,#104ba3,#1877F2,#60a5fa);border:1px solid #0c3c8c;',
+            finialStyle: 'background:#ffffff;border:2px solid #1877F2;',
+            scarf: '#1877F2',
+            accessory: 'facebook-cap',
+            winTitlebar: false
+        },
+        'instagram': {
+            boardStyle: 'background:linear-gradient(135deg,#833AB4 0%,#E1306C 52%,#F77737 100%);color:#ffffff;border:2px solid #FCAF45;border-radius:14px;box-shadow:0 10px 24px -6px rgba(193,53,132,0.5),inset 0 0 0 1.5px rgba(255,255,255,0.35);',
+            pctColor: '#fef08a',
+            poleStyle: 'background:linear-gradient(90deg,#833AB4,#E1306C,#FCAF45);border:1px solid #6b21a8;',
+            finialStyle: 'background:#FCAF45;border:2px solid #ffffff;',
+            scarf: '#E1306C',
+            accessory: 'instagram-shades',
+            winTitlebar: false
+        },
+        'snapchat': {
+            boardStyle: 'background:#FFFC00;color:#111111;border:2.5px solid #111111;border-radius:14px;box-shadow:0 4px 0 #111111;',
+            pctColor: '#0284c7',
+            poleStyle: 'background:#111111;border:1px solid #000000;',
+            finialStyle: 'background:#ffffff;border:2px solid #111111;',
+            scarf: '#111111',
+            accessory: 'snapchat-ghost',
+            winTitlebar: false
+        },
+        'tiktok': {
+            boardStyle: 'background:linear-gradient(135deg,#121218 0%,#1f1120 100%);color:#ffffff;border:2px solid #25F4EE;border-radius:12px;box-shadow:-3px 0 0 #25F4EE,3px 0 0 #FE2C55,0 10px 24px rgba(0,0,0,0.65);',
+            pctColor: '#25F4EE',
+            poleStyle: 'background:linear-gradient(90deg,#25F4EE,#181822,#FE2C55);border:1px solid #000000;',
+            finialStyle: 'background:#FE2C55;border:2px solid #25F4EE;',
+            scarf: '#FE2C55',
+            accessory: 'tiktok-headphones',
+            winTitlebar: false
+        },
+        'pinterest': {
+            boardStyle: 'background:#ffffff;color:#111111;border:2.5px solid #E60023;border-radius:16px;box-shadow:0 10px 22px -6px rgba(230,0,35,0.34),inset 0 0 0 1px #ffe0e4;',
+            pctColor: '#E60023',
+            poleStyle: 'background:linear-gradient(90deg,#990017,#E60023,#ff4d6d);border:1px solid #7f0013;',
+            finialStyle: 'background:#E60023;border:2px solid #ffffff;',
+            scarf: '#E60023',
+            accessory: 'pinterest-beret',
+            winTitlebar: false
+        },
+        'ferrari': {
+            boardStyle: 'background:linear-gradient(135deg,#141414 0%,#990000 55%,#D40000 100%);color:#ffffff;border:2px solid #FACC15;border-radius:12px;box-shadow:0 10px 24px -6px rgba(212,0,0,0.52),inset 0 0 0 1px rgba(250,204,21,0.35);',
+            pctColor: '#FACC15',
+            poleStyle: 'background:linear-gradient(90deg,#141414,#D40000,#FACC15);border:1px solid #7f1d1d;',
+            finialStyle: 'background:#FACC15;border:2px solid #141414;',
+            scarf: '#D40000',
+            accessory: 'ferrari-helmet',
+            winTitlebar: false
+        },
+        'lamborghini': {
+            boardStyle: 'background:linear-gradient(135deg,#0B0C10 0%,#1A1D24 65%,#26200c 100%);color:#f8fafc;border:2px solid #FFD100;border-radius:10px;box-shadow:0 12px 26px -6px rgba(0,0,0,0.72),0 0 0 1px rgba(255,107,0,0.35);',
+            pctColor: '#FFD100',
+            poleStyle: 'background:linear-gradient(90deg,#1a1d24,#FFD100,#FF6B00);border:1px solid #0b0c10;',
+            finialStyle: 'background:#FFD100;border:2px solid #0b0c10;',
+            scarf: '#FFD100',
+            accessory: 'lambo-helmet',
+            winTitlebar: false
+        },
+        'gucci': {
+            boardStyle: 'background:linear-gradient(135deg,#004d34 0%,#006847 36%,#A81B25 50%,#006847 64%,#004d34 100%);color:#faf6ee;border:2px solid #C59B3B;border-radius:14px;box-shadow:0 10px 22px -6px rgba(0,77,52,0.48),inset 0 0 0 1.5px rgba(197,155,59,0.4);',
+            pctColor: '#f5deb3',
+            poleStyle: 'background:linear-gradient(90deg,#004d34,#C59B3B,#A81B25);border:1px solid #003b27;',
+            finialStyle: 'background:#C59B3B;border:2px solid #faf6ee;',
+            scarf: '#006847',
+            accessory: 'gucci-hat',
+            winTitlebar: false
+        },
+        'louis-vuitton': {
+            boardStyle: 'background:linear-gradient(135deg,#18100a 0%,#2e1e13 55%,#47301f 100%);color:#f5e6cc;border:2px solid #D4A259;border-radius:14px;box-shadow:0 12px 26px -6px rgba(24,16,10,0.72),inset 0 0 0 1px rgba(240,202,134,0.35);',
+            pctColor: '#f0ca86',
+            poleStyle: 'background:linear-gradient(90deg,#23170f,#D4A259,#f5e6cc);border:1px solid #18100a;',
+            finialStyle: 'background:#f0ca86;border:2px solid #23170f;',
+            scarf: '#D4A259',
+            accessory: 'lv-beret',
+            winTitlebar: false
+        },
+        'burberry': {
+            boardStyle: 'background:linear-gradient(135deg,#f4ead9 0%,#e8d5b7 60%,#decbb0 100%);color:#141414;border:2.5px solid #141414;border-radius:12px;box-shadow:0 10px 22px -6px rgba(140,109,70,0.38),inset 0 0 0 2px #B91C1C;',
+            pctColor: '#B91C1C',
+            poleStyle: 'background:linear-gradient(90deg,#141414,#C8A472,#B91C1C);border:1px solid #141414;',
+            finialStyle: 'background:#B91C1C;border:2px solid #f4ead9;',
+            scarf: '#C8A472',
+            accessory: 'burberry-cap',
+            winTitlebar: false
+        },
+        'rolls-royce': {
+            boardStyle: 'background:linear-gradient(135deg,#090B12 0%,#151B2B 60%,#1e263b 100%);color:#f8fafc;border:2px solid #cbd5e1;border-radius:14px;box-shadow:0 12px 26px -6px rgba(9,11,18,0.78),inset 0 0 0 1px rgba(216,184,120,0.45);',
+            pctColor: '#D8B878',
+            poleStyle: 'background:linear-gradient(90deg,#475569,#E2E8F0,#D8B878);border:1px solid #090b12;',
+            finialStyle: 'background:#E2E8F0;border:2px solid #D8B878;',
+            scarf: '#E2E8F0',
+            accessory: 'rr-tophat',
+            winTitlebar: false
         }
     };
     return styles[themeId] || styles['default'];
@@ -1006,6 +1175,75 @@ function buildDuckAccessorySvg(accessoryType) {
                         <circle cx="0" cy="0" r="2.7" fill="#facc15"/>
                         <circle cx="0" cy="0" r="1.2" fill="#f97316"/>
                     </g>`;
+        case 'whatsapp-cap':
+            return `<path d="M51 22 C52 10 73 10 74 22 Z" fill="#008069" stroke="#075E54" stroke-width="1.5"/>
+                    <path d="M52 20.5 H78 C79 20.5 79.5 23 77.5 23.2 H52 Z" fill="#25D366" stroke="#075E54" stroke-width="1.1"/>
+                    <circle cx="62" cy="16" r="3.4" fill="#25D366" stroke="#ffffff" stroke-width="1"/>
+                    <path d="M60.4 16 L61.6 17.2 L64 14.8" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+        case 'facebook-cap':
+            return `<path d="M51 22 C52 10 73 10 74 22 Z" fill="#1877F2" stroke="#0c3c8c" stroke-width="1.5"/>
+                    <path d="M52 20.5 H78 C79 20.5 79.5 23 77.5 23.2 H52 Z" fill="#0f5ad1" stroke="#0c3c8c" stroke-width="1.1"/>
+                    <circle cx="62" cy="15.8" r="3.4" fill="#ffffff"/>
+                    <path d="M63 13.8 H62.3 C61.8 13.8 61.6 14.1 61.6 14.6 V15.2 H62.9 L62.7 16.4 H61.6 V18.7 H60.4 V16.4 H59.7 V15.2 H60.4 V14.5 C60.4 13.5 61 12.9 62.1 12.9 H63 Z" fill="#1877F2"/>`;
+        case 'instagram-shades':
+            return `<rect x="59.5" y="23.8" width="14" height="5.4" rx="2.4" fill="#181820" stroke="#E1306C" stroke-width="1.5"/>
+                    <line x1="62" y1="25.5" x2="66" y2="25.5" stroke="#FCAF45" stroke-width="1.2" stroke-linecap="round"/>
+                    <path d="M53.5 24.5 L59.5 25" stroke="#833AB4" stroke-width="1.8"/>
+                    <rect x="53" y="13.5" width="9" height="8.5" rx="2.4" fill="#E1306C" stroke="#ffffff" stroke-width="1.1"/>
+                    <circle cx="57.5" cy="17.8" r="2.1" fill="none" stroke="#ffffff" stroke-width="1.1"/>
+                    <circle cx="60" cy="15.4" r="0.7" fill="#FCAF45"/>`;
+        case 'snapchat-ghost':
+            return `<path d="M51 21 Q62 18 73 21" fill="none" stroke="#111111" stroke-width="2.4" stroke-linecap="round"/>
+                    <path d="M62 7 C58.2 7 56.5 9.8 56.5 13.2 C56.5 15.8 54 17.5 53 18.4 C55 19.3 57 19.4 58 20.8 C59.4 20.4 60.8 21.2 62 21.2 C63.2 21.2 64.6 20.4 66 20.8 C67 19.4 69 19.3 71 18.4 C70 17.5 67.5 15.8 67.5 13.2 C67.5 9.8 65.8 7 62 7 Z" fill="#ffffff" stroke="#111111" stroke-width="1.6" stroke-linejoin="round"/>
+                    <circle cx="60" cy="12.8" r="1" fill="#111111"/>
+                    <circle cx="64" cy="12.8" r="1" fill="#111111"/>
+                    <path d="M60.5 15.4 Q62 16.6 63.5 15.4" fill="none" stroke="#111111" stroke-width="1.1" stroke-linecap="round"/>`;
+        case 'tiktok-headphones':
+            return `<path d="M53 25 C53 10.5 72 10.5 72 25" fill="none" stroke="#181822" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M53.8 24.5 C53.8 11.8 71.2 11.8 71.2 24.5" fill="none" stroke="#25F4EE" stroke-width="1.2" stroke-linecap="round"/>
+                    <rect x="54.2" y="22.8" width="6.8" height="9.8" rx="3.2" fill="#111118" stroke="#FE2C55" stroke-width="1.5"/>
+                    <circle cx="57.6" cy="27.7" r="1.5" fill="#25F4EE"/>
+                    <path d="M64 8.5 V15.5 A2.2 2.2 0 1 1 62 13.3" fill="none" stroke="#25F4EE" stroke-width="1.6" stroke-linecap="round"/>
+                    <path d="M64 9.5 C65.4 11 67 11.5 68.2 11.5" fill="none" stroke="#FE2C55" stroke-width="1.6" stroke-linecap="round"/>`;
+        case 'pinterest-beret':
+            return `<ellipse cx="62" cy="17.2" rx="13.5" ry="5.6" transform="rotate(-8 62 17.2)" fill="#E60023" stroke="#7f0013" stroke-width="1.6"/>
+                    <path d="M61 11.6 L62.5 8" stroke="#7f0013" stroke-width="2" stroke-linecap="round"/>
+                    <circle cx="57" cy="17" r="3" fill="#ffffff" stroke="#ad081b" stroke-width="1"/>
+                    <circle cx="57" cy="17" r="1.2" fill="#E60023"/>`;
+        case 'ferrari-helmet':
+            return `<path d="M49 26 C49 11 75 10 76 26 L75 30 L50 30 Z" fill="#D40000" stroke="#7f1d1d" stroke-width="1.6"/>
+                    <path d="M62 12 C67 12 72 15 74 20 L60 20 Z" fill="#141414" stroke="#FACC15" stroke-width="1"/>
+                    <path d="M62 21.5 L75.5 21.5 L75 26.5 L62 26.5 Z" fill="#0f172a" stroke="#FACC15" stroke-width="1.1"/>
+                    <polygon points="55,15.5 58.5,15.5 58,19.5 56.8,21 55.5,19.5" fill="#FACC15" stroke="#141414" stroke-width="0.7"/>`;
+        case 'lambo-helmet':
+            return `<path d="M48 25 L54 12 L68 11 L76 21 L75 29 L50 29 Z" fill="#14171f" stroke="#FFD100" stroke-width="1.6" stroke-linejoin="round"/>
+                    <polygon points="62,18.5 75.5,20 74.5,26.5 60.5,25.5" fill="#FFD100" stroke="#0b0c10" stroke-width="1.1"/>
+                    <line x1="53" y1="16" x2="61" y2="16" stroke="#FF6B00" stroke-width="1.8" stroke-linecap="round"/>`;
+        case 'gucci-hat':
+            return `<ellipse cx="62" cy="20.5" rx="16.5" ry="3.4" fill="#e8dcc4" stroke="#8a621c" stroke-width="1.3"/>
+                    <path d="M52 20 C53 10.5 71 10.5 72 20 Z" fill="#faf6ee" stroke="#8a621c" stroke-width="1.3"/>
+                    <rect x="52.5" y="16.2" width="19" height="1.5" fill="#006847"/>
+                    <rect x="52.5" y="17.7" width="19" height="1.6" fill="#A81B25"/>
+                    <rect x="52.5" y="19.3" width="19" height="1.4" fill="#006847"/>
+                    <circle cx="59.5" cy="18.5" r="1.4" fill="none" stroke="#C59B3B" stroke-width="1.1"/>
+                    <circle cx="62.2" cy="18.5" r="1.4" fill="none" stroke="#C59B3B" stroke-width="1.1"/>`;
+        case 'lv-beret':
+            return `<ellipse cx="62" cy="17.2" rx="13.8" ry="5.8" transform="rotate(-7 62 17.2)" fill="#2e1e13" stroke="#D4A259" stroke-width="1.5"/>
+                    <path d="M61.5 11.4 L63 8" stroke="#D4A259" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M58 14.5 Q60 17 58 19.5 Q56 17 58 14.5 Z" fill="#f0ca86"/>
+                    <path d="M55.5 17 Q58 15 60.5 17 Q58 19 55.5 17 Z" fill="#f0ca86"/>
+                    <circle cx="58" cy="17" r="0.9" fill="#23170f"/>`;
+        case 'burberry-cap':
+            return `<path d="M49 21 C50 11.5 73 11.5 75 21 Z" fill="#C8A472" stroke="#141414" stroke-width="1.4"/>
+                    <path d="M52 19.8 H79 C80 19.8 80 22.5 77.5 22.8 H51.5 Z" fill="#b48a54" stroke="#141414" stroke-width="1.2"/>
+                    <line x1="59" y1="12.5" x2="59" y2="20" stroke="#141414" stroke-width="1.4"/>
+                    <line x1="65" y1="12.5" x2="65" y2="20" stroke="#B91C1C" stroke-width="1.3"/>
+                    <line x1="51" y1="17" x2="73" y2="17" stroke="#f4ead9" stroke-width="1.2"/>`;
+        case 'rr-tophat':
+            return `<ellipse cx="62" cy="20.5" rx="15" ry="2.8" fill="#090B12" stroke="#cbd5e1" stroke-width="1.3"/>
+                    <path d="M53.5 20 L55 8.5 H69 L70.5 20 Z" fill="#151B2B" stroke="#cbd5e1" stroke-width="1.4" stroke-linejoin="round"/>
+                    <rect x="53.8" y="16.8" width="16.4" height="2.6" fill="#E2E8F0"/>
+                    <circle cx="62" cy="18.1" r="1.3" fill="#D8B878" stroke="#090B12" stroke-width="0.6"/>`;
         default:
             return '';
     }
@@ -1027,6 +1265,8 @@ function buildDuckSvg(themeStyle, variant) {
         const mcStroke = '#2b1a0e';
         return `
             <svg viewBox="0 0 92 88" class="w-full h-full overflow-visible" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <!-- Lightweight Ground Contact Shadow -->
+                <rect x="20" y="81" width="44" height="4" fill="rgba(15, 23, 42, 0.24)"/>
                 <!-- Back Pixel Leg -->
                 <g class="ewip-duck-foot-back">
                     <rect x="33" y="62" width="5" height="16" fill="#c2410c" stroke="${mcStroke}" stroke-width="1.5"/>
@@ -1065,6 +1305,8 @@ function buildDuckSvg(themeStyle, variant) {
 
     return `
         <svg viewBox="0 0 92 88" class="w-full h-full overflow-visible" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <!-- Lightweight Ground Contact Shadow -->
+            <ellipse cx="46" cy="83.5" rx="22" ry="3.2" fill="rgba(15, 23, 42, 0.2)"/>
             <!-- Back Leg & Webbed Foot (Darker Orange, Behind Belly) -->
             <g class="ewip-duck-foot-back">
                 <path d="M36 63 L36 78" fill="none" stroke="#c2410c" stroke-width="4.2" stroke-linecap="round"/>
@@ -1099,7 +1341,146 @@ function buildDuckSvg(themeStyle, variant) {
     `;
 }
 
-window.triggerDuckParade = function(fifoPct) {
+const EWIP_DUCK_PARADE_MODES = ['ltr-stumble', 'rtl-smooth', 'rtl-reversed', 'ltr-bowling', 'solo-balloon'];
+
+function pickNextDuckParadeMode(forcedMode) {
+    if (forcedMode && EWIP_DUCK_PARADE_MODES.includes(forcedMode)) {
+        return forcedMode;
+    }
+    const STORAGE_KEY = 'ewip_duck_parade_remaining_v1';
+    let pool = Array.isArray(window.__ewipDuckParadePool) ? [...window.__ewipDuckParadePool] : null;
+    if (!pool) {
+        try {
+            const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || 'null');
+            if (Array.isArray(saved)) pool = saved;
+        } catch (e) {}
+    }
+    if (!Array.isArray(pool)) pool = [];
+    pool = pool.filter(m => EWIP_DUCK_PARADE_MODES.includes(m));
+    if (pool.length === 0) {
+        pool = [...EWIP_DUCK_PARADE_MODES];
+        for (let i = pool.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        if (pool.length > 1 && pool[pool.length - 1] === window.__ewipLastDuckParadeMode) {
+            const lastIdx = pool.length - 1;
+            [pool[0], pool[lastIdx]] = [pool[lastIdx], pool[0]];
+        }
+    }
+    const selected = pool.pop();
+    window.__ewipDuckParadePool = pool;
+    window.__ewipLastDuckParadeMode = selected;
+    try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(pool)); } catch (e) {}
+    return selected;
+}
+
+function getHexLuminance(hex) {
+    if (!hex || typeof hex !== 'string') return 0.5;
+    let clean = hex.trim().replace(/^#/, '');
+    if (clean.length === 3) clean = clean.split('').map(c => c + c).join('');
+    if (clean.length !== 6) return 0.5;
+    const r = parseInt(clean.slice(0, 2), 16) / 255;
+    const g = parseInt(clean.slice(2, 4), 16) / 255;
+    const b = parseInt(clean.slice(4, 6), 16) / 255;
+    if ([r, g, b].some(v => isNaN(v))) return 0.5;
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function buildDuckBalloonSvg(themeId, themeStyle, pctText) {
+    const themeCfg = typeof window.getThemeConfig === 'function' ? window.getThemeConfig(themeId) : null;
+    const exp = (themeCfg && themeCfg.export) || {};
+    const ct = (themeCfg && themeCfg.chart) || {};
+
+    let fill = exp.thBg || themeStyle.scarf || ct.trendLine || '#0ea5e9';
+    let stroke = exp.border || themeStyle.scarf || '#0369a1';
+    let textFill = exp.thText || '#ffffff';
+    let knotFill = themeStyle.scarf || stroke;
+    let stringColor = '#475569';
+    let gradDef = '';
+    let isGradientFill = false;
+
+    const customBalloons = {
+        'instagram': { grad: ['#833AB4', '#E1306C', '#F77737'], stroke: '#FCAF45', text: '#ffffff', knot: '#E1306C' },
+        'snapchat': { fill: '#FFFC00', stroke: '#111111', text: '#111111', knot: '#111111' },
+        'tiktok': { fill: '#121218', stroke: '#25F4EE', text: '#25F4EE', knot: '#FE2C55' },
+        'whatsapp': { fill: '#008069', stroke: '#25D366', text: '#ffffff', knot: '#25D366' },
+        'facebook': { fill: '#1877F2', stroke: '#ffffff', text: '#ffffff', knot: '#0f5ad1' },
+        'pinterest': { fill: '#E60023', stroke: '#7f0013', text: '#ffffff', knot: '#ad081b' },
+        'minecraft': { fill: '#38bdf8', stroke: '#0c4a6e', text: '#0f172a', knot: '#5ea832' },
+        'windows-98': { fill: '#000080', stroke: '#c0c0c0', text: '#ffffff', knot: '#c0c0c0' },
+        'cute-duck': { fill: '#fef08a', stroke: '#f97316', text: '#9a3412', knot: '#fb7185' },
+        'ferrari': { fill: '#D40000', stroke: '#FACC15', text: '#ffffff', knot: '#141414' },
+        'lamborghini': { fill: '#14171f', stroke: '#FFD100', text: '#FFD100', knot: '#FF6B00' },
+        'gucci': { fill: '#006847', stroke: '#C59B3B', text: '#f5deb3', knot: '#A81B25' },
+        'louis-vuitton': { fill: '#2e1e13', stroke: '#D4A259', text: '#f5e6cc', knot: '#D4A259' },
+        'burberry': { fill: '#e8d5b7', stroke: '#141414', text: '#141414', knot: '#B91C1C' },
+        'rolls-royce': { fill: '#151B2B', stroke: '#E2E8F0', text: '#D8B878', knot: '#D8B878' }
+    };
+
+    const custom = customBalloons[themeId];
+    if (custom) {
+        if (custom.grad) {
+            isGradientFill = true;
+            gradDef = `<defs><linearGradient id="ewipBalloonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="${custom.grad[0]}"/>
+                <stop offset="52%" stop-color="${custom.grad[1]}"/>
+                <stop offset="100%" stop-color="${custom.grad[2]}"/>
+            </linearGradient></defs>`;
+            fill = 'url(#ewipBalloonGrad)';
+        } else {
+            fill = custom.fill;
+        }
+        stroke = custom.stroke;
+        textFill = custom.text;
+        knotFill = custom.knot;
+    } else if (typeof fill === 'string' && fill.startsWith('#')) {
+        const bgLum = getHexLuminance(fill);
+        const txtLum = typeof textFill === 'string' && textFill.startsWith('#') ? getHexLuminance(textFill) : -1;
+        if (txtLum === -1 || Math.abs(bgLum - txtLum) < 0.35) {
+            textFill = bgLum > 0.56 ? '#0f172a' : '#ffffff';
+        }
+    }
+
+    if (themeCfg && themeCfg.mode === 'dark') {
+        stringColor = '#e2e8f0';
+    }
+
+    const cleanPct = String(pctText || '90.0%').trim();
+    const len = cleanPct.length;
+    const fontSize = len <= 3 ? 20 : (len === 4 ? 16.5 : (len === 5 ? 14.2 : 11.8));
+    const fontFamily = themeStyle.isMinecraft
+        ? "'JetBrains Mono', monospace"
+        : "'JetBrains Mono', ui-monospace, monospace";
+    const textStrokeColor = isGradientFill || getHexLuminance(textFill) > 0.55 ? 'rgba(0,0,0,0.35)' : 'rgba(255,255,255,0.35)';
+
+    if (themeStyle.isMinecraft) {
+        return `
+            <svg viewBox="0 0 60 84" class="w-full h-full overflow-visible" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                ${gradDef}
+                <path d="M30 49 V81" fill="none" stroke="${stringColor}" stroke-width="2"/>
+                <rect x="27" y="44" width="6" height="5" fill="${knotFill}" stroke="#1e293b" stroke-width="1"/>
+                <rect x="3" y="4" width="54" height="40" fill="${fill}" stroke="${stroke}" stroke-width="2.6"/>
+                <rect x="6" y="7" width="12" height="4" fill="#ffffff" opacity="0.45"/>
+                <text x="30" y="25" text-anchor="middle" dominant-baseline="central" fill="${textFill}" font-family="${fontFamily}" font-size="${fontSize}" font-weight="900" letter-spacing="-0.4">${cleanPct}</text>
+            </svg>
+        `;
+    }
+
+    return `
+        <svg viewBox="0 0 60 84" class="w-full h-full overflow-visible" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            ${gradDef}
+            <path d="M30 50 Q26 61 31 70 T30 82" fill="none" stroke="${stringColor}" stroke-width="1.7" stroke-linecap="round"/>
+            <polygon points="26,45 34,45 30,50" fill="${knotFill}" stroke="${stroke}" stroke-width="1.2" stroke-linejoin="round"/>
+            <ellipse cx="30" cy="24" rx="26.5" ry="21.5" fill="${fill}" stroke="${stroke}" stroke-width="2.2"/>
+            <path d="M11 16 Q16 8.5 25 8" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" opacity="0.48"/>
+            <circle cx="9.5" cy="20.5" r="1.4" fill="#ffffff" opacity="0.45"/>
+            <text x="30" y="24.5" text-anchor="middle" dominant-baseline="central" fill="${textFill}" stroke="${textStrokeColor}" stroke-width="0.6" paint-order="stroke" font-family="${fontFamily}" font-size="${fontSize}" font-weight="900" letter-spacing="-0.4">${cleanPct}</text>
+        </svg>
+    `;
+}
+
+window.triggerDuckParade = function(fifoPct, forcedMode) {
     // Mencegah parade tumpang tindih jika bebek masih berjalan
     if (document.getElementById('ewip-duck-parade-stage')) return;
 
@@ -1107,14 +1488,14 @@ window.triggerDuckParade = function(fifoPct) {
     const pctText = pctNum.toFixed(1) + '%';
     const themeId = typeof window.getActiveThemeId === 'function' ? window.getActiveThemeId() : 'default';
     const themeStyle = getDuckParadeThemeStyle(themeId);
+    const mode = pickNextDuckParadeMode(forcedMode);
 
     const stage = document.createElement('div');
     stage.id = 'ewip-duck-parade-stage';
     stage.className = 'ewip-duck-parade-stage';
+    stage.setAttribute('data-parade-mode', mode);
     stage.setAttribute('aria-hidden', 'true');
 
-    // Formasi horizontal dari belakang (kiri) ke depan (kanan):
-    // 1 bebek paling kecil (belakang) -> 4 bebek kecil -> 1 bebek besar paling depan membawa papan
     const signContent = themeStyle.winTitlebar
         ? `<div style="background:linear-gradient(90deg,#000080,#1084d0);color:#ffffff;font-size:9px;padding:2px 6px;display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;">
                 <span>E-WIP FIFO.exe</span>
@@ -1123,60 +1504,147 @@ window.triggerDuckParade = function(fifoPct) {
            <div style="padding:5px 10px;font-size:11.5px;font-weight:800;">Selamat atas FIFO <span class="ewip-duck-sign-pct" style="color:${themeStyle.pctColor};">${pctText}</span></div>`
         : `<span>Selamat atas FIFO</span><span class="ewip-duck-sign-pct" style="color:${themeStyle.pctColor};">${pctText}</span>`;
 
-    const followers = [
-        { variant: 'tiny',  w: 38, h: 36, delay: '0.06s' },
-        { variant: 'small', w: 56, h: 52, delay: '0.18s' },
-        { variant: 'small', w: 56, h: 52, delay: '0.32s' },
-        { variant: 'small', w: 56, h: 52, delay: '0.12s' },
-        { variant: 'small', w: 56, h: 52, delay: '0.26s' }
-    ];
-
-    const followersHtml = followers.map(d => {
-        if (d.variant === 'tiny') {
-            return `
-                <div class="ewip-duck-tiny-stage">
-                    <svg class="ewip-duck-tiny-sprint-fx" viewBox="0 0 48 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                        <path d="M3 10 H25 M0 18 H22 M5 26 H27" stroke="#f97316" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="6 4"/>
-                        <circle cx="31" cy="29" r="4.5" fill="#fef08a" stroke="#f59e0b" stroke-width="0.9" opacity="0.9"/>
-                        <circle cx="22" cy="31" r="3.4" fill="#fde68a" opacity="0.8"/>
-                        <circle cx="13" cy="30" r="2.4" fill="#fef3c7" opacity="0.7"/>
-                    </svg>
-                    <div class="ewip-duck-tiny-posture">
-                        <svg class="ewip-duck-tiny-dizzy" viewBox="0 0 56 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                            <ellipse cx="28" cy="22" rx="18" ry="6" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="4 3"/>
-                            <path d="M12 14 L14 19 L19 20 L14 22 L12 27 L10 22 L5 20 L10 19 Z" fill="#facc15" stroke="#b45309" stroke-width="0.8"/>
-                            <path d="M44 10 L45.5 14 L49.5 15 L45.5 16.5 L44 20.5 L42.5 16.5 L38.5 15 L42.5 14 Z" fill="#fde047" stroke="#b45309" stroke-width="0.8"/>
-                            <path d="M28 2.5 L28 12.5" stroke="#ef4444" stroke-width="3.2" stroke-linecap="round"/>
-                            <circle cx="28" cy="17.2" r="1.9" fill="#ef4444"/>
-                        </svg>
-                        <div class="ewip-duck-unit is-tiny" style="width:${d.w}px;height:${d.h}px;animation-delay:${d.delay};">
-                            ${buildDuckSvg(themeStyle, d.variant)}
-                        </div>
-                    </div>
-                </div>
-            `;
-        }
-        return `
-            <div class="ewip-duck-unit" style="width:${d.w}px;height:${d.h}px;animation-delay:${d.delay};">
-                ${buildDuckSvg(themeStyle, d.variant)}
-            </div>
-        `;
-    }).join('');
-
-    const leaderHtml = `
-        <div class="ewip-duck-leader-wrap">
-            <div class="ewip-duck-sign-rig">
-                <div class="ewip-duck-pole-finial" style="${themeStyle.finialStyle}"></div>
-                <div class="ewip-duck-signboard" style="${themeStyle.boardStyle};${themeStyle.winTitlebar ? 'flex-direction:column;gap:0;' : ''}">
-                    ${signContent}
-                </div>
-                <div class="ewip-duck-pole" style="${themeStyle.poleStyle}"></div>
-            </div>
-            <div class="ewip-duck-unit is-leader" style="width:92px;height:86px;margin-right:105px;">
-                ${buildDuckSvg(themeStyle, 'leader')}
-            </div>
+    const buildDuckUnitHtml = (variant, w, h, delay, extraClass = '', inlineMarginStyle = '') => `
+        <div class="ewip-duck-unit ${extraClass}" style="width:${w}px;height:${h}px;${delay ? `animation-delay:${delay};` : ''}${inlineMarginStyle}">
+            <div class="ewip-duck-sprite">${buildDuckSvg(themeStyle, variant)}</div>
         </div>
     `;
+
+    const buildSignRigHtml = () => `
+        <div class="ewip-duck-sign-rig">
+            <div class="ewip-duck-pole-finial" style="${themeStyle.finialStyle}"></div>
+            <div class="ewip-duck-signboard" style="${themeStyle.boardStyle};${themeStyle.winTitlebar ? 'flex-direction:column;gap:0;' : ''}">
+                ${signContent}
+            </div>
+            <div class="ewip-duck-pole" style="${themeStyle.poleStyle}"></div>
+        </div>
+    `;
+
+    const smallDelays = ['0.18s', '0.32s', '0.12s', '0.26s'];
+    const dizzySvgMarkup = `
+        <ellipse cx="28" cy="22" rx="18" ry="6" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="4 3"/>
+        <path d="M12 14 L14 19 L19 20 L14 22 L12 27 L10 22 L5 20 L10 19 Z" fill="#facc15" stroke="#b45309" stroke-width="0.8"/>
+        <path d="M44 10 L45.5 14 L49.5 15 L45.5 16.5 L44 20.5 L42.5 16.5 L38.5 15 L42.5 14 Z" fill="#fde047" stroke="#b45309" stroke-width="0.8"/>
+        <path d="M28 2.5 L28 12.5" stroke="#ef4444" stroke-width="3.2" stroke-linecap="round"/>
+        <circle cx="28" cy="17.2" r="1.9" fill="#ef4444"/>
+    `;
+    const sprintFxSvgMarkup = `
+        <path d="M3 10 H25 M0 18 H22 M5 26 H27" stroke="#f97316" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="6 4"/>
+        <circle cx="31" cy="29" r="4.5" fill="#fef08a" stroke="#f59e0b" stroke-width="0.9" opacity="0.9"/>
+        <circle cx="22" cy="31" r="3.4" fill="#fde68a" opacity="0.8"/>
+        <circle cx="13" cy="30" r="2.4" fill="#fef3c7" opacity="0.7"/>
+    `;
+    const impactBurstSvgMarkup = `
+        <svg class="ewip-duck-impact-burst" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <polygon points="24,2 29,15 43,10 34,22 46,29 32,32 36,45 24,36 13,45 16,32 2,29 14,22 5,10 19,15" fill="#fde047" stroke="#ea580c" stroke-width="2" stroke-linejoin="round"/>
+            <polygon points="24,10 27,18 35,16 30,23 36,28 28,29 29,37 24,31 18,37 19,29 11,28 17,23 12,16 20,18" fill="#fb923c"/>
+        </svg>
+    `;
+
+    let trackClass = 'ewip-duck-parade-track';
+    let trackInnerHtml = '';
+    let maxDurationMs = 18500;
+
+    if (mode === 'rtl-smooth') {
+        // Mode 1: Kanan ke kiri, bebek besar paling depan (kiri), bebek kecil di belakang, tanpa tersandung
+        trackClass += ' is-rtl';
+        maxDurationMs = 17500;
+        const leaderHtml = `
+            <div class="ewip-duck-leader-wrap" style="margin-left:95px;">
+                ${buildSignRigHtml()}
+                ${buildDuckUnitHtml('leader', 92, 86, '', 'is-leader')}
+            </div>
+        `;
+        const smallsHtml = smallDelays.map(delay => buildDuckUnitHtml('small', 56, 52, delay)).join('');
+        const tinyHtml = buildDuckUnitHtml('tiny', 38, 36, '0.06s', 'is-tiny');
+        trackInnerHtml = `${leaderHtml}${smallsHtml}${tinyHtml}`;
+    } else if (mode === 'rtl-reversed') {
+        // Mode 2: Kanan ke kiri dengan urutan dibalik: bebek kecil paling depan (kiri), bebek paling besar di paling belakang (kanan)
+        trackClass += ' is-rtl';
+        maxDurationMs = 17500;
+        const tinyHtml = buildDuckUnitHtml('tiny', 38, 36, '0.06s', 'is-tiny');
+        const smallsHtml = smallDelays.map(delay => buildDuckUnitHtml('small', 56, 52, delay)).join('');
+        const leaderHtml = `
+            <div class="ewip-duck-leader-wrap" style="margin-right:65px;">
+                ${buildSignRigHtml()}
+                ${buildDuckUnitHtml('leader', 92, 86, '', 'is-leader')}
+            </div>
+        `;
+        trackInnerHtml = `${tinyHtml}${smallsHtml}${leaderHtml}`;
+    } else if (mode === 'ltr-bowling') {
+        // Mode 3: Kiri ke kanan, si kecil lari kencang melewati barisan -> menabrak bebek besar terduduk & domino jatuh ke belakang -> bangkit & lanjut sementara si kecil sudah duluan
+        trackClass += ' is-bowling';
+        maxDurationMs = 20500;
+        const tinyBowlingHtml = `
+            <div class="ewip-duck-tiny-bowling-stage">
+                <svg class="ewip-duck-tiny-sprint-fx is-bowling" viewBox="0 0 48 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    ${sprintFxSvgMarkup}
+                </svg>
+                <div class="ewip-duck-tiny-bowling-posture">
+                    ${buildDuckUnitHtml('tiny', 38, 36, '0.06s', 'is-tiny')}
+                </div>
+            </div>
+        `;
+        const smallsHtml = smallDelays.map((delay, idx) => {
+            const crashIdx = idx + 1;
+            const dizzySmall = crashIdx === 3
+                ? `<svg class="ewip-duck-crash-dizzy is-small" viewBox="0 0 56 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${dizzySvgMarkup}</svg>`
+                : '';
+            return `
+                <div class="ewip-duck-crash-posture ewip-duck-crash-${crashIdx}">
+                    ${dizzySmall}
+                    ${buildDuckUnitHtml('small', 56, 52, delay, `is-bowling-small-${crashIdx}`)}
+                </div>
+            `;
+        }).join('');
+        const leaderHtml = `
+            <div class="ewip-duck-leader-wrap">
+                <div class="ewip-duck-crash-posture ewip-duck-crash-leader">
+                    ${buildSignRigHtml()}
+                    ${impactBurstSvgMarkup}
+                    <svg class="ewip-duck-crash-dizzy" viewBox="0 0 56 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${dizzySvgMarkup}</svg>
+                    ${buildDuckUnitHtml('leader', 92, 86, '', 'is-leader', 'margin-right:105px;')}
+                </div>
+            </div>
+        `;
+        trackInnerHtml = `${tinyBowlingHtml}${smallsHtml}${leaderHtml}`;
+    } else if (mode === 'solo-balloon') {
+        // Mode 4: Bebek kecil sendirian berjalan membawa balon tema bertuliskan %tase FIFO maksimal ukuran balon
+        trackClass += ' is-solo';
+        maxDurationMs = 15000;
+        trackInnerHtml = `
+            <div class="ewip-duck-solo-wrap">
+                <div class="ewip-duck-balloon-rig">
+                    ${buildDuckBalloonSvg(themeId, themeStyle, pctText)}
+                </div>
+                ${buildDuckUnitHtml('tiny', 40, 38, '0.06s', 'is-tiny')}
+            </div>
+        `;
+    } else {
+        // Mode 0 (Existing): Kiri ke kanan, si kecil tersandung di tengah lalu bangkit mengejar barisan
+        maxDurationMs = 18500;
+        const tinyStumbleHtml = `
+            <div class="ewip-duck-tiny-stage">
+                <svg class="ewip-duck-tiny-sprint-fx" viewBox="0 0 48 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    ${sprintFxSvgMarkup}
+                </svg>
+                <div class="ewip-duck-tiny-posture">
+                    <svg class="ewip-duck-tiny-dizzy" viewBox="0 0 56 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        ${dizzySvgMarkup}
+                    </svg>
+                    ${buildDuckUnitHtml('tiny', 38, 36, '0.06s', 'is-tiny')}
+                </div>
+            </div>
+        `;
+        const smallsHtml = smallDelays.map(delay => buildDuckUnitHtml('small', 56, 52, delay)).join('');
+        const leaderHtml = `
+            <div class="ewip-duck-leader-wrap">
+                ${buildSignRigHtml()}
+                ${buildDuckUnitHtml('leader', 92, 86, '', 'is-leader', 'margin-right:105px;')}
+            </div>
+        `;
+        trackInnerHtml = `${tinyStumbleHtml}${smallsHtml}${leaderHtml}`;
+    }
 
     const inlineDuckAnimStyle = `
         <style>
@@ -1254,24 +1722,24 @@ window.triggerDuckParade = function(fifoPct) {
             #ewip-duck-parade-stage .ewip-duck-unit.is-tiny .ewip-duck-wing {
                 animation: ewipWingBounce 0.84s ease-in-out infinite !important;
             }
-            /* Saat bebek kecil terjatuh (44% - 62.5%): kaki & goyangan badan berhenti */
-            #ewip-duck-parade-stage .ewip-duck-unit.is-tiny.is-fallen {
+            /* Saat bebek terjatuh: kaki & goyangan badan berhenti */
+            #ewip-duck-parade-stage .ewip-duck-unit.is-fallen {
                 animation: none !important;
                 transform: translateY(0px) rotate(0deg) !important;
             }
-            #ewip-duck-parade-stage .ewip-duck-unit.is-tiny.is-fallen .ewip-duck-foot-front {
+            #ewip-duck-parade-stage .ewip-duck-unit.is-fallen .ewip-duck-foot-front {
                 animation: none !important;
                 transform: translate(-3px, 0.5px) rotate(18deg) !important;
             }
-            #ewip-duck-parade-stage .ewip-duck-unit.is-tiny.is-fallen .ewip-duck-foot-back {
+            #ewip-duck-parade-stage .ewip-duck-unit.is-fallen .ewip-duck-foot-back {
                 animation: none !important;
                 transform: translate(-1px, 1px) rotate(10deg) !important;
             }
-            #ewip-duck-parade-stage .ewip-duck-unit.is-tiny.is-fallen .ewip-duck-wing {
+            #ewip-duck-parade-stage .ewip-duck-unit.is-fallen .ewip-duck-wing {
                 animation: none !important;
                 transform: rotate(12deg) translateY(-1px) !important;
             }
-            /* Saat bebek kecil bangkit & berlari mengejar barisan (62.5% - 82%): animasi lari */
+            /* Saat bebek kecil berlari kencang: animasi kaki & sayap lari cepat */
             #ewip-duck-parade-stage .ewip-duck-unit.is-tiny.is-sprinting {
                 animation: ewipDuckWaddle 0.26s ease-in-out infinite !important;
             }
@@ -1290,44 +1758,69 @@ window.triggerDuckParade = function(fifoPct) {
         </style>
     `;
 
-    stage.innerHTML = `${inlineDuckAnimStyle}<div class="ewip-duck-parade-track">${followersHtml}${leaderHtml}</div>`;
+    stage.innerHTML = `${inlineDuckAnimStyle}<div class="${trackClass}">${trackInnerHtml}</div>`;
     document.body.appendChild(stage);
 
+    const timers = [];
     const tinyUnit = stage.querySelector('.ewip-duck-unit.is-tiny');
-    // Sinkronisasi fase kaki bebek kecil dengan durasi parade 17 detik (17000ms):
-    // 1. 0 - 7450ms (0% - 43.8%): Berjalan santai di barisan
-    // 2. 7450ms - 10650ms (43.8% - 62.6%): Terjatuh di tanah -> kaki berhenti bergerak
-    // 3. 10650ms - 13950ms (62.6% - 82%): Bangkit & berlari mengejar rombongan -> animasi kaki lari cepat
-    // 4. 13950ms - 17000ms (82% - 100%): Kembali di barisan -> kembali berjalan santai
-    const fallTimer = setTimeout(() => {
-        if (tinyUnit) {
-            tinyUnit.classList.remove('is-sprinting');
-            tinyUnit.classList.add('is-fallen');
-        }
-    }, 7450);
 
-    const sprintTimer = setTimeout(() => {
-        if (tinyUnit) {
-            tinyUnit.classList.remove('is-fallen');
-            tinyUnit.classList.add('is-sprinting');
-        }
-    }, 10650);
+    if (mode === 'ltr-stumble') {
+        timers.push(setTimeout(() => {
+            if (tinyUnit) {
+                tinyUnit.classList.remove('is-sprinting');
+                tinyUnit.classList.add('is-fallen');
+            }
+        }, 7450));
+        timers.push(setTimeout(() => {
+            if (tinyUnit) {
+                tinyUnit.classList.remove('is-fallen');
+                tinyUnit.classList.add('is-sprinting');
+            }
+        }, 10650));
+        timers.push(setTimeout(() => {
+            if (tinyUnit) {
+                tinyUnit.classList.remove('is-fallen', 'is-sprinting');
+            }
+        }, 13950));
+    } else if (mode === 'ltr-bowling') {
+        const leaderUnit = stage.querySelector('.ewip-duck-unit.is-leader');
+        const s4 = stage.querySelector('.is-bowling-small-4');
+        const s3 = stage.querySelector('.is-bowling-small-3');
+        const s2 = stage.querySelector('.is-bowling-small-2');
+        const s1 = stage.querySelector('.is-bowling-small-1');
 
-    const rejoinTimer = setTimeout(() => {
-        if (tinyUnit) {
-            tinyUnit.classList.remove('is-fallen', 'is-sprinting');
-        }
-    }, 13950);
+        // 1. Si kecil mulai berlari kencang menyalip barisan
+        timers.push(setTimeout(() => {
+            if (tinyUnit) tinyUnit.classList.add('is-sprinting');
+        }, 6350));
+
+        // 2. Domino tabrakan: bebek besar terduduk duluan, diikuti bebek-bebek kecil di belakangnya
+        const crashSchedule = [
+            { el: leaderUnit, fallMs: 8050, riseMs: 12825 },
+            { el: s4, fallMs: 8360, riseMs: 12960 },
+            { el: s3, fallMs: 8645, riseMs: 13090 },
+            { el: s2, fallMs: 8930, riseMs: 13225 },
+            { el: s1, fallMs: 9215, riseMs: 13360 }
+        ];
+        crashSchedule.forEach(item => {
+            if (!item.el) return;
+            timers.push(setTimeout(() => item.el.classList.add('is-fallen'), item.fallMs));
+            timers.push(setTimeout(() => item.el.classList.remove('is-fallen'), item.riseMs));
+        });
+
+        // 3. Si kecil sudah jauh di depan dan lanjut berjalan santai
+        timers.push(setTimeout(() => {
+            if (tinyUnit) tinyUnit.classList.remove('is-sprinting');
+        }, 9700));
+    }
 
     const track = stage.querySelector('.ewip-duck-parade-track');
     const cleanup = () => {
-        clearTimeout(fallTimer);
-        clearTimeout(sprintTimer);
-        clearTimeout(rejoinTimer);
+        timers.forEach(id => clearTimeout(id));
         if (stage && stage.parentNode) stage.remove();
     };
     if (track) track.addEventListener('animationend', cleanup, { once: true });
-    setTimeout(cleanup, 18500);
+    timers.push(setTimeout(cleanup, maxDurationMs));
 };
 window.triggerDuckRain = window.triggerDuckParade;
 
@@ -1378,6 +1871,12 @@ window.updateShActionButtonsVisibility = function() {
     }
 };
 
+window.updateMasterMenuVisibility = function() {
+    const isSuperAdmin = activeUserPin === '111111';
+    const masterBtn = document.getElementById('btn-tab-master');
+    if (masterBtn) masterBtn.classList.toggle('hidden', !isSuperAdmin);
+};
+
 window.updateGreetings = function() {
     const userName = activeUserPin ? AUTH_PROFILES[activeUserPin] : null;
     const greetHtml = userName ? `<div class="flex items-center gap-2 bg-white border border-gray-200 px-3 py-1.5 rounded-lg shadow-sm"><span class="text-[10px] text-gray-700 font-bold">Halo, <span class="text-brand-600">${userName}</span></span><button onclick="logoutAuth()" class="text-[9px] bg-red-50 text-red-600 px-2 py-0.5 rounded hover:bg-red-100 font-bold transition shadow-sm">Logout</button></div>` : '';
@@ -1388,6 +1887,7 @@ window.updateGreetings = function() {
     safeSetHTML('greet-paylater', greetHtml);
     safeSetHTML('greet-rocket', greetHtml);
     safeSetHTML('greet-control', greetHtml);
+    window.updateMasterMenuVisibility();
     window.updateShActionButtonsVisibility();
     const shView = document.getElementById('view-sh');
     if (shView && !shView.classList.contains('hidden') && typeof window.renderShMaterials === 'function') {
@@ -1867,7 +2367,7 @@ window.triggerManualShGsheetSync = async function() {
     if (btn) {
         btn.disabled = true;
         btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Syncing...';
-        if (window.lucide) lucide.createIcons();
+        window.refreshLucideIcons(btn);
     }
     try {
         await runShGsheetAutoSyncNow('Sync Manual SH Material', { showFeedback: true });
@@ -1875,7 +2375,7 @@ window.triggerManualShGsheetSync = async function() {
         if (btn) {
             btn.disabled = false;
             btn.innerHTML = origHtml;
-            if (window.lucide) lucide.createIcons();
+            window.refreshLucideIcons(btn);
         }
     }
 };
@@ -2268,6 +2768,346 @@ function getActiveChartTheme() {
     };
 }
 
+const _chartWatermarkTileCache = new Map();
+const _WATERMARK_SPEC = {
+    'uzumaki': [68, 56, 20, 20],
+    'celestial': [76, 64, 22, 22],
+    'doodle': [72, 58, 14, 20],
+    'stars': [66, 54, 18, 18],
+    'arabesque': [72, 64, 22, 22],
+    'snowflakes': [72, 62, 22, 22],
+    'petals': [74, 62, 22, 22],
+    'waves': [76, 58, 16, 22],
+    'leaves': [74, 62, 22, 22],
+    'duckfaces': [82, 66, 26, 26],
+    'blocks': [68, 58, 20, 20],
+    'diamonds': [76, 64, 22, 22],
+    'sunflowers': [76, 64, 24, 24],
+    'klepon': [74, 62, 22, 22],
+    'chatbubbles': [76, 62, 22, 22],
+    'thumbs': [74, 62, 22, 22],
+    'camera': [74, 62, 22, 22],
+    'snaps': [76, 62, 22, 22],
+    'musicnotes': [72, 60, 22, 22],
+    'pins': [74, 62, 22, 22],
+    'ferrari-stripes': [78, 62, -10, 16],
+    'lambo-hex': [72, 58, 22, 22],
+    'gucci-web': [76, 62, 24, 22],
+    'lv-monogram': [74, 60, 22, 22],
+    'burberry-check': [64, 64, 20, 20],
+    'rr-pantheon': [76, 60, 24, 22]
+};
+
+function drawChartWatermarkCell(wctx, style, x, y, stepX, stepY) {
+    if (style === 'uzumaki') {
+        wctx.beginPath();
+        for (let a = 0; a < Math.PI * 3.6; a += 0.28) {
+            const r = 1.4 + a * 1.15;
+            const px = x + Math.cos(a) * r;
+            const py = y + Math.sin(a) * r;
+            if (a === 0) wctx.moveTo(px, py);
+            else wctx.lineTo(px, py);
+        }
+        wctx.stroke();
+        const cx = x + stepX * 0.5;
+        const cy = y + stepY * 0.45;
+        wctx.beginPath();
+        wctx.arc(cx - 7, cy, 5, Math.PI, 0);
+        wctx.arc(cx, cy - 2, 6, Math.PI * 1.05, Math.PI * -0.05);
+        wctx.arc(cx + 7, cy, 5, Math.PI, 0);
+        wctx.stroke();
+    } else if (style === 'celestial') {
+        wctx.beginPath();
+        wctx.arc(x, y, 6, 0, Math.PI * 2);
+        wctx.stroke();
+        for (let r = 0; r < 8; r++) {
+            const ang = (r * Math.PI) / 4;
+            wctx.beginPath();
+            wctx.moveTo(x + Math.cos(ang) * 9, y + Math.sin(ang) * 9);
+            wctx.lineTo(x + Math.cos(ang) * 12.5, y + Math.sin(ang) * 12.5);
+            wctx.stroke();
+        }
+        const mx = x + stepX * 0.5;
+        const my = y + stepY * 0.5;
+        wctx.beginPath();
+        wctx.arc(mx, my, 8, 0.45 * Math.PI, 1.55 * Math.PI, false);
+        wctx.arc(mx + 3.5, my, 6.2, 1.48 * Math.PI, 0.52 * Math.PI, true);
+        wctx.stroke();
+    } else if (style === 'doodle') {
+        wctx.beginPath();
+        wctx.moveTo(x - 10, y);
+        wctx.quadraticCurveTo(x - 5, y - 6, x, y);
+        wctx.quadraticCurveTo(x + 5, y + 6, x + 10, y);
+        wctx.stroke();
+        const sx = x + stepX * 0.5;
+        const sy = y + stepY * 0.48;
+        wctx.beginPath();
+        wctx.moveTo(sx - 5, sy); wctx.lineTo(sx + 5, sy);
+        wctx.moveTo(sx, sy - 5); wctx.lineTo(sx, sy + 5);
+        wctx.moveTo(sx - 3.5, sy - 3.5); wctx.lineTo(sx + 3.5, sy + 3.5);
+        wctx.moveTo(sx + 3.5, sy - 3.5); wctx.lineTo(sx - 3.5, sy + 3.5);
+        wctx.stroke();
+    } else if (style === 'stars') {
+        wctx.beginPath();
+        wctx.moveTo(x, y - 7);
+        wctx.quadraticCurveTo(x, y, x + 7, y);
+        wctx.quadraticCurveTo(x, y, x, y + 7);
+        wctx.quadraticCurveTo(x, y, x - 7, y);
+        wctx.quadraticCurveTo(x, y, x, y - 7);
+        wctx.stroke();
+        wctx.beginPath();
+        wctx.arc(x + stepX * 0.5, y + stepY * 0.45, 2.2, 0, Math.PI * 2);
+        wctx.stroke();
+    } else if (style === 'arabesque') {
+        const s = 9;
+        wctx.strokeRect(x - s, y - s, s * 2, s * 2);
+        wctx.save();
+        wctx.translate(x, y);
+        wctx.rotate(Math.PI / 4);
+        wctx.strokeRect(-s, -s, s * 2, s * 2);
+        wctx.restore();
+    } else if (style === 'snowflakes') {
+        for (let b = 0; b < 6; b++) {
+            const ang = (b * Math.PI) / 3;
+            wctx.beginPath();
+            wctx.moveTo(x, y);
+            wctx.lineTo(x + Math.cos(ang) * 10, y + Math.sin(ang) * 10);
+            wctx.stroke();
+        }
+    } else if (style === 'petals') {
+        for (let p = 0; p < 5; p++) {
+            const ang = (p * Math.PI * 2) / 5;
+            wctx.beginPath();
+            wctx.arc(x + Math.cos(ang) * 5.2, y + Math.sin(ang) * 5.2, 3.6, 0, Math.PI * 2);
+            wctx.stroke();
+        }
+    } else if (style === 'waves') {
+        wctx.beginPath();
+        wctx.moveTo(x - 16, y);
+        wctx.quadraticCurveTo(x - 8, y - 7, x, y);
+        wctx.quadraticCurveTo(x + 8, y + 7, x + 16, y);
+        wctx.stroke();
+    } else if (style === 'leaves') {
+        wctx.beginPath();
+        wctx.moveTo(x - 8, y + 6);
+        wctx.quadraticCurveTo(x - 6, y - 8, x + 9, y - 6);
+        wctx.quadraticCurveTo(x + 6, y + 8, x - 8, y + 6);
+        wctx.moveTo(x - 8, y + 6);
+        wctx.lineTo(x + 8, y - 5);
+        wctx.stroke();
+    } else if (style === 'duckfaces') {
+        wctx.beginPath();
+        wctx.arc(x, y, 10, 0, Math.PI * 2);
+        wctx.stroke();
+        wctx.beginPath();
+        wctx.moveTo(x - 2, y - 10);
+        wctx.quadraticCurveTo(x, y - 15, x + 3, y - 11);
+        wctx.stroke();
+        wctx.beginPath();
+        wctx.arc(x - 3.8, y - 1.5, 1.3, 0, Math.PI * 2);
+        wctx.arc(x + 3.8, y - 1.5, 1.3, 0, Math.PI * 2);
+        wctx.stroke();
+        wctx.beginPath();
+        wctx.ellipse(x, y + 3.2, 4.4, 2.2, 0, 0, Math.PI * 2);
+        wctx.stroke();
+    } else if (style === 'blocks') {
+        wctx.strokeRect(x - 8, y - 8, 16, 16);
+        wctx.beginPath();
+        wctx.moveTo(x - 8, y - 3);
+        wctx.lineTo(x - 3, y - 3);
+        wctx.lineTo(x - 3, y - 1);
+        wctx.lineTo(x + 3, y - 1);
+        wctx.lineTo(x + 3, y - 3);
+        wctx.lineTo(x + 8, y - 3);
+        wctx.stroke();
+    } else if (style === 'diamonds') {
+        wctx.beginPath();
+        wctx.moveTo(x - 6, y - 6);
+        wctx.lineTo(x + 6, y - 6);
+        wctx.lineTo(x + 10, y - 1);
+        wctx.lineTo(x, y + 10);
+        wctx.lineTo(x - 10, y - 1);
+        wctx.closePath();
+        wctx.moveTo(x - 10, y - 1);
+        wctx.lineTo(x + 10, y - 1);
+        wctx.moveTo(x - 4, y - 1);
+        wctx.lineTo(x, y + 10);
+        wctx.lineTo(x + 4, y - 1);
+        wctx.stroke();
+        const sx = x + stepX * 0.5;
+        const sy = y + stepY * 0.45;
+        wctx.beginPath();
+        wctx.moveTo(sx, sy - 5); wctx.lineTo(sx, sy + 5);
+        wctx.moveTo(sx - 5, sy); wctx.lineTo(sx + 5, sy);
+        wctx.stroke();
+    } else if (style === 'sunflowers') {
+        wctx.beginPath();
+        wctx.arc(x, y, 4.5, 0, Math.PI * 2);
+        wctx.stroke();
+        for (let p = 0; p < 8; p++) {
+            const ang = (p * Math.PI) / 4;
+            wctx.beginPath();
+            wctx.ellipse(x + Math.cos(ang) * 8.2, y + Math.sin(ang) * 8.2, 3.2, 1.6, ang, 0, Math.PI * 2);
+            wctx.stroke();
+        }
+    } else if (style === 'klepon') {
+        wctx.beginPath();
+        wctx.arc(x, y, 8.5, 0, Math.PI * 2);
+        wctx.stroke();
+        wctx.beginPath();
+        wctx.moveTo(x - 4, y - 3); wctx.lineTo(x - 1, y - 4);
+        wctx.moveTo(x + 2, y - 2); wctx.lineTo(x + 5, y - 1);
+        wctx.moveTo(x - 3, y + 3); wctx.lineTo(x + 1, y + 4);
+        wctx.stroke();
+    } else if (style === 'chatbubbles') {
+        wctx.strokeRect(x - 10, y - 7, 20, 13);
+        wctx.beginPath();
+        wctx.moveTo(x - 5, y + 6);
+        wctx.lineTo(x - 8, y + 10);
+        wctx.lineTo(x - 2, y + 6);
+        wctx.stroke();
+        wctx.beginPath();
+        wctx.moveTo(x - 3, y); wctx.lineTo(x - 1, y + 2); wctx.lineTo(x + 3, y - 2);
+        wctx.moveTo(x + 1, y); wctx.lineTo(x + 3, y + 2); wctx.lineTo(x + 7, y - 2);
+        wctx.stroke();
+    } else if (style === 'thumbs') {
+        wctx.beginPath();
+        wctx.arc(x, y, 8.5, 0, Math.PI * 2);
+        wctx.stroke();
+        wctx.beginPath();
+        wctx.moveTo(x - 2, y + 4); wctx.lineTo(x - 2, y - 1);
+        wctx.lineTo(x, y - 5); wctx.lineTo(x + 2, y - 1);
+        wctx.lineTo(x + 4, y - 1); wctx.lineTo(x + 3, y + 4);
+        wctx.closePath();
+        wctx.stroke();
+    } else if (style === 'camera') {
+        wctx.strokeRect(x - 8.5, y - 8.5, 17, 17);
+        wctx.beginPath();
+        wctx.arc(x, y, 4.2, 0, Math.PI * 2);
+        wctx.stroke();
+        wctx.beginPath();
+        wctx.arc(x + 5, y - 5, 1.1, 0, Math.PI * 2);
+        wctx.stroke();
+    } else if (style === 'snaps') {
+        wctx.beginPath();
+        wctx.arc(x, y - 2, 5.5, Math.PI, 0, false);
+        wctx.lineTo(x + 7.5, y + 6);
+        wctx.lineTo(x + 2.5, y + 7);
+        wctx.lineTo(x, y + 8.5);
+        wctx.lineTo(x - 2.5, y + 7);
+        wctx.lineTo(x - 7.5, y + 6);
+        wctx.closePath();
+        wctx.stroke();
+    } else if (style === 'musicnotes') {
+        wctx.beginPath();
+        wctx.arc(x - 2, y + 4, 3.6, 0, Math.PI * 2);
+        wctx.moveTo(x + 1.6, y + 4);
+        wctx.lineTo(x + 1.6, y - 8);
+        wctx.quadraticCurveTo(x + 6, y - 5, x + 8, y - 4);
+        wctx.stroke();
+    } else if (style === 'pins') {
+        wctx.beginPath();
+        wctx.arc(x, y - 2, 6, Math.PI, 0, false);
+        wctx.quadraticCurveTo(x + 6, y + 4, x, y + 9);
+        wctx.quadraticCurveTo(x - 6, y + 4, x - 6, y - 2);
+        wctx.stroke();
+        wctx.beginPath();
+        wctx.arc(x, y - 2, 2.2, 0, Math.PI * 2);
+        wctx.stroke();
+    } else if (style === 'ferrari-stripes') {
+        wctx.beginPath();
+        wctx.moveTo(x, y + 12); wctx.lineTo(x + 14, y - 10);
+        wctx.moveTo(x + 6, y + 12); wctx.lineTo(x + 20, y - 10);
+        wctx.stroke();
+    } else if (style === 'lambo-hex') {
+        const r = 9;
+        wctx.beginPath();
+        for (let k = 0; k < 6; k++) {
+            const ang = (k * Math.PI) / 3;
+            const px = x + r * Math.cos(ang);
+            const py = y + r * Math.sin(ang);
+            if (k === 0) wctx.moveTo(px, py);
+            else wctx.lineTo(px, py);
+        }
+        wctx.closePath();
+        wctx.stroke();
+    } else if (style === 'gucci-web') {
+        wctx.beginPath();
+        wctx.arc(x - 3.5, y, 5.5, 0.35, Math.PI * 1.85);
+        wctx.stroke();
+        wctx.beginPath();
+        wctx.arc(x + 3.5, y, 5.5, Math.PI + 0.35, Math.PI * 2.85);
+        wctx.stroke();
+    } else if (style === 'lv-monogram') {
+        wctx.beginPath();
+        wctx.moveTo(x, y - 8);
+        wctx.quadraticCurveTo(x + 3, y - 3, x + 8, y);
+        wctx.quadraticCurveTo(x + 3, y + 3, x, y + 8);
+        wctx.quadraticCurveTo(x - 3, y + 3, x - 8, y);
+        wctx.quadraticCurveTo(x - 3, y - 3, x, y - 8);
+        wctx.stroke();
+        wctx.beginPath();
+        wctx.arc(x, y, 2.1, 0, Math.PI * 2);
+        wctx.stroke();
+    } else if (style === 'rr-pantheon') {
+        wctx.beginPath();
+        wctx.moveTo(x, y - 7); wctx.lineTo(x, y + 7);
+        wctx.moveTo(x - 7, y); wctx.lineTo(x + 7, y);
+        wctx.stroke();
+        wctx.beginPath();
+        wctx.arc(x, y, 2.2, 0, Math.PI * 2);
+        wctx.stroke();
+    } else {
+        wctx.beginPath();
+        wctx.arc(x, y, 8, 0, Math.PI * 2);
+        wctx.stroke();
+        wctx.beginPath();
+        wctx.moveTo(x - 4, y); wctx.lineTo(x + 4, y);
+        wctx.moveTo(x, y - 4); wctx.lineTo(x, y + 4);
+        wctx.stroke();
+    }
+}
+
+function getChartWatermarkTile(style, strokeColor) {
+    const key = `${style || 'default'}|${strokeColor}`;
+    if (_chartWatermarkTileCache.has(key)) {
+        return _chartWatermarkTileCache.get(key);
+    }
+    if (_chartWatermarkTileCache.size >= 12) {
+        const oldestKey = _chartWatermarkTileCache.keys().next().value;
+        _chartWatermarkTileCache.delete(oldestKey);
+    }
+
+    const spec = _WATERMARK_SPEC[style] || [36, 36, 0, 0];
+    const [stepX, stepY, offX, offY] = spec;
+    const dpr = 2;
+    const tileCanvas = document.createElement('canvas');
+    tileCanvas.width = stepX * dpr;
+    tileCanvas.height = stepY * dpr;
+    const wctx = tileCanvas.getContext('2d');
+    wctx.scale(dpr, dpr);
+    wctx.strokeStyle = strokeColor;
+    wctx.lineWidth = 0.9;
+
+    if (style === 'burberry-check') {
+        wctx.beginPath();
+        wctx.moveTo(20, 0); wctx.lineTo(20, stepY);
+        wctx.moveTo(27, 0); wctx.lineTo(27, stepY);
+        wctx.moveTo(0, 20); wctx.lineTo(stepX, 20);
+        wctx.moveTo(0, 27); wctx.lineTo(stepX, 27);
+        wctx.stroke();
+    } else {
+        for (let dx = -stepX; dx <= stepX; dx += stepX) {
+            for (let dy = -stepY; dy <= stepY; dy += stepY) {
+                drawChartWatermarkCell(wctx, style, offX + dx, offY + dy, stepX, stepY);
+            }
+        }
+    }
+
+    _chartWatermarkTileCache.set(key, tileCanvas);
+    return tileCanvas;
+}
+
 const batikChartPlugin = {
     id: 'batikChartArt',
     beforeDraw: (chart) => {
@@ -2288,287 +3128,19 @@ const batikChartPlugin = {
             ctx.fillRect(left, top, width, height);
 
             if (ct.plotWatermark) {
-                ctx.strokeStyle = ct.plotWatermark;
-                ctx.lineWidth = 0.9;
-                if (ct.plotWatermarkStyle === 'uzumaki') {
-                    // Royal Japanese Uzumaki (golden spiral) & Kumo (cloud wave) subtle plot motif
-                    const stepX = 68;
-                    const stepY = 56;
-                    for (let x = left + 20; x < right + stepX; x += stepX) {
-                        for (let y = top + 20; y < bottom + stepY; y += stepY) {
-                            ctx.beginPath();
-                            for (let a = 0; a < Math.PI * 3.6; a += 0.28) {
-                                const r = 1.4 + a * 1.15;
-                                const px = x + Math.cos(a) * r;
-                                const py = y + Math.sin(a) * r;
-                                if (a === 0) ctx.moveTo(px, py);
-                                else ctx.lineTo(px, py);
-                            }
-                            ctx.stroke();
-
-                            // Delicate Kumo cloud arc offset between spirals
-                            const cx = x + stepX * 0.5;
-                            const cy = y + stepY * 0.45;
-                            ctx.beginPath();
-                            ctx.arc(cx - 7, cy, 5, Math.PI, 0);
-                            ctx.arc(cx, cy - 2, 6, Math.PI * 1.05, Math.PI * -0.05);
-                            ctx.arc(cx + 7, cy, 5, Math.PI, 0);
-                            ctx.stroke();
-                        }
+                const tileCanvas = getChartWatermarkTile(ct.plotWatermarkStyle || 'default', ct.plotWatermark);
+                const pattern = ctx.createPattern(tileCanvas, 'repeat');
+                if (pattern) {
+                    if (typeof pattern.setTransform === 'function' && typeof DOMMatrix === 'function') {
+                        const mat = new DOMMatrix();
+                        mat.scaleSelf(0.5, 0.5);
+                        pattern.setTransform(mat);
                     }
-                } else if (ct.plotWatermarkStyle === 'celestial') {
-                    // Sun rays & crescent moon celestial grid
-                    const stepX = 76;
-                    const stepY = 64;
-                    for (let x = left + 22; x < right + stepX; x += stepX) {
-                        for (let y = top + 22; y < bottom + stepY; y += stepY) {
-                            ctx.beginPath();
-                            ctx.arc(x, y, 6, 0, Math.PI * 2);
-                            ctx.stroke();
-                            for (let r = 0; r < 8; r++) {
-                                const ang = (r * Math.PI) / 4;
-                                ctx.beginPath();
-                                ctx.moveTo(x + Math.cos(ang) * 9, y + Math.sin(ang) * 9);
-                                ctx.lineTo(x + Math.cos(ang) * 12.5, y + Math.sin(ang) * 12.5);
-                                ctx.stroke();
-                            }
-                            const mx = x + stepX * 0.5;
-                            const my = y + stepY * 0.5;
-                            ctx.beginPath();
-                            ctx.arc(mx, my, 8, 0.45 * Math.PI, 1.55 * Math.PI, false);
-                            ctx.arc(mx + 3.5, my, 6.2, 1.48 * Math.PI, 0.52 * Math.PI, true);
-                            ctx.stroke();
-                        }
-                    }
-                } else if (ct.plotWatermarkStyle === 'doodle') {
-                    // Playful sketchbook scribble waves & hand-drawn stars
-                    const stepX = 72;
-                    const stepY = 58;
-                    for (let x = left + 14; x < right + stepX; x += stepX) {
-                        for (let y = top + 20; y < bottom + stepY; y += stepY) {
-                            ctx.beginPath();
-                            ctx.moveTo(x - 10, y);
-                            ctx.quadraticCurveTo(x - 5, y - 6, x, y);
-                            ctx.quadraticCurveTo(x + 5, y + 6, x + 10, y);
-                            ctx.stroke();
-                            const sx = x + stepX * 0.5;
-                            const sy = y + stepY * 0.48;
-                            ctx.beginPath();
-                            ctx.moveTo(sx - 5, sy); ctx.lineTo(sx + 5, sy);
-                            ctx.moveTo(sx, sy - 5); ctx.lineTo(sx, sy + 5);
-                            ctx.moveTo(sx - 3.5, sy - 3.5); ctx.lineTo(sx + 3.5, sy + 3.5);
-                            ctx.moveTo(sx + 3.5, sy - 3.5); ctx.lineTo(sx - 3.5, sy + 3.5);
-                            ctx.stroke();
-                        }
-                    }
-                } else if (ct.plotWatermarkStyle === 'stars') {
-                    // Deep space 4-point star sparkles & micro orbits
-                    const stepX = 66;
-                    const stepY = 54;
-                    for (let x = left + 18; x < right + stepX; x += stepX) {
-                        for (let y = top + 18; y < bottom + stepY; y += stepY) {
-                            ctx.beginPath();
-                            ctx.moveTo(x, y - 7);
-                            ctx.quadraticCurveTo(x, y, x + 7, y);
-                            ctx.quadraticCurveTo(x, y, x, y + 7);
-                            ctx.quadraticCurveTo(x, y, x - 7, y);
-                            ctx.quadraticCurveTo(x, y, x, y - 7);
-                            ctx.stroke();
-                            ctx.beginPath();
-                            ctx.arc(x + stepX * 0.5, y + stepY * 0.45, 2.2, 0, Math.PI * 2);
-                            ctx.stroke();
-                        }
-                    }
-                } else if (ct.plotWatermarkStyle === 'arabesque') {
-                    // Ramadhan 8-point Islamic star (Rub el Hizb) subtle geometry
-                    const stepX = 72;
-                    const stepY = 64;
-                    for (let x = left + 22; x < right + stepX; x += stepX) {
-                        for (let y = top + 22; y < bottom + stepY; y += stepY) {
-                            const s = 9;
-                            ctx.strokeRect(x - s, y - s, s * 2, s * 2);
-                            ctx.save();
-                            ctx.translate(x, y);
-                            ctx.rotate(Math.PI / 4);
-                            ctx.strokeRect(-s, -s, s * 2, s * 2);
-                            ctx.restore();
-                        }
-                    }
-                } else if (ct.plotWatermarkStyle === 'snowflakes') {
-                    // Crisp 6-branch Nordic snowflake geometry
-                    const stepX = 72;
-                    const stepY = 62;
-                    for (let x = left + 22; x < right + stepX; x += stepX) {
-                        for (let y = top + 22; y < bottom + stepY; y += stepY) {
-                            for (let b = 0; b < 6; b++) {
-                                const ang = (b * Math.PI) / 3;
-                                const ex = x + Math.cos(ang) * 10;
-                                const ey = y + Math.sin(ang) * 10;
-                                ctx.beginPath();
-                                ctx.moveTo(x, y);
-                                ctx.lineTo(ex, ey);
-                                ctx.stroke();
-                            }
-                        }
-                    }
-                } else if (ct.plotWatermarkStyle === 'petals') {
-                    // Spring 5-petal sakura blossom outline
-                    const stepX = 74;
-                    const stepY = 62;
-                    for (let x = left + 22; x < right + stepX; x += stepX) {
-                        for (let y = top + 22; y < bottom + stepY; y += stepY) {
-                            for (let p = 0; p < 5; p++) {
-                                const ang = (p * Math.PI * 2) / 5;
-                                ctx.beginPath();
-                                ctx.arc(x + Math.cos(ang) * 5.2, y + Math.sin(ang) * 5.2, 3.6, 0, Math.PI * 2);
-                                ctx.stroke();
-                            }
-                        }
-                    }
-                } else if (ct.plotWatermarkStyle === 'waves') {
-                    // Summer coastal wave arcs & sunlit halo
-                    const stepX = 76;
-                    const stepY = 58;
-                    for (let x = left + 16; x < right + stepX; x += stepX) {
-                        for (let y = top + 22; y < bottom + stepY; y += stepY) {
-                            ctx.beginPath();
-                            ctx.moveTo(x - 16, y);
-                            ctx.quadraticCurveTo(x - 8, y - 7, x, y);
-                            ctx.quadraticCurveTo(x + 8, y + 7, x + 16, y);
-                            ctx.stroke();
-                        }
-                    }
-                } else if (ct.plotWatermarkStyle === 'leaves') {
-                    // Autumn leaf silhouette & central vein
-                    const stepX = 74;
-                    const stepY = 62;
-                    for (let x = left + 22; x < right + stepX; x += stepX) {
-                        for (let y = top + 22; y < bottom + stepY; y += stepY) {
-                            ctx.beginPath();
-                            ctx.moveTo(x - 8, y + 6);
-                            ctx.quadraticCurveTo(x - 6, y - 8, x + 9, y - 6);
-                            ctx.quadraticCurveTo(x + 6, y + 8, x - 8, y + 6);
-                            ctx.moveTo(x - 8, y + 6);
-                            ctx.lineTo(x + 8, y - 5);
-                            ctx.stroke();
-                        }
-                    }
-                } else if (ct.plotWatermarkStyle === 'duckfaces') {
-                    // Cute Duck Face Icon & Webbed Footprint Watermark in Chart Canvas
-                    const stepX = 82;
-                    const stepY = 66;
-                    for (let x = left + 26; x < right + stepX; x += stepX) {
-                        for (let y = top + 26; y < bottom + stepY; y += stepY) {
-                            // Round Duck Head + Top Tuft
-                            ctx.beginPath();
-                            ctx.arc(x, y, 10, 0, Math.PI * 2);
-                            ctx.stroke();
-                            ctx.beginPath();
-                            ctx.moveTo(x - 2, y - 10);
-                            ctx.quadraticCurveTo(x, y - 15, x + 3, y - 11);
-                            ctx.stroke();
-                            // Cute Eyes
-                            ctx.beginPath();
-                            ctx.arc(x - 3.8, y - 1.5, 1.3, 0, Math.PI * 2);
-                            ctx.arc(x + 3.8, y - 1.5, 1.3, 0, Math.PI * 2);
-                            ctx.stroke();
-                            // Cute Oval Duck Bill
-                            ctx.beginPath();
-                            ctx.ellipse(x, y + 3.2, 4.4, 2.2, 0, 0, Math.PI * 2);
-                            ctx.stroke();
-                        }
-                    }
-                } else if (ct.plotWatermarkStyle === 'blocks') {
-                    // Minecraft Voxel Pixel Cubes Watermark
-                    const stepX = 68;
-                    const stepY = 58;
-                    for (let x = left + 20; x < right + stepX; x += stepX) {
-                        for (let y = top + 20; y < bottom + stepY; y += stepY) {
-                            ctx.strokeRect(x - 8, y - 8, 16, 16);
-                            ctx.beginPath();
-                            ctx.moveTo(x - 8, y - 3);
-                            ctx.lineTo(x - 3, y - 3);
-                            ctx.lineTo(x - 3, y - 1);
-                            ctx.lineTo(x + 3, y - 1);
-                            ctx.lineTo(x + 3, y - 3);
-                            ctx.lineTo(x + 8, y - 3);
-                            ctx.stroke();
-                        }
-                    }
-                } else if (ct.plotWatermarkStyle === 'diamonds') {
-                    // Faceted Crystal / Royal Gem & 4-Point Sparkle Watermark
-                    const stepX = 76;
-                    const stepY = 64;
-                    for (let x = left + 22; x < right + stepX; x += stepX) {
-                        for (let y = top + 22; y < bottom + stepY; y += stepY) {
-                            ctx.beginPath();
-                            ctx.moveTo(x - 6, y - 6);
-                            ctx.lineTo(x + 6, y - 6);
-                            ctx.lineTo(x + 10, y - 1);
-                            ctx.lineTo(x, y + 10);
-                            ctx.lineTo(x - 10, y - 1);
-                            ctx.closePath();
-                            ctx.moveTo(x - 10, y - 1);
-                            ctx.lineTo(x + 10, y - 1);
-                            ctx.moveTo(x - 4, y - 1);
-                            ctx.lineTo(x, y + 10);
-                            ctx.lineTo(x + 4, y - 1);
-                            ctx.stroke();
-                            const sx = x + stepX * 0.5;
-                            const sy = y + stepY * 0.45;
-                            ctx.beginPath();
-                            ctx.moveTo(sx, sy - 5); ctx.lineTo(sx, sy + 5);
-                            ctx.moveTo(sx - 5, sy); ctx.lineTo(sx + 5, sy);
-                            ctx.stroke();
-                        }
-                    }
-                } else if (ct.plotWatermarkStyle === 'sunflowers') {
-                    // Sunflower Seed Center & Radial Petals Watermark
-                    const stepX = 76;
-                    const stepY = 64;
-                    for (let x = left + 24; x < right + stepX; x += stepX) {
-                        for (let y = top + 24; y < bottom + stepY; y += stepY) {
-                            ctx.beginPath();
-                            ctx.arc(x, y, 4.5, 0, Math.PI * 2);
-                            ctx.stroke();
-                            for (let p = 0; p < 8; p++) {
-                                const ang = (p * Math.PI) / 4;
-                                ctx.beginPath();
-                                ctx.ellipse(x + Math.cos(ang) * 8.2, y + Math.sin(ang) * 8.2, 3.2, 1.6, ang, 0, Math.PI * 2);
-                                ctx.stroke();
-                            }
-                        }
-                    }
-                } else if (ct.plotWatermarkStyle === 'klepon') {
-                    // Klepon Pandan Spheres with Shredded Coconut Flakes Watermark
-                    const stepX = 74;
-                    const stepY = 62;
-                    for (let x = left + 22; x < right + stepX; x += stepX) {
-                        for (let y = top + 22; y < bottom + stepY; y += stepY) {
-                            ctx.beginPath();
-                            ctx.arc(x, y, 8.5, 0, Math.PI * 2);
-                            ctx.stroke();
-                            // Tiny coconut sprinkle marks
-                            ctx.beginPath();
-                            ctx.moveTo(x - 4, y - 3); ctx.lineTo(x - 1, y - 4);
-                            ctx.moveTo(x + 2, y - 2); ctx.lineTo(x + 5, y - 1);
-                            ctx.moveTo(x - 3, y + 3); ctx.lineTo(x + 1, y + 4);
-                            ctx.stroke();
-                        }
-                    }
-                } else {
-                    const step = 36;
-                    for (let x = left; x < right + step; x += step) {
-                        for (let y = top; y < bottom + step; y += step) {
-                            ctx.beginPath();
-                            ctx.arc(x, y, 8, 0, Math.PI * 2);
-                            ctx.stroke();
-                            ctx.beginPath();
-                            ctx.moveTo(x - 4, y); ctx.lineTo(x + 4, y);
-                            ctx.moveTo(x, y - 4); ctx.lineTo(x, y + 4);
-                            ctx.stroke();
-                        }
-                    }
+                    ctx.save();
+                    ctx.translate(left, top);
+                    ctx.fillStyle = pattern;
+                    ctx.fillRect(0, 0, width, height);
+                    ctx.restore();
                 }
             }
 
@@ -2727,6 +3299,175 @@ const thresholdBgPlugin = {
     }
 };
 
+window.__ewipTrendHudStats = window.__ewipTrendHudStats || {};
+
+function toRgbaColor(colorStr, alpha) {
+    const fallback = `rgba(15, 23, 42, ${alpha})`;
+    if (!colorStr || typeof colorStr !== 'string') return fallback;
+    const trimmed = colorStr.trim();
+    if (trimmed.startsWith('#')) {
+        let hex = trimmed.slice(1);
+        if (hex.length === 3) hex = hex.split('').map(c => c + c).join('');
+        if (hex.length === 6) {
+            const r = parseInt(hex.slice(0, 2), 16);
+            const g = parseInt(hex.slice(2, 4), 16);
+            const b = parseInt(hex.slice(4, 6), 16);
+            if (!isNaN(r) && !isNaN(g) && !isNaN(b)) {
+                return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+            }
+        }
+    }
+    const rgbMatch = trimmed.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+    if (rgbMatch) {
+        return `rgba(${rgbMatch[1]}, ${rgbMatch[2]}, ${rgbMatch[3]}, ${alpha})`;
+    }
+    return fallback;
+}
+
+function getTrendDisplayGradientColors(theme, ct) {
+    const id = theme && theme.id ? theme.id : 'default';
+    const map = {
+        'default':           ['#0284c7', '#10b981'],
+        'royal-batik':       ['#f5d882', '#d97706'],
+        'batik-ivory':       ['#8b5a2b', '#c9972e'],
+        'industrial-dark':   ['#38bdf8', '#22c55e'],
+        'emerald-nusantara': ['#34d399', '#f4d87c'],
+        'macos-glass':       ['#007aff', '#5856d6'],
+        'windows-98':        ['#000080', '#008080'],
+        'imperial-japan':    ['#9f1239', '#c5932e'],
+        'sun-moon':          ['#4338ca', '#f5b942'],
+        'doodle-paint':      ['#2563eb', '#f43f5e'],
+        'deep-space':        ['#38bdf8', '#a78bfa'],
+        'ramadhan-kareem':   ['#f8df8c', '#10b981'],
+        'christmas-festive': ['#156343', '#b4202e'],
+        'season-spring':     ['#8c2d52', '#f472b6'],
+        'season-summer':     ['#0d9488', '#f97316'],
+        'season-fall':       ['#9a3412', '#d99220'],
+        'season-winter':     ['#0369a1', '#6366f1'],
+        'cute-duck':         ['#ea580c', '#eab308'],
+        'minecraft':         ['#55ffff', '#5ea832'],
+        'royal-burgundy':    ['#f7df94', '#e11d48'],
+        'sakura-blossom':    ['#9d174d', '#fb7185'],
+        'sunflower-bloom':   ['#854d0e', '#eab308'],
+        'klepon-cake':       ['#15803d', '#92400e'],
+        'shining-diamond':   ['#0284c7', '#6366f1'],
+        'bali-beach':        ['#0891b2', '#f97316'],
+        'whatsapp':          ['#075E54', '#25D366'],
+        'facebook':          ['#1877F2', '#42B72A'],
+        'instagram':         ['#833AB4', '#F77737'],
+        'snapchat':          ['#111111', '#0FADFF'],
+        'tiktok':            ['#25F4EE', '#FE2C55'],
+        'pinterest':         ['#E60023', '#111111'],
+        'ferrari':           ['#D40000', '#FACC15'],
+        'lamborghini':       ['#FFD100', '#FF6B00'],
+        'gucci':             ['#006847', '#A81B25'],
+        'louis-vuitton':     ['#D4A259', '#f5e6cc'],
+        'burberry':          ['#8c6d46', '#B91C1C'],
+        'rolls-royce':       ['#E2E8F0', '#D8B878']
+    };
+    if (map[id]) return map[id];
+    const c1 = (ct && (ct.donutPctColor || ct.trendLine)) || '#0284c7';
+    const c2 = (ct && (ct.trendRegression || ct.donutSubColor)) || '#10b981';
+    return [c1, c2];
+}
+
+const trendCenterDisplayPlugin = {
+    id: 'trendCenterDisplay',
+    beforeDatasetsDraw: (chart) => {
+        const canvasId = chart && chart.canvas ? chart.canvas.id : '';
+        if (canvasId !== 'chartDailyTrend' && canvasId !== 'chartFifoDailyTrend') return;
+        const stats = window.__ewipTrendHudStats ? window.__ewipTrendHudStats[canvasId] : null;
+        if (!stats || !chart.chartArea) return;
+
+        const { left, top, width, height } = chart.chartArea;
+        if (width < 80 || height < 60) return;
+
+        const theme = window.getThemeConfig ? window.getThemeConfig() : { id: 'default', mode: 'light' };
+        const ct = getActiveChartTheme();
+        const isDark = theme.mode === 'dark';
+        const isMinecraft = theme.id === 'minecraft';
+
+        const todayText = stats.todayPct !== null && stats.todayPct !== undefined
+            ? `${Number(stats.todayPct).toFixed(1)}%`
+            : '-%';
+        const avgText = stats.avgPct !== null && stats.avgPct !== undefined
+            ? `${Number(stats.avgPct).toFixed(1)}%`
+            : '-%';
+
+        const line1 = `STATUS WIP HARI INI (${String(stats.todayShort || '-').toUpperCase()}) : ${todayText}`;
+        const line2 = `RATA-RATA WIP (${String(stats.scopeLabel || 'SEMUA').toUpperCase()}) : ${avgText}`;
+
+        const ctx = chart.ctx;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(left, top, width, height);
+        ctx.clip();
+
+        const fontFamily = isMinecraft
+            ? '"JetBrains Mono", monospace'
+            : '"Anton", "Oswald", Impact, "Plus Jakarta Sans", sans-serif';
+        const fontWeight = isMinecraft ? '900' : '700';
+
+        // Hitung ukuran font proporsional agar kedua baris muat rapi di tengah plot area
+        let size1 = canvasId === 'chartFifoDailyTrend'
+            ? Math.min(36, Math.max(18, Math.round(height * 0.18)))
+            : Math.min(28, Math.max(14, Math.round(height * 0.16)));
+
+        const maxAllowedW = width * 0.88;
+        ctx.font = `${fontWeight} ${size1}px ${fontFamily}`;
+        const w1 = ctx.measureText(line1).width;
+        const w2 = ctx.measureText(line2).width;
+        const widest = Math.max(w1, w2);
+        if (widest > maxAllowedW && widest > 0) {
+            size1 = Math.max(12, Math.floor(size1 * (maxAllowedW / widest)));
+        }
+        const size2 = Math.max(11, Math.round(size1 * 0.90));
+        const lineGap = Math.max(6, Math.round(size1 * 0.28));
+        const totalBlockH = size1 + lineGap + size2;
+
+        const cx = left + width / 2;
+        const cy = top + height / 2;
+        const y1 = cy - totalBlockH / 2 + size1 * 0.5;
+        const y2 = cy + totalBlockH / 2 - size2 * 0.5;
+
+        const [topHex, botHex] = getTrendDisplayGradientColors(theme, ct);
+        const topAlpha = isDark ? 0.50 : 0.60;
+        const botAlpha = isDark ? 0.34 : 0.44;
+        const topStop = toRgbaColor(topHex, topAlpha);
+        const botStop = toRgbaColor(botHex, botAlpha);
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        // Baris 1 (Status Hari Ini)
+        const grad1 = ctx.createLinearGradient(0, y1 - size1 * 0.55, 0, y1 + size1 * 0.55);
+        grad1.addColorStop(0, topStop);
+        grad1.addColorStop(1, botStop);
+        ctx.font = `${fontWeight} ${size1}px ${fontFamily}`;
+        ctx.fillStyle = grad1;
+        ctx.fillText(line1, cx, y1);
+
+        // Baris 2 (Rata-rata Rentang)
+        const grad2 = ctx.createLinearGradient(0, y2 - size2 * 0.55, 0, y2 + size2 * 0.55);
+        grad2.addColorStop(0, topStop);
+        grad2.addColorStop(1, botStop);
+        ctx.font = `${fontWeight} ${size2}px ${fontFamily}`;
+        ctx.fillStyle = grad2;
+        ctx.fillText(line2, cx, y2);
+
+        ctx.restore();
+    }
+};
+
+if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+        if (typeof charts !== 'undefined') {
+            if (charts.chartDailyTrend) charts.chartDailyTrend.update('none');
+            if (charts.chartFifoDailyTrend) charts.chartFifoDailyTrend.update('none');
+        }
+    }).catch(() => {});
+}
+
 const safeSetHTML = (id, htmlContent) => { const el = document.getElementById(id); if (el) el.innerHTML = htmlContent; };
 const safeSetText = (id, textContent) => { const el = document.getElementById(id); if (el) el.innerText = textContent; };
 function preventD(e) { e.preventDefault(); e.stopPropagation(); }
@@ -2748,11 +3489,12 @@ function prefersReducedMotion() {
 }
 
 // ==========================================
-// OVERVIEW SMOOTH COUNTING ANIMATION ENGINE
+// OVERVIEW SMOOTH COUNTING ANIMATION ENGINE (SINGLE BATCHED RAF LOOP)
 // ==========================================
 const overviewPrevNumbers = new Map();
-const overviewActiveRafs = new Map();
+const overviewAnimJobs = new Map();
 const overviewPulseTimers = new Map();
+let overviewAnimRafId = null;
 
 function formatCountNumber(val, opts = {}) {
     const decimals = opts.decimals || 0;
@@ -2778,6 +3520,43 @@ function getInitialCountDisplay(cacheKey, targetVal, opts = {}) {
     return formatCountNumber(prevVal, opts);
 }
 
+function runOverviewAnimTick(now) {
+    overviewAnimRafId = null;
+    if (overviewAnimJobs.size === 0) return;
+
+    const finishedKeys = [];
+    overviewAnimJobs.forEach((job, cacheKey) => {
+        const el = job.el;
+        if (!el || !el.isConnected) {
+            finishedKeys.push(cacheKey);
+            return;
+        }
+        const progress = Math.min((now - job.startTime) / job.duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const currentVal = progress >= 1 ? job.safeTarget : (job.prevNum + job.diff * eased);
+        const nextStr = formatCountNumber(currentVal, job.opts);
+        if (el._ewipLastNumTxt !== nextStr) {
+            el._ewipLastNumTxt = nextStr;
+            el.innerText = nextStr;
+        }
+        if (progress >= 1) {
+            finishedKeys.push(cacheKey);
+            const tId = setTimeout(() => {
+                if (el.isConnected) el.classList.remove('ewip-num-up', 'ewip-num-down');
+                overviewPulseTimers.delete(cacheKey);
+            }, 180);
+            overviewPulseTimers.set(cacheKey, tId);
+        }
+    });
+
+    for (let i = 0; i < finishedKeys.length; i++) {
+        overviewAnimJobs.delete(finishedKeys[i]);
+    }
+    if (overviewAnimJobs.size > 0) {
+        overviewAnimRafId = requestAnimationFrame(runOverviewAnimTick);
+    }
+}
+
 function animateOverviewNumber(target, newVal, opts = {}) {
     const el = typeof target === 'string' ? document.getElementById(target) : target;
     const cacheKey = opts.key || (typeof target === 'string' ? target : (el && (el.dataset.countKey || el.id)));
@@ -2785,26 +3564,25 @@ function animateOverviewNumber(target, newVal, opts = {}) {
     const safeTarget = Number.isFinite(targetNum) ? targetNum : 0;
 
     if (!el || !cacheKey) {
-        if (el) el.innerText = formatCountNumber(safeTarget, opts);
+        if (el) {
+            const txt = formatCountNumber(safeTarget, opts);
+            if (el._ewipLastNumTxt !== txt) { el._ewipLastNumTxt = txt; el.innerText = txt; }
+        }
         return;
     }
 
     const hadPrev = overviewPrevNumbers.has(cacheKey);
     const prevNum = hadPrev ? overviewPrevNumbers.get(cacheKey) : safeTarget;
     overviewPrevNumbers.set(cacheKey, safeTarget);
+    overviewAnimJobs.delete(cacheKey);
 
-    if (overviewActiveRafs.has(cacheKey)) {
-        cancelAnimationFrame(overviewActiveRafs.get(cacheKey));
-        overviewActiveRafs.delete(cacheKey);
-    }
-
-    if (!hadPrev || prevNum === safeTarget || prefersReducedMotion()) {
-        el.innerText = formatCountNumber(safeTarget, opts);
+    if (!hadPrev || prevNum === safeTarget || prefersReducedMotion() || document.hidden) {
+        const txt = formatCountNumber(safeTarget, opts);
+        if (el._ewipLastNumTxt !== txt) { el._ewipLastNumTxt = txt; el.innerText = txt; }
         return;
     }
 
-    const duration = opts.duration || 680;
-    const startTime = performance.now();
+    const duration = opts.duration || 520;
     const diff = safeTarget - prevNum;
     const dirClass = diff > 0 ? 'ewip-num-up' : 'ewip-num-down';
 
@@ -2815,38 +3593,36 @@ function animateOverviewNumber(target, newVal, opts = {}) {
         overviewPulseTimers.delete(cacheKey);
     }
 
-    const step = (now) => {
-        if (!el.isConnected) {
-            overviewActiveRafs.delete(cacheKey);
-            return;
-        }
-        const progress = Math.min((now - startTime) / duration, 1);
-        const eased = 1 - Math.pow(1 - progress, 3);
-        const currentVal = prevNum + diff * eased;
-        el.innerText = formatCountNumber(progress >= 1 ? safeTarget : currentVal, opts);
+    overviewAnimJobs.set(cacheKey, {
+        el,
+        prevNum,
+        safeTarget,
+        diff,
+        duration,
+        startTime: performance.now(),
+        opts
+    });
 
-        if (progress < 1) {
-            overviewActiveRafs.set(cacheKey, requestAnimationFrame(step));
-        } else {
-            overviewActiveRafs.delete(cacheKey);
-            const tId = setTimeout(() => {
-                el.classList.remove('ewip-num-up', 'ewip-num-down');
-                overviewPulseTimers.delete(cacheKey);
-            }, 180);
-            overviewPulseTimers.set(cacheKey, tId);
-        }
-    };
-
-    overviewActiveRafs.set(cacheKey, requestAnimationFrame(step));
+    if (overviewAnimRafId === null) {
+        overviewAnimRafId = requestAnimationFrame(runOverviewAnimTick);
+    }
 }
+
+const _EWIP_TOAST_SVGS = {
+    success: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 shrink-0" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+    warning: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 shrink-0" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>',
+    error: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>',
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 shrink-0" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>'
+};
 
 function showToast(message, type = 'info') {
     const container = document.getElementById('toast-container'); 
     if(!container) return;
     const toast = document.createElement('div'); toast.className = `toast ${type}`;
-    const iconName = type === 'success' ? 'check-circle' : (type === 'warning' ? 'alert-triangle' : (type === 'error' ? 'x-circle' : 'refresh-cw'));
-    toast.innerHTML = `<div class="flex items-center gap-2"><i data-lucide="${iconName}" class="w-4 h-4 shrink-0"></i><span>${message}</span></div>`;
-    container.appendChild(toast); lucide.createIcons(); setTimeout(() => toast.classList.add('show'), 10);
+    const iconSvg = _EWIP_TOAST_SVGS[type] || _EWIP_TOAST_SVGS.info;
+    toast.innerHTML = `<div class="flex items-center gap-2">${iconSvg}<span>${message}</span></div>`;
+    container.appendChild(toast);
+    setTimeout(() => toast.classList.add('show'), 10);
     setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 300); }, 4500);
 }
 
@@ -2948,6 +3724,8 @@ function createOrUpdateChart(ctxId, type, data, options) {
     if(!options) options = {};
     if (window.__ewipThemeSwitching) {
         options.animation = false;
+    } else if (options.animation === undefined) {
+        options.animation = { duration: 280 };
     }
     const theme = window.getThemeConfig ? window.getThemeConfig() : null;
     const isWin98 = theme && theme.id === 'windows-98';
@@ -2961,7 +3739,8 @@ function createOrUpdateChart(ctxId, type, data, options) {
             }
         });
     }
-    options.devicePixelRatio = window.devicePixelRatio > 1 ? window.devicePixelRatio : 2;
+    const nativeDpr = window.devicePixelRatio || 1;
+    options.devicePixelRatio = nativeDpr > 1 ? Math.min(nativeDpr, 2) : 1.25;
     options.plugins = options.plugins || {};
     options.plugins.tooltip = Object.assign({
         backgroundColor: ct.tooltipBg,
@@ -2991,7 +3770,7 @@ function createOrUpdateChart(ctxId, type, data, options) {
             }
         });
     }
-    charts[ctxId] = new Chart(el.getContext('2d'), { type: type, data: data, options: options, plugins: [batikChartPlugin, thresholdBgPlugin] });
+    charts[ctxId] = new Chart(el.getContext('2d'), { type: type, data: data, options: options, plugins: [batikChartPlugin, thresholdBgPlugin, trendCenterDisplayPlugin] });
 }
 
 // Fungsi pembersih string super toleran
@@ -3032,14 +3811,14 @@ window.getShBadgeHtml = function(uid, assyName) {
     let impacts = globalShMaterials.filter(sh => sh.targetUids && sh.targetUids.includes(uid));
     if(impacts.length > 0) {
         let isAllArrived = impacts.every(sh => sh.tanggalKedatangan !== null);
-        let badgeClass = isAllArrived ? 'bg-emerald-100 text-emerald-700 border-emerald-200' : 'bg-red-100 text-red-700 border-red-200 animate-pulse';
+        let badgeClass = isAllArrived ? 'bg-emerald-100 text-emerald-700 border-emerald-200' : 'bg-red-100 text-red-700 border-red-200';
         html += `<button onclick="event.stopPropagation(); window.showShDetailPopup('${uid}', '${safeAssy}')" class="px-1.5 py-0.5 rounded border text-[9px] font-bold shadow-sm hover:scale-105 transition-transform ${badgeClass} mr-1">SH</button>`;
     }
 
     let pyList = window.getPaylaterItemsForMasterRow(uid, assyName);
     if(pyList.length > 0) {
         let isAllDorong = pyList.every(py => py.dorongDate !== null);
-        let badgeClass = isAllDorong ? 'bg-emerald-100 text-emerald-700 border-emerald-200' : 'bg-purple-100 text-purple-700 border-purple-200 animate-pulse';
+        let badgeClass = isAllDorong ? 'bg-emerald-100 text-emerald-700 border-emerald-200' : 'bg-purple-100 text-purple-700 border-purple-200';
         let lotTags = [...new Set(pyList.map(py => py.lotInitial ? `Lot : ${py.lotInitial}` : '').filter(Boolean))];
         let titleAttr = lotTags.length > 0 ? ` title="${lotTags.join(', ')}"` : '';
         html += `<button onclick="event.stopPropagation(); window.showPaylaterDetailPopup('${uid}', '${safeAssy}')"${titleAttr} class="px-1.5 py-0.5 rounded border text-[9px] font-bold shadow-sm hover:scale-105 transition-transform ${badgeClass}">Py</button>`;
@@ -3074,7 +3853,7 @@ window.showShDetailPopup = function(uid, assyName) {
             </div>
             <div class="p-4 max-h-80 overflow-y-auto bg-white flex flex-col gap-1">${listHtml}</div>
         </div>`;
-    document.body.appendChild(overlay); lucide.createIcons();
+    document.body.appendChild(overlay); window.refreshLucideIcons(overlay);
 };
 
 // Fungsi Tampilkan Pop-Up Paylater Details
@@ -3131,7 +3910,7 @@ window.showPaylaterDetailPopup = function(uid, assyName) {
             </div>
             <div class="p-4 max-h-80 overflow-y-auto bg-white flex flex-col gap-1">${listHtml}</div>
         </div>`;
-    document.body.appendChild(overlay); lucide.createIcons();
+    document.body.appendChild(overlay); window.refreshLucideIcons(overlay);
 };
 
 // ==========================================
@@ -4005,6 +4784,7 @@ window.refreshAllOpenShImpact = async function() {
 
 window.onload = async function() {
     applyNavTabClasses(window.currentActiveTab || 'overview');
+    if (typeof window.updateMasterMenuVisibility === 'function') window.updateMasterMenuVisibility();
     if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
     window.updateShActionButtonsVisibility();
     if (typeof Chart !== 'undefined' && typeof ChartDataLabels !== 'undefined') {
@@ -4328,23 +5108,27 @@ function applyNavTabClasses(tabId) {
         else if(tabId === 'paylater') activeBtn.className = ui.navActivePaylater;
         else activeBtn.className = ui.navActive;
     }
+    if (typeof window.updateMasterMenuVisibility === 'function') window.updateMasterMenuVisibility();
 }
 
 window.syncAppAfterThemeChange = function() {
-    applyNavTabClasses(window.currentActiveTab || 'overview');
+    const activeTab = window.currentActiveTab || 'overview';
+    applyNavTabClasses(activeTab);
     if (typeof window.applyOverviewSubTabClasses === 'function') window.applyOverviewSubTabClasses();
-    if (window.currentActiveTab === 'overview' && typeof renderOverviewDashboard === 'function') {
+    markOtherTabsDirty(activeTab);
+    if (activeTab === 'overview' && typeof renderOverviewDashboard === 'function') {
         renderOverviewDashboard();
-    } else if (window.currentActiveTab === 'report' && typeof renderReportWIP === 'function') {
+    } else if (activeTab === 'report' && typeof renderReportWIP === 'function') {
         renderReportWIP();
-    } else if (window.currentActiveTab === 'sh' && typeof renderShMaterials === 'function') {
+    } else if (activeTab === 'sh' && typeof renderShMaterials === 'function') {
         renderShMaterials();
     }
-    if (window.lucide) window.lucide.createIcons();
+    window.refreshLucideIcons(document.getElementById(`view-${activeTab}`));
 };
 
 function switchTab(tabId) {
     window.currentActiveTab = tabId;
+    window.__ewipDirtyTabs.delete(tabId);
     ['overview', 'report', 'control', 'sh', 'paylater', 'rocket', 'master', 'input'].forEach(id => {
         let view = document.getElementById(`view-${id}`); if(view) view.classList.add('hidden');
     });
@@ -4362,7 +5146,7 @@ function switchTab(tabId) {
     if(tabId === 'rocket') renderRocketTable();
     if(tabId === 'master') { safeSetText('info-master-count', globalMasterData.length.toLocaleString() + ' Assy'); renderUploadedFiles(); }
     if(tabId === 'input') { updateInputStats(); renderUploadedFiles(); }
-    lucide.createIcons();
+    window.refreshLucideIcons(viewActive);
 }
 
 async function resetData() {
@@ -4805,7 +5589,8 @@ function renderUploadedFiles() {
             `).join('');
         }
     }
-    lucide.createIcons();
+    window.refreshLucideIcons(masterList);
+    window.refreshLucideIcons(wipList);
 }
 
 window.removeMasterFile = function(filename) {
@@ -5229,6 +6014,22 @@ async function processWIPFiles(files) {
         await recalculateValidation(false);
         
         await window.checkWeeklyConsolidation();
+
+        // Auto-Refresh Sync ke/dari Google Sheet setiap kali proses Upload WIP selesai
+        try {
+            if (typeof window.syncShToGsheetNow === 'function') {
+                await window.syncShToGsheetNow('AutoSync Upload WIP Harian', { showFeedback: false });
+            }
+        } catch (shSyncErr) {
+            console.warn('AutoSync SH GSheet setelah Upload WIP:', shSyncErr);
+        }
+        try {
+            if (typeof window.syncPaylaterFromGSheet === 'function') {
+                await window.syncPaylaterFromGSheet({ silent: true, autoFromWip: true });
+            }
+        } catch (pySyncErr) {
+            console.warn('AutoSync Paylater GSheet setelah Upload WIP:', pySyncErr);
+        }
         
         stopLoadingNotes();
         overlay.classList.add('hidden');
@@ -5545,8 +6346,8 @@ async function recalculateValidation(skipMasterSync = false) {
             await saveDB('consolidated_master', globalMasterData, (pct) => {
                 setLoaderState('Optimasi Database...', 'Menyimpan Master Konsolidasi', 70 + Math.floor(pct * 0.25), 'Tahap Konsolidasi');
             });
-            if (Array.isArray(globalShMaterials) && globalShMaterials.length > 0 && typeof window.scheduleShGsheetAutoSync === 'function') {
-                window.scheduleShGsheetAutoSync('Update Status WIP Harian');
+            if (typeof window.scheduleShGsheetAutoSync === 'function') {
+                window.scheduleShGsheetAutoSync('Update Status WIP Harian', 350);
             }
         }
         await saveDB('daily_history', dailyHistory);
@@ -5589,7 +6390,7 @@ window.setOverviewSubTab = function(subTab) {
     } else {
         renderOverviewDashboard();
     }
-    if (window.lucide) window.lucide.createIcons();
+    window.refreshLucideIcons(document.getElementById('view-overview'));
 };
 
 function setOverviewCat(cat) { activeOverviewCat = cat; renderOverviewDashboard(); }
@@ -5679,12 +6480,23 @@ window.openAdvancedDrilldown = function(mode, param1, param2, options = {}) {
 
     let filtered = []; let titleStr = "";
 
-    let cutoffIndex = globalUniquePeriodeWPP.indexOf(globalCutoffPWKey); 
-    if(cutoffIndex === -1) cutoffIndex = 0;
-    let delayIndex = globalUniquePeriodeWPP.indexOf(globalDelayPWKey);
-    if(delayIndex === -1) delayIndex = 0;
+    const pwKeyToIndex = new Map();
+    globalUniquePeriodeWPP.forEach((k, idx) => pwKeyToIndex.set(k, idx));
+    let cutoffIndex = pwKeyToIndex.has(globalCutoffPWKey) ? pwKeyToIndex.get(globalCutoffPWKey) : 0;
+    let delayIndex = pwKeyToIndex.has(globalDelayPWKey) ? pwKeyToIndex.get(globalDelayPWKey) : 0;
 
     let wipMap = new Map(); globalWipData.forEach(w => wipMap.set(w._uid, w));
+    const { activeShUidSet, arrivedShUidSet } = buildShUidSets();
+    const eligiblePaylaterUidSet = new Set();
+    const eligiblePaylaterAssyWpSet = new Set();
+    if (Array.isArray(globalAssyPaylater)) {
+        for (let i = 0; i < globalAssyPaylater.length; i++) {
+            const py = globalAssyPaylater[i];
+            if (!py || py.legacyBadgeOnly || py.dorongDate !== null) continue;
+            if (py.uid) eligiblePaylaterUidSet.add(py.uid);
+            else eligiblePaylaterAssyWpSet.add(`${superCleanAssy(py.assy || py.rawAssy || '')}|${String(py.wp || py.rawWp || '').trim().toUpperCase()}`);
+        }
+    }
 
     if(mode === 'TOP_KPI') {
         titleStr = `List Assy - Filter Status: ${param1}`;
@@ -5707,17 +6519,14 @@ window.openAdvancedDrilldown = function(mode, param1, param2, options = {}) {
             if(activeOverviewCat !== 'ALL' && mCat !== activeOverviewCat) return false;
             
             let pwKey = (m['PERIODE'] || '-') + '_' + getWPP(String(m['WP'] || '').trim());
-            let wppIndex = globalUniquePeriodeWPP.indexOf(pwKey);
+            let wppIndex = pwKeyToIndex.has(pwKey) ? pwKeyToIndex.get(pwKey) : -1;
             if(wppIndex !== -1 && wppIndex < cutoffIndex) return false;
 
             // 2. Filter Khusus Drilldown Paylater (Hanya yang sudah CLOSED PP di Database Bersih & belum dorong)
             if (param1 === 'PAYLATER') {
-                return m._status === 'CLOSED' && globalAssyPaylater.some(py => {
-                    if (!py || py.legacyBadgeOnly || py.dorongDate !== null) return false;
-                    if (py.uid) return py.uid === m._uid;
-                    return superCleanAssy(py.assy || py.rawAssy || '') === superCleanAssy(m.ASSY || '') &&
-                        String(py.wp || py.rawWp || '').trim().toUpperCase() === String(m.WP || '').trim().toUpperCase();
-                });
+                if (m._status !== 'CLOSED') return false;
+                if (eligiblePaylaterUidSet.has(m._uid)) return true;
+                return eligiblePaylaterAssyWpSet.has(`${superCleanAssy(m.ASSY || '')}|${String(m.WP || '').trim().toUpperCase()}`);
             }
             
             // 3. Untuk kotak KPI lain, abaikan jika CLOSED
@@ -5725,13 +6534,12 @@ window.openAdvancedDrilldown = function(mode, param1, param2, options = {}) {
 
             // 4. Kalkulasi SH & Delay
             let w = wipMap.get(m._uid);
-            let isSHInSystem = globalShMaterials.some(sh => sh.tanggalKedatangan === null && sh.targetUids && sh.targetUids.includes(m._uid));
-            let problemStrRaw = w ? Object.keys(w).find(k => k.includes('KETERANGAN') || k.includes('PROBLEM') || k.includes('POTENSI')) : null;
-            let isPotensiSH = problemStrRaw ? String(w[problemStrRaw]).toUpperCase().includes('SH') : false;
+            let isSHInSystem = activeShUidSet.has(m._uid);
+            let isPotensiSH = hasWipPotensiSH(w);
             let isSH = isSHInSystem || isPotensiSH;
             let isDelay = wppIndex < delayIndex;
 
-            let isSHArrived = globalShMaterials.some(sh => sh.tanggalKedatangan !== null && sh.targetUids && sh.targetUids.includes(m._uid));
+            let isSHArrived = arrivedShUidSet.has(m._uid);
 
             if (param1 === 'ALL') return true;
             if (param1 === 'SH') return isSH;
@@ -5763,13 +6571,12 @@ window.openAdvancedDrilldown = function(mode, param1, param2, options = {}) {
             if(param2 !== 'ALL' && param2 !== 'GRAND' && mCat !== param2) return false;
 
             let pwKey = (m['PERIODE'] || '-') + '_' + getWPP(String(m['WP'] || '').trim());
-            let wppIndex = globalUniquePeriodeWPP.indexOf(pwKey);
+            let wppIndex = pwKeyToIndex.has(pwKey) ? pwKeyToIndex.get(pwKey) : -1;
             if(wppIndex !== -1 && wppIndex < cutoffIndex) return false;
 
             let w = wipMap.get(m._uid);
-            let isSHInSystem = globalShMaterials.some(sh => sh.tanggalKedatangan === null && sh.targetUids && sh.targetUids.includes(m._uid));
-            let problemStrRaw = w ? Object.keys(w).find(k => k.includes('KETERANGAN') || k.includes('PROBLEM') || k.includes('POTENSI')) : null;
-            let isPotensiSH = problemStrRaw ? String(w[problemStrRaw]).toUpperCase().includes('SH') : false;
+            let isSHInSystem = activeShUidSet.has(m._uid);
+            let isPotensiSH = hasWipPotensiSH(w);
             let isSH = isSHInSystem || isPotensiSH;
             let isDelay = wppIndex < delayIndex;
 
@@ -5828,6 +6635,22 @@ window.openAdvancedDrilldown = function(mode, param1, param2, options = {}) {
 
         let html = '';
         window.currentDrilldownData = [];
+        buildControlLookupMaps();
+        const activeShNamesByUid = new Map();
+        const arrivedShNamesByUid = new Map();
+        if (Array.isArray(globalShMaterials)) {
+            for (let i = 0; i < globalShMaterials.length; i++) {
+                const sh = globalShMaterials[i];
+                if (!sh || !Array.isArray(sh.targetUids)) continue;
+                const map = sh.tanggalKedatangan === null ? activeShNamesByUid : arrivedShNamesByUid;
+                for (let j = 0; j < sh.targetUids.length; j++) {
+                    const u = sh.targetUids[j];
+                    let arr = map.get(u);
+                    if (!arr) { arr = []; map.set(u, arr); }
+                    arr.push(sh.partName);
+                }
+            }
+        }
 
         filtered.forEach(m => {
             let badge = m._status === 'CND 3' ? '<span class="bg-red-500 text-white px-2 py-0.5 rounded font-bold text-[9px] shadow-sm">CND 3</span>' : 
@@ -5839,18 +6662,12 @@ window.openAdvancedDrilldown = function(mode, param1, param2, options = {}) {
             let qtyDisplay = parseFloat(m['QTY'] || 0);
             let qtyCctDisplay = parseFloat(m['CCT'] || m['QTY CCT'] || 0);
             let cctDisplay = w && w['PP CCT'] ? parseFloat(w['PP CCT']) : parseFloat(m['TOTAL CCT'] || 0);
-            let problemBadge = window.getShBadgeHtml(m._uid, m.ASSY);
+            let problemBadge = getControlProblemBadgeHtmlFast(m._uid, m.ASSY);
             
             totalCct += cctDisplay; if(qtyDisplay > 0) qtyArr.push(qtyDisplay);
 
-            let activeShNames = [];
-            let riwayatShNames = [];
-            globalShMaterials.forEach(sh => {
-                if (sh.targetUids && sh.targetUids.includes(m._uid)) {
-                    if (sh.tanggalKedatangan === null) activeShNames.push(sh.partName);
-                    else riwayatShNames.push(sh.partName);
-                }
-            });
+            let activeShNames = activeShNamesByUid.get(m._uid) || [];
+            let riwayatShNames = arrivedShNamesByUid.get(m._uid) || [];
             
             let activeShStr = activeShNames.join(', ') || '-';
             let riwayatShStr = riwayatShNames.join(', ') || '-';
@@ -5980,18 +6797,24 @@ function renderOverviewDashboard() {
         catBtnsContainer.innerHTML = btnHtml;
     }
 
-    let cutoffIndex = globalUniquePeriodeWPP.indexOf(globalCutoffPWKey); 
-    if(cutoffIndex === -1) cutoffIndex = 0;
-    let delayIndex = globalUniquePeriodeWPP.indexOf(globalDelayPWKey);
-    if(delayIndex === -1) delayIndex = 0;
+    const pwKeyToIndex = new Map();
+    globalUniquePeriodeWPP.forEach((k, idx) => pwKeyToIndex.set(k, idx));
+    let cutoffIndex = pwKeyToIndex.has(globalCutoffPWKey) ? pwKeyToIndex.get(globalCutoffPWKey) : 0;
+    let delayIndex = pwKeyToIndex.has(globalDelayPWKey) ? pwKeyToIndex.get(globalDelayPWKey) : 0;
 
-    // --- STWC MISSING ALERT LOGIC ---
+    // --- STWC MISSING ALERT & FIRST-STWC MAP (SINGLE PASS) ---
     let missingStwcWpps = new Set();
+    const firstStwcByPwKey = new Map();
     globalMasterData.forEach(m => {
-        if (m._status !== 'CLOSED' && (!m.STWC || m.STWC === '-' || m.STWC === '')) {
-            let p = String(m.PERIODE || '-').trim();
-            let w = getWPP(String(m.WP || '-').trim());
+        const p = String(m.PERIODE || '-').trim();
+        const w = getWPP(String(m.WP || '-').trim());
+        const stwcVal = m.STWC;
+        const hasStwc = Boolean(stwcVal && stwcVal !== '-' && stwcVal !== '');
+        if (!hasStwc && m._status !== 'CLOSED') {
             missingStwcWpps.add(`WP ${w} (${p})`);
+        } else if (hasStwc) {
+            const k = `${p}_${w}`;
+            if (!firstStwcByPwKey.has(k)) firstStwcByPwKey.set(k, stwcVal);
         }
     });
     let alertEl = document.getElementById('overview-stwc-alert');
@@ -6018,12 +6841,7 @@ function renderOverviewDashboard() {
 
     globalUniquePeriodeWPP.forEach(pwKey => {
         let [per, wp] = pwKey.split('_');
-        
-        let stwcDateStr = globalSTWCSettings[pwKey];
-        if (!stwcDateStr) {
-            let matches = globalMasterData.filter(m => m.PERIODE === per && getWPP(String(m.WP||'').trim()) === wp && m.STWC && m.STWC !== '-' && m.STWC !== '');
-            if (matches.length > 0) stwcDateStr = matches[0].STWC;
-        }
+        let stwcDateStr = globalSTWCSettings[pwKey] || firstStwcByPwKey.get(pwKey);
         if (stwcDateStr) {
             timeline.push({ pwKey, per, wp, time: parseIndoDate(stwcDateStr), dateStr: stwcDateStr });
         }
@@ -6087,12 +6905,16 @@ function renderOverviewDashboard() {
     });
 
     let tMaster = activeMasterData.length;
-    let tCnd3 = activeMasterData.filter(m => m._status === 'CND 3').length;
-    let tCnd2 = activeMasterData.filter(m => m._status === 'CND 2').length;
-    let tClosed = activeMasterData.filter(m => m._status === 'CLOSED').length;
-    
-    // Perbaikan Bug: Hitung status CND 1 (setara dengan OPEN pada logic lama)
-    let tOpen = activeMasterData.filter(m => isCnd1OrOpenStatus(m._status)).length;
+    let tCnd3 = 0, tCnd2 = 0, tClosed = 0, tOpen = 0;
+    let overdueList = [];
+    for (let i = 0; i < activeMasterData.length; i++) {
+        const m = activeMasterData[i];
+        const st = m._status;
+        if (st === 'CND 3') { tCnd3++; overdueList.push(m); }
+        else if (st === 'CND 2') { tCnd2++; overdueList.push(m); }
+        else if (st === 'CLOSED') { tClosed++; }
+        if (isCnd1OrOpenStatus(st)) tOpen++;
+    }
     
     animateOverviewNumber('ov-master-total', tMaster);
     animateOverviewNumber('ov-master-cnd3', tCnd3);
@@ -6118,8 +6940,10 @@ function renderOverviewDashboard() {
     };
 
     const activeWipCleanUidSet = new Set();
+    const wipMap = new Map();
     if (Array.isArray(globalWipData) && globalWipData.length > 0) {
         globalWipData.forEach(w => {
+            wipMap.set(w._uid, w);
             const cUid = getCleanWipUid(w);
             if (cUid && cUid !== '__') activeWipCleanUidSet.add(cUid);
         });
@@ -6158,8 +6982,6 @@ function renderOverviewDashboard() {
             }
         }
     }
-
-    let overdueList = activeMasterData.filter(m => m._status === 'CND 3' || m._status === 'CND 2');
     
     if(activeOverdueWP !== 'ALL') {
         overdueList = overdueList.filter(m => {
@@ -6211,8 +7033,6 @@ function renderOverviewDashboard() {
         });
         clWpFilterContainer.innerHTML = clFiltersHtml;
     }
-
-    let wipMap = new Map(); globalWipData.forEach(w => wipMap.set(w._uid, w));
 
     animateOverviewNumber('ov-closed-today-count', closedToday.length, { useLocale: false });
     const listEl = document.getElementById('overview-closed-list');
@@ -6293,7 +7113,7 @@ function renderOverviewDashboard() {
                 let bg = isArrived ? ui.shArrivedCard : ui.shOpenCard;
                 let statusBadge = isArrived
                     ? `<span class="text-[8px] font-bold ${ui.shArrivedBadge} border px-1.5 py-0.5 rounded">Arrived</span>`
-                    : `<span class="text-[8px] font-bold ${ui.shOpenBadge} border px-1.5 py-0.5 rounded animate-pulse">OPEN</span>`;
+                    : `<span class="text-[8px] font-bold ${ui.shOpenBadge} border px-1.5 py-0.5 rounded">OPEN</span>`;
                 let assyCount = sh.targetUids ? sh.targetUids.length : 0;
                 
                 shHtml += `
@@ -6331,12 +7151,12 @@ function renderOverviewDashboard() {
             CATEGORIES.forEach(cat => { stackedData[cat.toLowerCase()].sched.push(0); stackedData[cat.toLowerCase()].delay.push(0); stackedData[cat.toLowerCase()].sh_delay.push(0); stackedData[cat.toLowerCase()].sh_onsched.push(0); });
         });
 
-        let wipMap = new Map(); globalWipData.forEach(w => wipMap.set(w._uid, w));
+        const { activeShUidSet } = buildShUidSets();
 
         globalMasterData.forEach(m => {
             if(m._status === 'CLOSED') return;
             let pwKey = (m['PERIODE'] || '-') + '_' + getWPP(String(m['WP'] || '').trim());
-            let wppIndex = globalUniquePeriodeWPP.indexOf(pwKey);
+            let wppIndex = pwKeyToIndex.has(pwKey) ? pwKeyToIndex.get(pwKey) : -1;
             if (wppIndex !== -1 && wppIndex < cutoffIndex) return; 
 
             let w = wipMap.get(m._uid);
@@ -6348,9 +7168,8 @@ function renderOverviewDashboard() {
             let catKey = CATEGORIES.includes(wpCat) ? wpCat : null;
 
             const isDelay = wppIndex < delayIndex; 
-            let isSHInSystem = globalShMaterials.some(sh => sh.tanggalKedatangan === null && sh.targetUids && sh.targetUids.includes(m._uid));
-            let problemStrRaw = Object.keys(w).find(k => k.includes('KETERANGAN') || k.includes('PROBLEM') || k.includes('POTENSI'));
-            let isPotensiSH = problemStrRaw ? String(w[problemStrRaw]).toUpperCase().includes('SH') : false;
+            let isSHInSystem = activeShUidSet.has(m._uid);
+            let isPotensiSH = hasWipPotensiSH(w);
             let isSH = isSHInSystem || isPotensiSH;
 
             // Akumulasi global seluruh kategori agar snapshot dailyHistory tidak pernah terdistorsi filter kategori aktif
@@ -6438,7 +7257,7 @@ function renderOverviewDashboard() {
             let wpCat = getCategoryName(mWp);
 
             let pwKey = mPeriode + '_' + getWPP(String(mWp).trim());
-            let wppIndex = globalUniquePeriodeWPP.indexOf(pwKey);
+            let wppIndex = pwKeyToIndex.has(pwKey) ? pwKeyToIndex.get(pwKey) : -1;
             if (wppIndex !== -1 && wppIndex < cutoffIndex) return;
 
             let mTotalCct = parseFloat(m['TOTAL CCT'] || 0) || 0;
@@ -6536,56 +7355,64 @@ function renderOverviewDashboard() {
         }
     }
 
-    // Populate Filter Bulan Dropdown
+    // Populate Filter Bulan & Minggu Dropdown + Hitung Rata-Rata Rentang (Senin - Minggu; Sabtu/Minggu kosong diabaikan, terisi dimasukkan)
     const trendFilterEl = document.getElementById('trend-month-filter');
+    const trendWeekEl = document.getElementById('trend-week-filter');
+    const todayCycleKey = getWipCycleDateStr();
+    const historyMonthSet = new Set();
+    dailyHistory.forEach(h => {
+        if (h && h.dateKey) historyMonthSet.add(h.dateKey.substring(0, 7));
+    });
+    if (todayCycleKey) historyMonthSet.add(todayCycleKey.substring(0, 7));
+
     if (trendFilterEl) {
-        let months = new Set();
-        dailyHistory.forEach(h => {
-            if (h.dateKey) {
-                let m = h.dateKey.substring(0, 7); // Format: YYYY-MM
-                months.add(m);
-            }
-        });
-        
-        let isFirstLoad = !trendFilterEl.hasAttribute('data-init');
-        let currentVal = trendFilterEl.value;
-        let thisMonthStr = getTodayDateStr().substring(0, 7); // Ambil format YYYY-MM hari ini
-        
+        const isFirstLoad = !trendFilterEl.hasAttribute('data-init');
+        const currentVal = trendFilterEl.value;
+        const thisMonthStr = todayCycleKey.substring(0, 7);
+        const sortedMonths = Array.from(historyMonthSet).sort().reverse();
+
         let optHtml = `<option value="ALL">SEMUA WAKTU</option>`;
-        let sortedMonths = Array.from(months).sort().reverse();
-        
         sortedMonths.forEach(m => {
-            let [yyyy, mm] = m.split('-');
-            let mName = new Date(parseInt(yyyy), parseInt(mm)-1, 1).toLocaleDateString('id-ID', {month:'short', year:'numeric'});
+            const [yyyy, mm] = m.split('-');
+            const mName = new Date(parseInt(yyyy, 10), parseInt(mm, 10) - 1, 1).toLocaleDateString('id-ID', { month: 'short', year: 'numeric' });
             optHtml += `<option value="${m}">${mName}</option>`;
         });
         trendFilterEl.innerHTML = optHtml;
-        
-        // Logika Default Bulan Saat Ini (Atau bulan terbaru jika bulan ini belum ada datanya)
+
         if (isFirstLoad) {
-            if (months.has(thisMonthStr)) {
-                trendFilterEl.value = thisMonthStr;
-            } else if (sortedMonths.length > 0) {
-                trendFilterEl.value = sortedMonths[0]; 
-            }
+            trendFilterEl.value = historyMonthSet.has(thisMonthStr) ? thisMonthStr : (sortedMonths[0] || 'ALL');
             trendFilterEl.setAttribute('data-init', 'true');
-        } else if (months.has(currentVal) || currentVal === 'ALL') {
-            trendFilterEl.value = currentVal; // Pertahankan pilihan user
+        } else if (historyMonthSet.has(currentVal) || currentVal === 'ALL') {
+            trendFilterEl.value = currentVal;
         }
     }
 
-    let activeMonth = trendFilterEl ? trendFilterEl.value : 'ALL';
-    let filteredHistory = dailyHistory;
-    if (activeMonth !== 'ALL') {
-        filteredHistory = dailyHistory.filter(h => h.dateKey && h.dateKey.startsWith(activeMonth));
-    }
+    const activeMonth = trendFilterEl ? trendFilterEl.value : 'ALL';
+    const summaryRawItems = (dailyHistory || []).filter(h => h && h.dateKey).map(h => {
+        const pctVal = activeOverviewCat === 'ALL'
+            ? Number(h.pct || 0)
+            : (h.catPct && h.catPct[activeOverviewCat] !== undefined ? Number(h.catPct[activeOverviewCat]) : Number(h.pct || 0));
+        const hasCatMetric = h.catMetrics && h.catMetrics[activeOverviewCat];
+        const loadVal = activeOverviewCat === 'ALL'
+            ? (h.totalLoad !== undefined ? Number(h.totalLoad) : undefined)
+            : (hasCatMetric ? Number(hasCatMetric.totalLoad || 0) : undefined);
+        return {
+            dateKey: h.dateKey,
+            label: h.label || formatWipCycleLabel(h.dateKey),
+            pct: pctVal,
+            totalLoad: loadVal,
+            hasInput: (loadVal === undefined ? (pctVal > 0 || h.open > 0 || h.cnd3 > 0) : loadVal > 0)
+        };
+    }).sort((a, b) => a.dateKey.localeCompare(b.dateKey));
 
-    let dailyLabels = filteredHistory.map(h => h.label);
-    let pctData = filteredHistory.map(h => {
-        if (activeOverviewCat === 'ALL') return h.pct ? Number(h.pct).toFixed(2) : 0;
-        if (h.catPct && h.catPct[activeOverviewCat] !== undefined) return Number(h.catPct[activeOverviewCat]).toFixed(2);
-        return h.pct ? Number(h.pct).toFixed(2) : 0;
-    });
+    const summaryWeekList = populateTrendWeekDropdown(trendWeekEl, summaryRawItems.map(x => x.dateKey), activeMonth);
+    const activeWeek = trendWeekEl ? trendWeekEl.value : 'ALL';
+    const activeDisplayPctLive = kpiTotalLoad > 0 ? (kpiOnSched / kpiTotalLoad) * 100 : null;
+    const summaryStats = computeTrendSeriesAndStats(summaryRawItems, activeMonth, activeWeek, summaryWeekList, activeDisplayPctLive);
+
+    const filteredHistory = summaryStats.filteredItems;
+    const dailyLabels = filteredHistory.map(h => h.label);
+    const pctData = filteredHistory.map(h => Number(h.pct || 0).toFixed(2));
 
     let n = pctData.length; let sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0;
     for (let i = 0; i < n; i++) { let y = parseFloat(pctData[i]); sumX += i; sumY += y; sumXY += i * y; sumX2 += i * i; }
@@ -6594,6 +7421,7 @@ function renderOverviewDashboard() {
     let trendlineData = []; for (let i = 0; i < n; i++) trendlineData.push((slope * i + intercept).toFixed(2));
 
     safeSetText('daily-trend-title-cat', activeOverviewCat);
+    renderTrendStatusHud('chartDailyTrend', summaryStats);
 
     createOrUpdateChart('chartDailyTrend', 'line', {
         labels: dailyLabels,
@@ -6603,7 +7431,7 @@ function renderOverviewDashboard() {
               backgroundColor: (context) => { const ctx = context.chart.ctx; const gradient = ctx.createLinearGradient(0, 0, 0, 220); gradient.addColorStop(0, ct.trendAreaTop); gradient.addColorStop(1, ct.trendAreaBottom); return gradient; },
               fill: true, tension: 0.38, borderWidth: 2.5, pointBackgroundColor: ct.pointBg, pointBorderColor: ct.pointBorder, pointBorderWidth: 2, pointRadius: 4, pointHoverRadius: 6 }
         ]
-    }, { responsive: true, maintainAspectRatio: false, plugins: { datalabels: { display: false }, tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${ctx.raw}%` } }, legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { min: 0, max: 100, border: { dash: [4, 4] } } } });
+    }, { responsive: true, maintainAspectRatio: false, layout: { padding: { top: 14 } }, plugins: { datalabels: { display: false }, tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${ctx.raw}%` } }, legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { min: 0, max: 100, border: { dash: [4, 4] } } } });
 
     if (typeof window.applyOverviewSubTabClasses === 'function') window.applyOverviewSubTabClasses();
     if (window.activeOverviewSubTab === 'trend-daily' && typeof window.renderTrendFifoDaily === 'function') {
@@ -6631,7 +7459,7 @@ function renderOverviewDashboard() {
         return;
     }
 
-    // Menyimpan stat untuk tombol Copy Report Text
+    // Menyimpan stat untuk tombol Copy Report Text & 1-Click Export Report (Global PP All)
     let fifoValue = kpiTotalLoad > 0 ? ((kpiTotalLoad - kpiDelay) / kpiTotalLoad * 100).toFixed(2) : 0;
     window.currentReportStats = {
         totalLoad: kpiTotalLoad,
@@ -6641,6 +7469,15 @@ function renderOverviewDashboard() {
         paylater: kpiPaylater,
         fifoPct: fifoValue
     };
+    let globalFifoValue = globalTotalLoad > 0 ? ((globalTotalLoad - globalDelay) / globalTotalLoad * 100).toFixed(2) : 0;
+    window.currentGlobalReportStats = {
+        totalLoad: globalTotalLoad,
+        onSched: globalOnSched,
+        delay: globalDelay,
+        sh: globalSH,
+        paylater: globalPaylater,
+        fifoPct: globalFifoValue
+    };
 
     safeSetHTML('overview-charts-container', ''); 
     const chartsContainer = document.getElementById('overview-charts-container');
@@ -6648,11 +7485,25 @@ function renderOverviewDashboard() {
     let activeLabels = globalUniquePeriodeWPP.slice(cutoffIndex).map(k => { let parts = k.split('_'); return `${parts[0]} - ${parts[1]}`; }); 
     let activeGrandDataArray = globalUniquePeriodeWPP.slice(cutoffIndex).map(k => wppSums[k]);
     
+    window.__ewipTrendExportPayloads = window.__ewipTrendExportPayloads || {};
+
     const renderBigChart = (chartId, titleText, stats, totalArray, shDelayArray, shOnschedArray, delayArray, schedArray) => {
         let t = stats.load; 
         let pctDelay = t > 0 ? Math.round((stats.delay/t)*100) : 0; 
         let pctSched = t > 0 ? Math.round((stats.onsched/t)*100) : 0; 
         let pctSh = t > 0 ? Math.round((stats.sh/t)*100) : 0;
+
+        window.__ewipTrendExportPayloads[chartId] = {
+            chartId,
+            titleText,
+            stats: { ...stats },
+            labels: [...activeLabels],
+            totalArray: [...totalArray],
+            shDelayArray: [...shDelayArray],
+            shOnschedArray: [...shOnschedArray],
+            delayArray: [...delayArray],
+            schedArray: [...schedArray]
+        };
 
         const cKey = (metric) => `chart-${chartId}-${metric}`;
         const chartCounters = [
@@ -6671,12 +7522,17 @@ function renderOverviewDashboard() {
         
         let html = `
         <div class="bento-box flex flex-col w-full mt-2 overflow-hidden">
-            <div class="px-4 lg:px-5 py-3 border-b ${ui.chartHeader} flex justify-between items-center rounded-t-xl shrink-0">
+            <div class="px-4 lg:px-5 py-3 border-b ${ui.chartHeader} flex flex-wrap justify-between items-center gap-2 rounded-t-xl shrink-0">
                 <div>
                     <h2 class="font-batik-display font-bold ${ui.chartTitle} text-sm flex items-center gap-2 tracking-wide"><i data-lucide="bar-chart-2" class="w-4 h-4 ewip-accent-icon"></i> ${titleText}</h2>
                     <p class="text-[10px] ${ui.chartSub} mt-0.5">${ct.legendCaption}</p>
                 </div>
-                <div class="text-right text-[10px] font-bold ${ui.chartTotalBox} uppercase tracking-widest border px-3 py-1.5 rounded-md shadow-inner">Total Load: <span data-count-key="${cKey('total')}" class="font-mono tabular-nums text-sm ${ui.chartTotalVal} font-black ml-1">${getInitialCountDisplay(cKey('total'), t)}</span></div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="event.stopPropagation(); window.exportLoadingTrendPicture('${chartId}')" class="ewip-btn-secondary px-2.5 py-1.5 rounded-md text-[10px] font-bold transition flex items-center gap-1.5 shadow-sm whitespace-nowrap" data-html2canvas-ignore="true" title="Export Gambar Tren (${chartId === 'GRAND' ? 'PP All' : chartId}) Rasio 4:3">
+                        <i data-lucide="camera" class="w-3.5 h-3.5"></i> Export Picture
+                    </button>
+                    <div class="text-right text-[10px] font-bold ${ui.chartTotalBox} uppercase tracking-widest border px-3 py-1.5 rounded-md shadow-inner">Total Load: <span data-count-key="${cKey('total')}" class="font-mono tabular-nums text-sm ${ui.chartTotalVal} font-black ml-1">${getInitialCountDisplay(cKey('total'), t)}</span></div>
+                </div>
             </div>
             
             <div class="flex flex-col xl:flex-row flex-1 p-4 lg:p-5 gap-4 lg:gap-6 items-center xl:items-stretch overflow-hidden">
@@ -6736,7 +7592,6 @@ function renderOverviewDashboard() {
                 });
             }
         }
-        lucide.createIcons();
 
         const sCfg = ct.series;
         const fillSched = theme.useBatikPatterns ? createBatikPattern(sCfg.sched.motif, sCfg.sched.base, sCfg.sched.stroke, sCfg.sched.accent) : sCfg.sched.fill;
@@ -6817,20 +7672,40 @@ function renderOverviewDashboard() {
     };
 
     let grandStats = {load:0, delay:0, onsched:0, sh_delay:0, sh_onsched:0, sh:0, count_delay:0, count_onsched:0, count_sh:0, qtyArr_delay:[], qtyArr_onsched:[], qtyArr_sh:[], avg_delay:0, avg_onsched:0, avg_sh:0};
-    if(activeOverviewCat === 'ALL') {
-        CATEGORIES.forEach(cat => { 
-            grandStats.load += catStats[cat].load; grandStats.delay += catStats[cat].delay; grandStats.onsched += catStats[cat].onsched; grandStats.sh += catStats[cat].sh; 
-            grandStats.sh_delay += catStats[cat].sh_delay; grandStats.sh_onsched += catStats[cat].sh_onsched;
-            grandStats.count_delay += catStats[cat].count_delay; grandStats.count_onsched += catStats[cat].count_onsched; grandStats.count_sh += catStats[cat].count_sh;
-            grandStats.qtyArr_delay = grandStats.qtyArr_delay.concat(catStats[cat].qtyArr_delay);
-            grandStats.qtyArr_onsched = grandStats.qtyArr_onsched.concat(catStats[cat].qtyArr_onsched);
-            grandStats.qtyArr_sh = grandStats.qtyArr_sh.concat(catStats[cat].qtyArr_sh);
-        });
-        grandStats.avg_delay = getAvgQtyOutlierEliminated(grandStats.qtyArr_delay);
-        grandStats.avg_onsched = getAvgQtyOutlierEliminated(grandStats.qtyArr_onsched);
-        grandStats.avg_sh = getAvgQtyOutlierEliminated(grandStats.qtyArr_sh);
+    let trueGrandStats = {load:0, delay:0, onsched:0, sh_delay:0, sh_onsched:0, sh:0, count_delay:0, count_onsched:0, count_sh:0, qtyArr_delay:[], qtyArr_onsched:[], qtyArr_sh:[], avg_delay:0, avg_onsched:0, avg_sh:0};
+    CATEGORIES.forEach(cat => {
+        trueGrandStats.load += catStats[cat].load; trueGrandStats.delay += catStats[cat].delay; trueGrandStats.onsched += catStats[cat].onsched; trueGrandStats.sh += catStats[cat].sh;
+        trueGrandStats.sh_delay += catStats[cat].sh_delay; trueGrandStats.sh_onsched += catStats[cat].sh_onsched;
+        trueGrandStats.count_delay += catStats[cat].count_delay; trueGrandStats.count_onsched += catStats[cat].count_onsched; trueGrandStats.count_sh += catStats[cat].count_sh;
+        trueGrandStats.qtyArr_delay = trueGrandStats.qtyArr_delay.concat(catStats[cat].qtyArr_delay);
+        trueGrandStats.qtyArr_onsched = trueGrandStats.qtyArr_onsched.concat(catStats[cat].qtyArr_onsched);
+        trueGrandStats.qtyArr_sh = trueGrandStats.qtyArr_sh.concat(catStats[cat].qtyArr_sh);
+    });
+    trueGrandStats.avg_delay = getAvgQtyOutlierEliminated(trueGrandStats.qtyArr_delay);
+    trueGrandStats.avg_onsched = getAvgQtyOutlierEliminated(trueGrandStats.qtyArr_onsched);
+    trueGrandStats.avg_sh = getAvgQtyOutlierEliminated(trueGrandStats.qtyArr_sh);
+
+    if (activeOverviewCat === 'ALL') {
+        grandStats = trueGrandStats;
     } else {
         grandStats = catStats[activeOverviewCat];
+        const slicedPwKeys = globalUniquePeriodeWPP.slice(cutoffIndex);
+        const trueGrandTotalArr = slicedPwKeys.map(k => CATEGORIES.reduce((acc, cat) => acc + (Number(catSums[cat][k]) || 0), 0));
+        const sumSliceSeries = (field) => slicedPwKeys.map((_, idx) => {
+            const rawIdx = cutoffIndex + idx;
+            return CATEGORIES.reduce((acc, cat) => acc + (Number(stackedData[cat.toLowerCase()][field][rawIdx]) || 0), 0);
+        });
+        window.__ewipTrendExportPayloads['GRAND'] = {
+            chartId: 'GRAND',
+            titleText: 'Grand Total Loading Trend (PP CCT)',
+            stats: { ...trueGrandStats },
+            labels: [...activeLabels],
+            totalArray: trueGrandTotalArr,
+            shDelayArray: sumSliceSeries('sh_delay'),
+            shOnschedArray: sumSliceSeries('sh_onsched'),
+            delayArray: sumSliceSeries('delay'),
+            schedArray: sumSliceSeries('sched')
+        };
     }
 
     renderBigChart(
@@ -6859,19 +7734,23 @@ function renderOverviewDashboard() {
             );
         });
     }
+    window.refreshLucideIcons(chartsContainer);
 }
 
 // ==========================================
 // 6. RESUME MATRIX (REPORT WIP) & EXPORT STUDIO CETAK TINGKAT TINGGI
 // ==========================================
 
-window.downloadResumeImage = function() {
+window.downloadResumeImage = function(options = {}) {
+    const keepOverlay = Boolean(options && options.keepOverlay);
+    const silentToast = Boolean(options && options.silentToast);
     const theTable = document.getElementById('the-matrix-table');
-    if(!theTable) return;
+    if (!theTable) return Promise.resolve(false);
     
     const exp = window.getThemeConfig().export;
+    const overlay = document.getElementById('loading-overlay');
     setLoaderState('Mengekspor Matriks...', 'Menyusun Resolusi Tinggi & Font', 50, 'Mohon Tunggu');
-    document.getElementById('loading-overlay').classList.remove('hidden');
+    if (overlay) overlay.classList.remove('hidden');
 
     const printBox = document.createElement('div');
     printBox.style.position = 'absolute'; 
@@ -6920,17 +7799,24 @@ window.downloadResumeImage = function() {
     printBox.appendChild(style);
     document.body.appendChild(printBox);
 
-    setTimeout(() => {
-        html2canvas(printBox, { scale: 2, backgroundColor: exp.bg, logging: false }).then(canvas => {
-            document.body.removeChild(printBox);
-            document.getElementById('loading-overlay').classList.add('hidden');
-            const link = document.createElement('a'); link.download = `Matrix_WIP_Report_${new Date().toISOString().split('T')[0]}.png`; link.href = canvas.toDataURL('image/png'); link.click();
-        }).catch(err => { 
-            document.body.removeChild(printBox); 
-            document.getElementById('loading-overlay').classList.add('hidden');
-            showToast('Gagal Export', 'error'); 
-        });
-    }, 500);
+    return new Promise((resolve) => {
+        setTimeout(() => {
+            html2canvas(printBox, { scale: 2, backgroundColor: exp.bg, logging: false }).then(canvas => {
+                if (printBox.parentNode) document.body.removeChild(printBox);
+                if (!keepOverlay && overlay) overlay.classList.add('hidden');
+                const link = document.createElement('a');
+                link.download = `Matrix_WIP_Report_${new Date().toISOString().split('T')[0]}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                resolve(true);
+            }).catch(() => {
+                if (printBox.parentNode) document.body.removeChild(printBox);
+                if (!keepOverlay && overlay) overlay.classList.add('hidden');
+                if (!silentToast) showToast('Gagal Export', 'error');
+                resolve(false);
+            });
+        }, 420);
+    });
 };
 
     // ==========================================
@@ -7022,21 +7908,22 @@ window.exportClosedTodayToExcel = function() {
 function renderReportWIP() {
     let matrixData = {}; 
     let totalFooters = { TOTAL: {ADD:0,CAT:0,REG:0,SMC:0,SMV:0,GRAND:0}, DELAY: {ADD:0,CAT:0,REG:0,SMC:0,SMV:0,GRAND:0}, ONSCHEDULE: {ADD:0,CAT:0,REG:0,SMC:0,SMV:0,GRAND:0} };
-    let cutoffIndex = globalUniquePeriodeWPP.indexOf(globalCutoffPWKey); if(cutoffIndex === -1) cutoffIndex = 0;
-    let delayIndex = globalUniquePeriodeWPP.indexOf(globalDelayPWKey); if(delayIndex === -1) delayIndex = 0;
+    const pwKeyToIndex = new Map();
+    globalUniquePeriodeWPP.forEach((k, idx) => pwKeyToIndex.set(k, idx));
+    let cutoffIndex = pwKeyToIndex.has(globalCutoffPWKey) ? pwKeyToIndex.get(globalCutoffPWKey) : 0;
+    let delayIndex = pwKeyToIndex.has(globalDelayPWKey) ? pwKeyToIndex.get(globalDelayPWKey) : 0;
+    const { activeShUidSet, arrivedShUidSet } = buildShUidSets();
 
     globalWipData.forEach(row => {
         const periode = row['PERIODE'] || '-'; const wpRaw = String(row['WP'] || '-').trim(); const ppCct = parseFloat(row['PP CCT']) || 0; 
         const wppStr = getWPP(wpRaw); const wpCat = getCategoryName(wpRaw); const pwKey = periode + '_' + wppStr;
-        const itemIndex = globalUniquePeriodeWPP.indexOf(pwKey);
+        const itemIndex = pwKeyToIndex.has(pwKey) ? pwKeyToIndex.get(pwKey) : -1;
 
         if (itemIndex !== -1 && itemIndex < cutoffIndex) return; 
 
-        let isSHActive = globalShMaterials.some(sh => sh.tanggalKedatangan === null && sh.targetUids && sh.targetUids.includes(row._uid));
-        let isSHArrived = globalShMaterials.some(sh => sh.tanggalKedatangan !== null && sh.targetUids && sh.targetUids.includes(row._uid));
-        
-        let problemStrRaw = Object.keys(row).find(k => k.includes('KETERANGAN') || k.includes('PROBLEM') || k.includes('POTENSI'));
-        let isPotensiSH = problemStrRaw ? String(row[problemStrRaw]).toUpperCase().includes('SH') : false;
+        let isSHActive = activeShUidSet.has(row._uid);
+        let isSHArrived = arrivedShUidSet.has(row._uid);
+        let isPotensiSH = hasWipPotensiSH(row);
         
         let statusType = 'OK';
         if (isSHActive || isPotensiSH) {
@@ -7069,7 +7956,7 @@ function renderReportWIP() {
     sortedPeriods.forEach(periode => {
         let sortedWPPs = Object.keys(matrixData[periode]).sort((a,b) => parseInt(a) - parseInt(b));
         sortedWPPs.forEach(wpp => {
-            let pwKey = periode + '_' + wpp; let itemIndex = globalUniquePeriodeWPP.indexOf(pwKey);
+            let pwKey = periode + '_' + wpp; let itemIndex = pwKeyToIndex.has(pwKey) ? pwKeyToIndex.get(pwKey) : -1;
             if (itemIndex < delayIndex) delayCount++; else onSchedCount++;
         });
     });
@@ -7169,7 +8056,7 @@ function renderReportWIP() {
                 <td class="p-2.5 font-black font-mono ${uiFooter.recapText} align-middle">${m.partName}</td>
                 <td class="p-2.5 text-center ${uiFooter.recapMuted} font-bold align-middle">${m.type}</td>
                 <td class="p-2.5 text-center font-bold font-mono ${uiFooter.recapMuted} align-middle">${m.tanggalSH}</td>
-                <td class="p-2.5 text-center align-middle">${m.tanggalKedatangan ? `<span class="${uiFooter.shArrivedBadge} font-black px-2 py-0.5 rounded border">Arrived (${m.tanggalKedatangan})</span>` : `<span class="${uiFooter.shOpenBadge} font-black animate-pulse px-2 py-0.5 rounded border">OPEN / DELAY</span>`}</td>
+                <td class="p-2.5 text-center align-middle">${m.tanggalKedatangan ? `<span class="${uiFooter.shArrivedBadge} font-black px-2 py-0.5 rounded border">Arrived (${m.tanggalKedatangan})</span>` : `<span class="${uiFooter.shOpenBadge} font-black px-2 py-0.5 rounded border">OPEN / DELAY</span>`}</td>
                 <td class="p-2.5 text-center align-middle">${detailBtn}</td>
                 <td class="p-2.5 text-right ewip-accent-text font-black font-mono align-middle">${m.targetUids ? m.targetUids.length : 0} Assy<br><span class="text-[9px] ${uiFooter.recapMuted}">CCT: ${(m.totalCct || 0).toLocaleString()}</span></td>
                 <td class="p-2.5 text-right text-pink-600 font-black font-mono align-middle">${(m.totalNeedMaterial || 0).toLocaleString()}</td>
@@ -7213,7 +8100,7 @@ function renderReportWIP() {
             </div>
         `;
         container.appendChild(recapBox);
-        lucide.createIcons();
+        window.refreshLucideIcons(recapBox);
     }
 }
 
@@ -7649,14 +8536,14 @@ function getControlProblemBadgeHtmlFast(uid, assyName) {
         const isAllArrived = impacts.every(sh => sh.tanggalKedatangan !== null);
         const badgeClass = isAllArrived
             ? 'bg-emerald-100 text-emerald-700 border-emerald-200'
-            : 'bg-red-100 text-red-700 border-red-200 animate-pulse';
+            : 'bg-red-100 text-red-700 border-red-200';
         html += `<button onclick="event.stopPropagation(); window.showShDetailPopup('${uid}', '${safeAssy}')" class="px-1.5 py-0.5 rounded border text-[9px] font-bold shadow-sm hover:scale-105 transition-transform ${badgeClass} mr-1">SH</button>`;
     }
     if (pyList.length > 0) {
         const isAllDorong = pyList.every(py => py.dorongDate !== null);
         const badgeClass = isAllDorong
             ? 'bg-emerald-100 text-emerald-700 border-emerald-200'
-            : 'bg-purple-100 text-purple-700 border-purple-200 animate-pulse';
+            : 'bg-purple-100 text-purple-700 border-purple-200';
         const lotTags = [...new Set(pyList.map(py => py.lotInitial ? `Lot : ${py.lotInitial}` : '').filter(Boolean))];
         const titleAttr = lotTags.length > 0 ? ` title="${lotTags.join(', ')}"` : '';
         html += `<button onclick="event.stopPropagation(); window.showPaylaterDetailPopup('${uid}', '${safeAssy}')"${titleAttr} class="px-1.5 py-0.5 rounded border text-[9px] font-bold shadow-sm hover:scale-105 transition-transform ${badgeClass}">Py</button>`;
@@ -7779,24 +8666,42 @@ window.exportControlDataXLSX = function() {
             let displayHeaders = targetColumnsDB.filter(col => masterHeaders.includes(col) || col === 'STATUS' || col === 'PROBLEM');
             if (displayHeaders.length < 3) displayHeaders = targetColumnsDB;
 
+            const { shByUid, pyByUid, pyByCleanAssyLot, rocketByKey } = buildControlLookupMaps();
+            const activeShNamesByUid = new Map();
+            const arrivedShNamesByUid = new Map();
+            (globalShMaterials || []).forEach(sh => {
+                if (!sh || !Array.isArray(sh.targetUids)) return;
+                const map = sh.tanggalKedatangan === null ? activeShNamesByUid : arrivedShNamesByUid;
+                sh.targetUids.forEach(u => {
+                    let arr = map.get(u);
+                    if (!arr) { arr = []; map.set(u, arr); }
+                    arr.push(sh.partName);
+                });
+            });
+
             let exportData = controlFilteredDataCache.map(row => {
                 let obj = {};
-                let isRocket = globalAssyRocket.some(r => r.assy === superCleanAssy(row.ASSY) && r.wp === superCleanAssy(row.WP) && r.periode === row.PERIODE);
+                const rocketMatch = rocketByKey.get(`${superCleanAssy(row.ASSY)}|${superCleanAssy(row.WP)}|${row.PERIODE}`);
+                const isRocket = !!rocketMatch;
+                const impacts = shByUid.get(row._uid) || [];
+                const pyDirect = pyByUid.get(row._uid) || [];
+                const pyLot = pyByCleanAssyLot.get(superCleanAssy(row.ASSY || '')) || [];
+                let pyList = pyDirect;
+                if (pyLot.length > 0) {
+                    const seen = new Set(pyDirect.map(p => p.id));
+                    pyList = [...pyDirect];
+                    pyLot.forEach(p => { if (!seen.has(p.id)) { seen.add(p.id); pyList.push(p); } });
+                }
 
                 displayHeaders.forEach(col => {
                     if (col === 'STATUS') {
                         obj[col] = row._status || 'CND 1';
                     } else if (col === 'PROBLEM') {
-                        let impacts = globalShMaterials.filter(sh => sh.targetUids && sh.targetUids.includes(row._uid));
-                        let pyList = typeof window.getPaylaterItemsForMasterRow === 'function'
-                            ? window.getPaylaterItemsForMasterRow(row._uid, row.ASSY)
-                            : globalAssyPaylater.filter(py => py.uid === row._uid);
                         let probs = [];
                         if (impacts.length > 0) probs.push('SH');
                         if (pyList.length > 0) probs.push('Py');
                         obj[col] = probs.length > 0 ? probs.join(' & ') : '-';
                     } else if (col === 'STWC' && isRocket) {
-                        let rocketMatch = globalAssyRocket.find(r => r.assy === superCleanAssy(row.ASSY) && r.wp === superCleanAssy(row.WP) && r.periode === row.PERIODE);
                         obj[col] = rocketMatch.stwc; // Gunakan STWC Rocket
                     } else {
                         obj[col] = row[col] !== undefined ? row[col] : '-';
@@ -7804,22 +8709,13 @@ window.exportControlDataXLSX = function() {
                 });
 
                 // Tambahan: Sisipkan Kolom ACTIVE SH & RIWAYAT SH di akhir setiap baris Export
-                let activeShNames = [];
-                let riwayatShNames = [];
-                globalShMaterials.forEach(sh => {
-                    if (sh.targetUids && sh.targetUids.includes(row._uid)) {
-                        if (sh.tanggalKedatangan === null) activeShNames.push(sh.partName);
-                        else riwayatShNames.push(sh.partName);
-                    }
-                });
+                const activeShNames = activeShNamesByUid.get(row._uid) || [];
+                const riwayatShNames = arrivedShNamesByUid.get(row._uid) || [];
                 
                 obj["ACTIVE SH"] = activeShNames.join(', ') || '-';
                 obj["RIWAYAT SH"] = riwayatShNames.join(', ') || '-';
 
                 // Tambahan: Kolom Remarks Paylater
-                let pyList = typeof window.getPaylaterItemsForMasterRow === 'function'
-                    ? window.getPaylaterItemsForMasterRow(row._uid, row.ASSY)
-                    : globalAssyPaylater.filter(py => py.uid === row._uid);
                 let pyRemarksArr = pyList.map(py => {
                     const lotTxt = py.lotInitial ? `Lot : ${py.lotInitial}` : '';
                     const msgTxt = py.remarksLog && py.remarksLog.length > 0 ? py.remarksLog.map(l => `[${l.sender}]: ${l.message}`).join(' | ') : (py.remarks || '');
@@ -7938,7 +8834,7 @@ window.renderControlTableBody = function() {
                 badge = '<span class="bg-emerald-100 text-emerald-700 font-bold px-1.5 py-0.5 rounded">CLOSED PP</span>';
             } else if (row._status === 'CND 3') {
                 bgClass = isRocket ? 'bg-pink-200' : 'bg-red-50';
-                badge = '<span class="bg-red-100 text-red-700 font-bold px-1.5 py-0.5 rounded animate-pulse shadow-sm">CND 3</span>';
+                badge = '<span class="bg-red-100 text-red-700 font-bold px-1.5 py-0.5 rounded shadow-sm">CND 3</span>';
             } else if (row._status === 'CND 2') {
                 bgClass = isRocket ? 'bg-pink-200' : 'bg-amber-50';
                 badge = '<span class="bg-amber-100 text-amber-700 font-bold px-1.5 py-0.5 rounded shadow-sm">CND 2</span>';
@@ -9202,20 +10098,23 @@ window.refreshAllOpenShImpact = async function() {
     }, `Sinkronisasi Massal ${updated} SH Berhasil!`, null);
 };
 
-window.copyToClipboardText = function(text, customMsg) {
+window.copyToClipboardText = function(text, customMsg, options = {}) {
+    const silentToast = Boolean(options && options.silentToast);
     let textArea = document.createElement("textarea");
     textArea.value = text;
     textArea.style.position = "fixed";
     textArea.style.left = "-9999px";
     document.body.appendChild(textArea);
     textArea.select();
-    try { 
-        document.execCommand("copy"); 
-        showToast(customMsg || `Nama Part disalin: ${text}`, "success"); 
-    } catch (err) { 
-        showToast("Gagal menyalin teks", "error"); 
+    let ok = false;
+    try {
+        ok = document.execCommand("copy");
+        if (!silentToast) showToast(customMsg || `Nama Part disalin: ${text}`, "success");
+    } catch (err) {
+        if (!silentToast) showToast("Gagal menyalin teks", "error");
     }
     document.body.removeChild(textArea);
+    return ok;
 };
 
 window.copyReportText = function() {
@@ -9300,8 +10199,8 @@ window.renderShMaterials = function() {
     filteredSh.forEach(sh => {
         let isDatang = sh.tanggalKedatangan !== null;
         let bgRow = isDatang ? 'bg-emerald-100 hover:bg-emerald-200 cursor-pointer transition' : 'bg-red-50 hover:bg-red-100 cursor-pointer transition';
-        let statBadge = isDatang ? `<span class="bg-emerald-200 text-emerald-800 px-2 py-0.5 rounded font-black text-[9px] border border-emerald-300">ARRIVED</span>` : `<span class="bg-red-200 text-red-800 px-2 py-0.5 rounded font-black text-[9px] border border-red-300 animate-pulse">OPEN</span>`;
-        let estStr = sh.estimasiKedatangan ? sh.estimasiKedatangan.split('-').reverse().join('-') : '<span class="bg-red-100 text-red-600 px-1.5 py-0.5 rounded text-[8px] font-bold border border-red-200 animate-pulse">Belum Konfirmasi</span>';
+        let statBadge = isDatang ? `<span class="bg-emerald-200 text-emerald-800 px-2 py-0.5 rounded font-black text-[9px] border border-emerald-300">ARRIVED</span>` : `<span class="bg-red-200 text-red-800 px-2 py-0.5 rounded font-black text-[9px] border border-red-300">OPEN</span>`;
+        let estStr = sh.estimasiKedatangan ? sh.estimasiKedatangan.split('-').reverse().join('-') : '<span class="bg-red-100 text-red-600 px-1.5 py-0.5 rounded text-[8px] font-bold border border-red-200">Belum Konfirmasi</span>';
         let assyCount = sh.targetUids ? sh.targetUids.length : 0;
         let cctStr = (sh.totalCct||0).toLocaleString();
 
@@ -9352,7 +10251,7 @@ window.renderShMaterials = function() {
         </tr>`;
     });
     tbody.innerHTML = html;
-    lucide.createIcons();
+    window.refreshLucideIcons(document.getElementById('view-sh'));
 }
 function renderShMaterials() { window.renderShMaterials(); }
 
@@ -9600,7 +10499,7 @@ window.openRocketSelectModal = function() {
     validMaster.sort((a,b) => parseIndoDate(a.STWC) - parseIndoDate(b.STWC));
 
     validMaster.forEach(m => {
-        let badge = m._status === 'CND 3' ? '<span class="bg-red-100 text-red-700 px-1.5 py-0.5 rounded font-bold animate-pulse shadow-sm">CND 3</span>' : 
+        let badge = m._status === 'CND 3' ? '<span class="bg-red-100 text-red-700 px-1.5 py-0.5 rounded font-bold shadow-sm">CND 3</span>' : 
                     m._status === 'CND 2' ? '<span class="bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded font-bold shadow-sm">CND 2</span>' :
                     '<span class="bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded font-bold shadow-sm">CND 1</span>';
         
@@ -10207,22 +11106,26 @@ function renderPaylaterAnomalyBanner(anomalies) {
     bannerEl.classList.remove('hidden');
 }
 
-window.syncPaylaterFromGSheet = async function() {
-    if (!activeUserPin) {
-        requireAccess(Object.keys(AUTH_PROFILES), () => window.syncPaylaterFromGSheet());
+window.syncPaylaterFromGSheet = async function(options = {}) {
+    const silent = Boolean(options && options.silent);
+    const autoFromWip = Boolean(options && options.autoFromWip);
+    if (!activeUserPin && !autoFromWip) {
+        requireAccess(Object.keys(AUTH_PROFILES), () => window.syncPaylaterFromGSheet(options));
         return;
     }
 
     const btnEl = document.getElementById('btn-py-sync-gsheet');
     const origBtnHtml = btnEl ? btnEl.innerHTML : '';
-    if (btnEl) {
+    if (btnEl && !silent) {
         btnEl.disabled = true;
         btnEl.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Syncing...';
         if (window.lucide) window.lucide.createIcons();
     }
 
     try {
-        showToast('Mengambil data Paylater terbaru dari Google Sheet...', 'info');
+        if (!silent) {
+            showToast('Mengambil data Paylater terbaru dari Google Sheet...', 'info');
+        }
         let csvText = '';
         let fetchError = null;
         for (const baseUrl of PAYLATER_GSHEET_CSV_URLS) {
@@ -10448,15 +11351,21 @@ window.syncPaylaterFromGSheet = async function() {
         const msgParts = [`${openOrProgCount} Open/On Progress`];
         if (newlyClosedCount > 0) msgParts.push(`${newlyClosedCount} baru Closed (Dorong)`);
         if (anomalyCount > 0) msgParts.push(`${anomalyCount} anomali terdeteksi`);
-        showToast(`Sync GSheet Paylater selesai: ${msgParts.join(', ')}.`, anomalyCount > 0 ? 'warning' : 'success');
+        if (!silent) {
+            showToast(`Sync GSheet Paylater selesai: ${msgParts.join(', ')}.`, anomalyCount > 0 ? 'warning' : 'success');
+        } else if (autoFromWip) {
+            showToast(`Auto-Sync GSheet selesai (${msgParts.join(', ')}).`, 'success');
+        }
     } catch (err) {
         console.error('GSheet Paylater sync failed:', err);
-        showToast(`Gagal Sync GSheet Paylater: ${err.message || 'Cek koneksi/akses GSheet'}`, 'error');
+        if (!silent) {
+            showToast(`Gagal Sync GSheet Paylater: ${err.message || 'Cek koneksi/akses GSheet'}`, 'error');
+        }
     } finally {
-        if (btnEl) {
+        if (btnEl && !silent) {
             btnEl.disabled = false;
             btnEl.innerHTML = origBtnHtml;
-            if (window.lucide) window.lucide.createIcons();
+            window.refreshLucideIcons(btnEl);
         }
     }
 };
@@ -10640,7 +11549,7 @@ window.renderPaylaterTable = function() {
                     : '';
                 statusPyHtml = `
                     <div class="inline-flex flex-col items-center gap-1">
-                        <span class="bg-purple-200 text-purple-800 px-2 py-0.5 rounded font-bold shadow-sm border border-purple-300 animate-pulse">BELUM DORONG</span>
+                        <span class="bg-purple-200 text-purple-800 px-2 py-0.5 rounded font-bold shadow-sm border border-purple-300">BELUM DORONG</span>
                         ${subTag}
                     </div>`;
             }
@@ -10701,7 +11610,7 @@ window.renderPaylaterTable = function() {
         filterWpClosed,
         'Belum ada data di tab Sudah Dorong. Assy akan tercatat di sini mulai hari ini ketika statusnya berubah menjadi CLOSED di Google Sheet.'
     ));
-    if (window.lucide) lucide.createIcons();
+    window.refreshLucideIcons(document.getElementById('view-paylater'));
 };
 
 window.openPaylaterDetailModal = function(id, options = {}) {
@@ -11171,6 +12080,220 @@ window.scrollFifoDailyTable = function(deltaDaysOrToday) {
     }
 };
 
+const TREND_MONTH_SHORT_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+function addDaysToDateKey(dateKey, deltaDays) {
+    const dt = parseDateKeyLocal(dateKey);
+    if (!dt) return dateKey;
+    dt.setDate(dt.getDate() + deltaDays);
+    return formatDateKeyLocal(dt);
+}
+
+function getMondayKeyForDateKey(dateKey) {
+    const dt = parseDateKeyLocal(dateKey);
+    if (!dt) return null;
+    const dow = (dt.getDay() + 6) % 7; // Senin = 0 .. Minggu = 6
+    const mon = new Date(dt);
+    mon.setDate(mon.getDate() - dow);
+    return formatDateKeyLocal(mon);
+}
+
+function formatDayMonthShort(dateKey) {
+    const dt = parseDateKeyLocal(dateKey);
+    if (!dt) return '-';
+    return `${dt.getDate()} ${TREND_MONTH_SHORT_ID[dt.getMonth()]}`;
+}
+
+function getWeekBucketsForScope(dateKeys, activeMonth) {
+    const todayKey = getWipCycleDateStr();
+    const monMap = new Map();
+
+    (dateKeys || []).forEach(dk => {
+        if (!dk || dk > todayKey) return;
+        const monKey = getMondayKeyForDateKey(dk);
+        if (!monKey) return;
+        const sunKey = addDaysToDateKey(monKey, 6);
+        const thuKey = addDaysToDateKey(monKey, 3);
+        const belongsToMonth = activeMonth === 'ALL'
+            ? true
+            : (thuKey.startsWith(activeMonth) || dk.startsWith(activeMonth));
+        if (!belongsToMonth) return;
+        if (activeMonth !== 'ALL') {
+            // Jika Kamisnya milik bulan sebelah namun minggu itu sebagian di bulan aktif, tetap cek apakah minggu ini dominan di bulan ini atau tanggal aktifnya di bulan ini
+            const monMonth = monKey.substring(0, 7);
+            const sunMonth = sunKey.substring(0, 7);
+            if (!thuKey.startsWith(activeMonth) && monMonth !== activeMonth && sunMonth !== activeMonth) return;
+        }
+        if (!monMap.has(monKey)) {
+            monMap.set(monKey, { monKey, sunKey, thuKey });
+        }
+    });
+
+    const sortedWeeks = Array.from(monMap.values()).sort((a, b) => a.monKey.localeCompare(b.monKey));
+    const perMonthCounter = new Map();
+    return sortedWeeks.map(w => {
+        const ownerMonth = activeMonth !== 'ALL' ? activeMonth : w.thuKey.substring(0, 7);
+        const nextNum = (perMonthCounter.get(ownerMonth) || 0) + 1;
+        perMonthCounter.set(ownerMonth, nextNum);
+        const [, mmStr] = ownerMonth.split('-');
+        const mShort = TREND_MONTH_SHORT_ID[Math.max(0, Math.min(11, (parseInt(mmStr, 10) || 1) - 1))];
+        const wCode = `W${nextNum}`;
+        const rangeLabel = `${formatDayMonthShort(w.monKey)} - ${formatDayMonthShort(w.sunKey)}`;
+        return {
+            weekId: activeMonth !== 'ALL' ? wCode : `${ownerMonth}_${wCode}`,
+            code: wCode,
+            monthShort: mShort,
+            monKey: w.monKey,
+            sunKey: w.sunKey,
+            rangeLabel,
+            displayOption: activeMonth !== 'ALL' ? `${wCode} (${rangeLabel})` : `${mShort} ${wCode} (${rangeLabel})`,
+            hudLabel: `${mShort} ${wCode}`
+        };
+    });
+}
+
+function populateTrendWeekDropdown(weekSelectEl, dateKeys, activeMonth) {
+    const weeks = getWeekBucketsForScope(dateKeys, activeMonth);
+    if (!weekSelectEl) return weeks;
+    const prevVal = weekSelectEl.value || 'ALL';
+    const prevMonth = weekSelectEl.getAttribute('data-month') || '';
+
+    let html = `<option value="ALL">SEMUA MINGGU</option>`;
+    weeks.forEach(w => {
+        html += `<option value="${w.weekId}">${w.displayOption}</option>`;
+    });
+    weekSelectEl.innerHTML = html;
+    weekSelectEl.setAttribute('data-month', activeMonth);
+
+    if (prevMonth === activeMonth && weeks.some(w => w.weekId === prevVal)) {
+        weekSelectEl.value = prevVal;
+    } else {
+        weekSelectEl.value = 'ALL';
+    }
+    return weeks;
+}
+
+function computeTrendSeriesAndStats(rawItems, activeMonth, activeWeek, weekList, liveTodayPct) {
+    const todayKey = getWipCycleDateStr();
+    const todayShort = formatDayMonthShort(todayKey);
+    const selectedWeekObj = activeWeek && activeWeek !== 'ALL'
+        ? (weekList || []).find(w => w.weekId === activeWeek) || null
+        : null;
+
+    let filteredItems = rawItems || [];
+    if (selectedWeekObj) {
+        filteredItems = filteredItems.filter(it => it.dateKey >= selectedWeekObj.monKey && it.dateKey <= selectedWeekObj.sunKey);
+    } else if (activeMonth && activeMonth !== 'ALL') {
+        filteredItems = filteredItems.filter(it => it.dateKey && it.dateKey.startsWith(activeMonth));
+    }
+
+    // Hitung Rata-Rata dari hari Senin - Minggu yang benar-benar diunggah WIP-nya.
+    // Sabtu & Minggu yang tidak diisi (tidak diunggah / !hasInput) otomatis diabaikan; jika diisi tetap dimasukkan.
+    const avgCandidates = filteredItems.filter(it => {
+        const dt = parseDateKeyLocal(it.dateKey);
+        if (!dt) return false;
+        const isWeekend = dt.getDay() === 0 || dt.getDay() === 6;
+        if (!it.hasInput) return false;
+        if (isWeekend && it.totalLoad !== undefined && Number(it.totalLoad) <= 0) return false;
+        return it.totalLoad === undefined || Number(it.totalLoad) > 0;
+    });
+
+    // Jika hari ini ada data live aktif & termasuk dalam rentang terpilih, sinkronkan nilainya
+    const avgValues = avgCandidates.map(it => {
+        if (it.dateKey === todayKey && typeof liveTodayPct === 'number' && !isNaN(liveTodayPct)) {
+            return liveTodayPct;
+        }
+        return Number(it.pct || 0);
+    });
+    const avgPct = avgValues.length > 0
+        ? avgValues.reduce((s, v) => s + v, 0) / avgValues.length
+        : null;
+
+    // Status WIP Hari Ini
+    let todayPct = (typeof liveTodayPct === 'number' && !isNaN(liveTodayPct)) ? liveTodayPct : null;
+    if (todayPct === null) {
+        const todayEntry = (rawItems || []).find(it => it.dateKey === todayKey && it.hasInput);
+        if (todayEntry) todayPct = Number(todayEntry.pct || 0);
+    }
+
+    let scopeLabel = 'Semua Waktu';
+    if (selectedWeekObj) {
+        scopeLabel = selectedWeekObj.hudLabel; // contoh: Des W1
+    } else if (activeMonth && activeMonth !== 'ALL') {
+        const [, mm] = activeMonth.split('-');
+        scopeLabel = TREND_MONTH_SHORT_ID[Math.max(0, Math.min(11, (parseInt(mm, 10) || 1) - 1))]; // contoh: Des
+    }
+
+    return {
+        filteredItems,
+        todayShort,
+        todayPct,
+        avgPct,
+        scopeLabel,
+        avgSampleCount: avgValues.length
+    };
+}
+
+function renderTrendStatusHud(chartId, stats) {
+    if (!window.__ewipTrendHudStats) window.__ewipTrendHudStats = {};
+    if (chartId && stats) {
+        window.__ewipTrendHudStats[chartId] = stats;
+    }
+}
+
+window.onTrendMonthFilterChange = function(source) {
+    if (source === 'summary') {
+        const mEl = document.getElementById('trend-month-filter');
+        const wEl = document.getElementById('trend-week-filter');
+        if (wEl) wEl.value = 'ALL';
+        const dMEl = document.getElementById('fifo-daily-month-filter');
+        const dWEl = document.getElementById('fifo-daily-week-filter');
+        if (dMEl && mEl) {
+            dMEl.setAttribute('data-init', 'true');
+            dMEl.value = mEl.value;
+        }
+        if (dWEl) dWEl.value = 'ALL';
+        renderOverviewDashboard();
+    } else {
+        const dMEl = document.getElementById('fifo-daily-month-filter');
+        const dWEl = document.getElementById('fifo-daily-week-filter');
+        if (dWEl) dWEl.value = 'ALL';
+        const mEl = document.getElementById('trend-month-filter');
+        const wEl = document.getElementById('trend-week-filter');
+        if (mEl && dMEl) {
+            mEl.setAttribute('data-init', 'true');
+            mEl.value = dMEl.value;
+        }
+        if (wEl) wEl.value = 'ALL';
+        window.renderTrendFifoDaily(true);
+    }
+};
+
+window.onTrendWeekFilterChange = function(source) {
+    if (source === 'summary') {
+        const wEl = document.getElementById('trend-week-filter');
+        const dWEl = document.getElementById('fifo-daily-week-filter');
+        if (dWEl && wEl) dWEl.value = wEl.value;
+        renderOverviewDashboard();
+    } else {
+        const dWEl = document.getElementById('fifo-daily-week-filter');
+        const wEl = document.getElementById('trend-week-filter');
+        if (wEl && dWEl) wEl.value = dWEl.value;
+        window.renderTrendFifoDaily(true);
+    }
+};
+
+window.fifoDailyStickySide = (() => {
+    try { return localStorage.getItem('ewip_fifo_sticky_side') === 'right' ? 'right' : 'left'; }
+    catch (e) { return 'left'; }
+})();
+
+window.toggleFifoDailyStickySide = function() {
+    window.fifoDailyStickySide = window.fifoDailyStickySide === 'right' ? 'left' : 'right';
+    try { localStorage.setItem('ewip_fifo_sticky_side', window.fifoDailyStickySide); } catch (e) {}
+    window.renderTrendFifoDaily(true);
+};
+
 window.renderTrendFifoDaily = function(preserveScroll) {
     const ct = getActiveChartTheme();
     const series = buildContinuousDailySeries();
@@ -11179,8 +12302,9 @@ window.renderTrendFifoDaily = function(preserveScroll) {
     safeSetText('fifo-daily-title-cat', activeOverviewCat);
     safeSetText('fifo-daily-table-cat', activeOverviewCat);
 
-    // 1. Sync dropdown bulan pada panel Trend FIFO Daily
+    // 1. Sync dropdown bulan & minggu pada panel Trend FIFO Daily
     const monthFilterEl = document.getElementById('fifo-daily-month-filter');
+    const weekFilterEl = document.getElementById('fifo-daily-week-filter');
     if (monthFilterEl) {
         const months = new Set();
         series.forEach(item => {
@@ -11188,7 +12312,7 @@ window.renderTrendFifoDaily = function(preserveScroll) {
         });
         const isFirstLoad = !monthFilterEl.hasAttribute('data-init');
         const currentVal = monthFilterEl.value;
-        const thisMonthStr = getTodayDateStr().substring(0, 7);
+        const thisMonthStr = getWipCycleDateStr().substring(0, 7);
         const sortedMonths = Array.from(months).sort().reverse();
 
         let optHtml = `<option value="ALL">SEMUA WAKTU</option>`;
@@ -11208,9 +12332,15 @@ window.renderTrendFifoDaily = function(preserveScroll) {
     }
 
     const activeMonth = monthFilterEl ? monthFilterEl.value : 'ALL';
-    const chartSeries = activeMonth === 'ALL'
-        ? series
-        : series.filter(item => item.dateKey.startsWith(activeMonth));
+    const weekList = populateTrendWeekDropdown(weekFilterEl, series.map(item => item.dateKey), activeMonth);
+    const activeWeek = weekFilterEl ? weekFilterEl.value : 'ALL';
+
+    const todayItem = series.find(item => item.isToday && item.hasInput);
+    const liveTodayPct = todayItem ? Number(todayItem.pct) : (window.currentReportStats && activeOverviewCat === 'ALL' ? Number(window.currentReportStats.fifoPct) : null);
+    const dailyStats = computeTrendSeriesAndStats(series, activeMonth, activeWeek, weekList, liveTodayPct);
+    const chartSeries = dailyStats.filteredItems;
+
+    renderTrendStatusHud('chartFifoDailyTrend', dailyStats);
 
     const chartLabels = chartSeries.map(item => item.dateShort);
     const pctValues = chartSeries.map(item => Number(item.pct || 0));
@@ -11280,6 +12410,7 @@ window.renderTrendFifoDaily = function(preserveScroll) {
     }, {
         responsive: true,
         maintainAspectRatio: false,
+        layout: { padding: { top: 18 } },
         plugins: {
             legend: { display: false },
             tooltip: {
@@ -11306,24 +12437,31 @@ window.renderTrendFifoDaily = function(preserveScroll) {
         }
     });
 
-    // 2. Render Tabel Horizontal Per-Tanggal
+    // 2. Render Tabel Horizontal Per-Tanggal (Metrik Harian bisa Freezed Kiri atau Freezed Kanan)
+    const tableEl = document.getElementById('fifo-daily-table');
     const thead = document.getElementById('fifo-daily-thead');
     const tbody = document.getElementById('fifo-daily-tbody');
     if (!thead || !tbody) return;
 
-    let headHtml = `<tr><th class="ewip-fifo-sticky-col text-left">Metrik Harian</th>`;
+    const isStickyRight = window.fifoDailyStickySide === 'right';
+    if (tableEl) tableEl.classList.toggle('is-sticky-right', isStickyRight);
+    safeSetText('fifo-sticky-side-label', isStickyRight ? 'Metrik: Kanan' : 'Metrik: Kiri');
+
+    let dateThHtml = '';
     series.forEach(item => {
         const todayCls = item.isToday ? ' ewip-fifo-today-col' : '';
         const todayTag = item.isToday
             ? `<div class="text-[8px] font-black uppercase tracking-widest ewip-accent-text mt-0.5">Hari Ini</div>`
             : `<div class="text-[8px] opacity-65 font-semibold mt-0.5">${item.dayName}</div>`;
-        headHtml += `<th class="ewip-fifo-date-col${todayCls}" title="${item.dateKey}">
+        dateThHtml += `<th class="ewip-fifo-date-col${todayCls}" title="${item.dateKey}">
             <div class="font-mono font-extrabold text-[11px] leading-tight">${item.dateShort}</div>
             ${todayTag}
         </th>`;
     });
-    headHtml += `</tr>`;
-    thead.innerHTML = headHtml;
+    const stickyThHtml = `<th class="ewip-fifo-sticky-col text-left">Metrik Harian</th>`;
+    thead.innerHTML = isStickyRight
+        ? `<tr>${dateThHtml}${stickyThHtml}</tr>`
+        : `<tr>${stickyThHtml}${dateThHtml}</tr>`;
 
     const metricRows = [
         { key: 'pct', label: '% FIFO (On-Sched)', isPct: true, accentClass: 'ewip-accent-text' },
@@ -11337,8 +12475,7 @@ window.renderTrendFifoDaily = function(preserveScroll) {
     let bodyHtml = '';
     const todayAnimTargets = [];
     metricRows.forEach(row => {
-        bodyHtml += `<tr>`;
-        bodyHtml += `<td class="ewip-fifo-sticky-col text-left ${row.accentClass}">${row.label}</td>`;
+        let cellsHtml = '';
         series.forEach(item => {
             const val = Number(item[row.key] || 0);
             const isZero = val === 0;
@@ -11351,15 +12488,18 @@ window.renderTrendFifoDaily = function(preserveScroll) {
                     : { key: cKey };
                 const initDisp = getInitialCountDisplay(cKey, val, cOpts);
                 todayAnimTargets.push({ key: cKey, val, opts: cOpts });
-                bodyHtml += `<td class="ewip-fifo-date-col${todayCls} ${valCls}"><span data-count-key="${cKey}">${initDisp}</span></td>`;
+                cellsHtml += `<td class="ewip-fifo-date-col${todayCls} ${valCls}"><span data-count-key="${cKey}">${initDisp}</span></td>`;
             } else {
                 const displayVal = row.isPct
                     ? (isZero ? '0%' : `${val.toFixed(1)}%`)
                     : val.toLocaleString();
-                bodyHtml += `<td class="ewip-fifo-date-col${todayCls} ${valCls}">${displayVal}</td>`;
+                cellsHtml += `<td class="ewip-fifo-date-col${todayCls} ${valCls}">${displayVal}</td>`;
             }
         });
-        bodyHtml += `</tr>`;
+        const stickyTdHtml = `<td class="ewip-fifo-sticky-col text-left ${row.accentClass}">${row.label}</td>`;
+        bodyHtml += isStickyRight
+            ? `<tr>${cellsHtml}${stickyTdHtml}</tr>`
+            : `<tr>${stickyTdHtml}${cellsHtml}</tr>`;
     });
     tbody.innerHTML = bodyHtml;
 
@@ -11380,7 +12520,296 @@ window.renderTrendFifoDaily = function(preserveScroll) {
         updateFifoDailyRangeIndicator();
     });
 
-    if (window.lucide) window.lucide.createIcons();
+    window.refreshLucideIcons(document.getElementById('overview-panel-trend-daily'));
+};
+
+window.exportLoadingTrendPicture = function(chartId, options = {}) {
+    const keepOverlay = Boolean(options && options.keepOverlay);
+    const silentToast = Boolean(options && options.silentToast);
+    const payload = window.__ewipTrendExportPayloads && window.__ewipTrendExportPayloads[chartId];
+    if (!payload) {
+        if (!silentToast) showToast('Data grafik belum siap untuk diexport.', 'warning');
+        return Promise.resolve(false);
+    }
+
+    const overlay = document.getElementById('loading-overlay');
+    if (overlay) {
+        setLoaderState('Mengekspor Gambar Trend...', 'Menyusun resolusi HD 4:3 sesuai tema', 60, 'Mohon Tunggu');
+        overlay.classList.remove('hidden');
+    }
+
+    const theme = window.getThemeConfig ? window.getThemeConfig() : { id: 'default', export: {}, chart: {} };
+    const ct = getActiveChartTheme();
+    const exp = theme.export || {};
+    const bodyCs = window.getComputedStyle(document.body);
+    const cssVar = (name, fallback) => (bodyCs.getPropertyValue(name) || '').trim() || fallback;
+
+    const isDark = theme.mode === 'dark';
+    const isBlocky = theme.id === 'windows-98' || theme.id === 'minecraft';
+    const fontFamily = theme.id === 'minecraft'
+        ? "'JetBrains Mono', monospace"
+        : (theme.id === 'windows-98' ? "Tahoma, 'Segoe UI', sans-serif" : "'Plus Jakarta Sans', 'Inter', sans-serif");
+    const monoFamily = "'JetBrains Mono', ui-monospace, monospace";
+
+    const bgMain = exp.bg || cssVar('--bg-app', isDark ? '#0f172a' : '#f8fafc');
+    const surfaceCard = exp.tableBg || cssVar('--surface', isDark ? '#1e293b' : '#ffffff');
+    const borderMain = exp.border || cssVar('--border-strong', isDark ? '#475569' : '#cbd5e1');
+    const titleColor = exp.title || cssVar('--text-primary', isDark ? '#f8fafc' : '#0f172a');
+    const subColor = exp.subtitle || cssVar('--text-secondary', isDark ? '#cbd5e1' : '#475569');
+    const bodyText = exp.bodyText || cssVar('--text-primary', isDark ? '#f8fafc' : '#0f172a');
+    const accentColor = cssVar('--accent-main', ct.trendLine || '#0284c7');
+    const radiusLg = isBlocky ? '0px' : '16px';
+    const radiusMd = isBlocky ? '0px' : '12px';
+
+    const stats = payload.stats || { load: 0, onsched: 0, delay: 0, sh_onsched: 0, sh_delay: 0, count_onsched: 0, count_delay: 0, avg_onsched: 0, avg_delay: 0 };
+    const totalVal = Number(stats.load || 0);
+    const pctSched = totalVal > 0 ? Math.round((stats.onsched / totalVal) * 100) : 0;
+    const pctDelay = totalVal > 0 ? Math.round((stats.delay / totalVal) * 100) : 0;
+    const cleanDelay = Math.max(0, Number(stats.delay || 0) - Number(stats.sh_delay || 0));
+    const cleanSched = Math.max(0, Number(stats.onsched || 0) - Number(stats.sh_onsched || 0));
+
+    const dateStr = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const cutoffLabel = globalCutoffPWKey ? globalCutoffPWKey.replace('_', ' - ') : '-';
+    const delayLabel = globalDelayPWKey ? globalDelayPWKey.replace('_', ' - ') : '-';
+    const catTag = chartId === 'GRAND' ? 'PP ALL' : chartId;
+
+    const sCfg = ct.series;
+    const fillSched = theme.useBatikPatterns ? createBatikPattern(sCfg.sched.motif, sCfg.sched.base, sCfg.sched.stroke, sCfg.sched.accent) : sCfg.sched.fill;
+    const fillShOnsched = theme.useBatikPatterns ? createBatikPattern(sCfg.shOnsched.motif, sCfg.shOnsched.base, sCfg.shOnsched.stroke, sCfg.shOnsched.accent) : sCfg.shOnsched.fill;
+    const fillDelay = theme.useBatikPatterns ? createBatikPattern(sCfg.delay.motif, sCfg.delay.base, sCfg.delay.stroke, sCfg.delay.accent) : sCfg.delay.fill;
+    const fillShDelay = theme.useBatikPatterns ? createBatikPattern(sCfg.shDelay.motif, sCfg.shDelay.base, sCfg.shDelay.stroke, sCfg.shDelay.accent) : sCfg.shDelay.fill;
+
+    const swatchColor = (entry) => entry.base || entry.fill || '#64748b';
+
+    const printBox = document.createElement('div');
+    printBox.style.cssText = [
+        'position: fixed',
+        'top: -12000px',
+        'left: -12000px',
+        'width: 1600px',
+        'height: 1200px',
+        'padding: 28px 32px',
+        'box-sizing: border-box',
+        `background: ${bgMain}`,
+        `border: 4px solid ${borderMain}`,
+        `border-radius: ${radiusLg}`,
+        `color: ${bodyText}`,
+        `font-family: ${fontFamily}`,
+        'display: flex',
+        'flex-direction: column',
+        'justify-content: space-between',
+        'gap: 16px',
+        'overflow: hidden'
+    ].join(';');
+
+    printBox.innerHTML = `
+        <!-- Header Bar (4:3 Poster) -->
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:20px;padding:18px 24px;background:${surfaceCard};border:2px solid ${borderMain};border-radius:${radiusMd};">
+            <div style="display:flex;flex-direction:column;gap:4px;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <span style="display:inline-block;padding:4px 10px;background:${accentColor};color:${cssVar('--accent-on', '#ffffff')};font-size:12px;font-weight:900;letter-spacing:1px;border-radius:${isBlocky ? '0px' : '6px'};text-transform:uppercase;">${catTag}</span>
+                    <h1 style="margin:0;font-size:28px;font-weight:900;color:${titleColor};letter-spacing:0.4px;line-height:1.15;">${payload.titleText}</h1>
+                </div>
+                <p style="margin:0;font-size:14px;font-weight:600;color:${subColor};">Update: ${dateStr} &bull; Cut-Off: ${cutoffLabel} &bull; Batas Delay: ${delayLabel}</p>
+            </div>
+            <div style="text-align:right;padding:12px 22px;background:${bgMain};border:2px solid ${borderMain};border-radius:${radiusMd};min-width:230px;">
+                <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1.4px;color:${subColor};">Total Load</div>
+                <div style="font-family:${monoFamily};font-size:32px;font-weight:900;color:${titleColor};line-height:1.1;margin-top:2px;">${Math.round(totalVal).toLocaleString('id-ID')} <span style="font-size:14px;font-weight:700;color:${subColor};">CCT</span></div>
+            </div>
+        </div>
+
+        <!-- Legend Swatch Strip -->
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;padding:10px 20px;background:${surfaceCard};border:1.5px solid ${borderMain};border-radius:${radiusMd};font-size:13px;font-weight:800;">
+            <div style="display:flex;align-items:center;gap:22px;flex-wrap:wrap;">
+                <span style="display:inline-flex;align-items:center;gap:8px;"><span style="width:16px;height:16px;display:inline-block;background:${swatchColor(sCfg.sched)};border:1.5px solid ${sCfg.sched.border};border-radius:${isBlocky ? '0px' : '4px'};"></span>On Schedule</span>
+                <span style="display:inline-flex;align-items:center;gap:8px;"><span style="width:16px;height:16px;display:inline-block;background:${swatchColor(sCfg.shOnsched)};border:1.5px solid ${sCfg.shOnsched.border};border-radius:${isBlocky ? '0px' : '4px'};"></span>Potensi SH</span>
+                <span style="display:inline-flex;align-items:center;gap:8px;"><span style="width:16px;height:16px;display:inline-block;background:${swatchColor(sCfg.delay)};border:1.5px solid ${sCfg.delay.border};border-radius:${isBlocky ? '0px' : '4px'};"></span>Delay (Outstanding)</span>
+                <span style="display:inline-flex;align-items:center;gap:8px;"><span style="width:16px;height:16px;display:inline-block;background:${swatchColor(sCfg.shDelay)};border:1.5px solid ${sCfg.shDelay.border};border-radius:${isBlocky ? '0px' : '4px'};"></span>Delay SH</span>
+                <span style="display:inline-flex;align-items:center;gap:8px;"><span style="width:22px;height:3px;display:inline-block;background:${ct.barTrend};"></span>Trendline Total</span>
+            </div>
+            <div style="font-size:12px;font-weight:700;color:${subColor};">${ct.legendCaption}</div>
+        </div>
+
+        <!-- Enlarged Bar Chart Container -->
+        <div style="flex:1;min-height:0;background:${surfaceCard};border:2px solid ${borderMain};border-radius:${radiusMd};padding:14px 18px;display:flex;align-items:center;justify-content:center;position:relative;">
+            <canvas id="export_chartLine_${chartId}" width="1496" height="590" style="width:1496px;height:590px;display:block;"></canvas>
+        </div>
+
+        <!-- Enlarged Donut + Exact Legend Cards Row -->
+        <div style="height:282px;display:flex;align-items:stretch;gap:20px;background:${surfaceCard};border:2px solid ${borderMain};border-radius:${radiusMd};padding:18px 24px;box-sizing:border-box;">
+            <div style="width:246px;height:246px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <canvas id="export_chartPie_${chartId}" width="246" height="246" style="width:246px;height:246px;display:block;"></canvas>
+            </div>
+            <div style="width:2px;background:${borderMain};opacity:0.45;margin:6px 0;"></div>
+            <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:stretch;">
+                <!-- On Schedule Card -->
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:20px 24px;background:${bgMain};border:2px solid ${sCfg.sched.border};border-radius:${radiusMd};gap:16px;">
+                    <div style="display:flex;flex-direction:column;justify-content:center;gap:8px;">
+                        <div style="font-size:14px;font-weight:900;text-transform:uppercase;letter-spacing:1.4px;color:${sCfg.sched.border};">On Schedule</div>
+                        <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;">
+                            <span style="font-family:${monoFamily};font-size:38px;font-weight:900;color:${titleColor};line-height:1;">${Math.round(stats.onsched || 0).toLocaleString('id-ID')}</span>
+                            <span style="font-family:${monoFamily};font-size:14px;font-weight:800;padding:4px 10px;background:${swatchColor(sCfg.shOnsched)}22;border:1.5px solid ${sCfg.shOnsched.border};color:${bodyText};border-radius:${isBlocky ? '0px' : '6px'};">SH: ${Math.round(stats.sh_onsched || 0).toLocaleString('id-ID')}</span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:16px;font-family:${monoFamily};font-size:14px;font-weight:700;color:${subColor};">
+                            <span>Assy: <strong style="color:${titleColor};">${stats.count_onsched || 0}</strong></span>
+                            <span>&bull;</span>
+                            <span>Avg: <strong style="color:${titleColor};">${stats.avg_onsched || 0}</strong></span>
+                        </div>
+                    </div>
+                    <div style="font-family:${monoFamily};font-size:32px;font-weight:900;padding:14px 18px;background:${swatchColor(sCfg.sched)}22;border:2px solid ${sCfg.sched.border};color:${titleColor};border-radius:${radiusMd};min-width:96px;text-align:center;">${pctSched}%</div>
+                </div>
+
+                <!-- Delay (Outstanding) Card -->
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:20px 24px;background:${bgMain};border:2px solid ${sCfg.delay.border};border-radius:${radiusMd};gap:16px;">
+                    <div style="display:flex;flex-direction:column;justify-content:center;gap:8px;">
+                        <div style="font-size:14px;font-weight:900;text-transform:uppercase;letter-spacing:1.4px;color:${sCfg.delay.border};">Delay (Outstanding)</div>
+                        <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;">
+                            <span style="font-family:${monoFamily};font-size:38px;font-weight:900;color:${titleColor};line-height:1;">${Math.round(stats.delay || 0).toLocaleString('id-ID')}</span>
+                            <span style="font-family:${monoFamily};font-size:14px;font-weight:800;padding:4px 10px;background:${swatchColor(sCfg.shDelay)}22;border:1.5px solid ${sCfg.shDelay.border};color:${bodyText};border-radius:${isBlocky ? '0px' : '6px'};">SH: ${Math.round(stats.sh_delay || 0).toLocaleString('id-ID')}</span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:16px;font-family:${monoFamily};font-size:14px;font-weight:700;color:${subColor};">
+                            <span>Assy: <strong style="color:${titleColor};">${stats.count_delay || 0}</strong></span>
+                            <span>&bull;</span>
+                            <span>Avg: <strong style="color:${titleColor};">${stats.avg_delay || 0}</strong></span>
+                        </div>
+                    </div>
+                    <div style="font-family:${monoFamily};font-size:32px;font-weight:900;padding:14px 18px;background:${swatchColor(sCfg.delay)}22;border:2px solid ${sCfg.delay.border};color:${titleColor};border-radius:${radiusMd};min-width:96px;text-align:center;">${pctDelay}%</div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(printBox);
+
+    let barChartTmp = null;
+    let pieChartTmp = null;
+
+    try {
+        const barCanvas = document.getElementById(`export_chartLine_${chartId}`);
+        const pieCanvas = document.getElementById(`export_chartPie_${chartId}`);
+
+        barChartTmp = new Chart(barCanvas.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: payload.labels,
+                datasets: [
+                    { type: 'line', label: 'Trendline', data: payload.totalArray, borderColor: ct.barTrend, borderWidth: 3.5, fill: false, tension: 0.38, pointBackgroundColor: ct.pointBg, pointBorderColor: ct.barTrend, pointBorderWidth: 2.5, pointRadius: 5 },
+                    { type: 'bar', label: 'Delay SH', data: payload.shDelayArray, backgroundColor: fillShDelay, borderColor: sCfg.shDelay.border, borderWidth: 1.5, borderRadius: 0 },
+                    { type: 'bar', label: 'Delay', data: payload.delayArray, backgroundColor: fillDelay, borderColor: sCfg.delay.border, borderWidth: 1.5, borderRadius: isBlocky ? 0 : { topLeft: 6, topRight: 6, bottomLeft: 0, bottomRight: 0 } },
+                    { type: 'bar', label: 'Potensi SH', data: payload.shOnschedArray, backgroundColor: fillShOnsched, borderColor: sCfg.shOnsched.border, borderWidth: 1.5, borderRadius: 0 },
+                    { type: 'bar', label: 'On Schedule', data: payload.schedArray, backgroundColor: fillSched, borderColor: sCfg.sched.border, borderWidth: 1.5, borderRadius: isBlocky ? 0 : { topLeft: 6, topRight: 6, bottomLeft: 0, bottomRight: 0 } }
+                ]
+            },
+            options: {
+                responsive: false,
+                maintainAspectRatio: false,
+                animation: false,
+                devicePixelRatio: 2,
+                plugins: {
+                    legend: { display: false },
+                    datalabels: {
+                        display: (ctx) => ctx.dataset.type === 'bar' && Number(ctx.dataset.data[ctx.dataIndex] || 0) > 0,
+                        color: ct.datalabelText,
+                        backgroundColor: ct.datalabelBg,
+                        borderRadius: isBlocky ? 0 : 4,
+                        padding: { top: 2, bottom: 2, left: 5, right: 5 },
+                        font: { family: monoFamily, weight: 'bold', size: 13 },
+                        formatter: Math.round
+                    }
+                },
+                scales: {
+                    x: {
+                        stacked: true,
+                        grid: { display: false },
+                        ticks: { color: ct.tickColor, font: { family: monoFamily, size: 13, weight: '700' }, maxRotation: 35, autoSkip: false },
+                        border: { color: ct.borderColor }
+                    },
+                    y: {
+                        stacked: true,
+                        beginAtZero: true,
+                        grid: { color: ct.gridColor },
+                        ticks: { color: ct.tickColor, font: { family: monoFamily, size: 13, weight: '700' } },
+                        border: { color: ct.borderColor, dash: [4, 4] }
+                    }
+                }
+            },
+            plugins: [batikChartPlugin, thresholdBgPlugin]
+        });
+
+        pieChartTmp = new Chart(pieCanvas.getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Delay', 'Delay SH', 'On Schedule', 'Potensi SH'],
+                datasets: [{
+                    data: [cleanDelay, stats.sh_delay || 0, cleanSched, stats.sh_onsched || 0],
+                    backgroundColor: [fillDelay, fillShDelay, fillSched, fillShOnsched],
+                    borderWidth: 3,
+                    borderColor: ct.sliceBorder
+                }]
+            },
+            options: {
+                responsive: false,
+                maintainAspectRatio: false,
+                animation: false,
+                devicePixelRatio: 2,
+                cutout: '58%',
+                plugins: {
+                    legend: { display: false },
+                    datalabels: {
+                        display: (ctx) => {
+                            const sum = ctx.chart.data.datasets[0].data.reduce((a, b) => a + b, 0);
+                            return sum > 0 && (ctx.dataset.data[ctx.dataIndex] / sum) >= 0.05;
+                        },
+                        formatter: (value, ctx) => {
+                            const sum = ctx.chart.data.datasets[0].data.reduce((a, b) => a + b, 0);
+                            return sum > 0 ? Math.round((value * 100) / sum) + '%' : '0%';
+                        },
+                        color: ct.datalabelText,
+                        backgroundColor: ct.datalabelBg,
+                        borderRadius: isBlocky ? 0 : 4,
+                        padding: { top: 3, bottom: 3, left: 6, right: 6 },
+                        font: { family: monoFamily, weight: 'bold', size: 14 }
+                    }
+                }
+            },
+            plugins: [batikChartPlugin]
+        });
+    } catch (chartErr) {
+        console.error('Export Loading Trend chart setup error:', chartErr);
+    }
+
+    return new Promise((resolve) => {
+        setTimeout(() => {
+            html2canvas(printBox, {
+                scale: 2,
+                width: 1600,
+                height: 1200,
+                useCORS: true,
+                backgroundColor: bgMain,
+                logging: false
+            }).then(canvas => {
+                if (barChartTmp) barChartTmp.destroy();
+                if (pieChartTmp) pieChartTmp.destroy();
+                if (printBox.parentNode) printBox.parentNode.removeChild(printBox);
+                if (!keepOverlay && overlay) overlay.classList.add('hidden');
+                const link = document.createElement('a');
+                const safeCat = chartId === 'GRAND' ? 'PP_ALL' : chartId.replace(/[^A-Za-z0-9_-]/g, '_');
+                link.download = `Loading_Trend_${safeCat}_${getTodayDateStr()}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                if (!silentToast) showToast(`Gambar Trend ${chartId === 'GRAND' ? 'PP All' : chartId} (4:3) berhasil diexport!`, 'success');
+                resolve(true);
+            }).catch(err => {
+                console.error('Export Loading Trend error:', err);
+                if (barChartTmp) barChartTmp.destroy();
+                if (pieChartTmp) pieChartTmp.destroy();
+                if (printBox.parentNode) printBox.parentNode.removeChild(printBox);
+                if (!keepOverlay && overlay) overlay.classList.add('hidden');
+                if (!silentToast) showToast('Gagal mengekspor gambar Loading Trend.', 'error');
+                resolve(false);
+            });
+        }, 280);
+    });
 };
 
 window.exportFifoDailyToExcel = function() {
@@ -11714,6 +13143,16 @@ function updateRocketSummaryDashboard() {
     todayStart.setHours(0, 0, 0, 0);
     const todayMs = todayStart.getTime();
 
+    const masterByRocketKey = new Map();
+    if (Array.isArray(globalMasterData)) {
+        for (let i = 0; i < globalMasterData.length; i++) {
+            const m = globalMasterData[i];
+            if (!m) continue;
+            const rk = `${superCleanAssy(m.ASSY)}|${superCleanAssy(m.WP)}|${m.PERIODE}`;
+            if (!masterByRocketKey.has(rk)) masterByRocketKey.set(rk, m);
+        }
+    }
+
     let openCount = 0;
     let closedCount = 0;
     let openQty = 0;
@@ -11723,9 +13162,7 @@ function updateRocketSummaryDashboard() {
     let overdueCount = 0;
 
     list.forEach(r => {
-        const mMatch = (globalMasterData || []).find(
-            m => superCleanAssy(m.ASSY) === r.assy && superCleanAssy(m.WP) === r.wp && m.PERIODE === r.periode
-        );
+        const mMatch = masterByRocketKey.get(`${r.assy}|${r.wp}|${r.periode}`);
         const isClosed = mMatch ? mMatch._status === 'CLOSED' : false;
         if (isClosed) {
             closedCount++;
@@ -11775,10 +13212,17 @@ window.exportRocketToExcel = function() {
         return;
     }
     try {
+        const masterByRocketKey = new Map();
+        if (Array.isArray(globalMasterData)) {
+            for (let i = 0; i < globalMasterData.length; i++) {
+                const m = globalMasterData[i];
+                if (!m) continue;
+                const rk = `${superCleanAssy(m.ASSY)}|${superCleanAssy(m.WP)}|${m.PERIODE}`;
+                if (!masterByRocketKey.has(rk)) masterByRocketKey.set(rk, m);
+            }
+        }
         const rows = globalAssyRocket.map(r => {
-            const mMatch = (globalMasterData || []).find(
-                m => superCleanAssy(m.ASSY) === r.assy && superCleanAssy(m.WP) === r.wp && m.PERIODE === r.periode
-            );
+            const mMatch = masterByRocketKey.get(`${r.assy}|${r.wp}|${r.periode}`);
             return {
                 'Prioritas': r.prioritas || 'Urgent',
                 'Target Rocket': r.stwc || '-',
@@ -11828,6 +13272,72 @@ window.qaActionCreateSh = function() {
         requireAccess(['110603', '111111'], openShInputModal);
     } else if (typeof openShInputModal === 'function') {
         openShInputModal();
+    }
+};
+
+window.qaActionExportReport = async function() {
+    window.toggleQuickActionsMenu(false);
+
+    const stats = window.currentGlobalReportStats || window.currentReportStats;
+    if (!stats || !Array.isArray(globalWipData) || globalWipData.length === 0) {
+        showToast('Data WIP belum siap untuk diexport.', 'warning');
+        return;
+    }
+
+    // Salin format Report Text secara sinkron selagi user gesture aktif
+    const today = new Date();
+    const dateFormatted = today.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+    const reportText = `Report WIP PP Export Tanggal ${dateFormatted}\n\n` +
+        `Total Loading = ${Number(stats.totalLoad || 0).toLocaleString('id-ID')}\n` +
+        `On Schedule = ${Number(stats.onSched || 0).toLocaleString('id-ID')}\n` +
+        `Delay = ${Number(stats.delay || 0).toLocaleString('id-ID')}\n` +
+        `Shortage = ${Number(stats.sh || 0).toLocaleString('id-ID')}\n` +
+        `Paylater = ${Number(stats.paylater || 0).toLocaleString('id-ID')}\n` +
+        `FIFO = ${stats.fifoPct}%`;
+    const copiedOk = typeof window.copyToClipboardText === 'function'
+        ? window.copyToClipboardText(reportText, null, { silentToast: true })
+        : false;
+
+    // Pastikan tabel Resume Analisis Matriks ter-render terbaru meskipun user belum membuka tab Report WIP
+    if (typeof renderReportWIP === 'function') {
+        renderReportWIP();
+    }
+
+    const overlay = document.getElementById('loading-overlay');
+    if (overlay) {
+        setLoaderState('Export Report Paket...', 'Mengunduh Resume Tabel & Grand Total Trend (PP CCT)', 35, 'Langkah 1/2');
+        overlay.classList.remove('hidden');
+    }
+
+    try {
+        const matrixOk = typeof window.downloadResumeImage === 'function'
+            ? await window.downloadResumeImage({ keepOverlay: true, silentToast: true })
+            : false;
+
+        if (overlay) {
+            setLoaderState('Export Report Paket...', 'Mengunduh Grand Total Loading Trend (PP CCT)', 75, 'Langkah 2/2');
+        }
+        await new Promise(r => setTimeout(r, 380));
+
+        const grandOk = typeof window.exportLoadingTrendPicture === 'function'
+            ? await window.exportLoadingTrendPicture('GRAND', { keepOverlay: true, silentToast: true })
+            : false;
+
+        if (overlay) overlay.classList.add('hidden');
+
+        if (matrixOk && grandOk && copiedOk) {
+            showToast('Paket Report (Tabel Resume + Grand Trend PP CCT + Copy Text) berhasil!', 'success');
+        } else {
+            const parts = [];
+            if (matrixOk) parts.push('Tabel Resume');
+            if (grandOk) parts.push('Grand Trend PP CCT');
+            if (copiedOk) parts.push('Report Text');
+            showToast(parts.length ? `Export sebagian selesai: ${parts.join(', ')}.` : 'Gagal mengekspor paket report.', parts.length ? 'warning' : 'error');
+        }
+    } catch (err) {
+        console.error('Export Report bundle error:', err);
+        if (overlay) overlay.classList.add('hidden');
+        showToast('Gagal mengekspor paket report.', 'error');
     }
 };
 
@@ -11951,12 +13461,17 @@ window.qaActionRefreshDatabase = async function() {
         updateGlobalThresholdUI();
         renderUploadedFiles();
 
-        if (typeof renderOverviewDashboard === 'function') renderOverviewDashboard();
-        if (typeof renderReportWIP === 'function') renderReportWIP();
-        if (typeof renderControlOutstanding === 'function') renderControlOutstanding();
-        if (typeof renderShMaterials === 'function') renderShMaterials();
-        if (typeof renderPaylaterTable === 'function') renderPaylaterTable();
-        if (typeof renderRocketTable === 'function') renderRocketTable();
+        const activeTab = window.currentActiveTab || 'overview';
+        markOtherTabsDirty(activeTab);
+        if (activeTab === 'overview' && typeof renderOverviewDashboard === 'function') renderOverviewDashboard();
+        else if (activeTab === 'report' && typeof renderReportWIP === 'function') renderReportWIP();
+        else if (activeTab === 'control') {
+            if (typeof renderControlPeriodeTabs === 'function') renderControlPeriodeTabs();
+            if (typeof renderControlOutstanding === 'function') renderControlOutstanding(true);
+        } else if (activeTab === 'sh' && typeof renderShMaterials === 'function') renderShMaterials();
+        else if (activeTab === 'paylater' && typeof renderPaylaterTable === 'function') renderPaylaterTable();
+        else if (activeTab === 'rocket' && typeof renderRocketTable === 'function') renderRocketTable();
+        window.refreshLucideIcons(document.getElementById(`view-${activeTab}`));
 
         showToast('Database berhasil disegarkan!', 'success');
     } catch (err) {
