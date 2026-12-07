@@ -4884,6 +4884,139 @@
                 recapText: 'text-[#f1f5f9]',
                 recapMuted: 'text-[#94a3b8]'
             }
+        },
+
+        'beige-script': {
+            id: 'beige-script',
+            name: 'Aesthetic Script Sans Beige',
+            shortName: 'Beige Script',
+            subtitle: 'Jurnal linen beige estetik, tipografi script tulisan tangan, layout editorial & ikon stempel',
+            badge: 'Special',
+            mode: 'light',
+            useBatikPatterns: false,
+            showGunungan: false,
+            showBeigeScriptOverlays: true,
+            swatches: ['#F4ECE0', '#B86343', '#5F7A58', '#38281D'],
+            chart: {
+                plotBgTop: 'rgba(253, 249, 242, 0.98)',
+                plotBgBottom: 'rgba(244, 234, 218, 0.92)',
+                plotWatermark: 'rgba(140, 102, 72, 0.11)',
+                plotWatermarkStyle: 'botanical-script',
+                plotCorners: 'rgba(184, 99, 67, 0.58)',
+                gridColor: 'rgba(139, 107, 79, 0.14)',
+                borderColor: '#bfa688',
+                tickColor: '#4e392a',
+                tooltipBg: 'rgba(56, 40, 29, 0.96)',
+                tooltipBorder: '#d9b88c',
+                tooltipTitle: '#fdf9f2',
+                tooltipBody: '#f3dfc1',
+                delayZoneBg: 'rgba(181, 73, 73, 0.08)',
+                delayZoneHatch: 'rgba(181, 73, 73, 0.17)',
+                delayDivider: '#b54949',
+                delayLabel: '#8f3030',
+                donutCenterBg: '#fdf9f2',
+                donutRingOuter: 'rgba(184, 99, 67, 0.72)',
+                donutRingInner: 'rgba(95, 122, 88, 0.55)',
+                donutRays: 'rgba(199, 143, 70, 0.22)',
+                donutPctColor: '#38281d',
+                donutSubColor: '#7a604b',
+                trendLine: '#b86343',
+                trendAreaTop: 'rgba(184, 99, 67, 0.24)',
+                trendAreaBottom: 'rgba(239, 227, 208, 0.04)',
+                trendRegression: '#5f7a58',
+                barTrend: '#38281d',
+                pointBg: '#fdf9f2',
+                pointBorder: '#b86343',
+                sliceBorder: '#fdf9f2',
+                sliceHoverBorder: '#38281d',
+                datalabelText: '#38281d',
+                datalabelBg: 'rgba(253, 249, 242, 0.92)',
+                series: {
+                    sched: { fill: '#719168', border: '#3e5438' },
+                    shOnsched: { fill: '#dba24f', border: '#8c5f1f' },
+                    delay: { fill: '#c65e56', border: '#7d2e28' },
+                    shDelay: { fill: '#8e6d91', border: '#523954' }
+                },
+                legendCaption: 'Komposisi WPP per periode • klik batang untuk lihat daftar Assy'
+            },
+            export: {
+                bg: '#f4ece0',
+                border: '#bfa688',
+                title: '#38281d',
+                subtitle: '#6b5442',
+                thBg: '#38281d',
+                thText: '#fdf9f2',
+                bodyText: '#38281d',
+                tableBg: '#fdf9f2',
+                cellBorder: '#dfd0ba'
+            },
+            ui: {
+                navInactive: 'px-3.5 py-1.5 rounded-full text-xs font-bold transition text-[#5c4534] hover:text-[#38281d] hover:bg-[#efe3d0] border border-transparent hover:border-[#d3bea2] whitespace-nowrap shrink-0',
+                navInactivePaylater: 'px-3.5 py-1.5 rounded-full text-xs font-bold transition text-[#715575] hover:text-[#4e3852] hover:bg-[#f2eaf4] border border-transparent hover:border-[#cbb8cf] flex items-center gap-1 whitespace-nowrap shrink-0',
+                navInactiveRocket: 'px-3.5 py-1.5 rounded-full text-xs font-bold transition text-[#9d4833] hover:text-[#732f1f] hover:bg-[#f8e9e3] border border-transparent hover:border-[#deb9aa] flex items-center gap-1 whitespace-nowrap shrink-0',
+                navActive: 'px-3.5 py-1.5 rounded-full text-xs font-extrabold transition bg-[#38281d] text-[#fdf9f2] shadow-sm border border-[#bfa688] whitespace-nowrap shrink-0',
+                navActivePaylater: 'px-3.5 py-1.5 rounded-full text-xs font-extrabold transition bg-[#7e6685] text-[#fdf9f2] shadow-sm border border-[#cbb8cf] flex items-center gap-1 whitespace-nowrap shrink-0',
+                navActiveRocket: 'px-3.5 py-1.5 rounded-full text-xs font-extrabold transition bg-[#b86343] text-[#fdf9f2] shadow-sm border border-[#e3c3b4] flex items-center gap-1 whitespace-nowrap shrink-0',
+                navMasterIdle: 'px-3.5 py-1.5 rounded-full text-xs font-bold transition text-[#38281d] bg-[#efe3d0] hover:bg-[#e5d4ba] border border-dashed border-[#bfa688] flex items-center gap-1.5 shadow-sm whitespace-nowrap shrink-0',
+                navInputIdle: 'px-3.5 py-1.5 rounded-full text-xs font-extrabold transition text-[#fdf9f2] bg-[#b86343] hover:bg-[#a15235] border border-[#8c4328] flex items-center gap-1.5 shadow-sm whitespace-nowrap shrink-0',
+                navActionActive: 'px-3.5 py-1.5 rounded-full text-xs font-extrabold transition text-[#fdf9f2] bg-[#5f7a58] border border-[#44593e] flex items-center gap-1.5 shadow-sm whitespace-nowrap shrink-0',
+                catActive: 'bg-[#38281d] text-[#fdf9f2] border border-[#bfa688] shadow-sm font-extrabold',
+                catInactive: 'text-[#6b5442] hover:text-[#38281d] hover:bg-[#efe3d0] border border-transparent font-bold',
+                closedCard: 'border-[#c4d3be] bg-[#f4f7f1] hover:bg-[#eaf0e5]',
+                closedTitle: 'text-[#3d5437]',
+                closedSub: 'text-[#55704e]',
+                closedChip: 'bg-[#fdf9f2] border-[#c4d3be] text-[#38281d]',
+                closedChipVal: 'text-[#4e6b46]',
+                cnd3Card: 'bg-[#faecea] border-[#dfb2ac] text-[#8f3030]',
+                cnd2Card: 'bg-[#fbf3e4] border-[#dfc49b] text-[#8a5b24]',
+                cndTitle: 'text-[#38281d]',
+                shArrivedCard: 'bg-[#f4f7f1] border-[#c4d3be] opacity-85 hover:opacity-100',
+                shOpenCard: 'bg-[#fbf3e4] border-[#d9b68a]',
+                shArrivedBadge: 'text-[#3d5437] bg-[#e3ecde] border-[#9bb592]',
+                shOpenBadge: 'text-[#fdf9f2] bg-[#b86343] border-[#964b30]',
+                chartHeader: 'bg-gradient-to-r from-[#f7efe2] via-[#fdf9f2] to-[#efe3d0] border-[#d6c3ab]',
+                chartTitle: 'text-[#38281d]',
+                chartSub: 'text-[#7a604b]',
+                chartTotalBox: 'text-[#38281d] border-[#bfa688] bg-[#fdf9f2]',
+                chartTotalVal: 'text-[#b86343]',
+                chartDivider: 'bg-[#bfa688]/45',
+                chartLegendBox: 'bg-[#f7efe2] border-[#cbb292]',
+                legendSchedCard: 'text-[#3d5437] bg-[#f1f5ed] border-[#b8cab0]',
+                legendSchedLabel: 'text-[#526e4a]',
+                legendSchedVal: 'text-[#2b3d26]',
+                legendSchedSh: 'bg-[#fbf1df] text-[#8a5b24] border-[#d9b88c]',
+                legendSchedPct: 'bg-[#fdf9f2] text-[#3d5437] border-[#b8cab0]',
+                legendDelayCard: 'text-[#8f3030] bg-[#faecea] border-[#dfb2ac]',
+                legendDelayLabel: 'text-[#a8423f]',
+                legendDelayVal: 'text-[#632020]',
+                legendDelaySh: 'bg-[#f3ebf5] text-[#664b6d] border-[#cbb8cf]',
+                legendDelayPct: 'bg-[#fdf9f2] text-[#8f3030] border-[#dfb2ac]',
+                legendMeta: 'text-[#6b5442]',
+                matrixPctCell: 'text-[#38281d] bg-[#f4e6cf] border-[#bfa688]',
+                matrixDelayRemark: 'text-[#fdf9f2] bg-[#b54949]',
+                matrixSchedRemark: 'text-[#fdf9f2] bg-[#5f7a58]',
+                matrixPeriodCell: 'text-[#38281d] bg-[#efe3d0] border-[#d6c3ab]',
+                matrixWppCell: 'text-[#8c4328] bg-[#faeee7] border-[#deb9aa]',
+                matrixOkLabel: 'text-[#3d5437] bg-[#eef3ea] border-[#c4d3be]',
+                matrixOkCell: 'text-[#38281d] bg-[#fdf9f2]',
+                matrixOkTotal: 'bg-[#e3ecde] text-[#2b3d26]',
+                matrixShLabel: 'text-[#8f3030] bg-[#faecea] border-[#dfb2ac]',
+                matrixShCell: 'text-[#7a2929] bg-[#fdf4f2]',
+                matrixShTotal: 'bg-[#f4d7d4] text-[#632020]',
+                matrixRiwLabel: 'text-[#8a5b24] bg-[#fbf3e4] border-[#dfc49b]',
+                matrixRiwCell: 'text-[#6e4618] bg-[#fdf8ef]',
+                matrixRiwTotal: 'bg-[#f3dfc1] text-[#4e3110]',
+                matrixFooterSched: 'text-[#38281d] bg-[#f7efe2]',
+                matrixFooterDelay: 'text-[#8f3030] bg-[#faecea]',
+                matrixFooterPct: 'text-[#6b5442] bg-[#efe3d0]',
+                matrixFooterPctVal: 'bg-[#38281d] text-[#fdf9f2]',
+                matrixEmptyCell: 'bg-[#f9f4eb]',
+                recapWrap: 'bg-[#fdf9f2] border-[#d6c3ab]',
+                recapTh: 'bg-[#38281d] text-[#fdf9f2] border-[#bfa688]',
+                recapRow: 'border-[#eadcc9] hover:bg-[#f7efe2]',
+                recapText: 'text-[#38281d]',
+                recapMuted: 'text-[#7a604b]'
+            }
         }
     };
 
@@ -4946,7 +5079,8 @@
             'gucci':             { bg: '#faf6ee', nav: '#006847', card: '#ffffff', border: '#C59B3B', bar1: '#006847', bar2: '#C59B3B', bar3: '#A81B25', accent: '#f5deb3', badge: '#eef7f3', kind: 'gucci' },
             'louis-vuitton':     { bg: '#18100a', nav: '#2e1e13', card: '#23170f', border: '#D4A259', bar1: '#D4A259', bar2: '#10b981', bar3: '#b91c1c', accent: '#f0ca86', badge: '#382517', kind: 'lv' },
             'burberry':          { bg: '#f4ead9', nav: '#141414', card: '#fffcf7', border: '#C8A472', bar1: '#15803d', bar2: '#C8A472', bar3: '#B91C1C', accent: '#f5e3c6', badge: '#faf2e4', kind: 'burberry' },
-            'rolls-royce':       { bg: '#090b12', nav: '#151b2b', card: '#111520', border: '#cbd5e1', bar1: '#cbd5e1', bar2: '#D8B878', bar3: '#be123c', accent: '#D8B878', badge: '#1c2336', kind: 'rollsroyce' }
+            'rolls-royce':       { bg: '#090b12', nav: '#151b2b', card: '#111520', border: '#cbd5e1', bar1: '#cbd5e1', bar2: '#D8B878', bar3: '#be123c', accent: '#D8B878', badge: '#1c2336', kind: 'rollsroyce' },
+            'beige-script':      { bg: '#f4ece0', nav: '#fdf9f2', card: '#fdf9f2', border: '#b86343', bar1: '#5f7a58', bar2: '#c78f46', bar3: '#b54949', accent: '#b86343', badge: '#efe3d0', kind: 'beigescript' }
         };
         const p = palettes[t.id] || {
             bg: t.swatches[2] || '#f8fafc',
@@ -5033,6 +5167,14 @@
                     <ellipse cx="45" cy="7" rx="2" ry="1" fill="#f97316"/>
                     <circle cx="42.4" cy="6.6" r="0.8" fill="#fb7185" opacity="0.75"/>
                     <circle cx="47.6" cy="6.6" r="0.8" fill="#fb7185" opacity="0.75"/>
+                </g>`;
+        } else if (p.kind === 'beigescript') {
+            motif = `
+                <g>
+                    <path d="M41 8.5 Q44.5 3 49.5 3.2 Q48.2 7.5 42.5 9 Z" fill="#b86343" opacity="0.9"/>
+                    <path d="M41.2 8.8 Q45 6.2 48.8 3.6" fill="none" stroke="#fdf9f2" stroke-width="0.7" stroke-linecap="round"/>
+                    <path d="M22 6.5 Q27 4 31 6.5 T38 6" fill="none" stroke="#38281d" stroke-width="1" stroke-linecap="round"/>
+                    <circle cx="45.5" cy="6" r="3.6" fill="none" stroke="#5f7a58" stroke-width="0.7" stroke-dasharray="1.5 1.2"/>
                 </g>`;
         } else {
             motif = `<rect x="40" y="4.5" width="8" height="3" rx="1.5" fill="${p.accent}" opacity="0.95"/>`;
@@ -5307,6 +5449,268 @@
         syncCuteDuckOverlays(theme);
     };
 
+    function buildBeigeQuillCrestSvg(sizeClass = 'w-6 h-6') {
+        return `
+            <svg viewBox="0 0 44 44" class="${sizeClass} shrink-0 overflow-visible" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <circle cx="22" cy="22" r="19" fill="#efe3d0" stroke="#b86343" stroke-width="1.6" stroke-dasharray="3.5 2.5"/>
+                <path d="M12 31 C16 20 24 11 34 8 C33 19 25 27 14 30 Z" fill="#b86343" fill-opacity="0.22" stroke="#38281d" stroke-width="1.6" stroke-linejoin="round"/>
+                <path d="M11 32 Q21 22 33 9" stroke="#38281d" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M14 24 C17 20 21 19 24 19 M18 28 C22 25 25 22 27 18" stroke="#5f7a58" stroke-width="1.2" stroke-linecap="round"/>
+                <path d="M10 34 Q18 37 29 33" stroke="#b86343" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="2 2"/>
+            </svg>
+        `;
+    }
+
+    function buildBeigePaperclipSvg() {
+        return `
+            <svg viewBox="0 0 36 68" class="w-full h-full overflow-visible" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M12 18 V46 C12 56 26 56 26 46 V14 C26 5 10 5 10 14 V42 C10 49 21 49 21 42 V20" stroke="#7d4a2d" stroke-width="3.4" stroke-linecap="round" opacity="0.28" transform="translate(1.5, 2)"/>
+                <path d="M12 18 V46 C12 56 26 56 26 46 V14 C26 5 10 5 10 14 V42 C10 49 21 49 21 42 V20" stroke="#b86343" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M12 18 V46 C12 56 26 56 26 46 V14 C26 5 10 5 10 14 V42 C10 49 21 49 21 42 V20" stroke="#f0c79c" stroke-width="1.1" stroke-linecap="round" opacity="0.85"/>
+            </svg>
+        `;
+    }
+
+    function buildBeigeCornerStampSvg(variant = 'leaf') {
+        if (variant === 'seal') {
+            return `
+                <svg viewBox="0 0 56 56" class="w-full h-full overflow-visible" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M28 4 C33 4 36 7 40 7 C44 7 47 10 49 14 C51 18 52 22 52 28 C52 33 49 36 49 40 C49 44 45 47 41 49 C37 51 33 52 28 52 C23 52 19 49 15 49 C11 49 8 45 6 41 C4 37 4 33 4 28 C4 23 7 20 7 16 C7 12 11 9 15 7 C19 5 23 4 28 4 Z" fill="#b86343" fill-opacity="0.18" stroke="#b86343" stroke-width="1.4" stroke-dasharray="3.5 2"/>
+                    <circle cx="28" cy="28" r="16.5" stroke="#38281d" stroke-width="1.2" stroke-opacity="0.65"/>
+                    <circle cx="28" cy="28" r="13" stroke="#b86343" stroke-width="0.9" stroke-dasharray="2 2"/>
+                    <path d="M20 33 C23 22 29 17 37 15 C36 25 30 31 21 33 Z" fill="#5f7a58" fill-opacity="0.42" stroke="#38281d" stroke-width="1.2"/>
+                    <path d="M18 35 L35 17" stroke="#38281d" stroke-width="1.2" stroke-linecap="round"/>
+                    <circle cx="20" cy="20" r="1.4" fill="#c78f46"/>
+                    <circle cx="36" cy="36" r="1.4" fill="#c78f46"/>
+                </svg>
+            `;
+        }
+        if (variant === 'flower') {
+            return `
+                <svg viewBox="0 0 68 48" class="w-full h-full overflow-visible" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M8 42 C22 36 36 26 56 12" stroke="#5f7a58" stroke-width="1.6" stroke-linecap="round"/>
+                    <path d="M24 34 C18 27 22 20 29 24 C29 29 27 32 24 34 Z" fill="#5f7a58" fill-opacity="0.34" stroke="#38281d" stroke-width="1.1"/>
+                    <path d="M38 25 C41 17 49 18 47 25 C43 27 40 26 38 25 Z" fill="#5f7a58" fill-opacity="0.34" stroke="#38281d" stroke-width="1.1"/>
+                    <circle cx="53" cy="13" r="4.2" fill="#b86343" fill-opacity="0.26" stroke="#b86343" stroke-width="1"/>
+                    <circle cx="58" cy="18" r="3.6" fill="#c78f46" fill-opacity="0.32" stroke="#8c5f1f" stroke-width="1"/>
+                    <circle cx="48" cy="16" r="3.4" fill="#b86343" fill-opacity="0.22" stroke="#b86343" stroke-width="1"/>
+                    <circle cx="53" cy="16" r="2.2" fill="#38281d"/>
+                    <circle cx="15" cy="24" r="1.5" fill="#c78f46" opacity="0.7"/>
+                    <circle cx="63" cy="9" r="1.2" fill="#b86343" opacity="0.7"/>
+                </svg>
+            `;
+        }
+        if (variant === 'ribbon') {
+            return `
+                <svg viewBox="0 0 36 52" class="w-full h-full overflow-visible" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M5 0 H31 V47 L18 37 L5 47 Z" fill="#b86343"/>
+                    <path d="M8.5 0 V41 L18 33.5 L27.5 41 V0" stroke="#fdf9f2" stroke-width="1.2" stroke-dasharray="3 2.5" opacity="0.9"/>
+                    <circle cx="18" cy="15" r="4.5" fill="#fdf9f2" fill-opacity="0.2" stroke="#fdf9f2" stroke-width="1.1"/>
+                </svg>
+            `;
+        }
+        if (variant === 'doodle') {
+            return `
+                <svg viewBox="0 0 84 30" class="w-full h-full overflow-visible" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M4 18 Q18 8 30 17 T56 14 Q68 10 80 18" stroke="#b86343" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="3 2.5" opacity="0.7"/>
+                    <path d="M42 6 L43.8 11.2 L49 13 L43.8 14.8 L42 20 L40.2 14.8 L35 13 L40.2 11.2 Z" fill="#c78f46" fill-opacity="0.45" stroke="#8a5b24" stroke-width="0.9"/>
+                    <circle cx="14" cy="10" r="1.8" fill="#5f7a58" opacity="0.75"/>
+                    <circle cx="71" cy="10" r="1.6" fill="#b86343" opacity="0.75"/>
+                </svg>
+            `;
+        }
+        return `
+            <svg viewBox="0 0 64 36" class="w-full h-full overflow-visible" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M4 26 C15 16 28 28 42 15 C48 9 56 12 59 17" stroke="#b86343" stroke-width="1.6" stroke-linecap="round" stroke-opacity="0.78"/>
+                <path d="M15 20 C14 12 22 9 25 16 C21 18 18 19 15 20 Z" fill="#5f7a58" fill-opacity="0.38" stroke="#38281d" stroke-width="1.1"/>
+                <path d="M35 19 C36 11 45 10 45 17 C42 18 38 19 35 19 Z" fill="#c78f46" fill-opacity="0.38" stroke="#38281d" stroke-width="1.1"/>
+                <path d="M25 24 C27 29 34 29 34 24 C31 23 28 23 25 24 Z" fill="#5f7a58" fill-opacity="0.28" stroke="#38281d" stroke-width="1"/>
+                <circle cx="52" cy="9" r="1.8" fill="#b86343" opacity="0.72"/>
+                <circle cx="8" cy="14" r="1.3" fill="#c78f46" opacity="0.65"/>
+            </svg>
+        `;
+    }
+
+    function ensureBeigeOrnament(parent, selectorClass, innerHtml, makeRelative = true) {
+        if (!parent) return null;
+        if (makeRelative && window.getComputedStyle(parent).position === 'static') {
+            parent.classList.add('relative');
+        }
+        let el = parent.querySelector(`:scope > .${selectorClass}`);
+        if (!el) {
+            el = document.createElement('div');
+            el.className = `ewip-beige-overlay-el ${selectorClass}`;
+            el.setAttribute('aria-hidden', 'true');
+            el.innerHTML = innerHtml;
+            parent.appendChild(el);
+        }
+        el.classList.remove('hidden');
+        return el;
+    }
+
+    function syncBeigeScriptOverlays(theme) {
+        const showBeige = !!(theme && theme.showBeigeScriptOverlays);
+
+        document.querySelectorAll('.ewip-brand-box').forEach(box => {
+            let crest = box.querySelector('.ewip-beige-brand-crest');
+            if (!crest && showBeige) {
+                crest = document.createElement('div');
+                crest.className = 'ewip-beige-brand-crest ewip-beige-overlay-el flex items-center justify-center shrink-0';
+                crest.setAttribute('aria-hidden', 'true');
+                crest.innerHTML = buildBeigeQuillCrestSvg('w-7 h-7');
+                box.insertBefore(crest, box.firstChild);
+            }
+            if (crest) crest.classList.toggle('hidden', !showBeige);
+        });
+
+        const loadingLogoRow = document.querySelector('#loading-overlay .flex.items-center.gap-3.mb-2');
+        if (loadingLogoRow) {
+            let loadCrest = loadingLogoRow.querySelector('.ewip-beige-loading-crest');
+            if (!loadCrest && showBeige) {
+                loadCrest = document.createElement('div');
+                loadCrest.className = 'ewip-beige-loading-crest ewip-beige-overlay-el flex items-center justify-center shrink-0';
+                loadCrest.setAttribute('aria-hidden', 'true');
+                loadCrest.innerHTML = buildBeigeQuillCrestSvg('w-12 h-12');
+                loadingLogoRow.insertBefore(loadCrest, loadingLogoRow.firstChild);
+            }
+            if (loadCrest) loadCrest.classList.toggle('hidden', !showBeige);
+        }
+
+        if (showBeige) {
+            // 1. Hero KPI Seal + Loading Card Paperclip & Wax Seal
+            ensureBeigeOrnament(document.getElementById('kpi-card-master-total'), 'ewip-beige-hero-seal', buildBeigeCornerStampSvg('seal'));
+            const loadingCard = document.querySelector('.ewip-loading-card');
+            if (loadingCard) {
+                ensureBeigeOrnament(loadingCard, 'ewip-beige-paperclip', buildBeigePaperclipSvg());
+                ensureBeigeOrnament(loadingCard, 'ewip-beige-card-seal', buildBeigeCornerStampSvg('seal'));
+            }
+
+            // 2. Overview Chart Cards: Botanical Sprigs & Journal Ink Swatch Legend Strip
+            document.querySelectorAll('#overview-charts-container .bento-box').forEach((card, idx) => {
+                ensureBeigeOrnament(card, 'ewip-beige-chart-sprig', buildBeigeCornerStampSvg(idx % 2 === 0 ? 'leaf' : 'flower'));
+                const headerEl = card.firstElementChild;
+                if (headerEl) {
+                    let legendEl = headerEl.querySelector(':scope > .ewip-beige-chart-legend');
+                    if (!legendEl) {
+                        legendEl = document.createElement('div');
+                        legendEl.className = 'ewip-beige-overlay-el ewip-beige-chart-legend';
+                        legendEl.setAttribute('aria-hidden', 'true');
+                        legendEl.innerHTML = `
+                            <span class="ewip-beige-legend-chip"><i class="ewip-beige-swatch" style="background:#719168;border-color:#3e5438;"></i>On Schedule</span>
+                            <span class="ewip-beige-legend-chip"><i class="ewip-beige-swatch" style="background:#dba24f;border-color:#8c5f1f;"></i>Potensi SH</span>
+                            <span class="ewip-beige-legend-chip"><i class="ewip-beige-swatch" style="background:#c65e56;border-color:#7d2e28;"></i>Delay</span>
+                            <span class="ewip-beige-legend-chip"><i class="ewip-beige-swatch" style="background:#8e6d91;border-color:#523954;"></i>Delay SH</span>
+                            <span class="ewip-beige-legend-chip"><i class="ewip-beige-swatch-line"></i>Trend Total</span>
+                        `;
+                        headerEl.appendChild(legendEl);
+                    }
+                    legendEl.classList.remove('hidden');
+                }
+                const legendSidebar = card.querySelector(':scope > div:nth-child(2) > div:last-child');
+                if (legendSidebar) {
+                    ensureBeigeOrnament(legendSidebar, 'ewip-beige-chart-clip', buildBeigePaperclipSvg());
+                }
+            });
+            const trendBoxes = document.querySelectorAll('#overview-panel-trend-daily > .bento-box');
+            trendBoxes.forEach((box, idx) => {
+                ensureBeigeOrnament(box, 'ewip-beige-module-sprig', buildBeigeCornerStampSvg(idx === 0 ? 'flower' : 'leaf'));
+            });
+
+            // 3. Overview List Cards (Overdue, Closed Today, Riwayat SH) Brass Paperclips
+            ['overview-overdue-list', 'overview-closed-list', 'overview-sh-list'].forEach(listId => {
+                const listEl = document.getElementById(listId);
+                if (listEl && listEl.parentElement) {
+                    ensureBeigeOrnament(listEl.parentElement, 'ewip-beige-list-clip', buildBeigePaperclipSvg());
+                }
+            });
+
+            // 4. Resume Analisis & Database Bersih Bookmark Ribbons & Botanical Corners
+            const reportCard = document.querySelector('#view-report > .bento-box');
+            if (reportCard) {
+                ensureBeigeOrnament(reportCard, 'ewip-beige-bookmark', buildBeigeCornerStampSvg('ribbon'));
+                ensureBeigeOrnament(reportCard, 'ewip-beige-module-sprig', buildBeigeCornerStampSvg('flower'));
+            }
+            const controlCard = document.querySelector('#view-control > .bento-box');
+            if (controlCard) {
+                ensureBeigeOrnament(controlCard, 'ewip-beige-bookmark', buildBeigeCornerStampSvg('ribbon'));
+                ensureBeigeOrnament(controlCard, 'ewip-beige-module-sprig', buildBeigeCornerStampSvg('leaf'));
+            }
+
+            // 5. Master Data & WIP Input Journal Binder Paperclips, Pressed Flowers & Center Spiral Rings
+            const binderRingsSvg = `
+                <svg viewBox="0 0 32 260" class="w-full h-full overflow-visible" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    ${[26, 86, 146, 206].map(y => `
+                        <circle cx="4" cy="${y + 8}" r="4.2" fill="#e6d8c3" stroke="#9b7b59" stroke-width="1.2"/>
+                        <circle cx="28" cy="${y + 8}" r="4.2" fill="#e6d8c3" stroke="#9b7b59" stroke-width="1.2"/>
+                        <path d="M4 ${y + 6} C4 ${y - 4}, 28 ${y - 4}, 28 ${y + 6}" stroke="#8c4328" stroke-width="3.2" stroke-linecap="round" opacity="0.28" transform="translate(0,2)"/>
+                        <path d="M4 ${y + 6} C4 ${y - 4}, 28 ${y - 4}, 28 ${y + 6}" stroke="#b86343" stroke-width="3" stroke-linecap="round"/>
+                        <path d="M7 ${y + 3} C11 ${y - 2}, 21 ${y - 2}, 25 ${y + 3}" stroke="#f5d5b0" stroke-width="1.1" stroke-linecap="round" opacity="0.85"/>
+                        <path d="M5 ${y + 11} C10 ${y + 17}, 22 ${y + 17}, 27 ${y + 11}" stroke="#7d4a2d" stroke-width="2" stroke-linecap="round" opacity="0.32"/>
+                    `).join('')}
+                </svg>
+            `;
+            ['view-master', 'view-input'].forEach(viewId => {
+                const card = document.querySelector(`#${viewId} > .bento-box`);
+                if (card) {
+                    ensureBeigeOrnament(card, 'ewip-beige-paperclip', buildBeigePaperclipSvg());
+                    ensureBeigeOrnament(card, 'ewip-beige-module-sprig', buildBeigeCornerStampSvg(viewId === 'view-master' ? 'flower' : 'leaf'));
+                    ensureBeigeOrnament(card, 'ewip-beige-doodle-flourish', buildBeigeCornerStampSvg('doodle'));
+                    ensureBeigeOrnament(card, 'ewip-beige-binder-rings', binderRingsSvg);
+                    ensureBeigeOrnament(card, 'ewip-beige-card-seal', buildBeigeCornerStampSvg('seal'));
+                }
+            });
+
+            // 6. SH Material, Assy Paylater & Assy Rocket Header Doodle Flourishes & Table Corner Sprigs
+            ['view-sh', 'view-paylater', 'view-rocket'].forEach((viewId, idx) => {
+                const viewEl = document.getElementById(viewId);
+                if (!viewEl) return;
+                const headerBar = viewEl.querySelector(':scope > div:first-child');
+                if (headerBar) {
+                    ensureBeigeOrnament(headerBar, 'ewip-beige-header-doodle', buildBeigeCornerStampSvg('doodle'));
+                }
+                const tableBoxes = viewEl.querySelectorAll(':scope > div.flex-1');
+                tableBoxes.forEach(tb => {
+                    ensureBeigeOrnament(tb, 'ewip-beige-table-sprig', buildBeigeCornerStampSvg(idx % 2 === 0 ? 'flower' : 'leaf'));
+                });
+            });
+
+            // 7. Ambient Corner Journal Watermark & Botanical Layer (Non-interactive, Far Corners)
+            let ambient = document.getElementById('ewip-beige-ambient-overlay');
+            if (!ambient) {
+                ambient = document.createElement('div');
+                ambient.id = 'ewip-beige-ambient-overlay';
+                ambient.className = 'ewip-beige-overlay-el ewip-beige-ambient-wrap';
+                ambient.setAttribute('aria-hidden', 'true');
+                ambient.innerHTML = `
+                    <svg class="ewip-beige-ambient-corner is-bottom-left" viewBox="0 0 180 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="48" cy="108" r="42" stroke="#b86343" stroke-width="2" stroke-opacity="0.11" stroke-dasharray="14 6 4 8"/>
+                        <circle cx="52" cy="106" r="36" stroke="#8c5f1f" stroke-width="1.2" stroke-opacity="0.09"/>
+                        <path d="M12 132 C34 110 56 88 86 58" stroke="#5f7a58" stroke-width="1.8" stroke-opacity="0.28" stroke-linecap="round"/>
+                        <path d="M36 106 C28 92 38 80 49 90 C46 99 42 103 36 106 Z" fill="#5f7a58" fill-opacity="0.14" stroke="#38281d" stroke-opacity="0.22" stroke-width="1"/>
+                        <path d="M58 84 C65 70 79 73 74 86 C68 89 63 87 58 84 Z" fill="#c78f46" fill-opacity="0.16" stroke="#38281d" stroke-opacity="0.22" stroke-width="1"/>
+                    </svg>
+                    <svg class="ewip-beige-ambient-corner is-bottom-right" viewBox="0 0 180 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M168 128 C144 106 116 86 88 64" stroke="#b86343" stroke-width="1.6" stroke-opacity="0.24" stroke-linecap="round"/>
+                        <path d="M138 102 C145 88 134 78 124 88 C128 96 132 100 138 102 Z" fill="#b86343" fill-opacity="0.14" stroke="#38281d" stroke-opacity="0.22" stroke-width="1"/>
+                        <path d="M112 82 C108 69 94 72 98 84 C104 87 108 85 112 82 Z" fill="#5f7a58" fill-opacity="0.14" stroke="#38281d" stroke-opacity="0.22" stroke-width="1"/>
+                        <circle cx="84" cy="58" r="3" fill="#c78f46" fill-opacity="0.28"/>
+                    </svg>
+                `;
+                document.body.appendChild(ambient);
+            }
+            ambient.classList.remove('hidden');
+        } else {
+            document.querySelectorAll('.ewip-beige-overlay-el').forEach(el => {
+                el.classList.add('hidden');
+            });
+        }
+    }
+
+    window.syncBeigeScriptOverlays = function() {
+        const theme = getThemeConfig(getActiveThemeId());
+        syncBeigeScriptOverlays(theme);
+    };
+
     function updateThemeTriggerBadge(theme) {
         const btn = document.getElementById('btn-theme-switcher');
         if (btn) {
@@ -5321,6 +5725,9 @@
 
         // Toggle Cute Duck graphic face overlays across UI
         syncCuteDuckOverlays(theme);
+
+        // Toggle Aesthetic Beige Script stationery overlays across UI
+        syncBeigeScriptOverlays(theme);
     }
 
     function closeThemePopoverSmooth() {

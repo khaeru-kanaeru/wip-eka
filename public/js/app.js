@@ -1027,6 +1027,17 @@ function getDuckParadeThemeStyle(themeId) {
             scarf: '#E2E8F0',
             accessory: 'rr-tophat',
             winTitlebar: false
+        },
+        'beige-script': {
+            boardStyle: 'background:linear-gradient(135deg,#fdf9f2 0%,#efe3d0 100%);color:#38281d;border:2px dashed #b86343;border-radius:16px 12px 18px 14px;font-family:\'Caveat\',\'Patrick Hand\',cursive;font-size:15px;box-shadow:0 10px 22px -6px rgba(74,52,35,0.28),inset 0 0 0 2px #fdf9f2;',
+            pctColor: '#b86343',
+            poleStyle: 'background:linear-gradient(90deg,#8c6648,#d9b88c,#6b4e38);border:1px solid #4e392a;',
+            finialStyle: 'background:#fdf9f2;border:2px solid #b86343;',
+            scarf: '#b86343',
+            bodyTint: '#f7e5bc',
+            wingTint: '#e7cf98',
+            accessory: 'beige-beret-pen',
+            winTitlebar: false
         }
     };
     return styles[themeId] || styles['default'];
@@ -1244,6 +1255,12 @@ function buildDuckAccessorySvg(accessoryType) {
                     <path d="M53.5 20 L55 8.5 H69 L70.5 20 Z" fill="#151B2B" stroke="#cbd5e1" stroke-width="1.4" stroke-linejoin="round"/>
                     <rect x="53.8" y="16.8" width="16.4" height="2.6" fill="#E2E8F0"/>
                     <circle cx="62" cy="18.1" r="1.3" fill="#D8B878" stroke="#090B12" stroke-width="0.6"/>`;
+        case 'beige-beret-pen':
+            return `<ellipse cx="62" cy="17.8" rx="14" ry="5.4" transform="rotate(-8 62 17.8)" fill="#b86343" stroke="#38281d" stroke-width="1.5"/>
+                    <path d="M61 12.2 L62.5 9" stroke="#38281d" stroke-width="1.8" stroke-linecap="round"/>
+                    <path d="M52 16 Q46 10 43 13 Q47 16 53 17.5" fill="#5f7a58" stroke="#38281d" stroke-width="1"/>
+                    <circle cx="66.5" cy="26.5" r="3.4" fill="none" stroke="#38281d" stroke-width="1.2"/>
+                    <line x1="60" y1="26" x2="63.1" y2="26.3" stroke="#38281d" stroke-width="1.1"/>`;
         default:
             return '';
     }
@@ -1415,7 +1432,8 @@ function buildDuckBalloonSvg(themeId, themeStyle, pctText) {
         'gucci': { fill: '#006847', stroke: '#C59B3B', text: '#f5deb3', knot: '#A81B25' },
         'louis-vuitton': { fill: '#2e1e13', stroke: '#D4A259', text: '#f5e6cc', knot: '#D4A259' },
         'burberry': { fill: '#e8d5b7', stroke: '#141414', text: '#141414', knot: '#B91C1C' },
-        'rolls-royce': { fill: '#151B2B', stroke: '#E2E8F0', text: '#D8B878', knot: '#D8B878' }
+        'rolls-royce': { fill: '#151B2B', stroke: '#E2E8F0', text: '#D8B878', knot: '#D8B878' },
+        'beige-script': { fill: '#efe3d0', stroke: '#b86343', text: '#38281d', knot: '#5f7a58' }
     };
 
     const custom = customBalloons[themeId];
@@ -1451,7 +1469,9 @@ function buildDuckBalloonSvg(themeId, themeStyle, pctText) {
     const fontSize = len <= 3 ? 20 : (len === 4 ? 16.5 : (len === 5 ? 14.2 : 11.8));
     const fontFamily = themeStyle.isMinecraft
         ? "'JetBrains Mono', monospace"
-        : "'JetBrains Mono', ui-monospace, monospace";
+        : (themeId === 'beige-script'
+            ? "'Caveat', 'Patrick Hand', cursive, sans-serif"
+            : "'JetBrains Mono', ui-monospace, monospace");
     const textStrokeColor = isGradientFill || getHexLuminance(textFill) > 0.55 ? 'rgba(0,0,0,0.35)' : 'rgba(255,255,255,0.35)';
 
     if (themeStyle.isMinecraft) {
@@ -2742,6 +2762,81 @@ function createBatikPattern(motif, baseColor, strokeColor, accentColor) {
     return _batikPatternCache[key];
 }
 
+const _beigeJournalPatternCache = {};
+function createBeigeJournalBarPattern(variant, baseHex, inkHex) {
+    const key = `beige_${variant}_${baseHex}_${inkHex}`;
+    if (_beigeJournalPatternCache[key]) return _beigeJournalPatternCache[key];
+
+    const size = 16;
+    const dpr = 2;
+    const c = document.createElement('canvas');
+    c.width = size * dpr;
+    c.height = size * dpr;
+    const pctx = c.getContext('2d');
+    pctx.scale(dpr, dpr);
+
+    // Warm paper-gouache wash base
+    pctx.fillStyle = baseHex;
+    pctx.fillRect(0, 0, size, size);
+
+    // Soft highlight wash band for tactile gouache brush feel
+    const wash = pctx.createLinearGradient(0, 0, size, size);
+    wash.addColorStop(0, 'rgba(253, 249, 242, 0.16)');
+    wash.addColorStop(0.5, 'rgba(253, 249, 242, 0.02)');
+    wash.addColorStop(1, 'rgba(56, 40, 29, 0.08)');
+    pctx.fillStyle = wash;
+    pctx.fillRect(0, 0, size, size);
+
+    pctx.strokeStyle = inkHex;
+    pctx.fillStyle = inkHex;
+
+    if (variant === 'sched') {
+        // Fine botanical stipple dots
+        pctx.globalAlpha = 0.22;
+        [[4, 4], [12, 12]].forEach(([dx, dy]) => {
+            pctx.beginPath();
+            pctx.arc(dx, dy, 1.05, 0, Math.PI * 2);
+            pctx.fill();
+        });
+    } else if (variant === 'shOnsched') {
+        // Soft sunlit diagonal dash strokes
+        pctx.globalAlpha = 0.24;
+        pctx.lineWidth = 1.1;
+        pctx.beginPath();
+        pctx.moveTo(2, 6); pctx.lineTo(6, 2);
+        pctx.moveTo(10, 14); pctx.lineTo(14, 10);
+        pctx.stroke();
+    } else if (variant === 'delay') {
+        // Classic journal pen diagonal hatching (also aids color-blind distinction)
+        pctx.globalAlpha = 0.22;
+        pctx.lineWidth = 1.05;
+        pctx.beginPath();
+        pctx.moveTo(-2, size); pctx.lineTo(size, -2);
+        pctx.moveTo(6, size + 2); pctx.lineTo(size + 2, 6);
+        pctx.stroke();
+    } else if (variant === 'shDelay') {
+        // Delicate cross-dot ink texture
+        pctx.globalAlpha = 0.24;
+        pctx.lineWidth = 1;
+        pctx.beginPath();
+        pctx.moveTo(4, 2.5); pctx.lineTo(4, 5.5);
+        pctx.moveTo(2.5, 4); pctx.lineTo(5.5, 4);
+        pctx.moveTo(12, 10.5); pctx.lineTo(12, 13.5);
+        pctx.moveTo(10.5, 12); pctx.lineTo(13.5, 12);
+        pctx.stroke();
+    }
+
+    const dummyCtx = document.createElement('canvas').getContext('2d');
+    const pat = dummyCtx.createPattern(c, 'repeat');
+    if (pat && typeof pat.setTransform === 'function' && typeof DOMMatrix === 'function') {
+        const mat = new DOMMatrix();
+        mat.scaleSelf(1 / dpr, 1 / dpr);
+        pat.setTransform(mat);
+    }
+    _beigeJournalPatternCache[key] = pat || baseHex;
+    return _beigeJournalPatternCache[key];
+}
+
 function getActiveChartTheme() {
     return (window.getThemeConfig ? window.getThemeConfig() : null)?.chart || {
         plotBgTop: 'rgba(32, 19, 11, 0.55)',
@@ -2795,7 +2890,8 @@ const _WATERMARK_SPEC = {
     'gucci-web': [76, 62, 24, 22],
     'lv-monogram': [74, 60, 22, 22],
     'burberry-check': [64, 64, 20, 20],
-    'rr-pantheon': [76, 60, 24, 22]
+    'rr-pantheon': [76, 60, 24, 22],
+    'botanical-script': [80, 64, 24, 24]
 };
 
 function drawChartWatermarkCell(wctx, style, x, y, stepX, stepY) {
@@ -3057,6 +3153,20 @@ function drawChartWatermarkCell(wctx, style, x, y, stepX, stepY) {
         wctx.beginPath();
         wctx.arc(x, y, 2.2, 0, Math.PI * 2);
         wctx.stroke();
+    } else if (style === 'botanical-script') {
+        wctx.beginPath();
+        wctx.moveTo(x - 10, y + 6);
+        wctx.quadraticCurveTo(x - 3, y - 8, x + 10, y - 4);
+        wctx.quadraticCurveTo(x + 2, y + 8, x - 10, y + 6);
+        wctx.moveTo(x - 9, y + 6);
+        wctx.quadraticCurveTo(x, y, x + 9, y - 3);
+        wctx.stroke();
+        const sx = x + stepX * 0.48;
+        const sy = y + stepY * 0.44;
+        wctx.beginPath();
+        wctx.moveTo(sx - 7, sy + 2);
+        wctx.bezierCurveTo(sx - 3, sy - 6, sx + 3, sy + 6, sx + 7, sy - 2);
+        wctx.stroke();
     } else {
         wctx.beginPath();
         wctx.arc(x, y, 8, 0, Math.PI * 2);
@@ -3127,6 +3237,25 @@ const batikChartPlugin = {
             ctx.fillStyle = bgGrad;
             ctx.fillRect(left, top, width, height);
 
+            const isBeigeScript = window.getActiveThemeId && window.getActiveThemeId() === 'beige-script';
+
+            if (isBeigeScript) {
+                // Subtle 14px bullet-journal dot grid + warm ruled accent margin inside plot
+                ctx.fillStyle = 'rgba(139, 107, 79, 0.14)';
+                for (let gx = left + 12; gx < right - 6; gx += 16) {
+                    for (let gy = top + 12; gy < bottom - 6; gy += 16) {
+                        ctx.fillRect(gx, gy, 1.2, 1.2);
+                    }
+                }
+                // Warm sepia baseline & terracotta left journal margin rule
+                ctx.strokeStyle = 'rgba(184, 99, 67, 0.24)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(left + 4.5, top);
+                ctx.lineTo(left + 4.5, bottom);
+                ctx.stroke();
+            }
+
             if (ct.plotWatermark) {
                 const tileCanvas = getChartWatermarkTile(ct.plotWatermarkStyle || 'default', ct.plotWatermark);
                 const pattern = ctx.createPattern(tileCanvas, 'repeat');
@@ -3147,13 +3276,28 @@ const batikChartPlugin = {
             if (ct.plotCorners) {
                 ctx.strokeStyle = ct.plotCorners;
                 ctx.lineWidth = 1.4;
-                const bLen = 10;
-                ctx.beginPath();
-                ctx.moveTo(left + 2, top + bLen); ctx.lineTo(left + 2, top + 2); ctx.lineTo(left + bLen, top + 2);
-                ctx.moveTo(right - bLen, top + 2); ctx.lineTo(right - 2, top + 2); ctx.lineTo(right - 2, top + bLen);
-                ctx.moveTo(left + 2, bottom - bLen); ctx.lineTo(left + 2, bottom - 2); ctx.lineTo(left + bLen, bottom - 2);
-                ctx.moveTo(right - bLen, bottom - 2); ctx.lineTo(right - 2, bottom - 2); ctx.lineTo(right - 2, bottom - bLen);
-                ctx.stroke();
+                if (isBeigeScript) {
+                    // Hand-drawn rounded fountain-pen corner curls + corner dot accents
+                    const r = 11;
+                    ctx.beginPath();
+                    ctx.moveTo(left + 3, top + r); ctx.quadraticCurveTo(left + 3, top + 3, left + r, top + 3);
+                    ctx.moveTo(right - r, top + 3); ctx.quadraticCurveTo(right - 3, top + 3, right - 3, top + r);
+                    ctx.moveTo(left + 3, bottom - r); ctx.quadraticCurveTo(left + 3, bottom - 3, left + r, bottom - 3);
+                    ctx.moveTo(right - r, bottom - 3); ctx.quadraticCurveTo(right - 3, bottom - 3, right - 3, bottom - r);
+                    ctx.stroke();
+                    ctx.fillStyle = ct.plotCorners;
+                    [[left + 5, top + 5], [right - 5, top + 5], [left + 5, bottom - 5], [right - 5, bottom - 5]].forEach(([dx, dy]) => {
+                        ctx.beginPath(); ctx.arc(dx, dy, 1.3, 0, Math.PI * 2); ctx.fill();
+                    });
+                } else {
+                    const bLen = 10;
+                    ctx.beginPath();
+                    ctx.moveTo(left + 2, top + bLen); ctx.lineTo(left + 2, top + 2); ctx.lineTo(left + bLen, top + 2);
+                    ctx.moveTo(right - bLen, top + 2); ctx.lineTo(right - 2, top + 2); ctx.lineTo(right - 2, top + bLen);
+                    ctx.moveTo(left + 2, bottom - bLen); ctx.lineTo(left + 2, bottom - 2); ctx.lineTo(left + bLen, bottom - 2);
+                    ctx.moveTo(right - bLen, bottom - 2); ctx.lineTo(right - 2, bottom - 2); ctx.lineTo(right - 2, bottom - bLen);
+                    ctx.stroke();
+                }
             }
             ctx.restore();
         }
@@ -3216,15 +3360,20 @@ const batikChartPlugin = {
         const onSchedSum = (Number(rawVals[2]) || 0) + (Number(rawVals[3]) || 0);
         const pct = total > 0 ? Math.round((onSchedSum / total) * 100) : 0;
 
+        const isBeigeScript = window.getActiveThemeId && window.getActiveThemeId() === 'beige-script';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        const numFontSize = Math.max(12, Math.min(22, Math.round(innerR * 0.44)));
-        ctx.font = `800 ${numFontSize}px "JetBrains Mono", monospace`;
+        const numFontSize = Math.max(12, Math.min(22, Math.round(innerR * (isBeigeScript ? 0.50 : 0.44))));
+        ctx.font = isBeigeScript
+            ? `700 ${numFontSize}px "Caveat", "Nunito", cursive`
+            : `800 ${numFontSize}px "JetBrains Mono", monospace`;
         ctx.fillStyle = ct.donutPctColor;
         ctx.fillText(`${pct}%`, cx, cy - numFontSize * 0.14);
 
         const subFontSize = Math.max(7, Math.min(10, Math.round(innerR * 0.17)));
-        ctx.font = `700 ${subFontSize}px "Plus Jakarta Sans", "Inter", sans-serif`;
+        ctx.font = isBeigeScript
+            ? `700 ${subFontSize}px "Nunito", "Plus Jakarta Sans", sans-serif`
+            : `700 ${subFontSize}px "Plus Jakarta Sans", "Inter", sans-serif`;
         ctx.fillStyle = ct.donutSubColor;
         ctx.fillText('ON SCHED', cx, cy + numFontSize * 0.58);
 
@@ -3289,10 +3438,53 @@ const thresholdBgPlugin = {
             ctx.setLineDash([]);
 
             if (zoneW > 68) {
-                ctx.font = '700 8px "Plus Jakarta Sans", "Inter", sans-serif';
-                ctx.fillStyle = ct.delayLabel;
-                ctx.textAlign = 'left';
-                ctx.fillText('ZONA DELAY', chartArea.left + 8, chartArea.top + 13);
+                const isBeigeScript = window.getActiveThemeId && window.getActiveThemeId() === 'beige-script';
+                if (isBeigeScript && zoneW > 86) {
+                    const tagX = chartArea.left + 10;
+                    const tagY = chartArea.top + 8;
+                    const tagW = 86;
+                    const tagH = 20;
+                    ctx.save();
+                    // Tiny tilted kraft journal stamp for ZONA DELAY
+                    ctx.translate(tagX + tagW / 2, tagY + tagH / 2);
+                    ctx.rotate(-0.03);
+                    ctx.fillStyle = 'rgba(253, 249, 242, 0.96)';
+                    ctx.strokeStyle = 'rgba(181, 73, 73, 0.78)';
+                    ctx.lineWidth = 1.2;
+                    ctx.setLineDash([3, 2]);
+                    if (typeof ctx.roundRect === 'function') {
+                        ctx.beginPath();
+                        ctx.roundRect(-tagW / 2, -tagH / 2, tagW, tagH, 7);
+                        ctx.fill();
+                        ctx.stroke();
+                    } else {
+                        ctx.fillRect(-tagW / 2, -tagH / 2, tagW, tagH);
+                        ctx.strokeRect(-tagW / 2, -tagH / 2, tagW, tagH);
+                    }
+                    ctx.setLineDash([]);
+                    ctx.font = '700 11px "Patrick Hand", "Nunito", sans-serif';
+                    ctx.fillStyle = ct.delayLabel;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('ZONA DELAY', 0, 0.5);
+                    ctx.restore();
+                    // Pushpin dot on top of the divider line
+                    ctx.save();
+                    ctx.fillStyle = ct.delayDivider;
+                    ctx.beginPath();
+                    ctx.arc(splitPixel, chartArea.top + 5, 3.2, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#fdf9f2';
+                    ctx.beginPath();
+                    ctx.arc(splitPixel, chartArea.top + 5, 1.3, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                } else {
+                    ctx.font = '700 8px "Plus Jakarta Sans", "Inter", sans-serif';
+                    ctx.fillStyle = ct.delayLabel;
+                    ctx.textAlign = 'left';
+                    ctx.fillText('ZONA DELAY', chartArea.left + 8, chartArea.top + 13);
+                }
             }
         }
         ctx.restore();
@@ -3363,7 +3555,8 @@ function getTrendDisplayGradientColors(theme, ct) {
         'gucci':             ['#006847', '#A81B25'],
         'louis-vuitton':     ['#D4A259', '#f5e6cc'],
         'burberry':          ['#8c6d46', '#B91C1C'],
-        'rolls-royce':       ['#E2E8F0', '#D8B878']
+        'rolls-royce':       ['#E2E8F0', '#D8B878'],
+        'beige-script':      ['#b86343', '#5f7a58']
     };
     if (map[id]) return map[id];
     const c1 = (ct && (ct.donutPctColor || ct.trendLine)) || '#0284c7';
@@ -3386,6 +3579,7 @@ const trendCenterDisplayPlugin = {
         const ct = getActiveChartTheme();
         const isDark = theme.mode === 'dark';
         const isMinecraft = theme.id === 'minecraft';
+        const isBeigeScript = theme.id === 'beige-script';
 
         const todayText = stats.todayPct !== null && stats.todayPct !== undefined
             ? `${Number(stats.todayPct).toFixed(1)}%`
@@ -3405,7 +3599,9 @@ const trendCenterDisplayPlugin = {
 
         const fontFamily = isMinecraft
             ? '"JetBrains Mono", monospace'
-            : '"Anton", "Oswald", Impact, "Plus Jakarta Sans", sans-serif';
+            : (isBeigeScript
+                ? '"Caveat", "Dancing Script", cursive, sans-serif'
+                : '"Anton", "Oswald", Impact, "Plus Jakarta Sans", sans-serif');
         const fontWeight = isMinecraft ? '900' : '700';
 
         // Hitung ukuran font proporsional agar kedua baris muat rapi di tengah plot area
@@ -3730,6 +3926,7 @@ function createOrUpdateChart(ctxId, type, data, options) {
     const theme = window.getThemeConfig ? window.getThemeConfig() : null;
     const isWin98 = theme && theme.id === 'windows-98';
     const isMinecraft = theme && theme.id === 'minecraft';
+    const isBeigeScript = theme && theme.id === 'beige-script';
     const isBlocky = isWin98 || isMinecraft;
     const ct = getActiveChartTheme();
     if (isBlocky && data && Array.isArray(data.datasets)) {
@@ -3749,9 +3946,9 @@ function createOrUpdateChart(ctxId, type, data, options) {
         titleColor: ct.tooltipTitle,
         bodyColor: ct.tooltipBody,
         padding: 10,
-        cornerRadius: isBlocky ? 0 : 8,
-        titleFont: { family: isMinecraft ? 'JetBrains Mono, monospace' : (isWin98 ? 'Tahoma, sans-serif' : 'Plus Jakarta Sans, Inter, sans-serif'), weight: '700', size: 11 },
-        bodyFont: { family: 'JetBrains Mono, monospace', weight: '600', size: 11 }
+        cornerRadius: isBlocky ? 0 : (isBeigeScript ? 14 : 8),
+        titleFont: { family: isMinecraft ? 'JetBrains Mono, monospace' : (isWin98 ? 'Tahoma, sans-serif' : (isBeigeScript ? 'Caveat, Nunito, cursive' : 'Plus Jakarta Sans, Inter, sans-serif')), weight: '700', size: isBeigeScript ? 14 : 11 },
+        bodyFont: { family: isBeigeScript ? 'Nunito, JetBrains Mono, sans-serif' : 'JetBrains Mono, monospace', weight: '600', size: 11 }
     }, options.plugins.tooltip || {});
 
     if (options.scales) {
@@ -3759,7 +3956,7 @@ function createOrUpdateChart(ctxId, type, data, options) {
             if (options.scales[axis]) {
                 options.scales[axis].ticks = Object.assign({
                     color: ct.tickColor,
-                    font: { family: 'JetBrains Mono, monospace', size: 10, weight: '600' }
+                    font: { family: isBeigeScript ? 'Nunito, JetBrains Mono, sans-serif' : 'JetBrains Mono, monospace', size: 10, weight: '600' }
                 }, options.scales[axis].ticks || {});
                 options.scales[axis].grid = Object.assign({
                     color: ct.gridColor
@@ -5123,6 +5320,7 @@ window.syncAppAfterThemeChange = function() {
     } else if (activeTab === 'sh' && typeof renderShMaterials === 'function') {
         renderShMaterials();
     }
+    if (typeof window.syncBeigeScriptOverlays === 'function') window.syncBeigeScriptOverlays();
     window.refreshLucideIcons(document.getElementById(`view-${activeTab}`));
 };
 
@@ -5146,6 +5344,7 @@ function switchTab(tabId) {
     if(tabId === 'rocket') renderRocketTable();
     if(tabId === 'master') { safeSetText('info-master-count', globalMasterData.length.toLocaleString() + ' Assy'); renderUploadedFiles(); }
     if(tabId === 'input') { updateInputStats(); renderUploadedFiles(); }
+    if (typeof window.syncBeigeScriptOverlays === 'function') window.syncBeigeScriptOverlays();
     window.refreshLucideIcons(viewActive);
 }
 
@@ -7423,15 +7622,30 @@ function renderOverviewDashboard() {
     safeSetText('daily-trend-title-cat', activeOverviewCat);
     renderTrendStatusHud('chartDailyTrend', summaryStats);
 
+    const isBeigeDaily = window.getActiveThemeId && window.getActiveThemeId() === 'beige-script';
     createOrUpdateChart('chartDailyTrend', 'line', {
         labels: dailyLabels,
         datasets: [
-            { type: 'line', label: 'Trendline', data: trendlineData, borderColor: ct.trendRegression, borderDash: [6, 4], borderWidth: 2, fill: false, pointRadius: 0, tension: 0 },
+            { type: 'line', label: 'Trendline', data: trendlineData, borderColor: ct.trendRegression, borderDash: [6, 4], borderWidth: isBeigeDaily ? 2.2 : 2, fill: false, pointRadius: 0, tension: 0 },
             { type: 'line', label: '% On-Schedule', data: pctData, borderColor: ct.trendLine, 
               backgroundColor: (context) => { const ctx = context.chart.ctx; const gradient = ctx.createLinearGradient(0, 0, 0, 220); gradient.addColorStop(0, ct.trendAreaTop); gradient.addColorStop(1, ct.trendAreaBottom); return gradient; },
-              fill: true, tension: 0.38, borderWidth: 2.5, pointBackgroundColor: ct.pointBg, pointBorderColor: ct.pointBorder, pointBorderWidth: 2, pointRadius: 4, pointHoverRadius: 6 }
+              fill: true, tension: 0.38, borderWidth: isBeigeDaily ? 2.8 : 2.5, pointBackgroundColor: ct.pointBg, pointBorderColor: ct.pointBorder, pointBorderWidth: isBeigeDaily ? 2.2 : 2, pointRadius: isBeigeDaily ? 4.5 : 4, pointHoverRadius: 6.5 }
         ]
-    }, { responsive: true, maintainAspectRatio: false, layout: { padding: { top: 14 } }, plugins: { datalabels: { display: false }, tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${ctx.raw}%` } }, legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { min: 0, max: 100, border: { dash: [4, 4] } } } });
+    }, {
+        responsive: true,
+        maintainAspectRatio: false,
+        layout: { padding: { top: isBeigeDaily ? 16 : 14, right: isBeigeDaily ? 6 : 0 } },
+        plugins: { datalabels: { display: false }, tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${ctx.raw}%` } }, legend: { display: false } },
+        scales: {
+            x: { grid: { display: false } },
+            y: {
+                min: 0,
+                max: 100,
+                border: { dash: [4, 4] },
+                ticks: isBeigeDaily ? { stepSize: 25, callback: (val) => `${val}%` } : {}
+            }
+        }
+    });
 
     if (typeof window.applyOverviewSubTabClasses === 'function') window.applyOverviewSubTabClasses();
     if (window.activeOverviewSubTab === 'trend-daily' && typeof window.renderTrendFifoDaily === 'function') {
@@ -7594,34 +7808,60 @@ function renderOverviewDashboard() {
         }
 
         const sCfg = ct.series;
-        const fillSched = theme.useBatikPatterns ? createBatikPattern(sCfg.sched.motif, sCfg.sched.base, sCfg.sched.stroke, sCfg.sched.accent) : sCfg.sched.fill;
-        const fillShOnsched = theme.useBatikPatterns ? createBatikPattern(sCfg.shOnsched.motif, sCfg.shOnsched.base, sCfg.shOnsched.stroke, sCfg.shOnsched.accent) : sCfg.shOnsched.fill;
-        const fillDelay = theme.useBatikPatterns ? createBatikPattern(sCfg.delay.motif, sCfg.delay.base, sCfg.delay.stroke, sCfg.delay.accent) : sCfg.delay.fill;
-        const fillShDelay = theme.useBatikPatterns ? createBatikPattern(sCfg.shDelay.motif, sCfg.shDelay.base, sCfg.shDelay.stroke, sCfg.shDelay.accent) : sCfg.shDelay.fill;
+        const isBeigeChart = window.getActiveThemeId && window.getActiveThemeId() === 'beige-script';
+        const fillSched = theme.useBatikPatterns
+            ? createBatikPattern(sCfg.sched.motif, sCfg.sched.base, sCfg.sched.stroke, sCfg.sched.accent)
+            : (isBeigeChart ? createBeigeJournalBarPattern('sched', sCfg.sched.fill, sCfg.sched.border) : sCfg.sched.fill);
+        const fillShOnsched = theme.useBatikPatterns
+            ? createBatikPattern(sCfg.shOnsched.motif, sCfg.shOnsched.base, sCfg.shOnsched.stroke, sCfg.shOnsched.accent)
+            : (isBeigeChart ? createBeigeJournalBarPattern('shOnsched', sCfg.shOnsched.fill, sCfg.shOnsched.border) : sCfg.shOnsched.fill);
+        const fillDelay = theme.useBatikPatterns
+            ? createBatikPattern(sCfg.delay.motif, sCfg.delay.base, sCfg.delay.stroke, sCfg.delay.accent)
+            : (isBeigeChart ? createBeigeJournalBarPattern('delay', sCfg.delay.fill, sCfg.delay.border) : sCfg.delay.fill);
+        const fillShDelay = theme.useBatikPatterns
+            ? createBatikPattern(sCfg.shDelay.motif, sCfg.shDelay.base, sCfg.shDelay.stroke, sCfg.shDelay.accent)
+            : (isBeigeChart ? createBeigeJournalBarPattern('shDelay', sCfg.shDelay.fill, sCfg.shDelay.border) : sCfg.shDelay.fill);
+
+        const topRadius = isBeigeChart ? 8 : 4;
+        const barBorderW = isBeigeChart ? 1.6 : 1;
 
         createOrUpdateChart(`chartLine_${chartId}`, 'bar', {
             labels: activeLabels, datasets: [
-                { type: 'line', label: 'Trendline', data: totalArray, borderColor: ct.barTrend, borderWidth: 2.5, fill: false, tension: 0.38, pointBackgroundColor: ct.pointBg, pointBorderColor: ct.barTrend, pointBorderWidth: 2, pointRadius: 4, pointHoverRadius: 6 },
-                { type: 'bar', label: 'Delay SH', data: shDelayArray, backgroundColor: fillShDelay, borderColor: sCfg.shDelay.border, borderWidth: 1, borderRadius: {topLeft:0, topRight:0, bottomLeft:0, bottomRight:0} },
-                { type: 'bar', label: 'Delay', data: delayArray, backgroundColor: fillDelay, borderColor: sCfg.delay.border, borderWidth: 1, borderRadius: {topLeft:4, topRight:4, bottomLeft:0, bottomRight:0} },
-                { type: 'bar', label: 'Potensi SH', data: shOnschedArray, backgroundColor: fillShOnsched, borderColor: sCfg.shOnsched.border, borderWidth: 1, borderRadius: {topLeft:0, topRight:0, bottomLeft:0, bottomRight:0} },
-                { type: 'bar', label: 'On Schedule', data: schedArray, backgroundColor: fillSched, borderColor: sCfg.sched.border, borderWidth: 1, borderRadius: {topLeft:4, topRight:4, bottomLeft:0, bottomRight:0} }
+                { type: 'line', label: 'Trendline', data: totalArray, borderColor: ct.barTrend, borderWidth: isBeigeChart ? 2.6 : 2.5, fill: false, tension: isBeigeChart ? 0.42 : 0.38, pointBackgroundColor: ct.pointBg, pointBorderColor: ct.barTrend, pointBorderWidth: isBeigeChart ? 2.4 : 2, pointRadius: isBeigeChart ? 5 : 4, pointHoverRadius: 7 },
+                { type: 'bar', label: 'Delay SH', data: shDelayArray, backgroundColor: fillShDelay, borderColor: sCfg.shDelay.border, borderWidth: barBorderW, borderRadius: {topLeft:0, topRight:0, bottomLeft:0, bottomRight:0}, barPercentage: isBeigeChart ? 0.72 : 0.9, categoryPercentage: isBeigeChart ? 0.84 : 0.8 },
+                { type: 'bar', label: 'Delay', data: delayArray, backgroundColor: fillDelay, borderColor: sCfg.delay.border, borderWidth: barBorderW, borderRadius: {topLeft:topRadius, topRight:topRadius, bottomLeft:0, bottomRight:0}, barPercentage: isBeigeChart ? 0.72 : 0.9, categoryPercentage: isBeigeChart ? 0.84 : 0.8 },
+                { type: 'bar', label: 'Potensi SH', data: shOnschedArray, backgroundColor: fillShOnsched, borderColor: sCfg.shOnsched.border, borderWidth: barBorderW, borderRadius: {topLeft:0, topRight:0, bottomLeft:0, bottomRight:0}, barPercentage: isBeigeChart ? 0.72 : 0.9, categoryPercentage: isBeigeChart ? 0.84 : 0.8 },
+                { type: 'bar', label: 'On Schedule', data: schedArray, backgroundColor: fillSched, borderColor: sCfg.sched.border, borderWidth: barBorderW, borderRadius: {topLeft:topRadius, topRight:topRadius, bottomLeft:0, bottomRight:0}, barPercentage: isBeigeChart ? 0.72 : 0.9, categoryPercentage: isBeigeChart ? 0.84 : 0.8 }
             ]
         }, { 
-            responsive: true, maintainAspectRatio: false, 
+            responsive: true, maintainAspectRatio: false,
+            layout: isBeigeChart ? { padding: { top: 12, right: 8, left: 4, bottom: 2 } } : {},
             plugins: { 
                 datalabels: {
                     display: function(context) { return context.dataset.type === 'bar' && context.dataset.data[context.dataIndex] > 0; },
                     color: ct.datalabelText,
                     backgroundColor: ct.datalabelBg,
-                    borderRadius: 3,
-                    padding: { top: 1, bottom: 1, left: 3, right: 3 },
-                    font: { family: 'JetBrains Mono, monospace', weight: 'bold', size: 9 },
+                    borderRadius: isBeigeChart ? 6 : 3,
+                    padding: isBeigeChart ? { top: 2, bottom: 2, left: 5, right: 5 } : { top: 1, bottom: 1, left: 3, right: 3 },
+                    font: { family: isBeigeChart ? '"Patrick Hand", "Nunito", sans-serif' : 'JetBrains Mono, monospace', weight: isBeigeChart ? '700' : 'bold', size: isBeigeChart ? 11 : 9 },
                     formatter: Math.round
                 },
                 legend: { display: false } 
             }, 
-            scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, beginAtZero: true, border: { dash: [4, 4] } } },
+            scales: {
+                x: {
+                    stacked: true,
+                    grid: { display: false },
+                    ticks: isBeigeChart ? { padding: 5, maxRotation: 30, font: { family: '"Patrick Hand", "Nunito", sans-serif', size: 11.5, weight: '600' } } : {}
+                },
+                y: {
+                    stacked: true,
+                    beginAtZero: true,
+                    border: { dash: [4, 4] },
+                    ticks: isBeigeChart ? { font: { family: '"Patrick Hand", "Nunito", sans-serif', size: 11.5, weight: '600' } } : {},
+                    grid: isBeigeChart ? { tickBorderDash: [4, 4] } : {}
+                }
+            },
             onClick: (e, elements, chart) => {
                 if (!elements.length) return;
                 const dataIndex = elements[0].index;
@@ -7655,13 +7895,13 @@ function renderOverviewDashboard() {
                     formatter: (value, ctx) => { let sum = ctx.chart.data.datasets[0].data.reduce((a, b) => a + b, 0); return (value*100 / sum).toFixed(0)+"%"; },
                     color: ct.datalabelText,
                     backgroundColor: ct.datalabelBg,
-                    borderRadius: 4,
-                    padding: { top: 2, bottom: 2, left: 4, right: 4 },
-                    font: { family: 'JetBrains Mono, monospace', weight: 'bold', size: 11 }
+                    borderRadius: isBeigeChart ? 6 : 4,
+                    padding: isBeigeChart ? { top: 2, bottom: 2, left: 5, right: 5 } : { top: 2, bottom: 2, left: 4, right: 4 },
+                    font: { family: isBeigeChart ? '"Patrick Hand", "Nunito", sans-serif' : 'JetBrains Mono, monospace', weight: 'bold', size: isBeigeChart ? 12 : 11 }
                 },
                 tooltip: { enabled: true }
             }, 
-            cutout: '58%',
+            cutout: isBeigeChart ? '62%' : '58%',
             onClick: (e, elements, chart) => {
                 if (!elements.length) return;
                 const dataIndex = elements[0].index;
@@ -7735,6 +7975,7 @@ function renderOverviewDashboard() {
         });
     }
     window.refreshLucideIcons(chartsContainer);
+    if (typeof window.syncBeigeScriptOverlays === 'function') window.syncBeigeScriptOverlays();
 }
 
 // ==========================================
@@ -7747,7 +7988,9 @@ window.downloadResumeImage = function(options = {}) {
     const theTable = document.getElementById('the-matrix-table');
     if (!theTable) return Promise.resolve(false);
     
-    const exp = window.getThemeConfig().export;
+    const themeCfg = window.getThemeConfig ? window.getThemeConfig() : null;
+    const isBeigeScript = !!(themeCfg && themeCfg.id === 'beige-script');
+    const exp = (themeCfg && themeCfg.export) || window.getThemeConfig().export;
     const overlay = document.getElementById('loading-overlay');
     setLoaderState('Mengekspor Matriks...', 'Menyusun Resolusi Tinggi & Font', 50, 'Mohon Tunggu');
     if (overlay) overlay.classList.remove('hidden');
@@ -7758,15 +8001,15 @@ window.downloadResumeImage = function(options = {}) {
     printBox.style.left = '-9999px'; 
     printBox.style.background = exp.bg; 
     printBox.style.padding = '44px';
-    printBox.style.border = `4px solid ${exp.border}`;
+    printBox.style.border = isBeigeScript ? `4px dashed ${exp.border}` : `4px solid ${exp.border}`;
     printBox.style.width = 'max-content';
-    printBox.style.fontFamily = "'Plus Jakarta Sans', 'Inter', sans-serif";
+    printBox.style.fontFamily = isBeigeScript ? "'Nunito', 'Plus Jakarta Sans', sans-serif" : "'Plus Jakarta Sans', 'Inter', sans-serif";
     
     const dateStr = new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
     
     const titleHtml = `
-        <div style="text-align: center; margin-bottom: 40px; padding-bottom: 20px; border-bottom: 3px solid ${exp.border};">
-            <h1 style="font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; font-size: 56px; font-weight: 900; color: ${exp.title}; margin: 0; padding: 0; letter-spacing: 1.5px;">RESUME MATRIKS LOADING WIP</h1>
+        <div style="text-align: center; margin-bottom: 40px; padding-bottom: 20px; border-bottom: ${isBeigeScript ? '3px dashed' : '3px solid'} ${exp.border};">
+            <h1 style="font-family: ${isBeigeScript ? "'Caveat', 'Dancing Script', cursive" : "'Plus Jakarta Sans', 'Inter', sans-serif"}; font-size: ${isBeigeScript ? '68px' : '56px'}; font-weight: 900; color: ${exp.title}; margin: 0; padding: 0; letter-spacing: 1.5px;">RESUME MATRIKS LOADING WIP</h1>
             <p style="font-size: 26px; color: ${exp.subtitle}; font-weight: 600; margin: 12px 0 0 0; text-transform: uppercase; letter-spacing: 3px;">Update: ${dateStr}</p>
         </div>
     `;
@@ -7777,7 +8020,7 @@ window.downloadResumeImage = function(options = {}) {
     
     const style = document.createElement('style');
     style.innerHTML = `
-        * { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important; }
+        * { font-family: ${isBeigeScript ? "'Nunito', 'Plus Jakarta Sans', sans-serif" : "'Plus Jakarta Sans', 'Inter', sans-serif"} !important; }
         .excel-table { width: 100%; border-collapse: collapse; border: 2px solid ${exp.border}; background: ${exp.tableBg}; }
         .excel-table th, .excel-table td { padding: 20px 28px !important; font-size: 24px !important; line-height: 1.6 !important; border: 1px solid ${exp.cellBorder}; }
         .excel-table th { font-size: 26px !important; background-color: ${exp.thBg} !important; font-weight: 800 !important; color: ${exp.thText} !important; text-transform: uppercase; }
@@ -12545,11 +12788,14 @@ window.exportLoadingTrendPicture = function(chartId, options = {}) {
     const cssVar = (name, fallback) => (bodyCs.getPropertyValue(name) || '').trim() || fallback;
 
     const isDark = theme.mode === 'dark';
+    const isBeigeScript = theme.id === 'beige-script';
     const isBlocky = theme.id === 'windows-98' || theme.id === 'minecraft';
     const fontFamily = theme.id === 'minecraft'
         ? "'JetBrains Mono', monospace"
-        : (theme.id === 'windows-98' ? "Tahoma, 'Segoe UI', sans-serif" : "'Plus Jakarta Sans', 'Inter', sans-serif");
-    const monoFamily = "'JetBrains Mono', ui-monospace, monospace";
+        : (theme.id === 'windows-98'
+            ? "Tahoma, 'Segoe UI', sans-serif"
+            : (isBeigeScript ? "'Nunito', 'Plus Jakarta Sans', sans-serif" : "'Plus Jakarta Sans', 'Inter', sans-serif"));
+    const monoFamily = isBeigeScript ? "'Nunito', 'JetBrains Mono', sans-serif" : "'JetBrains Mono', ui-monospace, monospace";
 
     const bgMain = exp.bg || cssVar('--bg-app', isDark ? '#0f172a' : '#f8fafc');
     const surfaceCard = exp.tableBg || cssVar('--surface', isDark ? '#1e293b' : '#ffffff');
@@ -12591,7 +12837,7 @@ window.exportLoadingTrendPicture = function(chartId, options = {}) {
         'padding: 28px 32px',
         'box-sizing: border-box',
         `background: ${bgMain}`,
-        `border: 4px solid ${borderMain}`,
+        `border: 4px ${isBeigeScript ? 'dashed' : 'solid'} ${borderMain}`,
         `border-radius: ${radiusLg}`,
         `color: ${bodyText}`,
         `font-family: ${fontFamily}`,
@@ -12604,11 +12850,11 @@ window.exportLoadingTrendPicture = function(chartId, options = {}) {
 
     printBox.innerHTML = `
         <!-- Header Bar (4:3 Poster) -->
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:20px;padding:18px 24px;background:${surfaceCard};border:2px solid ${borderMain};border-radius:${radiusMd};">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:20px;padding:18px 24px;background:${surfaceCard};border:2px ${isBeigeScript ? 'dashed' : 'solid'} ${borderMain};border-radius:${radiusMd};">
             <div style="display:flex;flex-direction:column;gap:4px;">
                 <div style="display:flex;align-items:center;gap:10px;">
                     <span style="display:inline-block;padding:4px 10px;background:${accentColor};color:${cssVar('--accent-on', '#ffffff')};font-size:12px;font-weight:900;letter-spacing:1px;border-radius:${isBlocky ? '0px' : '6px'};text-transform:uppercase;">${catTag}</span>
-                    <h1 style="margin:0;font-size:28px;font-weight:900;color:${titleColor};letter-spacing:0.4px;line-height:1.15;">${payload.titleText}</h1>
+                    <h1 style="margin:0;font-family:${isBeigeScript ? "'Caveat', 'Dancing Script', cursive" : fontFamily};font-size:${isBeigeScript ? '36px' : '28px'};font-weight:900;color:${titleColor};letter-spacing:0.4px;line-height:1.15;">${payload.titleText}</h1>
                 </div>
                 <p style="margin:0;font-size:14px;font-weight:600;color:${subColor};">Update: ${dateStr} &bull; Cut-Off: ${cutoffLabel} &bull; Batas Delay: ${delayLabel}</p>
             </div>
