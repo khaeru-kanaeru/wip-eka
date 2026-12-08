@@ -9049,3 +9049,1412 @@ body[data-theme="beige-script"] .ewip-stale-wip-date {
     font-family: 'Caveat', 'Nunito', cursive, sans-serif;
     font-size: 14px;
 }
+
+/* =========================================================================
+   THEME 39: macOS SPECIAL (Apple Sequoia Desktop OS Experience)
+   100% strictly scoped to body[data-theme="macos-special"]
+   ========================================================================= */
+
+@keyframes ewip-macos-window-in {
+    0% { opacity: 0; transform: translateY(10px) scale(0.988); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes ewip-macos-modal-pop {
+    0% { opacity: 0; transform: scale(0.95) translateY(8px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes ewip-macos-dock-bounce {
+    0%, 100% { transform: translateY(-9px) scale(1.25); }
+    45% { transform: translateY(-16px) scale(1.28); }
+}
+
+body[data-theme="macos-special"] {
+    --bg-canvas: #eaeff7;
+    --surface-1: rgba(255, 255, 255, 0.78);
+    --surface-2: rgba(246, 248, 252, 0.88);
+    --surface-3: rgba(235, 240, 248, 0.92);
+    --text-primary: #1d1d1f;
+    --text-secondary: #424245;
+    --text-muted: #6e6e73;
+    --accent-main: #007aff;
+    --accent-strong: #0051d5;
+    --accent-on: #ffffff;
+    --border-subtle: rgba(15, 23, 42, 0.10);
+    --border-strong: rgba(0, 122, 255, 0.34);
+    --shadow-card: 0 10px 30px -12px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    --shadow-elevated: 0 24px 48px -14px rgba(15, 23, 42, 0.22);
+    --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    --font-body: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif;
+    --font-mono: 'SF Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    --font-kpi: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-kpi-size: clamp(1.45rem, 2.25vw, 1.95rem);
+    --font-kpi-weight: 700;
+    --font-kpi-tracking: -0.025em;
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    background-color: #e9eef6;
+    background-image:
+        radial-gradient(ellipse 68% 58% at 12% 16%, rgba(125, 185, 255, 0.42) 0%, transparent 65%),
+        radial-gradient(ellipse 62% 54% at 88% 14%, rgba(186, 174, 255, 0.34) 0%, transparent 64%),
+        radial-gradient(ellipse 60% 58% at 82% 84%, rgba(130, 232, 205, 0.30) 0%, transparent 64%),
+        radial-gradient(ellipse 56% 50% at 18% 82%, rgba(255, 210, 184, 0.30) 0%, transparent 62%),
+        linear-gradient(155deg, #eef3fb 0%, #e4ebf6 52%, #edf2f9 100%);
+    background-attachment: fixed;
+}
+
+body[data-theme="macos-special"] .font-mono {
+    font-variant-numeric: tabular-nums;
+}
+
+/* --- Scrollbars: Sleek macOS Overlay Scrollbars --- */
+body[data-theme="macos-special"] ::-webkit-scrollbar { width: 7px; height: 7px; }
+body[data-theme="macos-special"] ::-webkit-scrollbar-track { background: transparent; }
+body[data-theme="macos-special"] ::-webkit-scrollbar-thumb {
+    background: rgba(29, 29, 31, 0.22);
+    border-radius: 9999px;
+    border: 1.5px solid transparent;
+}
+body[data-theme="macos-special"] ::-webkit-scrollbar-thumb:hover {
+    background: rgba(29, 29, 31, 0.38);
+}
+
+/* --- macOS Sequoia Left Translucent Source-List Sidebar (#ewip-macos-sidebar) --- */
+body[data-theme="macos-special"] .ewip-macos-sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9400;
+    background: rgba(15, 23, 42, 0.28);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+}
+body[data-theme="macos-special"] .ewip-macos-sidebar-backdrop.hidden {
+    display: none !important;
+}
+
+body[data-theme="macos-special"] .ewip-macos-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 224px;
+    z-index: 9450;
+    display: flex;
+    flex-direction: column;
+    padding: 12px 10px 10px;
+    background: rgba(244, 247, 253, 0.78);
+    backdrop-filter: saturate(205%) blur(28px);
+    -webkit-backdrop-filter: saturate(205%) blur(28px);
+    border-right: 1px solid rgba(15, 23, 42, 0.085);
+    box-shadow: 1px 0 0 rgba(255, 255, 255, 0.75);
+    transform: translateX(0);
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    overflow: hidden;
+}
+body[data-theme="macos-special"].ewip-macos-sidebar-collapsed .ewip-macos-sidebar {
+    transform: translateX(-100%);
+}
+@media (max-width: 1023px) {
+    body[data-theme="macos-special"] .ewip-macos-sidebar {
+        transform: translateX(-100%);
+        box-shadow: 16px 0 42px -12px rgba(15, 23, 42, 0.32);
+    }
+    body[data-theme="macos-special"].ewip-macos-sidebar-mobile-open .ewip-macos-sidebar {
+        transform: translateX(0);
+    }
+}
+
+body[data-theme="macos-special"] .ewip-macos-side-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 4px 10px;
+}
+body[data-theme="macos-special"] .ewip-macos-traffic-lights {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+body[data-theme="macos-special"] .ewip-macos-dot {
+    width: 11.5px;
+    height: 11.5px;
+    border-radius: 9999px;
+    border: 0.5px solid rgba(0, 0, 0, 0.16);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease;
+    cursor: pointer;
+}
+body[data-theme="macos-special"] .ewip-macos-dot:hover {
+    transform: scale(1.16);
+    filter: brightness(0.95);
+}
+body[data-theme="macos-special"] .ewip-macos-dot.is-red { background: #ff5f57; }
+body[data-theme="macos-special"] .ewip-macos-dot.is-yellow { background: #febc2e; }
+body[data-theme="macos-special"] .ewip-macos-dot.is-green { background: #28c840; }
+
+body[data-theme="macos-special"] .ewip-macos-side-collapse-btn,
+body[data-theme="macos-special"] .ewip-macos-sidebar-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #424245;
+    cursor: pointer;
+    transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+body[data-theme="macos-special"] .ewip-macos-side-collapse-btn:hover,
+body[data-theme="macos-special"] .ewip-macos-sidebar-toggle:hover {
+    background: rgba(15, 23, 42, 0.065);
+    color: #1d1d1f;
+}
+
+body[data-theme="macos-special"] .ewip-macos-side-brand {
+    display: flex;
+    flex-direction: column;
+    padding: 0 8px 10px;
+}
+body[data-theme="macos-special"] .ewip-macos-side-appname {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: #1d1d1f;
+    line-height: 1.1;
+}
+body[data-theme="macos-special"] .ewip-macos-side-appsub {
+    font-size: 10px;
+    font-weight: 600;
+    color: #6e6e73;
+    margin-top: 2px;
+}
+
+body[data-theme="macos-special"] .ewip-macos-side-search {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    width: 100%;
+    padding: 6px 9px;
+    margin-bottom: 10px;
+    border-radius: 9px;
+    background: rgba(15, 23, 42, 0.055);
+    border: 1px solid rgba(15, 23, 42, 0.06);
+    color: #6e6e73;
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.16s ease, border-color 0.16s ease;
+}
+body[data-theme="macos-special"] .ewip-macos-side-search:hover {
+    background: rgba(255, 255, 255, 0.85);
+    border-color: rgba(0, 122, 255, 0.30);
+    color: #1d1d1f;
+}
+body[data-theme="macos-special"] .ewip-macos-side-search span {
+    flex: 1;
+    text-align: left;
+}
+body[data-theme="macos-special"] .ewip-macos-side-search kbd {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    color: #6e6e73;
+    background: rgba(255, 255, 255, 0.72);
+    padding: 1px 5px;
+    border-radius: 5px;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+body[data-theme="macos-special"] .ewip-macos-side-nav {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-right: 2px;
+}
+body[data-theme="macos-special"] .ewip-macos-side-section {
+    font-size: 10px;
+    font-weight: 700;
+    color: #6e6e73;
+    padding: 10px 8px 4px;
+    letter-spacing: 0.02em;
+    user-select: none;
+}
+body[data-theme="macos-special"] .ewip-macos-side-section:first-child {
+    padding-top: 2px;
+}
+
+body[data-theme="macos-special"] .ewip-macos-side-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    padding: 6px 8px;
+    border-radius: 9px;
+    border: none;
+    background: transparent;
+    color: #1d1d1f;
+    font-size: 12.5px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.14s ease, color 0.14s ease, transform 0.14s ease;
+}
+body[data-theme="macos-special"] .ewip-macos-side-item:hover {
+    background: rgba(15, 23, 42, 0.055);
+}
+body[data-theme="macos-special"] .ewip-macos-side-item:active {
+    transform: scale(0.985);
+}
+body[data-theme="macos-special"] .ewip-macos-side-item.is-active {
+    background: #007aff;
+    color: #ffffff;
+    font-weight: 600;
+    box-shadow: 0 4px 12px -4px rgba(0, 122, 255, 0.55);
+}
+body[data-theme="macos-special"] .ewip-macos-side-item.is-active .ewip-macos-side-ico {
+    background: rgba(255, 255, 255, 0.22) !important;
+    color: #ffffff !important;
+    box-shadow: none;
+}
+
+body[data-theme="macos-special"] .ewip-macos-side-ico {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    flex-shrink: 0;
+    box-shadow: 0 2px 5px -2px rgba(15, 23, 42, 0.28);
+}
+body[data-theme="macos-special"] .ewip-macos-side-ico.is-blue { background: linear-gradient(155deg, #3b9eff, #007aff); }
+body[data-theme="macos-special"] .ewip-macos-side-ico.is-sky { background: linear-gradient(155deg, #64d2ff, #0a84ff); }
+body[data-theme="macos-special"] .ewip-macos-side-ico.is-indigo { background: linear-gradient(155deg, #7d7aff, #5856d6); }
+body[data-theme="macos-special"] .ewip-macos-side-ico.is-teal { background: linear-gradient(155deg, #5ac8fa, #0082a8); }
+body[data-theme="macos-special"] .ewip-macos-side-ico.is-orange { background: linear-gradient(155deg, #ffb340, #ff6b00); }
+body[data-theme="macos-special"] .ewip-macos-side-ico.is-purple { background: linear-gradient(155deg, #cf7aff, #af52de); }
+body[data-theme="macos-special"] .ewip-macos-side-ico.is-pink { background: linear-gradient(155deg, #ff6482, #ff2d55); }
+body[data-theme="macos-special"] .ewip-macos-side-ico.is-green { background: linear-gradient(155deg, #5de67a, #34c759); }
+body[data-theme="macos-special"] .ewip-macos-side-ico.is-graphite { background: linear-gradient(155deg, #7c7c82, #3a3a3c); }
+
+body[data-theme="macos-special"] .ewip-macos-side-lbl {
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+body[data-theme="macos-special"] .ewip-macos-side-badge {
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 9999px;
+    background: #ff3b30;
+    color: #ffffff;
+    font-size: 9.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+body[data-theme="macos-special"] .ewip-macos-side-footer {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding-top: 8px;
+    margin-top: 6px;
+    border-top: 1px solid rgba(15, 23, 42, 0.08);
+}
+body[data-theme="macos-special"] .ewip-macos-side-foot-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    background: rgba(255, 255, 255, 0.72);
+    color: #1d1d1f;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.16s ease;
+}
+body[data-theme="macos-special"] .ewip-macos-side-foot-btn:hover {
+    background: #ffffff;
+    border-color: rgba(0, 122, 255, 0.35);
+    color: #007aff;
+}
+body[data-theme="macos-special"] .ewip-macos-side-foot-btn.is-active {
+    background: rgba(0, 122, 255, 0.14);
+    border-color: rgba(0, 122, 255, 0.34);
+    color: #0051d5;
+}
+
+/* --- Unified macOS Window Titlebar (.ewip-navbar) + Desktop Sidebar Offset --- */
+body[data-theme="macos-special"] .ewip-navbar {
+    background: rgba(250, 251, 254, 0.74);
+    backdrop-filter: saturate(195%) blur(26px);
+    -webkit-backdrop-filter: saturate(195%) blur(26px);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+    padding: 0.30rem 0.95rem !important;
+    min-height: 42px;
+    transition: margin-left 0.28s cubic-bezier(0.16, 1, 0.3, 1), width 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (min-width: 1024px) {
+    body[data-theme="macos-special"]:not(.ewip-macos-sidebar-collapsed) .ewip-navbar,
+    body[data-theme="macos-special"]:not(.ewip-macos-sidebar-collapsed) #main-scroll-area {
+        margin-left: 224px;
+        width: calc(100% - 224px);
+    }
+    body[data-theme="macos-special"]:not(.ewip-macos-sidebar-collapsed) #global-threshold-bar {
+        margin-left: calc(224px + 14px) !important;
+        margin-right: 14px !important;
+        width: calc(100% - 224px - 28px);
+    }
+    /* Hide duplicate brand block inside toolbar while desktop sidebar displays app identity */
+    body[data-theme="macos-special"]:not(.ewip-macos-sidebar-collapsed) .ewip-navbar .ewip-brand-box,
+    body[data-theme="macos-special"]:not(.ewip-macos-sidebar-collapsed) .ewip-navbar .ewip-brand-divider {
+        display: none !important;
+    }
+}
+
+body[data-theme="macos-special"] .ewip-brand-box {
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 9px;
+    padding: 2px 6px;
+}
+body[data-theme="macos-special"] .ewip-brand-divider { border-left-color: rgba(15, 23, 42, 0.10); }
+body[data-theme="macos-special"] .ewip-brand-title {
+    color: #1d1d1f;
+    font-size: 13.5px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+body[data-theme="macos-special"] .ewip-brand-sub {
+    color: #6e6e73;
+    font-size: 7.5px;
+    letter-spacing: 0.06em;
+}
+
+body[data-theme="macos-special"] .ewip-macos-menubar-context {
+    font-size: 12.5px;
+    line-height: 1;
+    white-space: nowrap;
+}
+body[data-theme="macos-special"] .ewip-macos-mb-app {
+    font-weight: 700;
+    color: #1d1d1f;
+    letter-spacing: -0.015em;
+}
+body[data-theme="macos-special"] .ewip-macos-mb-sep {
+    color: #8e8e93;
+    font-weight: 600;
+}
+body[data-theme="macos-special"] .ewip-macos-mb-sub {
+    color: #6e6e73;
+    font-size: 11.5px;
+    font-weight: 500;
+}
+
+/* Navigation lives inside the macOS Left Sidebar & Spotlight */
+body[data-theme="macos-special"] #nav-center-menus,
+body[data-theme="macos-special"] .ewip-navbar #btn-tab-master,
+body[data-theme="macos-special"] .ewip-navbar #btn-tab-input {
+    display: none !important;
+}
+
+body[data-theme="macos-special"] .ewip-macos-cc-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 9px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #1d1d1f;
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(15, 23, 42, 0.10);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    transition: all 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    cursor: pointer;
+    white-space: nowrap;
+}
+body[data-theme="macos-special"] .ewip-macos-cc-trigger:hover {
+    background: #ffffff;
+    border-color: rgba(0, 122, 255, 0.38);
+}
+body[data-theme="macos-special"] .ewip-macos-cc-trigger.is-active {
+    background: rgba(0, 122, 255, 0.12);
+    color: #0051d5;
+    border-color: rgba(0, 122, 255, 0.34);
+}
+
+body[data-theme="macos-special"] .ewip-macos-kbd-mini {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    color: #6e6e73;
+    background: rgba(15, 23, 42, 0.06);
+    padding: 1px 5px;
+    border-radius: 5px;
+    margin-left: 2px;
+}
+
+body[data-theme="macos-special"] .ewip-macos-clock {
+    align-items: center;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #1d1d1f;
+    font-variant-numeric: tabular-nums;
+    padding: 0 4px 0 6px;
+    white-space: nowrap;
+    letter-spacing: -0.01em;
+    user-select: none;
+}
+
+body[data-theme="macos-special"] .ewip-nav-icon-btn {
+    background: rgba(255, 255, 255, 0.78);
+    color: #1d1d1f;
+    border: 1px solid rgba(15, 23, 42, 0.10);
+    border-radius: 9px;
+}
+body[data-theme="macos-special"] .ewip-nav-icon-btn:hover {
+    background: #ffffff;
+    color: #007aff;
+    border-color: rgba(0, 122, 255, 0.36);
+}
+
+/* --- Apple Spotlight Command Palette (Cmd+K / Ctrl+K) --- */
+body[data-theme="macos-special"] .ewip-macos-spotlight-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10040;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 13vh 16px 24px;
+    background: rgba(15, 23, 42, 0.28);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+body[data-theme="macos-special"] .ewip-macos-spotlight-overlay.hidden {
+    display: none !important;
+}
+body[data-theme="macos-special"] .ewip-macos-spotlight-card {
+    width: 100%;
+    max-width: 580px;
+    border-radius: 20px;
+    background: rgba(250, 251, 255, 0.90);
+    backdrop-filter: saturate(210%) blur(32px);
+    -webkit-backdrop-filter: saturate(210%) blur(32px);
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    box-shadow: 0 32px 72px -14px rgba(15, 23, 42, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.98);
+    overflow: hidden;
+    animation: ewip-macos-modal-pop 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+body[data-theme="macos-special"] .ewip-macos-sp-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+body[data-theme="macos-special"] .ewip-macos-sp-search-ico {
+    color: #007aff;
+    display: flex;
+    align-items: center;
+}
+body[data-theme="macos-special"] .ewip-macos-sp-search-ico svg {
+    width: 18px;
+    height: 18px;
+}
+body[data-theme="macos-special"] #ewip-macos-spotlight-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 15px;
+    font-weight: 500;
+    color: #1d1d1f;
+}
+body[data-theme="macos-special"] #ewip-macos-spotlight-input::placeholder { color: #8e8e93; }
+body[data-theme="macos-special"] .ewip-macos-kbd {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    color: #6e6e73;
+    background: rgba(15, 23, 42, 0.06);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    padding: 2px 6px;
+    border-radius: 6px;
+}
+body[data-theme="macos-special"] .ewip-macos-sp-list {
+    max-height: 360px;
+    overflow-y: auto;
+    padding: 6px 8px;
+}
+body[data-theme="macos-special"] .ewip-macos-sp-group {
+    font-size: 10px;
+    font-weight: 700;
+    color: #6e6e73;
+    padding: 8px 10px 4px;
+    letter-spacing: 0.03em;
+}
+body[data-theme="macos-special"] .ewip-macos-sp-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 11px;
+    border: none;
+    background: transparent;
+    color: #1d1d1f;
+    font-size: 13px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.12s ease, color 0.12s ease;
+}
+body[data-theme="macos-special"] .ewip-macos-sp-row.is-selected {
+    background: #007aff;
+    color: #ffffff;
+}
+body[data-theme="macos-special"] .ewip-macos-sp-icon {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    flex-shrink: 0;
+}
+body[data-theme="macos-special"] .ewip-macos-sp-icon.is-blue { background: linear-gradient(155deg, #3b9eff, #007aff); }
+body[data-theme="macos-special"] .ewip-macos-sp-icon.is-indigo { background: linear-gradient(155deg, #7d7aff, #5856d6); }
+body[data-theme="macos-special"] .ewip-macos-sp-icon.is-teal { background: linear-gradient(155deg, #5ac8fa, #0082a8); }
+body[data-theme="macos-special"] .ewip-macos-sp-icon.is-orange { background: linear-gradient(155deg, #ffb340, #ff6b00); }
+body[data-theme="macos-special"] .ewip-macos-sp-icon.is-purple { background: linear-gradient(155deg, #cf7aff, #af52de); }
+body[data-theme="macos-special"] .ewip-macos-sp-icon.is-pink { background: linear-gradient(155deg, #ff6482, #ff2d55); }
+body[data-theme="macos-special"] .ewip-macos-sp-icon.is-green { background: linear-gradient(155deg, #5de67a, #34c759); }
+body[data-theme="macos-special"] .ewip-macos-sp-icon.is-graphite { background: linear-gradient(155deg, #7c7c82, #3a3a3c); }
+body[data-theme="macos-special"] .ewip-macos-sp-icon.is-sky { background: linear-gradient(155deg, #64d2ff, #0a84ff); }
+body[data-theme="macos-special"] .ewip-macos-sp-icon.is-silver { background: linear-gradient(155deg, #eef1f7, #cfd6e3); color: #1d1d1f; }
+body[data-theme="macos-special"] .ewip-macos-sp-icon.is-rainbow { background: conic-gradient(from 40deg, #ff3b30, #ff9500, #ffcc00, #34c759, #007aff, #af52de, #ff2d55, #ff3b30); }
+body[data-theme="macos-special"] .ewip-macos-sp-label {
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+body[data-theme="macos-special"] .ewip-macos-sp-enter {
+    font-size: 12px;
+    opacity: 0;
+    transition: opacity 0.12s ease;
+}
+body[data-theme="macos-special"] .ewip-macos-sp-row.is-selected .ewip-macos-sp-enter { opacity: 0.92; }
+body[data-theme="macos-special"] .ewip-macos-sp-empty {
+    padding: 28px 16px;
+    text-align: center;
+    font-size: 12.5px;
+    color: #6e6e73;
+}
+body[data-theme="macos-special"] .ewip-macos-sp-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 14px;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #6e6e73;
+    background: rgba(15, 23, 42, 0.03);
+    border-top: 1px solid rgba(15, 23, 42, 0.07);
+}
+
+/* --- Control Center Threshold Drawer (#global-threshold-bar) --- */
+body[data-theme="macos-special"] #global-threshold-bar {
+    width: calc(100% - 28px);
+    margin: 8px auto 0 !important;
+    padding: 7px 14px !important;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: saturate(185%) blur(24px);
+    -webkit-backdrop-filter: saturate(185%) blur(24px);
+    border: 1px solid rgba(255, 255, 255, 0.90);
+    box-shadow: 0 10px 26px -14px rgba(15, 23, 42, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    max-height: 160px;
+    opacity: 1;
+    transition: max-height 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.20s ease, margin 0.26s ease, padding 0.26s ease, width 0.26s ease;
+}
+body[data-theme="macos-special"] #global-threshold-bar.ewip-macos-cc-collapsed {
+    max-height: 0 !important;
+    opacity: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    margin-top: 0 !important;
+    border-width: 0 !important;
+    overflow: hidden !important;
+    pointer-events: none;
+}
+body[data-theme="macos-special"] .ewip-threshold-title {
+    color: #1d1d1f;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+body[data-theme="macos-special"] .ewip-threshold-chip {
+    background: rgba(245, 247, 252, 0.90);
+    border: 1px solid rgba(15, 23, 42, 0.10);
+    border-radius: 9999px;
+    padding: 3px 12px;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9);
+}
+body[data-theme="macos-special"] .ewip-threshold-label { color: #6e6e73; }
+body[data-theme="macos-special"] .ewip-threshold-select-cutoff { color: #007aff; }
+body[data-theme="macos-special"] .ewip-threshold-select-delay { color: #d70015; }
+
+/* --- Main Desktop Viewport (Full Floor-to-Ceiling Height — No Bottom Dock Occlusion) --- */
+body[data-theme="macos-special"] #main-scroll-area {
+    width: 100%;
+    padding: 10px 16px 24px !important;
+    transition: margin-left 0.28s cubic-bezier(0.16, 1, 0.3, 1), width 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+body[data-theme="macos-special"] #ewip-stale-wip-footer {
+    bottom: 12px !important;
+}
+body[data-theme="macos-special"] .qa-radial-root {
+    bottom: 16px;
+    right: 18px;
+}
+
+/* View Window Entrance Animations */
+body[data-theme="macos-special"] #view-overview:not(.hidden),
+body[data-theme="macos-special"] #view-report:not(.hidden),
+body[data-theme="macos-special"] #view-control:not(.hidden),
+body[data-theme="macos-special"] #view-sh:not(.hidden),
+body[data-theme="macos-special"] #view-paylater:not(.hidden),
+body[data-theme="macos-special"] #view-rocket:not(.hidden),
+body[data-theme="macos-special"] #view-master:not(.hidden),
+body[data-theme="macos-special"] #view-input:not(.hidden) {
+    animation: ewip-macos-window-in 0.30s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* --- Core Frosted Glass Cards & Buttons --- */
+body[data-theme="macos-special"] .bento-box {
+    background: rgba(255, 255, 255, 0.80);
+    backdrop-filter: saturate(175%) blur(20px);
+    -webkit-backdrop-filter: saturate(175%) blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.90);
+    border-radius: 18px;
+    box-shadow:
+        0 8px 26px -14px rgba(15, 23, 42, 0.14),
+        0 1px 2px rgba(15, 23, 42, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    transition: transform 0.20s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.20s ease, border-color 0.18s ease;
+}
+
+body[data-theme="macos-special"] .ewip-btn-primary {
+    background: linear-gradient(180deg, #1a88ff 0%, #007aff 100%);
+    color: #ffffff;
+    border: 1px solid rgba(0, 91, 187, 0.45);
+    border-radius: 10px;
+    box-shadow: 0 5px 14px -6px rgba(0, 122, 255, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+body[data-theme="macos-special"] .ewip-btn-primary:hover {
+    background: linear-gradient(180deg, #0a7cff 0%, #0062cc 100%);
+}
+body[data-theme="macos-special"] .ewip-btn-secondary {
+    background: rgba(255, 255, 255, 0.86);
+    color: #1d1d1f;
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    border-radius: 10px;
+    box-shadow: 0 2px 5px -2px rgba(15, 23, 42, 0.08);
+}
+body[data-theme="macos-special"] .ewip-btn-secondary:hover {
+    background: #ffffff;
+    border-color: rgba(0, 122, 255, 0.40);
+    color: #007aff;
+}
+
+/* =========================================================================
+   MODULE 1: OVERVIEW — Compact Apple Bento Cockpit (Fits Above the Fold!)
+   ========================================================================= */
+body[data-theme="macos-special"] #view-overview {
+    padding-bottom: 18px !important;
+    gap: 10px !important;
+}
+body[data-theme="macos-special"] #view-overview-export-wrapper {
+    padding: 0 !important;
+    gap: 10px !important;
+}
+body[data-theme="macos-special"] #overview-panel-summary {
+    gap: 10px !important;
+}
+body[data-theme="macos-special"] #overview-export-buttons-hide {
+    border-radius: 14px;
+    padding: 7px 12px !important;
+}
+body[data-theme="macos-special"] .ewip-subtab-bar,
+body[data-theme="macos-special"] .ewip-cat-bar {
+    background: rgba(15, 23, 42, 0.055);
+    border: 1px solid rgba(15, 23, 42, 0.06);
+    border-radius: 10px;
+    padding: 2.5px;
+}
+body[data-theme="macos-special"] .ewip-subtab-bar button,
+body[data-theme="macos-special"] .ewip-cat-bar button {
+    border-radius: 8px !important;
+}
+
+/* Row 1: Single-Row Compact Asymmetric 5-KPI Apple Activity Deck (~86px tall) */
+@media (min-width: 1024px) {
+    body[data-theme="macos-special"] #overview-panel-summary > .grid.md\:grid-cols-5 {
+        grid-template-columns: 1.38fr repeat(4, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+    }
+}
+body[data-theme="macos-special"] #overview-panel-summary > .grid.md\:grid-cols-5 > .bento-box {
+    padding: 11px 14px !important;
+    border-radius: 16px !important;
+}
+body[data-theme="macos-special"] #overview-panel-summary > .grid.md\:grid-cols-5 .font-mono.text-3xl {
+    font-size: clamp(1.38rem, 1.9vw, 1.78rem) !important;
+    line-height: 1.12 !important;
+}
+body[data-theme="macos-special"] #overview-panel-summary > .grid.md\:grid-cols-5 p {
+    margin-top: 2px !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+body[data-theme="macos-special"] .ewip-kpi-hero {
+    background: linear-gradient(128deg, #162238 0%, #0e3d7d 54%, #007aff 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.28) !important;
+    color: #ffffff !important;
+    box-shadow: 0 12px 28px -12px rgba(0, 91, 187, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+}
+body[data-theme="macos-special"] .ewip-kpi-hero .ewip-upload-strip {
+    height: 2.5px;
+    background: linear-gradient(90deg, #5ac8fa, #ffffff, #34c759);
+    opacity: 0.72;
+}
+body[data-theme="macos-special"] .ewip-kpi-hero .ewip-kpi-label { color: rgba(255, 255, 255, 0.86) !important; }
+body[data-theme="macos-special"] .ewip-kpi-hero .ewip-kpi-val { color: #ffffff !important; }
+body[data-theme="macos-special"] .ewip-kpi-hero .ewip-kpi-sub { color: rgba(255, 255, 255, 0.80) !important; }
+body[data-theme="macos-special"] .ewip-kpi-hero .ewip-kpi-ghost { color: #ffffff; opacity: 0.14; }
+
+body[data-theme="macos-special"] .ewip-kpi-tile {
+    background: rgba(255, 255, 255, 0.84);
+}
+body[data-theme="macos-special"] .ewip-kpi-tile > div:first-child { display: none; }
+body[data-theme="macos-special"] #kpi-card-master-onsched { border-top: 2.5px solid #34c759; }
+body[data-theme="macos-special"] #kpi-card-master-cnd2 { border-top: 2.5px solid #ff9f0a; }
+body[data-theme="macos-special"] #kpi-card-master-cnd3 { border-top: 2.5px solid #ff3b30; }
+body[data-theme="macos-special"] #kpi-card-master-closed { border-top: 2.5px solid #007aff; }
+body[data-theme="macos-special"] .ewip-kpi-label-onsched { color: #248a3d; }
+body[data-theme="macos-special"] .ewip-kpi-val-onsched { color: #1d1d1f; }
+body[data-theme="macos-special"] .ewip-kpi-label-cnd2 { color: #b25000; }
+body[data-theme="macos-special"] .ewip-kpi-val-cnd2 { color: #1d1d1f; }
+body[data-theme="macos-special"] .ewip-kpi-label-cnd3 { color: #d70015; }
+body[data-theme="macos-special"] .ewip-kpi-val-cnd3 { color: #1d1d1f; }
+body[data-theme="macos-special"] .ewip-kpi-label-closed { color: #007aff; }
+body[data-theme="macos-special"] .ewip-kpi-val-closed { color: #1d1d1f; }
+body[data-theme="macos-special"] .ewip-kpi-sub { color: #6e6e73; }
+
+/* Row 2: Out-of-the-Box 12-Column Asymmetric Magazine Grid (Trend 8c + SH 4c / Overdue 6c + Closed 6c) */
+@media (min-width: 1024px) {
+    body[data-theme="macos-special"] #overview-panel-summary > .grid.lg\:grid-cols-5 {
+        grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+        grid-template-rows: 252px 226px !important;
+        gap: 10px !important;
+    }
+    body[data-theme="macos-special"] #overview-panel-summary > .grid.lg\:grid-cols-5 > div:nth-child(3) {
+        grid-column: 1 / span 8 !important;
+        grid-row: 1 !important;
+        height: 100% !important;
+        padding: 14px 16px !important;
+    }
+    body[data-theme="macos-special"] #overview-panel-summary > .grid.lg\:grid-cols-5 > div:nth-child(4) {
+        grid-column: 9 / span 4 !important;
+        grid-row: 1 !important;
+        height: 100% !important;
+    }
+    body[data-theme="macos-special"] #overview-panel-summary > .grid.lg\:grid-cols-5 > div:nth-child(1) {
+        grid-column: 1 / span 6 !important;
+        grid-row: 2 !important;
+        height: 100% !important;
+    }
+    body[data-theme="macos-special"] #overview-panel-summary > .grid.lg\:grid-cols-5 > div:nth-child(2) {
+        grid-column: 7 / span 6 !important;
+        grid-row: 2 !important;
+        height: 100% !important;
+    }
+}
+
+body[data-theme="macos-special"] .ewip-head-overdue { background: rgba(255, 244, 243, 0.85); border-color: rgba(255, 59, 48, 0.14); padding: 8px 12px !important; }
+body[data-theme="macos-special"] .ewip-head-closed { background: rgba(240, 250, 243, 0.85); border-color: rgba(52, 199, 89, 0.18); padding: 8px 12px !important; }
+body[data-theme="macos-special"] .ewip-head-sh { background: rgba(255, 249, 238, 0.85); border-color: rgba(255, 159, 10, 0.18); padding: 8px 12px !important; }
+body[data-theme="macos-special"] #overview-overdue-list,
+body[data-theme="macos-special"] #overview-closed-list,
+body[data-theme="macos-special"] #overview-sh-list {
+    padding: 8px 10px !important;
+}
+body[data-theme="macos-special"] .ewip-panel-title { color: #1d1d1f; }
+body[data-theme="macos-special"] .ewip-panel-sub { color: #6e6e73; }
+body[data-theme="macos-special"] .ewip-accent-text { color: #007aff; }
+body[data-theme="macos-special"] .ewip-accent-icon { color: #007aff; }
+body[data-theme="macos-special"] .ewip-badge-overdue { background: #ff3b30; color: #ffffff; border-color: transparent; }
+body[data-theme="macos-special"] .ewip-badge-closed { background: #34c759; color: #ffffff; border-color: transparent; }
+body[data-theme="macos-special"] .ewip-badge-sh { background: #ff9500; color: #ffffff; border-color: transparent; }
+body[data-theme="macos-special"] .ewip-trend-select {
+    background: rgba(255, 255, 255, 0.88);
+    color: #1d1d1f;
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    border-radius: 8px;
+}
+
+/* Row 3: Compact Screen-Time Activity Strip */
+body[data-theme="macos-special"] #overview-panel-summary > .bento-box.p-5 {
+    padding: 13px 16px !important;
+    margin-top: 0 !important;
+}
+body[data-theme="macos-special"] .ewip-mid-kpi-load,
+body[data-theme="macos-special"] .ewip-mid-kpi-onsched,
+body[data-theme="macos-special"] .ewip-mid-kpi-delay,
+body[data-theme="macos-special"] .ewip-mid-kpi-sh,
+body[data-theme="macos-special"] .ewip-mid-kpi-paylater {
+    background: rgba(248, 250, 253, 0.90);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 14px;
+    padding: 10px 13px !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+body[data-theme="macos-special"] .ewip-mid-kpi-load { border-top: 2.5px solid #007aff; }
+body[data-theme="macos-special"] .ewip-mid-kpi-onsched { border-top: 2.5px solid #34c759; }
+body[data-theme="macos-special"] .ewip-mid-kpi-delay { border-top: 2.5px solid #ff3b30; }
+body[data-theme="macos-special"] .ewip-mid-kpi-sh { border-top: 2.5px solid #ff9f0a; }
+body[data-theme="macos-special"] .ewip-mid-kpi-paylater { border-top: 2.5px solid #af52de; }
+body[data-theme="macos-special"] .ewip-mid-label { color: #6e6e73; }
+body[data-theme="macos-special"] .ewip-mid-val { color: #1d1d1f; font-size: clamp(1.35rem, 1.85vw, 1.75rem) !important; }
+body[data-theme="macos-special"] .kpi-sparkline-delta.is-good { background: #e8f8ed; color: #248a3d; border: 1px solid rgba(52, 199, 89, 0.28); }
+body[data-theme="macos-special"] .kpi-sparkline-delta.is-bad { background: #ffeceb; color: #d70015; border: 1px solid rgba(255, 59, 48, 0.25); }
+body[data-theme="macos-special"] .kpi-sparkline-delta.is-neutral { background: #eef2f8; color: #424245; border: 1px solid rgba(15, 23, 42, 0.10); }
+
+/* Overview Charts Container — Clean Unboxed Swift Charts Inline Legend */
+body[data-theme="macos-special"] .ewip-macos-chart-legend {
+    flex-basis: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    padding-top: 7px;
+    margin-top: 3px;
+    border-top: 1px solid rgba(15, 23, 42, 0.06);
+}
+body[data-theme="macos-special"] .ewip-macos-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #424245;
+    white-space: nowrap;
+}
+body[data-theme="macos-special"] .ewip-macos-legend-item i {
+    width: 7px;
+    height: 7px;
+    border-radius: 2.5px;
+    display: inline-block;
+}
+body[data-theme="macos-special"] .ewip-macos-legend-item.is-line i {
+    width: 12px;
+    height: 2.5px;
+    border-radius: 9999px;
+}
+
+/* Trend FIFO Daily */
+body[data-theme="macos-special"] .ewip-fifo-daily-scroll {
+    background: rgba(255, 255, 255, 0.90);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 16px;
+}
+body[data-theme="macos-special"] .ewip-fifo-daily-table th.ewip-fifo-sticky-col,
+body[data-theme="macos-special"] .ewip-fifo-daily-table th.ewip-fifo-date-col {
+    background: #f5f5f7;
+    color: #1d1d1f;
+    border-color: rgba(15, 23, 42, 0.08);
+}
+body[data-theme="macos-special"] .ewip-fifo-daily-table th.ewip-fifo-today-col {
+    background: #007aff;
+    color: #ffffff;
+}
+body[data-theme="macos-special"] .ewip-fifo-daily-table td.ewip-fifo-sticky-col {
+    background: #f8f9fc;
+    color: #1d1d1f;
+    border-right-color: rgba(15, 23, 42, 0.10);
+}
+body[data-theme="macos-special"] .ewip-fifo-daily-table td.ewip-fifo-today-col {
+    background: rgba(0, 122, 255, 0.08);
+}
+
+/* =========================================================================
+   MODULE 2 & 3: RESUME ANALISIS & DATABASE BERSIH (Apple Numbers Sheets)
+   ========================================================================= */
+body[data-theme="macos-special"] #view-report,
+body[data-theme="macos-special"] #view-control {
+    padding-bottom: 4px !important;
+}
+body[data-theme="macos-special"] #view-report > .bento-box,
+body[data-theme="macos-special"] #view-control > .bento-box {
+    max-width: 100% !important;
+    margin-top: 0 !important;
+    border-radius: 20px !important;
+}
+body[data-theme="macos-special"] #matrix-scroll-container,
+body[data-theme="macos-special"] #view-control .bg-gray-50\/30 {
+    background: rgba(242, 245, 250, 0.65) !important;
+}
+body[data-theme="macos-special"] #matrix-scroll-container > div,
+body[data-theme="macos-special"] #control-table-container {
+    background: #ffffff !important;
+    border: 1px solid rgba(15, 23, 42, 0.08) !important;
+    border-radius: 14px !important;
+}
+body[data-theme="macos-special"] .excel-table th,
+body[data-theme="macos-special"] #control-thead th {
+    background: #f5f5f7 !important;
+    color: #1d1d1f !important;
+    border-color: rgba(15, 23, 42, 0.08) !important;
+}
+body[data-theme="macos-special"] #control-tbody tr:hover td,
+body[data-theme="macos-special"] .excel-table tbody tr:hover td {
+    background: #f0f5ff !important;
+}
+body[data-theme="macos-special"] #control-periode-tabs button {
+    border-radius: 9999px !important;
+}
+body[data-theme="macos-special"] #control-periode-tabs button.bg-brand-500 {
+    background: #007aff !important;
+    color: #ffffff !important;
+    border-color: transparent !important;
+}
+body[data-theme="macos-special"] #control-pagination-bar {
+    background: rgba(245, 247, 251, 0.90) !important;
+    border-top: 1px solid rgba(15, 23, 42, 0.08) !important;
+}
+body[data-theme="macos-special"] .ewip-pg-btn {
+    border-radius: 9999px;
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    color: #1d1d1f;
+}
+body[data-theme="macos-special"] .ewip-pg-btn.is-active {
+    background: #007aff;
+    border-color: #007aff;
+    color: #ffffff;
+}
+
+/* =========================================================================
+   MODULE 4, 5, 6: SH, PAYLATER, ROCKET — Apple Right-Hand Inspector Layout
+   ========================================================================= */
+@media (min-width: 1180px) {
+    body[data-theme="macos-special"] #view-sh:not(.hidden),
+    body[data-theme="macos-special"] #view-rocket:not(.hidden) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 288px;
+        grid-template-rows: auto minmax(0, 1fr);
+        gap: 12px 16px;
+        align-items: stretch;
+        padding-bottom: 4px !important;
+    }
+    body[data-theme="macos-special"] #view-paylater:not(.hidden) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 288px;
+        grid-template-rows: auto auto auto minmax(0, 1fr);
+        row-gap: 8px;
+        column-gap: 16px;
+        align-items: stretch;
+        padding-bottom: 4px !important;
+    }
+    body[data-theme="macos-special"] #view-sh > div:first-child,
+    body[data-theme="macos-special"] #view-paylater > div:first-child,
+    body[data-theme="macos-special"] #view-rocket > div:first-child {
+        grid-column: 1 / -1;
+        grid-row: 1;
+        margin: 0 !important;
+    }
+    body[data-theme="macos-special"] #sh-summary-dashboard,
+    body[data-theme="macos-special"] #rocket-summary-dashboard {
+        grid-column: 2;
+        grid-row: 2;
+        display: grid;
+        grid-template-columns: 1fr;
+        grid-template-rows: 1.2fr repeat(4, minmax(0, 1fr));
+        gap: 10px;
+        padding: 0 !important;
+        height: 100%;
+    }
+    body[data-theme="macos-special"] #paylater-summary-dashboard {
+        grid-column: 2;
+        grid-row: 2 / span 3;
+        display: grid;
+        grid-template-columns: 1fr;
+        grid-template-rows: 1.2fr repeat(4, minmax(0, 1fr));
+        gap: 10px;
+        padding: 0 !important;
+        height: 100%;
+    }
+    body[data-theme="macos-special"] #view-sh > div:last-child,
+    body[data-theme="macos-special"] #view-rocket > div:last-child {
+        grid-column: 1;
+        grid-row: 2;
+        margin: 0 !important;
+        height: 100%;
+    }
+    body[data-theme="macos-special"] #paylater-subtab-bar {
+        grid-column: 1;
+        grid-row: 2;
+        margin: 0 !important;
+    }
+    body[data-theme="macos-special"] #paylater-anomaly-banner {
+        grid-column: 1;
+        grid-row: 3;
+        margin: 0 !important;
+    }
+    body[data-theme="macos-special"] #paylater-open-table-wrap,
+    body[data-theme="macos-special"] #paylater-closed-table-wrap {
+        grid-column: 1;
+        grid-row: 4;
+        margin: 0 !important;
+        height: 100%;
+    }
+}
+
+body[data-theme="macos-special"] #view-sh > div:first-child,
+body[data-theme="macos-special"] #view-paylater > div:first-child,
+body[data-theme="macos-special"] #view-rocket > div:first-child {
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: saturate(180%) blur(22px);
+    -webkit-backdrop-filter: saturate(180%) blur(22px);
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    border-radius: 18px;
+    padding: 0.72rem 1rem !important;
+    margin: 0 4px !important;
+    box-shadow: 0 8px 24px -12px rgba(15, 23, 42, 0.12);
+}
+
+body[data-theme="macos-special"] #view-sh button,
+body[data-theme="macos-special"] #view-paylater button,
+body[data-theme="macos-special"] #view-paylater a[target="_blank"],
+body[data-theme="macos-special"] #view-rocket button {
+    border-radius: 9999px !important;
+}
+
+body[data-theme="macos-special"] .tab-summary-card {
+    background: rgba(255, 255, 255, 0.84) !important;
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.92) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 8px 20px -12px rgba(15, 23, 42, 0.14), 0 1px 2px rgba(15, 23, 42, 0.05) !important;
+    color: #1d1d1f !important;
+}
+body[data-theme="macos-special"] .tab-summary-grid > .tab-summary-card:nth-child(1) {
+    background: linear-gradient(135deg, #162238 0%, #0e3d7d 54%, #007aff 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.28) !important;
+    color: #ffffff !important;
+    box-shadow: 0 14px 28px -12px rgba(0, 91, 187, 0.45) !important;
+}
+body[data-theme="macos-special"] .tab-summary-grid > .tab-summary-card:nth-child(1) span,
+body[data-theme="macos-special"] #sh-sum-total,
+body[data-theme="macos-special"] #py-sum-total,
+body[data-theme="macos-special"] #rk-sum-total {
+    color: #ffffff !important;
+}
+body[data-theme="macos-special"] .tab-summary-grid > .tab-summary-card:nth-child(1) span.uppercase {
+    color: rgba(255, 255, 255, 0.82) !important;
+}
+body[data-theme="macos-special"] .tab-summary-grid > .tab-summary-card:nth-child(1) svg.lucide {
+    background: rgba(255, 255, 255, 0.16) !important;
+    border-color: rgba(255, 255, 255, 0.28) !important;
+    color: #ffffff !important;
+}
+body[data-theme="macos-special"] #sh-sum-rate,
+body[data-theme="macos-special"] #py-sum-rate,
+body[data-theme="macos-special"] #rk-sum-rate {
+    background: rgba(232, 248, 237, 0.96) !important;
+    color: #14532d !important;
+    border-color: rgba(52, 199, 89, 0.45) !important;
+}
+body[data-theme="macos-special"] .tab-summary-grid > .tab-summary-card:nth-child(1) .tab-summary-bar-track {
+    background: rgba(255, 255, 255, 0.22) !important;
+}
+body[data-theme="macos-special"] .tab-summary-grid > .tab-summary-card:nth-child(1) .tab-summary-bar-fill {
+    background: linear-gradient(90deg, #5ac8fa, #34c759) !important;
+}
+
+body[data-theme="macos-special"] #view-sh > div:last-child,
+body[data-theme="macos-special"] #paylater-open-table-wrap,
+body[data-theme="macos-special"] #paylater-closed-table-wrap,
+body[data-theme="macos-special"] #view-rocket > div:last-child {
+    background: rgba(255, 255, 255, 0.88) !important;
+    border: 1px solid rgba(15, 23, 42, 0.08) !important;
+    border-radius: 18px !important;
+    box-shadow: 0 10px 26px -14px rgba(15, 23, 42, 0.12) !important;
+}
+body[data-theme="macos-special"] #view-sh thead,
+body[data-theme="macos-special"] #view-paylater thead,
+body[data-theme="macos-special"] #view-rocket thead {
+    background: #f5f5f7 !important;
+    color: #1d1d1f !important;
+}
+body[data-theme="macos-special"] #paylater-subtab-bar {
+    background: rgba(255, 255, 255, 0.78) !important;
+    border: 1px solid rgba(15, 23, 42, 0.08) !important;
+    border-radius: 9999px !important;
+}
+
+/* =========================================================================
+   MODULE 7 & 8: MASTER DATA & WIP INPUT (AirDrop Utility Split)
+   ========================================================================= */
+body[data-theme="macos-special"] #view-master,
+body[data-theme="macos-special"] #view-input {
+    padding-top: 16px !important;
+    padding-bottom: 16px !important;
+}
+@media (min-width: 900px) {
+    body[data-theme="macos-special"] #view-master > .bento-box,
+    body[data-theme="macos-special"] #view-input > .bento-box {
+        max-width: 1020px !important;
+        padding: 26px 28px !important;
+        display: grid;
+        grid-template-columns: 340px minmax(0, 1fr);
+        grid-template-rows: auto auto auto auto;
+        column-gap: 24px;
+        text-align: left !important;
+        align-items: start;
+    }
+    body[data-theme="macos-special"] #view-master > .bento-box > .ewip-upload-icon,
+    body[data-theme="macos-special"] #view-input > .bento-box > .ewip-upload-icon {
+        grid-column: 1;
+        grid-row: 1;
+        margin: 0 0 12px 0 !important;
+    }
+    body[data-theme="macos-special"] #view-master > .bento-box > h2,
+    body[data-theme="macos-special"] #view-input > .bento-box > h2 {
+        grid-column: 1;
+        grid-row: 2;
+    }
+    body[data-theme="macos-special"] #view-master > .bento-box > p,
+    body[data-theme="macos-special"] #view-input > .bento-box > p {
+        grid-column: 1;
+        grid-row: 3;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        margin-bottom: 14px !important;
+    }
+    body[data-theme="macos-special"] #drop-zone-master,
+    body[data-theme="macos-special"] #drop-zone-wip {
+        grid-column: 1;
+        grid-row: 4;
+        margin-bottom: 0 !important;
+    }
+    body[data-theme="macos-special"] #view-master > .bento-box > div.flex.items-center.justify-between,
+    body[data-theme="macos-special"] #view-input > .bento-box > div.flex.items-center.justify-between {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        margin-bottom: 14px !important;
+    }
+    body[data-theme="macos-special"] #view-master > .bento-box > div.text-left.mt-2,
+    body[data-theme="macos-special"] #view-input > .bento-box > div.text-left.mt-2 {
+        grid-column: 2;
+        grid-row: 3 / span 2;
+        margin-top: 0 !important;
+        border-top: none !important;
+        padding-top: 0 !important;
+    }
+    body[data-theme="macos-special"] #master-file-list,
+    body[data-theme="macos-special"] #wip-file-list {
+        max-height: 280px !important;
+    }
+}
+body[data-theme="macos-special"] .drop-zone {
+    background: rgba(245, 248, 255, 0.72);
+    border: 2px dashed rgba(0, 122, 255, 0.35);
+    border-radius: 18px;
+}
+body[data-theme="macos-special"] .drop-zone:hover {
+    background: rgba(232, 242, 255, 0.90);
+    border-color: #007aff;
+}
+body[data-theme="macos-special"] .ewip-upload-icon {
+    background: linear-gradient(155deg, #3b9eff 0%, #007aff 100%);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.45);
+    border-radius: 16px;
+}
+
+/* --- Modals, Theme Picker & Boot Lockscreen --- */
+body[data-theme="macos-special"] #theme-picker-popover {
+    background: rgba(250, 251, 254, 0.88);
+    backdrop-filter: saturate(200%) blur(28px);
+    -webkit-backdrop-filter: saturate(200%) blur(28px);
+    border: 1px solid rgba(255, 255, 255, 0.90);
+    border-radius: 20px;
+    box-shadow: 0 28px 60px -14px rgba(15, 23, 42, 0.28);
+}
+body[data-theme="macos-special"] .theme-option-card {
+    background: rgba(255, 255, 255, 0.76);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 14px;
+    color: #1d1d1f;
+}
+body[data-theme="macos-special"] .theme-option-card:hover {
+    background: #ffffff;
+    border-color: rgba(0, 122, 255, 0.45);
+}
+body[data-theme="macos-special"] .theme-option-card.is-active {
+    background: rgba(0, 122, 255, 0.10);
+    border-color: #007aff;
+    box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.18);
+}
+
+body[data-theme="macos-special"] .fixed.inset-0:not(#loading-overlay) {
+    background-color: rgba(15, 23, 42, 0.36) !important;
+    backdrop-filter: blur(8px) !important;
+}
+body[data-theme="macos-special"] .fixed.inset-0:not(#loading-overlay):not(.hidden) > div {
+    animation: ewip-macos-modal-pop 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+body[data-theme="macos-special"] .fixed.inset-0:not(#loading-overlay) > div {
+    background: rgba(252, 253, 255, 0.92) !important;
+    backdrop-filter: saturate(190%) blur(28px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.92) !important;
+    border-radius: 20px !important;
+    box-shadow: 0 32px 70px -16px rgba(15, 23, 42, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+body[data-theme="macos-special"] .fixed.inset-0:not(#loading-overlay) button.bg-gray-800,
+body[data-theme="macos-special"] .fixed.inset-0:not(#loading-overlay) button.bg-slate-800 {
+    background: #1d1d1f !important;
+    color: #ffffff !important;
+    border-radius: 9999px !important;
+}
+
+/* Loading Screen — macOS Sequoia Hello Aurora Lockscreen */
+body[data-theme="macos-special"] #loading-overlay {
+    background:
+        radial-gradient(ellipse 65% 55% at 20% 25%, rgba(0, 122, 255, 0.40) 0%, transparent 62%),
+        radial-gradient(ellipse 60% 50% at 82% 28%, rgba(175, 82, 222, 0.34) 0%, transparent 60%),
+        radial-gradient(ellipse 65% 55% at 75% 82%, rgba(52, 199, 89, 0.24) 0%, transparent 62%),
+        linear-gradient(145deg, #0d1321 0%, #141d31 50%, #0b101b 100%);
+}
+body[data-theme="macos-special"] .ewip-loading-card {
+    background: rgba(255, 255, 255, 0.12);
+    backdrop-filter: saturate(180%) blur(24px);
+    -webkit-backdrop-filter: saturate(180%) blur(24px);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 22px;
+}
+body[data-theme="macos-special"] .ewip-loading-accent { color: #64b5ff; }
+body[data-theme="macos-special"] .ewip-loading-sub { color: rgba(255, 255, 255, 0.65); }
+body[data-theme="macos-special"] .ewip-loading-track {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.20);
+}
+body[data-theme="macos-special"] #loading-bar {
+    background: linear-gradient(90deg, #5ac8fa, #007aff, #af52de);
+}
+body[data-theme="macos-special"] #loading-badge {
+    background: rgba(255, 255, 255, 0.94);
+    color: #1d1d1f;
+    border-color: rgba(255, 255, 255, 0.95);
+    border-radius: 9999px;
+}
+
+/* Toasts & Radial Quick Actions */
+body[data-theme="macos-special"] .toast.info {
+    background: rgba(29, 29, 31, 0.88);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+    border-radius: 14px;
+}
+body[data-theme="macos-special"] .toast.success {
+    background: rgba(36, 138, 61, 0.92);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+    border-radius: 14px;
+}
+body[data-theme="macos-special"] .toast.error {
+    background: rgba(215, 0, 21, 0.92);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+    border-radius: 14px;
+}
+body[data-theme="macos-special"] .qa-radial-fab {
+    background: linear-gradient(155deg, #2d3139 0%, #1d1d1f 100%) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.32) !important;
+    box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.42) !important;
+}
+body[data-theme="macos-special"] #greet-master,
+body[data-theme="macos-special"] #greet-input {
+    top: 10px !important;
+    right: 22px !important;
+}
+body[data-theme="macos-special"] #view-master > .bento-box > div.flex.items-center.justify-between,
+body[data-theme="macos-special"] #view-input > .bento-box > div.flex.items-center.justify-between {
+    background: rgba(242, 246, 253, 0.88) !important;
+    border: 1px solid rgba(15, 23, 42, 0.08) !important;
+    border-radius: 16px !important;
+    padding-top: 22px !important;
+}
+
+/* Native macOS Input Focus Ring & Form Affordance */
+body[data-theme="macos-special"] input[type="text"]:focus,
+body[data-theme="macos-special"] input[type="search"]:focus,
+body[data-theme="macos-special"] input[type="number"]:focus,
+body[data-theme="macos-special"] input[type="date"]:focus,
+body[data-theme="macos-special"] input[type="password"]:focus,
+body[data-theme="macos-special"] textarea:focus,
+body[data-theme="macos-special"] select:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.22);
+    border-color: rgba(0, 122, 255, 0.55) !important;
+}
+body[data-theme="macos-special"] #ewip-macos-spotlight-input:focus {
+    box-shadow: none !important;
+    border-color: transparent !important;
+}
+
+body[data-theme="macos-special"] .qa-radial-label {
+    background: rgba(29, 29, 31, 0.88) !important;
+    backdrop-filter: blur(12px);
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    border-radius: 8px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body[data-theme="macos-special"] *,
+    body[data-theme="macos-special"] *::before,
+    body[data-theme="macos-special"] *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+

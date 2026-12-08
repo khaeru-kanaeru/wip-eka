@@ -5017,6 +5017,138 @@
                 recapText: 'text-[#38281d]',
                 recapMuted: 'text-[#7a604b]'
             }
+        },
+
+        'macos-special': {
+            id: 'macos-special',
+            name: 'macOS Special',
+            shortName: 'macOS OS',
+            subtitle: 'Apple Sequoia — Translucent Sidebar, Bento Cockpit, Inspector & Spotlight',
+            badge: 'Special',
+            mode: 'light',
+            useBatikPatterns: false,
+            showGunungan: false,
+            showMacosSpecialOverlays: true,
+            swatches: ['#e9eef6', '#ffffff', '#007aff', '#1d1d1f'],
+            chart: {
+                plotBgTop: 'rgba(255, 255, 255, 0.88)',
+                plotBgBottom: 'rgba(244, 247, 252, 0.72)',
+                plotWatermark: null,
+                plotCorners: null,
+                gridColor: 'rgba(15, 23, 42, 0.065)',
+                borderColor: 'rgba(15, 23, 42, 0.14)',
+                tickColor: '#515966',
+                tooltipBg: 'rgba(28, 28, 30, 0.90)',
+                tooltipBorder: 'rgba(255, 255, 255, 0.22)',
+                tooltipTitle: '#ffffff',
+                tooltipBody: '#e5e5ea',
+                delayZoneBg: 'rgba(255, 59, 48, 0.055)',
+                delayZoneHatch: null,
+                delayDivider: '#ff3b30',
+                delayLabel: '#d70015',
+                donutCenterBg: 'rgba(255, 255, 255, 0.96)',
+                donutRingOuter: 'rgba(0, 122, 255, 0.22)',
+                donutRingInner: 'rgba(142, 142, 147, 0.20)',
+                donutRays: null,
+                donutPctColor: '#1d1d1f',
+                donutSubColor: '#6e6e73',
+                trendLine: '#007aff',
+                trendAreaTop: 'rgba(0, 122, 255, 0.22)',
+                trendAreaBottom: 'rgba(0, 122, 255, 0.01)',
+                trendRegression: '#af52de',
+                barTrend: '#1d1d1f',
+                pointBg: '#ffffff',
+                pointBorder: '#007aff',
+                sliceBorder: 'rgba(255, 255, 255, 0.96)',
+                sliceHoverBorder: '#007aff',
+                datalabelText: '#1d1d1f',
+                datalabelBg: 'rgba(255, 255, 255, 0.90)',
+                series: {
+                    sched: { fill: '#34c759', border: '#248a3d' },
+                    shOnsched: { fill: '#ff9f0a', border: '#c97a00' },
+                    delay: { fill: '#ff3b30', border: '#c92a22' },
+                    shDelay: { fill: '#af52de', border: '#8944ab' }
+                },
+                legendCaption: 'Swift Charts View • Hijau On-Sched • Amber Potensi SH • Merah Delay • Ungu Delay SH'
+            },
+            export: {
+                bg: '#f2f5fa',
+                border: '#d2d7e0',
+                title: '#1d1d1f',
+                subtitle: '#6e6e73',
+                thBg: '#f5f5f7',
+                thText: '#1d1d1f',
+                bodyText: '#1d1d1f',
+                tableBg: '#ffffff',
+                cellBorder: '#e5e5ea'
+            },
+            ui: {
+                navInactive: 'px-3 py-1 rounded-full text-xs font-medium transition text-[#1d1d1f]/75 hover:text-[#1d1d1f] hover:bg-black/5 border border-transparent whitespace-nowrap shrink-0',
+                navInactivePaylater: 'px-3 py-1 rounded-full text-xs font-medium transition text-[#1d1d1f]/75 hover:text-[#8944ab] hover:bg-black/5 border border-transparent flex items-center gap-1 whitespace-nowrap shrink-0',
+                navInactiveRocket: 'px-3 py-1 rounded-full text-xs font-medium transition text-[#1d1d1f]/75 hover:text-[#d70015] hover:bg-black/5 border border-transparent flex items-center gap-1 whitespace-nowrap shrink-0',
+                navActive: 'px-3 py-1 rounded-full text-xs font-semibold transition bg-[#007aff] text-white shadow-sm border border-[#0066d6] whitespace-nowrap shrink-0',
+                navActivePaylater: 'px-3 py-1 rounded-full text-xs font-semibold transition bg-[#af52de] text-white shadow-sm border border-[#8944ab] flex items-center gap-1 whitespace-nowrap shrink-0',
+                navActiveRocket: 'px-3 py-1 rounded-full text-xs font-semibold transition bg-[#ff2d55] text-white shadow-sm border border-[#d70015] flex items-center gap-1 whitespace-nowrap shrink-0',
+                navMasterIdle: 'px-2.5 py-1 rounded-full text-[11px] font-semibold transition text-[#1d1d1f] bg-white/80 hover:bg-white border border-black/10 flex items-center gap-1.5 shadow-sm whitespace-nowrap shrink-0',
+                navInputIdle: 'px-3 py-1 rounded-full text-[11px] font-semibold transition text-white bg-[#007aff] hover:bg-[#0062cc] border border-[#005bb5]/40 flex items-center gap-1.5 shadow-sm whitespace-nowrap shrink-0',
+                navActionActive: 'px-3 py-1 rounded-full text-[11px] font-bold transition text-white bg-[#1d1d1f] shadow-md border border-black/20 flex items-center gap-1.5 whitespace-nowrap shrink-0',
+                catActive: 'bg-white text-[#1d1d1f] shadow-sm border border-black/10 font-semibold rounded-full',
+                catInactive: 'text-[#6e6e73] hover:text-[#1d1d1f] hover:bg-white/55 border border-transparent rounded-full font-medium',
+                closedCard: 'border-black/8 bg-white/75 hover:border-[#34c759]/50 hover:bg-white',
+                closedTitle: 'text-[#1d1d1f]',
+                closedSub: 'text-[#248a3d]',
+                closedChip: 'bg-[#f5f5f7] border-black/8 text-[#6e6e73]',
+                closedChipVal: 'text-[#1d1d1f]',
+                cnd3Card: 'bg-[#fff5f4] border-[#ff3b30]/25 text-[#d70015] hover:border-[#ff3b30]/55',
+                cnd2Card: 'bg-[#fffaf0] border-[#ff9f0a]/30 text-[#b25000] hover:border-[#ff9f0a]/60',
+                cndTitle: 'text-[#1d1d1f]',
+                shArrivedCard: 'bg-white/65 border-black/8 opacity-80 hover:opacity-100',
+                shOpenCard: 'bg-[#fffaf0] border-[#ff9f0a]/35 hover:border-[#ff9f0a]',
+                shArrivedBadge: 'text-[#248a3d] bg-[#e8f8ed] border-[#34c759]/35',
+                shOpenBadge: 'text-[#d70015] bg-[#ffeceb] border-[#ff3b30]/35',
+                chartHeader: 'bg-white/55 border-black/8',
+                chartTitle: 'text-[#1d1d1f]',
+                chartSub: 'text-[#6e6e73]',
+                chartTotalBox: 'text-[#6e6e73] border-black/10 bg-white/85',
+                chartTotalVal: 'text-[#007aff]',
+                chartDivider: 'bg-black/10',
+                chartLegendBox: 'bg-[#f5f7fa]/85 border-black/8 hover:border-[#007aff]/35',
+                legendSchedCard: 'text-[#248a3d] bg-white/90 border-black/8 hover:border-[#34c759]',
+                legendSchedLabel: 'text-[#248a3d]',
+                legendSchedVal: 'text-[#1d1d1f]',
+                legendSchedSh: 'bg-[#fff4e0] text-[#b25000] border-[#ff9f0a]/35',
+                legendSchedPct: 'bg-[#e8f8ed] text-[#248a3d] border-[#34c759]/30',
+                legendDelayCard: 'text-[#d70015] bg-white/90 border-black/8 hover:border-[#ff3b30]',
+                legendDelayLabel: 'text-[#d70015]',
+                legendDelayVal: 'text-[#1d1d1f]',
+                legendDelaySh: 'bg-[#f6ebfc] text-[#8944ab] border-[#af52de]/35',
+                legendDelayPct: 'bg-[#ffeceb] text-[#d70015] border-[#ff3b30]/30',
+                legendMeta: 'text-[#6e6e73]',
+                matrixPctCell: 'text-[#0051a8] bg-[#f5f7fa] border-black/10',
+                matrixDelayRemark: 'text-[#ffffff] bg-[#ff3b30]',
+                matrixSchedRemark: 'text-[#ffffff] bg-[#34c759]',
+                matrixPeriodCell: 'text-[#6e6e73] bg-[#f5f5f7] border-black/8',
+                matrixWppCell: 'text-[#1d1d1f] bg-[#eef2f8] border-black/8',
+                matrixOkLabel: 'text-[#248a3d] bg-[#eef9f1] border-[#34c759]/30',
+                matrixOkCell: 'text-[#1d1d1f] bg-white',
+                matrixOkTotal: 'bg-[#e3f6e8] text-[#14532d]',
+                matrixShLabel: 'text-[#d70015] bg-[#fff1f0] border-[#ff3b30]/30',
+                matrixShCell: 'text-[#d70015] bg-[#fff8f7]',
+                matrixShTotal: 'bg-[#ffd8d6] text-[#991b1b]',
+                matrixRiwLabel: 'text-[#b25000] bg-[#fff7e8] border-[#ff9f0a]/30',
+                matrixRiwCell: 'text-[#9a4400] bg-[#fffaf2]',
+                matrixRiwTotal: 'bg-[#ffe8c2] text-[#7c2d12]',
+                matrixFooterSched: 'text-[#248a3d] bg-[#eef9f1]',
+                matrixFooterDelay: 'text-[#d70015] bg-[#fff1f0]',
+                matrixFooterPct: 'text-[#0051a8] bg-[#edf4ff]',
+                matrixFooterPctVal: 'bg-[#007aff] text-white',
+                matrixEmptyCell: 'bg-[#f8f9fb]',
+                recapWrap: 'bg-white/85 border-black/10',
+                recapTh: 'bg-[#f5f5f7] text-[#1d1d1f] border-black/10',
+                recapRow: 'border-black/8 hover:bg-[#f0f4fa]',
+                recapText: 'text-[#1d1d1f]',
+                recapMuted: 'text-[#6e6e73]'
+            }
         }
     };
 
@@ -5080,7 +5212,8 @@
             'louis-vuitton':     { bg: '#18100a', nav: '#2e1e13', card: '#23170f', border: '#D4A259', bar1: '#D4A259', bar2: '#10b981', bar3: '#b91c1c', accent: '#f0ca86', badge: '#382517', kind: 'lv' },
             'burberry':          { bg: '#f4ead9', nav: '#141414', card: '#fffcf7', border: '#C8A472', bar1: '#15803d', bar2: '#C8A472', bar3: '#B91C1C', accent: '#f5e3c6', badge: '#faf2e4', kind: 'burberry' },
             'rolls-royce':       { bg: '#090b12', nav: '#151b2b', card: '#111520', border: '#cbd5e1', bar1: '#cbd5e1', bar2: '#D8B878', bar3: '#be123c', accent: '#D8B878', badge: '#1c2336', kind: 'rollsroyce' },
-            'beige-script':      { bg: '#f4ece0', nav: '#fdf9f2', card: '#fdf9f2', border: '#b86343', bar1: '#5f7a58', bar2: '#c78f46', bar3: '#b54949', accent: '#b86343', badge: '#efe3d0', kind: 'beigescript' }
+            'beige-script':      { bg: '#f4ece0', nav: '#fdf9f2', card: '#fdf9f2', border: '#b86343', bar1: '#5f7a58', bar2: '#c78f46', bar3: '#b54949', accent: '#b86343', badge: '#efe3d0', kind: 'beigescript' },
+            'macos-special':     { bg: '#e9eef6', nav: '#f6f8fc', card: '#ffffff', border: '#007aff', bar1: '#34c759', bar2: '#007aff', bar3: '#ff3b30', accent: '#007aff', badge: '#e8f1ff', kind: 'macos' }
         };
         const p = palettes[t.id] || {
             bg: t.swatches[2] || '#f8fafc',
@@ -5711,6 +5844,593 @@
         syncBeigeScriptOverlays(theme);
     };
 
+    const MACOS_TAB_META = {
+        overview: { title: 'Overview', subtitle: 'Monitoring Dashboard' },
+        report:   { title: 'Resume Analisis', subtitle: 'PP CCT Matrix' },
+        control:  { title: 'Database Bersih', subtitle: 'Master Validation' },
+        sh:       { title: 'SH Material', subtitle: 'Shortage Inspector' },
+        paylater: { title: 'Assy Paylater', subtitle: 'GSheet Sync Queue' },
+        rocket:   { title: 'Assy Rocket', subtitle: 'Priority Dispatch' },
+        master:   { title: 'Master Data', subtitle: 'MPP Repository' },
+        input:    { title: 'WIP Input', subtitle: 'Daily Import' }
+    };
+
+    let macosClockTimer = null;
+    let macosSpotlightBound = false;
+    let macosSpotlightIndex = 0;
+    let macosInitializedCcState = false;
+
+    function getMacosIconSvg(kind) {
+        const icons = {
+            overview:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><rect x="3" y="3" width="7" height="9" rx="1.8"/><rect x="14" y="3" width="7" height="5" rx="1.8"/><rect x="14" y="12" width="7" height="9" rx="1.8"/><rect x="3" y="16" width="7" height="5" rx="1.8"/></svg>',
+            fifo:      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>',
+            report:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><rect x="3" y="3" width="18" height="18" rx="2.5"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9" x2="9" y2="21"/><line x1="15" y1="9" x2="15" y2="21"/></svg>',
+            control:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/></svg>',
+            sh:        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+            paylater:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>',
+            rocket:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>',
+            chat:      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+            master:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><rect x="3" y="11" width="18" height="11" rx="2.5"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+            input:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/></svg>',
+            controls:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2.2" fill="currentColor"/><circle cx="15" cy="12" r="2.2" fill="currentColor"/><circle cx="10" cy="18" r="2.2" fill="currentColor"/></svg>',
+            spotlight: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+            sidebar:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><rect x="3" y="4" width="18" height="16" rx="2.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg>',
+            themes:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>',
+            action:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>'
+        };
+        return icons[kind] || icons.overview;
+    }
+
+    function updateMacosMenuClock() {
+        const el = document.getElementById('ewip-macos-clock');
+        if (!el) return;
+        const now = new Date();
+        const days = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        el.textContent = `${days[now.getDay()]} ${now.getDate()} ${months[now.getMonth()]}  ${hh}:${mm}`;
+    }
+
+    function getMacosThresholdSummaryLabel() {
+        const cEl = document.getElementById('cutoff-wpp-select');
+        const dEl = document.getElementById('delay-wpp-select');
+        const parseShort = (val) => {
+            if (!val) return '';
+            const parts = String(val).split('_');
+            return parts.length === 2 ? `WPP ${parts[1]}` : String(val);
+        };
+        const cTxt = cEl ? parseShort(cEl.value) : '';
+        const dTxt = dEl ? parseShort(dEl.value) : '';
+        if (cTxt && dTxt) return `${cTxt} / ${dTxt}`;
+        if (dTxt) return dTxt;
+        return 'Threshold';
+    }
+
+    window.toggleMacosSidebar = function(forceState) {
+        const isDesktop = window.innerWidth >= 1024;
+        if (isDesktop) {
+            const shouldCollapse = typeof forceState === 'boolean'
+                ? !forceState
+                : !document.body.classList.contains('ewip-macos-sidebar-collapsed');
+            document.body.classList.toggle('ewip-macos-sidebar-collapsed', shouldCollapse);
+        } else {
+            const shouldOpen = typeof forceState === 'boolean'
+                ? forceState
+                : !document.body.classList.contains('ewip-macos-sidebar-mobile-open');
+            document.body.classList.toggle('ewip-macos-sidebar-mobile-open', shouldOpen);
+            const backdrop = document.getElementById('ewip-macos-sidebar-backdrop');
+            if (backdrop) backdrop.classList.toggle('hidden', !shouldOpen);
+        }
+    };
+
+    window.closeMacosMobileSidebar = function() {
+        document.body.classList.remove('ewip-macos-sidebar-mobile-open');
+        const backdrop = document.getElementById('ewip-macos-sidebar-backdrop');
+        if (backdrop) backdrop.classList.add('hidden');
+    };
+
+    window.macosSidebarNav = function(tabId, subTab) {
+        window.closeMacosMobileSidebar();
+        if (tabId === 'master') {
+            if (typeof requireAccess === 'function' && typeof switchTab === 'function') {
+                requireAccess(['111111'], () => switchTab('master'));
+            }
+            return;
+        }
+        if (tabId === 'input') {
+            if (typeof requireAccess === 'function' && typeof switchTab === 'function') {
+                requireAccess(['110603', '111111'], () => switchTab('input'));
+            }
+            return;
+        }
+        if (typeof switchTab === 'function') switchTab(tabId);
+        if (tabId === 'overview' && subTab && typeof setOverviewSubTab === 'function') {
+            setOverviewSubTab(subTab);
+        }
+        syncMacosSpecialShellState();
+    };
+
+    function getMacosSpotlightCommands() {
+        return [
+            { id: 'overview',  group: 'Navigasi Modul', icon: 'overview',  tone: 'is-blue',    label: 'Overview — Monitoring Dashboard',      keys: 'overview dashboard kpi home ringkasan', run: () => window.macosSidebarNav('overview', 'summary') },
+            { id: 'fifo',      group: 'Navigasi Modul', icon: 'fifo',      tone: 'is-sky',     label: 'Trend FIFO Daily — Rekap Per-Tanggal', keys: 'trend fifo daily harian rekap grafik',  run: () => window.macosSidebarNav('overview', 'trend-daily') },
+            { id: 'report',    group: 'Navigasi Modul', icon: 'report',    tone: 'is-indigo',  label: 'Resume Analisis — PP CCT Matrix',      keys: 'resume analisis report matrix cct pp',  run: () => window.macosSidebarNav('report') },
+            { id: 'control',   group: 'Navigasi Modul', icon: 'control',   tone: 'is-teal',    label: 'Database Bersih — Master Validation',  keys: 'database bersih control tabel validasi', run: () => window.macosSidebarNav('control') },
+            { id: 'sh',        group: 'Navigasi Modul', icon: 'sh',        tone: 'is-orange',  label: 'SH Material — Shortage Inspector',     keys: 'sh material shortage eta mcl',          run: () => window.macosSidebarNav('sh') },
+            { id: 'paylater',  group: 'Navigasi Modul', icon: 'paylater',  tone: 'is-purple',  label: 'Assy Paylater — GSheet Sync Queue',    keys: 'paylater assy gsheet sync',             run: () => window.macosSidebarNav('paylater') },
+            { id: 'rocket',    group: 'Navigasi Modul', icon: 'rocket',    tone: 'is-pink',    label: 'Assy Rocket — Priority Dispatch',      keys: 'rocket assy prioritas urgent',          run: () => window.macosSidebarNav('rocket') },
+            { id: 'input',     group: 'Navigasi Modul', icon: 'input',     tone: 'is-sky',     label: 'WIP Input — Upload Report Harian',     keys: 'wip input upload harian excel',         run: () => window.macosSidebarNav('input') },
+            { id: 'master',    group: 'Navigasi Modul', icon: 'master',    tone: 'is-graphite',label: 'Master Data — MPP Repository (Admin)', keys: 'master data mpp admin lock',            run: () => window.macosSidebarNav('master') },
+            { id: 'chat',      group: 'Aksi Cepat',     icon: 'chat',      tone: 'is-green',   label: 'Forum & Chat Tim',                     keys: 'chat forum pesan diskusi',              run: () => { if (typeof openChatModal === 'function') openChatModal(); } },
+            { id: 'stwc',      group: 'Aksi Cepat',     icon: 'action',    tone: 'is-indigo',  label: 'Setting STWC Controller',              keys: 'stwc tanggal setting controller',       run: () => { if (typeof openStwcModal === 'function') openStwcModal(); } },
+            { id: 'export',    group: 'Aksi Cepat',     icon: 'action',    tone: 'is-blue',    label: 'Export Dashboard Overview (PNG)',      keys: 'export download gambar png dashboard',  run: () => { if (typeof switchTab === 'function') switchTab('overview'); if (typeof downloadOverviewImage === 'function') downloadOverviewImage(); } },
+            { id: 'copy',      group: 'Aksi Cepat',     icon: 'action',    tone: 'is-teal',    label: 'Copy Report Text ke Clipboard',        keys: 'copy salin teks laporan report',        run: () => { if (typeof copyReportText === 'function') copyReportText(); } },
+            { id: 'sidebar',   group: 'Aksi Cepat',     icon: 'sidebar',   tone: 'is-graphite',label: 'Toggle Sidebar Navigasi',              keys: 'sidebar menu kiri sembunyikan lebar',   run: () => window.toggleMacosSidebar() },
+            { id: 'cc',        group: 'Aksi Cepat',     icon: 'controls',  tone: 'is-silver',  label: 'Toggle Global Threshold Control Bar',  keys: 'threshold cutoff delay control center', run: () => window.toggleMacosControlCenter() },
+            { id: 'themes',    group: 'Aksi Cepat',     icon: 'themes',    tone: 'is-rainbow', label: 'Ganti Tema Tampilan',                  keys: 'tema theme appearance ganti warna',     run: () => { if (typeof window.toggleThemePopover === 'function') window.toggleThemePopover(); } }
+        ];
+    }
+
+    function renderMacosSpotlightList(query) {
+        const listEl = document.getElementById('ewip-macos-spotlight-list');
+        if (!listEl) return;
+        const q = String(query || '').trim().toLowerCase();
+        const cmds = getMacosSpotlightCommands().filter(c => {
+            if (!q) return true;
+            return c.label.toLowerCase().includes(q) || c.keys.includes(q) || c.group.toLowerCase().includes(q);
+        });
+        if (macosSpotlightIndex >= cmds.length) macosSpotlightIndex = Math.max(0, cmds.length - 1);
+        if (!cmds.length) {
+            listEl.innerHTML = '<div class="ewip-macos-sp-empty">Tidak ditemukan perintah untuk pencarian ini.</div>';
+            return;
+        }
+        let html = '';
+        let lastGroup = '';
+        cmds.forEach((c, idx) => {
+            if (c.group !== lastGroup) {
+                html += `<div class="ewip-macos-sp-group">${c.group}</div>`;
+                lastGroup = c.group;
+            }
+            const activeCls = idx === macosSpotlightIndex ? 'is-selected' : '';
+            html += `
+                <button type="button" class="ewip-macos-sp-row ${activeCls}" data-sp-idx="${idx}" data-sp-id="${c.id}">
+                    <span class="ewip-macos-sp-icon ${c.tone}">${getMacosIconSvg(c.icon)}</span>
+                    <span class="ewip-macos-sp-label">${c.label}</span>
+                    <span class="ewip-macos-sp-enter">&crarr;</span>
+                </button>
+            `;
+        });
+        listEl.innerHTML = html;
+        listEl.querySelectorAll('.ewip-macos-sp-row').forEach(btn => {
+            btn.addEventListener('mouseenter', () => {
+                macosSpotlightIndex = Number(btn.getAttribute('data-sp-idx')) || 0;
+                listEl.querySelectorAll('.ewip-macos-sp-row').forEach((r, i) => r.classList.toggle('is-selected', i === macosSpotlightIndex));
+            });
+            btn.addEventListener('click', () => {
+                const cmdId = btn.getAttribute('data-sp-id');
+                const found = getMacosSpotlightCommands().find(x => x.id === cmdId);
+                window.closeMacosSpotlight();
+                if (found && typeof found.run === 'function') found.run();
+            });
+        });
+    }
+
+    function ensureMacosSpotlightModal() {
+        let overlay = document.getElementById('ewip-macos-spotlight-overlay');
+        if (overlay) return overlay;
+        overlay = document.createElement('div');
+        overlay.id = 'ewip-macos-spotlight-overlay';
+        overlay.className = 'ewip-macos-overlay-el ewip-macos-spotlight-overlay hidden';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-label', 'Spotlight Search');
+        overlay.setAttribute('data-html2canvas-ignore', 'true');
+        overlay.innerHTML = `
+            <div class="ewip-macos-spotlight-card" onclick="event.stopPropagation()">
+                <div class="ewip-macos-sp-input-wrap">
+                    <span class="ewip-macos-sp-search-ico">${getMacosIconSvg('spotlight')}</span>
+                    <input id="ewip-macos-spotlight-input" type="text" autocomplete="off" spellcheck="false" placeholder="Spotlight E-WIP — Cari modul atau aksi cepat..." />
+                    <kbd class="ewip-macos-kbd">ESC</kbd>
+                </div>
+                <div id="ewip-macos-spotlight-list" class="ewip-macos-sp-list"></div>
+                <div class="ewip-macos-sp-footer">
+                    <span>&uarr;&darr; Pilih &middot; &crarr; Jalankan</span>
+                    <span>&#8984;K / Ctrl+K</span>
+                </div>
+            </div>
+        `;
+        overlay.addEventListener('click', () => window.closeMacosSpotlight());
+        document.body.appendChild(overlay);
+
+        const inputEl = document.getElementById('ewip-macos-spotlight-input');
+        if (inputEl) {
+            inputEl.addEventListener('input', () => {
+                macosSpotlightIndex = 0;
+                renderMacosSpotlightList(inputEl.value);
+            });
+            inputEl.addEventListener('keydown', (e) => {
+                const rows = document.querySelectorAll('#ewip-macos-spotlight-list .ewip-macos-sp-row');
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    if (rows.length) {
+                        macosSpotlightIndex = (macosSpotlightIndex + 1) % rows.length;
+                        rows.forEach((r, i) => r.classList.toggle('is-selected', i === macosSpotlightIndex));
+                        rows[macosSpotlightIndex].scrollIntoView({ block: 'nearest' });
+                    }
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    if (rows.length) {
+                        macosSpotlightIndex = (macosSpotlightIndex - 1 + rows.length) % rows.length;
+                        rows.forEach((r, i) => r.classList.toggle('is-selected', i === macosSpotlightIndex));
+                        rows[macosSpotlightIndex].scrollIntoView({ block: 'nearest' });
+                    }
+                } else if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (rows[macosSpotlightIndex]) rows[macosSpotlightIndex].click();
+                } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    window.closeMacosSpotlight();
+                }
+            });
+        }
+        return overlay;
+    }
+
+    window.openMacosSpotlight = function() {
+        if (getActiveThemeId() !== 'macos-special') return;
+        window.closeMacosMobileSidebar();
+        const overlay = ensureMacosSpotlightModal();
+        overlay.classList.remove('hidden');
+        macosSpotlightIndex = 0;
+        const inputEl = document.getElementById('ewip-macos-spotlight-input');
+        if (inputEl) {
+            inputEl.value = '';
+            renderMacosSpotlightList('');
+            setTimeout(() => inputEl.focus(), 20);
+        }
+    };
+
+    window.closeMacosSpotlight = function() {
+        const overlay = document.getElementById('ewip-macos-spotlight-overlay');
+        if (overlay) overlay.classList.add('hidden');
+    };
+
+    function bindMacosSpotlightHotkey() {
+        if (macosSpotlightBound) return;
+        macosSpotlightBound = true;
+        document.addEventListener('keydown', (e) => {
+            if (getActiveThemeId() !== 'macos-special') return;
+            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                const overlay = document.getElementById('ewip-macos-spotlight-overlay');
+                if (overlay && !overlay.classList.contains('hidden')) window.closeMacosSpotlight();
+                else window.openMacosSpotlight();
+            } else if (e.key === 'Escape') {
+                const overlay = document.getElementById('ewip-macos-spotlight-overlay');
+                if (overlay && !overlay.classList.contains('hidden')) {
+                    e.preventDefault();
+                    window.closeMacosSpotlight();
+                }
+            }
+        });
+    }
+
+    window.toggleMacosControlCenter = function(forceShow) {
+        const bar = document.getElementById('global-threshold-bar');
+        if (!bar) return;
+        const shouldHide = typeof forceShow === 'boolean' ? !forceShow : !bar.classList.contains('ewip-macos-cc-collapsed');
+        bar.classList.toggle('ewip-macos-cc-collapsed', shouldHide);
+        const ccBtn = document.getElementById('ewip-macos-cc-btn');
+        if (ccBtn) ccBtn.classList.toggle('is-active', !shouldHide);
+        const sideCcBtn = document.getElementById('ewip-macos-side-cc');
+        if (sideCcBtn) sideCcBtn.classList.toggle('is-active', !shouldHide);
+    };
+
+    window.toggleMacosFocusMode = function() {
+        window.toggleMacosSidebar();
+    };
+
+    function syncMacosSpecialShellState() {
+        const sidebar = document.getElementById('ewip-macos-sidebar');
+        const activeTab = window.currentActiveTab || 'overview';
+        const activeSub = window.activeOverviewSubTab || 'summary';
+        const meta = (activeTab === 'overview' && activeSub === 'trend-daily')
+            ? { title: 'Trend FIFO Daily', subtitle: 'Rekap Harian Per-Tanggal' }
+            : (MACOS_TAB_META[activeTab] || MACOS_TAB_META.overview);
+
+        if (sidebar) {
+            sidebar.querySelectorAll('.ewip-macos-side-item[data-macos-tab]').forEach(btn => {
+                const btnTab = btn.getAttribute('data-macos-tab');
+                const btnSub = btn.getAttribute('data-macos-subtab') || '';
+                let isAct = false;
+                if (btnTab === 'overview' && btnSub) {
+                    isAct = activeTab === 'overview' && activeSub === btnSub;
+                } else {
+                    isAct = btnTab === activeTab;
+                }
+                btn.classList.toggle('is-active', isAct);
+                btn.setAttribute('aria-current', isAct ? 'page' : 'false');
+            });
+
+            // Sync Master Data visibility with #btn-tab-master
+            const masterNav = document.getElementById('btn-tab-master');
+            const masterSide = document.getElementById('ewip-macos-side-master');
+            if (masterSide && masterNav) {
+                masterSide.classList.toggle('hidden', masterNav.classList.contains('hidden'));
+            }
+
+            // Sync Chat unread badge with #chat-badge
+            const srcBadge = document.getElementById('chat-badge');
+            const sideBadge = document.getElementById('ewip-macos-side-chat-badge');
+            if (sideBadge && srcBadge) {
+                const isHidden = srcBadge.classList.contains('hidden');
+                sideBadge.classList.toggle('hidden', isHidden);
+                sideBadge.textContent = srcBadge.textContent || '0';
+            }
+
+            // Sync Threshold Drawer state
+            const bar = document.getElementById('global-threshold-bar');
+            const isOpen = bar ? !bar.classList.contains('ewip-macos-cc-collapsed') : false;
+            const sideCcBtn = document.getElementById('ewip-macos-side-cc');
+            if (sideCcBtn) sideCcBtn.classList.toggle('is-active', isOpen);
+            const ccBtn = document.getElementById('ewip-macos-cc-btn');
+            if (ccBtn) ccBtn.classList.toggle('is-active', isOpen);
+        }
+
+        const ccLabel = document.getElementById('ewip-macos-cc-label');
+        if (ccLabel) {
+            ccLabel.textContent = getMacosThresholdSummaryLabel();
+        }
+
+        const menuCtx = document.getElementById('ewip-macos-menubar-context');
+        if (menuCtx) {
+            menuCtx.innerHTML = `<span class="ewip-macos-mb-app">${meta.title}</span><span class="ewip-macos-mb-sep">&middot;</span><span class="ewip-macos-mb-sub">${meta.subtitle}</span>`;
+        }
+    }
+
+    function syncMacosSpecialOverlays(theme) {
+        const showMacos = !!(theme && theme.showMacosSpecialOverlays);
+        bindMacosSpotlightHotkey();
+
+        // Remove legacy dock element if present from earlier session
+        const legacyDock = document.getElementById('ewip-macos-dock');
+        if (legacyDock) legacyDock.remove();
+
+        // 1. Unified Window Toolbar controls inside .ewip-navbar
+        const navbar = document.querySelector('.ewip-navbar');
+        if (navbar) {
+            const leftGroup = navbar.firstElementChild;
+            if (leftGroup) {
+                // Remove old navbar traffic lights since they now belong at top of macOS Left Sidebar
+                const oldTraffic = leftGroup.querySelector(':scope > .ewip-macos-traffic-lights');
+                if (oldTraffic) oldTraffic.remove();
+
+                let sideToggle = leftGroup.querySelector(':scope > #ewip-macos-sidebar-toggle');
+                if (!sideToggle && showMacos) {
+                    sideToggle = document.createElement('button');
+                    sideToggle.id = 'ewip-macos-sidebar-toggle';
+                    sideToggle.type = 'button';
+                    sideToggle.className = 'ewip-macos-overlay-el ewip-macos-sidebar-toggle';
+                    sideToggle.setAttribute('onclick', 'window.toggleMacosSidebar()');
+                    sideToggle.setAttribute('title', 'Toggle Sidebar Navigasi');
+                    sideToggle.setAttribute('aria-label', 'Toggle Sidebar Navigasi');
+                    sideToggle.innerHTML = getMacosIconSvg('sidebar');
+                    leftGroup.insertBefore(sideToggle, leftGroup.firstChild);
+                }
+                if (sideToggle) sideToggle.classList.toggle('hidden', !showMacos);
+
+                let ctxStrip = leftGroup.querySelector(':scope > #ewip-macos-menubar-context');
+                if (!ctxStrip && showMacos) {
+                    ctxStrip = document.createElement('div');
+                    ctxStrip.id = 'ewip-macos-menubar-context';
+                    ctxStrip.className = 'ewip-macos-overlay-el ewip-macos-menubar-context flex items-center gap-1.5';
+                    leftGroup.appendChild(ctxStrip);
+                }
+                if (ctxStrip) ctxStrip.classList.toggle('hidden', !showMacos);
+            }
+
+            const rightGroup = navbar.lastElementChild;
+            if (rightGroup) {
+                const themeBtn = document.getElementById('btn-theme-switcher');
+
+                let ccBtn = rightGroup.querySelector(':scope > #ewip-macos-cc-btn');
+                if (!ccBtn && showMacos) {
+                    ccBtn = document.createElement('button');
+                    ccBtn.id = 'ewip-macos-cc-btn';
+                    ccBtn.type = 'button';
+                    ccBtn.className = 'ewip-macos-overlay-el ewip-macos-cc-trigger';
+                    ccBtn.setAttribute('onclick', 'window.toggleMacosControlCenter()');
+                    ccBtn.setAttribute('title', 'Buka / Tutup Global Threshold Bar');
+                    ccBtn.innerHTML = `${getMacosIconSvg('controls')}<span id="ewip-macos-cc-label" class="hidden sm:inline">Threshold</span>`;
+                    if (themeBtn) rightGroup.insertBefore(ccBtn, themeBtn);
+                    else rightGroup.appendChild(ccBtn);
+                }
+                if (ccBtn) ccBtn.classList.toggle('hidden', !showMacos);
+
+                let spBtn = rightGroup.querySelector(':scope > #ewip-macos-spotlight-btn');
+                if (!spBtn && showMacos) {
+                    spBtn = document.createElement('button');
+                    spBtn.id = 'ewip-macos-spotlight-btn';
+                    spBtn.type = 'button';
+                    spBtn.className = 'ewip-macos-overlay-el ewip-macos-cc-trigger';
+                    spBtn.setAttribute('onclick', 'window.openMacosSpotlight()');
+                    spBtn.setAttribute('title', 'Spotlight Command Launcher (Cmd+K / Ctrl+K)');
+                    spBtn.innerHTML = `${getMacosIconSvg('spotlight')}<span class="hidden md:inline">Spotlight</span><kbd class="ewip-macos-kbd-mini hidden lg:inline">&#8984;K</kbd>`;
+                    if (themeBtn) rightGroup.insertBefore(spBtn, themeBtn);
+                    else rightGroup.appendChild(spBtn);
+                }
+                if (spBtn) spBtn.classList.toggle('hidden', !showMacos);
+
+                let clockEl = rightGroup.querySelector(':scope > #ewip-macos-clock');
+                if (!clockEl && showMacos) {
+                    clockEl = document.createElement('span');
+                    clockEl.id = 'ewip-macos-clock';
+                    clockEl.className = 'ewip-macos-overlay-el ewip-macos-clock hidden xl:inline-flex';
+                    rightGroup.appendChild(clockEl);
+                }
+                if (clockEl) clockEl.classList.toggle('hidden', !showMacos);
+            }
+        }
+
+        if (showMacos) {
+            updateMacosMenuClock();
+            if (!macosClockTimer) {
+                macosClockTimer = setInterval(updateMacosMenuClock, 30000);
+            }
+
+            // Progressive disclosure: collapse Global Threshold Bar once upon entering macOS Special so Overview fits above the fold
+            if (!macosInitializedCcState) {
+                macosInitializedCcState = true;
+                const bar = document.getElementById('global-threshold-bar');
+                if (bar) bar.classList.add('ewip-macos-cc-collapsed');
+            }
+
+            // 2. Clean Swift Charts Inline Legend Strip (unboxed, high-legibility)
+            document.querySelectorAll('#overview-charts-container .bento-box').forEach((card) => {
+                const headerEl = card.firstElementChild;
+                if (headerEl) {
+                    let legendEl = headerEl.querySelector(':scope > .ewip-macos-chart-legend');
+                    if (!legendEl) {
+                        legendEl = document.createElement('div');
+                        legendEl.className = 'ewip-macos-overlay-el ewip-macos-chart-legend';
+                        legendEl.setAttribute('aria-hidden', 'true');
+                        legendEl.innerHTML = `
+                            <span class="ewip-macos-legend-item"><i style="background:#34c759;"></i>On Sched</span>
+                            <span class="ewip-macos-legend-item"><i style="background:#ff9f0a;"></i>Potensi SH</span>
+                            <span class="ewip-macos-legend-item"><i style="background:#ff3b30;"></i>Delay</span>
+                            <span class="ewip-macos-legend-item"><i style="background:#af52de;"></i>Delay SH</span>
+                            <span class="ewip-macos-legend-item is-line"><i style="background:#1d1d1f;"></i>Trend</span>
+                        `;
+                        headerEl.appendChild(legendEl);
+                    }
+                    legendEl.classList.remove('hidden');
+                }
+            });
+
+            // 3. Authentic macOS Sequoia Translucent Left Source-List Sidebar
+            let backdrop = document.getElementById('ewip-macos-sidebar-backdrop');
+            if (!backdrop) {
+                backdrop = document.createElement('div');
+                backdrop.id = 'ewip-macos-sidebar-backdrop';
+                backdrop.className = 'ewip-macos-overlay-el ewip-macos-sidebar-backdrop hidden';
+                backdrop.setAttribute('data-html2canvas-ignore', 'true');
+                backdrop.addEventListener('click', () => window.closeMacosMobileSidebar());
+                document.body.appendChild(backdrop);
+            }
+
+            let sidebar = document.getElementById('ewip-macos-sidebar');
+            if (!sidebar) {
+                sidebar = document.createElement('aside');
+                sidebar.id = 'ewip-macos-sidebar';
+                sidebar.className = 'ewip-macos-overlay-el ewip-macos-sidebar';
+                sidebar.setAttribute('aria-label', 'macOS Application Sidebar');
+                sidebar.setAttribute('data-html2canvas-ignore', 'true');
+                sidebar.innerHTML = `
+                    <div class="ewip-macos-side-top">
+                        <div class="ewip-macos-traffic-lights">
+                            <button type="button" class="ewip-macos-dot is-red" onclick="window.macosSidebarNav('overview','summary')" title="Kembali ke Overview"></button>
+                            <button type="button" class="ewip-macos-dot is-yellow" onclick="window.toggleMacosControlCenter()" title="Buka / Tutup Threshold Bar"></button>
+                            <button type="button" class="ewip-macos-dot is-green" onclick="window.toggleMacosSidebar()" title="Sembunyikan / Tampilkan Sidebar"></button>
+                        </div>
+                        <button type="button" class="ewip-macos-side-collapse-btn" onclick="window.toggleMacosSidebar()" title="Tutup Sidebar" aria-label="Tutup Sidebar">
+                            ${getMacosIconSvg('sidebar')}
+                        </button>
+                    </div>
+                    <div class="ewip-macos-side-brand">
+                        <span class="ewip-macos-side-appname">E-WIP</span>
+                        <span class="ewip-macos-side-appsub">FIFO &amp; Shortage Suite</span>
+                    </div>
+                    <button type="button" class="ewip-macos-side-search" onclick="window.openMacosSpotlight()">
+                        ${getMacosIconSvg('spotlight')}
+                        <span>Spotlight...</span>
+                        <kbd>&#8984;K</kbd>
+                    </button>
+                    <nav class="ewip-macos-side-nav">
+                        <div class="ewip-macos-side-section">Monitoring</div>
+                        <button type="button" class="ewip-macos-side-item" data-macos-tab="overview" data-macos-subtab="summary" onclick="window.macosSidebarNav('overview','summary')">
+                            <span class="ewip-macos-side-ico is-blue">${getMacosIconSvg('overview')}</span>
+                            <span class="ewip-macos-side-lbl">Overview</span>
+                        </button>
+                        <button type="button" class="ewip-macos-side-item" data-macos-tab="overview" data-macos-subtab="trend-daily" onclick="window.macosSidebarNav('overview','trend-daily')">
+                            <span class="ewip-macos-side-ico is-sky">${getMacosIconSvg('fifo')}</span>
+                            <span class="ewip-macos-side-lbl">Trend FIFO Daily</span>
+                        </button>
+                        <button type="button" class="ewip-macos-side-item" data-macos-tab="report" onclick="window.macosSidebarNav('report')">
+                            <span class="ewip-macos-side-ico is-indigo">${getMacosIconSvg('report')}</span>
+                            <span class="ewip-macos-side-lbl">Resume Analisis</span>
+                        </button>
+                        <button type="button" class="ewip-macos-side-item" data-macos-tab="control" onclick="window.macosSidebarNav('control')">
+                            <span class="ewip-macos-side-ico is-teal">${getMacosIconSvg('control')}</span>
+                            <span class="ewip-macos-side-lbl">Database Bersih</span>
+                        </button>
+
+                        <div class="ewip-macos-side-section">Operations</div>
+                        <button type="button" class="ewip-macos-side-item" data-macos-tab="sh" onclick="window.macosSidebarNav('sh')">
+                            <span class="ewip-macos-side-ico is-orange">${getMacosIconSvg('sh')}</span>
+                            <span class="ewip-macos-side-lbl">SH Material</span>
+                        </button>
+                        <button type="button" class="ewip-macos-side-item" data-macos-tab="paylater" onclick="window.macosSidebarNav('paylater')">
+                            <span class="ewip-macos-side-ico is-purple">${getMacosIconSvg('paylater')}</span>
+                            <span class="ewip-macos-side-lbl">Assy Paylater</span>
+                        </button>
+                        <button type="button" class="ewip-macos-side-item" data-macos-tab="rocket" onclick="window.macosSidebarNav('rocket')">
+                            <span class="ewip-macos-side-ico is-pink">${getMacosIconSvg('rocket')}</span>
+                            <span class="ewip-macos-side-lbl">Assy Rocket</span>
+                        </button>
+
+                        <div class="ewip-macos-side-section">Workspace</div>
+                        <button type="button" class="ewip-macos-side-item" onclick="window.closeMacosMobileSidebar(); openChatModal()">
+                            <span class="ewip-macos-side-ico is-green">${getMacosIconSvg('chat')}</span>
+                            <span class="ewip-macos-side-lbl">Forum &amp; Chat</span>
+                            <span id="ewip-macos-side-chat-badge" class="ewip-macos-side-badge hidden">0</span>
+                        </button>
+                        <button type="button" class="ewip-macos-side-item" data-macos-tab="input" onclick="window.macosSidebarNav('input')">
+                            <span class="ewip-macos-side-ico is-sky">${getMacosIconSvg('input')}</span>
+                            <span class="ewip-macos-side-lbl">WIP Input</span>
+                        </button>
+                        <button type="button" id="ewip-macos-side-master" class="ewip-macos-side-item hidden" data-macos-tab="master" onclick="window.macosSidebarNav('master')">
+                            <span class="ewip-macos-side-ico is-graphite">${getMacosIconSvg('master')}</span>
+                            <span class="ewip-macos-side-lbl">Master Data (MPP)</span>
+                        </button>
+                    </nav>
+                    <div class="ewip-macos-side-footer">
+                        <button type="button" id="ewip-macos-side-cc" class="ewip-macos-side-foot-btn" onclick="window.toggleMacosControlCenter()">
+                            ${getMacosIconSvg('controls')}
+                            <span>Threshold</span>
+                        </button>
+                        <button type="button" class="ewip-macos-side-foot-btn" onclick="window.toggleThemePopover(event)">
+                            ${getMacosIconSvg('themes')}
+                            <span>Themes</span>
+                        </button>
+                    </div>
+                `;
+                document.body.appendChild(sidebar);
+            }
+            sidebar.classList.remove('hidden');
+            syncMacosSpecialShellState();
+        } else {
+            macosInitializedCcState = false;
+            if (macosClockTimer) {
+                clearInterval(macosClockTimer);
+                macosClockTimer = null;
+            }
+            window.closeMacosSpotlight();
+            window.closeMacosMobileSidebar();
+            document.querySelectorAll('.ewip-macos-overlay-el').forEach(el => {
+                el.classList.add('hidden');
+            });
+            const bar = document.getElementById('global-threshold-bar');
+            if (bar) bar.classList.remove('ewip-macos-cc-collapsed');
+            document.body.classList.remove('ewip-macos-sidebar-collapsed', 'ewip-macos-sidebar-mobile-open', 'ewip-macos-focus-wide');
+        }
+    }
+
+    window.syncMacosSpecialOverlays = function() {
+        const theme = getThemeConfig(getActiveThemeId());
+        syncMacosSpecialOverlays(theme);
+    };
+    window.syncMacosSpecialDockState = syncMacosSpecialShellState;
+
     function updateThemeTriggerBadge(theme) {
         const btn = document.getElementById('btn-theme-switcher');
         if (btn) {
@@ -5728,6 +6448,9 @@
 
         // Toggle Aesthetic Beige Script stationery overlays across UI
         syncBeigeScriptOverlays(theme);
+
+        // Toggle macOS Special desktop OS overlays & Floating Dock across UI
+        syncMacosSpecialOverlays(theme);
     }
 
     function closeThemePopoverSmooth() {

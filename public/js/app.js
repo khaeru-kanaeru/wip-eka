@@ -1895,6 +1895,7 @@ window.updateMasterMenuVisibility = function() {
     const isSuperAdmin = activeUserPin === '111111';
     const masterBtn = document.getElementById('btn-tab-master');
     if (masterBtn) masterBtn.classList.toggle('hidden', !isSuperAdmin);
+    if (typeof window.syncMacosSpecialDockState === 'function') window.syncMacosSpecialDockState();
 };
 
 window.updateGreetings = function() {
@@ -3361,19 +3362,24 @@ const batikChartPlugin = {
         const pct = total > 0 ? Math.round((onSchedSum / total) * 100) : 0;
 
         const isBeigeScript = window.getActiveThemeId && window.getActiveThemeId() === 'beige-script';
+        const isMacosSpecial = window.getActiveThemeId && window.getActiveThemeId() === 'macos-special';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         const numFontSize = Math.max(12, Math.min(22, Math.round(innerR * (isBeigeScript ? 0.50 : 0.44))));
         ctx.font = isBeigeScript
             ? `700 ${numFontSize}px "Caveat", "Nunito", cursive`
-            : `800 ${numFontSize}px "JetBrains Mono", monospace`;
+            : (isMacosSpecial
+                ? `700 ${numFontSize}px -apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", sans-serif`
+                : `800 ${numFontSize}px "JetBrains Mono", monospace`);
         ctx.fillStyle = ct.donutPctColor;
         ctx.fillText(`${pct}%`, cx, cy - numFontSize * 0.14);
 
         const subFontSize = Math.max(7, Math.min(10, Math.round(innerR * 0.17)));
         ctx.font = isBeigeScript
             ? `700 ${subFontSize}px "Nunito", "Plus Jakarta Sans", sans-serif`
-            : `700 ${subFontSize}px "Plus Jakarta Sans", "Inter", sans-serif`;
+            : (isMacosSpecial
+                ? `600 ${subFontSize}px -apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", sans-serif`
+                : `700 ${subFontSize}px "Plus Jakarta Sans", "Inter", sans-serif`);
         ctx.fillStyle = ct.donutSubColor;
         ctx.fillText('ON SCHED', cx, cy + numFontSize * 0.58);
 
@@ -3439,6 +3445,7 @@ const thresholdBgPlugin = {
 
             if (zoneW > 68) {
                 const isBeigeScript = window.getActiveThemeId && window.getActiveThemeId() === 'beige-script';
+                const isMacosSpecial = window.getActiveThemeId && window.getActiveThemeId() === 'macos-special';
                 if (isBeigeScript && zoneW > 86) {
                     const tagX = chartArea.left + 10;
                     const tagY = chartArea.top + 8;
@@ -3477,6 +3484,40 @@ const thresholdBgPlugin = {
                     ctx.fillStyle = '#fdf9f2';
                     ctx.beginPath();
                     ctx.arc(splitPixel, chartArea.top + 5, 1.3, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                } else if (isMacosSpecial && zoneW > 88) {
+                    const tagX = chartArea.left + 10;
+                    const tagY = chartArea.top + 8;
+                    const tagW = 86;
+                    const tagH = 20;
+                    ctx.save();
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+                    ctx.strokeStyle = 'rgba(255, 59, 48, 0.35)';
+                    ctx.lineWidth = 1;
+                    if (typeof ctx.roundRect === 'function') {
+                        ctx.beginPath();
+                        ctx.roundRect(tagX, tagY, tagW, tagH, 10);
+                        ctx.fill();
+                        ctx.stroke();
+                    } else {
+                        ctx.fillRect(tagX, tagY, tagW, tagH);
+                        ctx.strokeRect(tagX, tagY, tagW, tagH);
+                    }
+                    ctx.font = '600 9px -apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", sans-serif';
+                    ctx.fillStyle = '#d70015';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('ZONA DELAY', tagX + tagW / 2, tagY + tagH / 2 + 0.5);
+                    ctx.restore();
+                    ctx.save();
+                    ctx.fillStyle = '#ff3b30';
+                    ctx.beginPath();
+                    ctx.arc(splitPixel, chartArea.top + 4, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(splitPixel, chartArea.top + 4, 1.2, 0, Math.PI * 2);
                     ctx.fill();
                     ctx.restore();
                 } else {
@@ -3556,7 +3597,8 @@ function getTrendDisplayGradientColors(theme, ct) {
         'louis-vuitton':     ['#D4A259', '#f5e6cc'],
         'burberry':          ['#8c6d46', '#B91C1C'],
         'rolls-royce':       ['#E2E8F0', '#D8B878'],
-        'beige-script':      ['#b86343', '#5f7a58']
+        'beige-script':      ['#b86343', '#5f7a58'],
+        'macos-special':     ['#007aff', '#34c759']
     };
     if (map[id]) return map[id];
     const c1 = (ct && (ct.donutPctColor || ct.trendLine)) || '#0284c7';
@@ -3580,6 +3622,7 @@ const trendCenterDisplayPlugin = {
         const isDark = theme.mode === 'dark';
         const isMinecraft = theme.id === 'minecraft';
         const isBeigeScript = theme.id === 'beige-script';
+        const isMacosSpecial = theme.id === 'macos-special';
 
         const todayText = stats.todayPct !== null && stats.todayPct !== undefined
             ? `${Number(stats.todayPct).toFixed(1)}%`
@@ -3601,8 +3644,10 @@ const trendCenterDisplayPlugin = {
             ? '"JetBrains Mono", monospace'
             : (isBeigeScript
                 ? '"Caveat", "Dancing Script", cursive, sans-serif'
-                : '"Anton", "Oswald", Impact, "Plus Jakarta Sans", sans-serif');
-        const fontWeight = isMinecraft ? '900' : '700';
+                : (isMacosSpecial
+                    ? '-apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", sans-serif'
+                    : '"Anton", "Oswald", Impact, "Plus Jakarta Sans", sans-serif'));
+        const fontWeight = isMinecraft ? '900' : (isMacosSpecial ? '800' : '700');
 
         // Hitung ukuran font proporsional agar kedua baris muat rapi di tengah plot area
         let size1 = canvasId === 'chartFifoDailyTrend'
@@ -3927,6 +3972,7 @@ function createOrUpdateChart(ctxId, type, data, options) {
     const isWin98 = theme && theme.id === 'windows-98';
     const isMinecraft = theme && theme.id === 'minecraft';
     const isBeigeScript = theme && theme.id === 'beige-script';
+    const isMacosSpecial = theme && theme.id === 'macos-special';
     const isBlocky = isWin98 || isMinecraft;
     const ct = getActiveChartTheme();
     if (isBlocky && data && Array.isArray(data.datasets)) {
@@ -3945,10 +3991,10 @@ function createOrUpdateChart(ctxId, type, data, options) {
         borderWidth: isMinecraft ? 2 : 1,
         titleColor: ct.tooltipTitle,
         bodyColor: ct.tooltipBody,
-        padding: 10,
-        cornerRadius: isBlocky ? 0 : (isBeigeScript ? 14 : 8),
-        titleFont: { family: isMinecraft ? 'JetBrains Mono, monospace' : (isWin98 ? 'Tahoma, sans-serif' : (isBeigeScript ? 'Caveat, Nunito, cursive' : 'Plus Jakarta Sans, Inter, sans-serif')), weight: '700', size: isBeigeScript ? 14 : 11 },
-        bodyFont: { family: isBeigeScript ? 'Nunito, JetBrains Mono, sans-serif' : 'JetBrains Mono, monospace', weight: '600', size: 11 }
+        padding: isMacosSpecial ? 11 : 10,
+        cornerRadius: isBlocky ? 0 : (isBeigeScript ? 14 : (isMacosSpecial ? 12 : 8)),
+        titleFont: { family: isMinecraft ? 'JetBrains Mono, monospace' : (isWin98 ? 'Tahoma, sans-serif' : (isBeigeScript ? 'Caveat, Nunito, cursive' : (isMacosSpecial ? '-apple-system, BlinkMacSystemFont, Plus Jakarta Sans, sans-serif' : 'Plus Jakarta Sans, Inter, sans-serif'))), weight: '700', size: isBeigeScript ? 14 : 11 },
+        bodyFont: { family: isBeigeScript ? 'Nunito, JetBrains Mono, sans-serif' : (isMacosSpecial ? '-apple-system, BlinkMacSystemFont, JetBrains Mono, monospace' : 'JetBrains Mono, monospace'), weight: '600', size: 11 }
     }, options.plugins.tooltip || {});
 
     if (options.scales) {
@@ -3956,7 +4002,7 @@ function createOrUpdateChart(ctxId, type, data, options) {
             if (options.scales[axis]) {
                 options.scales[axis].ticks = Object.assign({
                     color: ct.tickColor,
-                    font: { family: isBeigeScript ? 'Nunito, JetBrains Mono, sans-serif' : 'JetBrains Mono, monospace', size: 10, weight: '600' }
+                    font: { family: isBeigeScript ? 'Nunito, JetBrains Mono, sans-serif' : (isMacosSpecial ? '-apple-system, BlinkMacSystemFont, Plus Jakarta Sans, sans-serif' : 'JetBrains Mono, monospace'), size: 10, weight: '600' }
                 }, options.scales[axis].ticks || {});
                 options.scales[axis].grid = Object.assign({
                     color: ct.gridColor
@@ -4151,6 +4197,7 @@ function updateChatBadge() {
     } else {
         badge.classList.add('hidden');
     }
+    if (typeof window.syncMacosSpecialDockState === 'function') window.syncMacosSpecialDockState();
 }
 
 function renderChatMessages() {
@@ -5321,6 +5368,7 @@ window.syncAppAfterThemeChange = function() {
         renderShMaterials();
     }
     if (typeof window.syncBeigeScriptOverlays === 'function') window.syncBeigeScriptOverlays();
+    if (typeof window.syncMacosSpecialOverlays === 'function') window.syncMacosSpecialOverlays();
     window.refreshLucideIcons(document.getElementById(`view-${activeTab}`));
 };
 
@@ -5345,6 +5393,7 @@ function switchTab(tabId) {
     if(tabId === 'master') { safeSetText('info-master-count', globalMasterData.length.toLocaleString() + ' Assy'); renderUploadedFiles(); }
     if(tabId === 'input') { updateInputStats(); renderUploadedFiles(); }
     if (typeof window.syncBeigeScriptOverlays === 'function') window.syncBeigeScriptOverlays();
+    if (typeof window.syncMacosSpecialOverlays === 'function') window.syncMacosSpecialOverlays();
     window.refreshLucideIcons(viewActive);
 }
 
@@ -6327,6 +6376,7 @@ function updateGlobalThresholdUI() {
         selCutoff.value = globalCutoffPWKey;
         selDelay.value = globalDelayPWKey;
     }
+    if (typeof window.syncMacosSpecialDockState === 'function') window.syncMacosSpecialDockState();
 }
 
 window.attemptUpdateCutoff = function(selectEl) {
@@ -6590,6 +6640,7 @@ window.setOverviewSubTab = function(subTab) {
         renderOverviewDashboard();
     }
     window.refreshLucideIcons(document.getElementById('view-overview'));
+    if (typeof window.syncMacosSpecialDockState === 'function') window.syncMacosSpecialDockState();
 };
 
 function setOverviewCat(cat) { activeOverviewCat = cat; renderOverviewDashboard(); }
@@ -7808,7 +7859,9 @@ function renderOverviewDashboard() {
         }
 
         const sCfg = ct.series;
-        const isBeigeChart = window.getActiveThemeId && window.getActiveThemeId() === 'beige-script';
+        const activeThemeId = window.getActiveThemeId ? window.getActiveThemeId() : 'default';
+        const isBeigeChart = activeThemeId === 'beige-script';
+        const isMacosChart = activeThemeId === 'macos-special';
         const fillSched = theme.useBatikPatterns
             ? createBatikPattern(sCfg.sched.motif, sCfg.sched.base, sCfg.sched.stroke, sCfg.sched.accent)
             : (isBeigeChart ? createBeigeJournalBarPattern('sched', sCfg.sched.fill, sCfg.sched.border) : sCfg.sched.fill);
@@ -7822,28 +7875,30 @@ function renderOverviewDashboard() {
             ? createBatikPattern(sCfg.shDelay.motif, sCfg.shDelay.base, sCfg.shDelay.stroke, sCfg.shDelay.accent)
             : (isBeigeChart ? createBeigeJournalBarPattern('shDelay', sCfg.shDelay.fill, sCfg.shDelay.border) : sCfg.shDelay.fill);
 
-        const topRadius = isBeigeChart ? 8 : 4;
-        const barBorderW = isBeigeChart ? 1.6 : 1;
+        const topRadius = isBeigeChart ? 8 : (isMacosChart ? 7 : 4);
+        const barBorderW = isBeigeChart ? 1.6 : (isMacosChart ? 0 : 1);
+        const barPct = isBeigeChart ? 0.72 : (isMacosChart ? 0.74 : 0.9);
+        const catPct = isBeigeChart ? 0.84 : (isMacosChart ? 0.82 : 0.8);
 
         createOrUpdateChart(`chartLine_${chartId}`, 'bar', {
             labels: activeLabels, datasets: [
-                { type: 'line', label: 'Trendline', data: totalArray, borderColor: ct.barTrend, borderWidth: isBeigeChart ? 2.6 : 2.5, fill: false, tension: isBeigeChart ? 0.42 : 0.38, pointBackgroundColor: ct.pointBg, pointBorderColor: ct.barTrend, pointBorderWidth: isBeigeChart ? 2.4 : 2, pointRadius: isBeigeChart ? 5 : 4, pointHoverRadius: 7 },
-                { type: 'bar', label: 'Delay SH', data: shDelayArray, backgroundColor: fillShDelay, borderColor: sCfg.shDelay.border, borderWidth: barBorderW, borderRadius: {topLeft:0, topRight:0, bottomLeft:0, bottomRight:0}, barPercentage: isBeigeChart ? 0.72 : 0.9, categoryPercentage: isBeigeChart ? 0.84 : 0.8 },
-                { type: 'bar', label: 'Delay', data: delayArray, backgroundColor: fillDelay, borderColor: sCfg.delay.border, borderWidth: barBorderW, borderRadius: {topLeft:topRadius, topRight:topRadius, bottomLeft:0, bottomRight:0}, barPercentage: isBeigeChart ? 0.72 : 0.9, categoryPercentage: isBeigeChart ? 0.84 : 0.8 },
-                { type: 'bar', label: 'Potensi SH', data: shOnschedArray, backgroundColor: fillShOnsched, borderColor: sCfg.shOnsched.border, borderWidth: barBorderW, borderRadius: {topLeft:0, topRight:0, bottomLeft:0, bottomRight:0}, barPercentage: isBeigeChart ? 0.72 : 0.9, categoryPercentage: isBeigeChart ? 0.84 : 0.8 },
-                { type: 'bar', label: 'On Schedule', data: schedArray, backgroundColor: fillSched, borderColor: sCfg.sched.border, borderWidth: barBorderW, borderRadius: {topLeft:topRadius, topRight:topRadius, bottomLeft:0, bottomRight:0}, barPercentage: isBeigeChart ? 0.72 : 0.9, categoryPercentage: isBeigeChart ? 0.84 : 0.8 }
+                { type: 'line', label: 'Trendline', data: totalArray, borderColor: ct.barTrend, borderWidth: isBeigeChart ? 2.6 : (isMacosChart ? 2.4 : 2.5), fill: false, tension: isBeigeChart ? 0.42 : (isMacosChart ? 0.44 : 0.38), pointBackgroundColor: ct.pointBg, pointBorderColor: ct.barTrend, pointBorderWidth: isBeigeChart ? 2.4 : 2, pointRadius: isBeigeChart ? 5 : 4, pointHoverRadius: 7 },
+                { type: 'bar', label: 'Delay SH', data: shDelayArray, backgroundColor: fillShDelay, borderColor: sCfg.shDelay.border, borderWidth: barBorderW, borderRadius: {topLeft:0, topRight:0, bottomLeft:0, bottomRight:0}, barPercentage: barPct, categoryPercentage: catPct },
+                { type: 'bar', label: 'Delay', data: delayArray, backgroundColor: fillDelay, borderColor: sCfg.delay.border, borderWidth: barBorderW, borderRadius: {topLeft:topRadius, topRight:topRadius, bottomLeft:0, bottomRight:0}, barPercentage: barPct, categoryPercentage: catPct },
+                { type: 'bar', label: 'Potensi SH', data: shOnschedArray, backgroundColor: fillShOnsched, borderColor: sCfg.shOnsched.border, borderWidth: barBorderW, borderRadius: {topLeft:0, topRight:0, bottomLeft:0, bottomRight:0}, barPercentage: barPct, categoryPercentage: catPct },
+                { type: 'bar', label: 'On Schedule', data: schedArray, backgroundColor: fillSched, borderColor: sCfg.sched.border, borderWidth: barBorderW, borderRadius: {topLeft:topRadius, topRight:topRadius, bottomLeft:0, bottomRight:0}, barPercentage: barPct, categoryPercentage: catPct }
             ]
         }, { 
             responsive: true, maintainAspectRatio: false,
-            layout: isBeigeChart ? { padding: { top: 12, right: 8, left: 4, bottom: 2 } } : {},
+            layout: (isBeigeChart || isMacosChart) ? { padding: { top: 12, right: 8, left: 4, bottom: 2 } } : {},
             plugins: { 
                 datalabels: {
                     display: function(context) { return context.dataset.type === 'bar' && context.dataset.data[context.dataIndex] > 0; },
                     color: ct.datalabelText,
                     backgroundColor: ct.datalabelBg,
-                    borderRadius: isBeigeChart ? 6 : 3,
-                    padding: isBeigeChart ? { top: 2, bottom: 2, left: 5, right: 5 } : { top: 1, bottom: 1, left: 3, right: 3 },
-                    font: { family: isBeigeChart ? '"Patrick Hand", "Nunito", sans-serif' : 'JetBrains Mono, monospace', weight: isBeigeChart ? '700' : 'bold', size: isBeigeChart ? 11 : 9 },
+                    borderRadius: isBeigeChart ? 6 : (isMacosChart ? 6 : 3),
+                    padding: isBeigeChart ? { top: 2, bottom: 2, left: 5, right: 5 } : (isMacosChart ? { top: 2, bottom: 2, left: 5, right: 5 } : { top: 1, bottom: 1, left: 3, right: 3 }),
+                    font: { family: isBeigeChart ? '"Patrick Hand", "Nunito", sans-serif' : (isMacosChart ? '-apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", sans-serif' : 'JetBrains Mono, monospace'), weight: isBeigeChart ? '700' : (isMacosChart ? '700' : 'bold'), size: isBeigeChart ? 11 : (isMacosChart ? 10 : 9) },
                     formatter: Math.round
                 },
                 legend: { display: false } 
@@ -7852,13 +7907,17 @@ function renderOverviewDashboard() {
                 x: {
                     stacked: true,
                     grid: { display: false },
-                    ticks: isBeigeChart ? { padding: 5, maxRotation: 30, font: { family: '"Patrick Hand", "Nunito", sans-serif', size: 11.5, weight: '600' } } : {}
+                    ticks: isBeigeChart
+                        ? { padding: 5, maxRotation: 30, font: { family: '"Patrick Hand", "Nunito", sans-serif', size: 11.5, weight: '600' } }
+                        : (isMacosChart ? { padding: 5, maxRotation: 25, font: { family: '-apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", sans-serif', size: 10.5, weight: '600' } } : {})
                 },
                 y: {
                     stacked: true,
                     beginAtZero: true,
                     border: { dash: [4, 4] },
-                    ticks: isBeigeChart ? { font: { family: '"Patrick Hand", "Nunito", sans-serif', size: 11.5, weight: '600' } } : {},
+                    ticks: isBeigeChart
+                        ? { font: { family: '"Patrick Hand", "Nunito", sans-serif', size: 11.5, weight: '600' } }
+                        : (isMacosChart ? { font: { family: '-apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", sans-serif', size: 10.5, weight: '600' } } : {}),
                     grid: isBeigeChart ? { tickBorderDash: [4, 4] } : {}
                 }
             },
@@ -7878,7 +7937,7 @@ function renderOverviewDashboard() {
             datasets: [{
                 data: [cleanDelay, stats.sh_delay, cleanSched, stats.sh_onsched],
                 backgroundColor: [fillDelay, fillShDelay, fillSched, fillShOnsched],
-                borderWidth: 2.5,
+                borderWidth: isMacosChart ? 3 : 2.5,
                 borderColor: ct.sliceBorder,
                 hoverBorderColor: ct.sliceHoverBorder,
                 hoverOffset: 6
@@ -7895,13 +7954,13 @@ function renderOverviewDashboard() {
                     formatter: (value, ctx) => { let sum = ctx.chart.data.datasets[0].data.reduce((a, b) => a + b, 0); return (value*100 / sum).toFixed(0)+"%"; },
                     color: ct.datalabelText,
                     backgroundColor: ct.datalabelBg,
-                    borderRadius: isBeigeChart ? 6 : 4,
-                    padding: isBeigeChart ? { top: 2, bottom: 2, left: 5, right: 5 } : { top: 2, bottom: 2, left: 4, right: 4 },
-                    font: { family: isBeigeChart ? '"Patrick Hand", "Nunito", sans-serif' : 'JetBrains Mono, monospace', weight: 'bold', size: isBeigeChart ? 12 : 11 }
+                    borderRadius: isBeigeChart ? 6 : (isMacosChart ? 6 : 4),
+                    padding: isBeigeChart ? { top: 2, bottom: 2, left: 5, right: 5 } : (isMacosChart ? { top: 2, bottom: 2, left: 5, right: 5 } : { top: 2, bottom: 2, left: 4, right: 4 }),
+                    font: { family: isBeigeChart ? '"Patrick Hand", "Nunito", sans-serif' : (isMacosChart ? '-apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", sans-serif' : 'JetBrains Mono, monospace'), weight: 'bold', size: isBeigeChart ? 12 : 11 }
                 },
                 tooltip: { enabled: true }
             }, 
-            cutout: isBeigeChart ? '62%' : '58%',
+            cutout: isBeigeChart ? '62%' : (isMacosChart ? '66%' : '58%'),
             onClick: (e, elements, chart) => {
                 if (!elements.length) return;
                 const dataIndex = elements[0].index;
