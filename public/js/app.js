@@ -3867,6 +3867,136 @@ function showToast(message, type = 'info') {
     setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 300); }, 4500);
 }
 
+function escapeToastText(str) {
+    return String(str === undefined || str === null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
+function createProgressToast(options = {}) {
+    const container = document.getElementById('toast-container');
+    const noop = { setProgress() {}, complete() {}, fail() {}, dismiss() {} };
+    if (!container) return noop;
+
+    const titleText = options.title || 'Memproses di latar belakang...';
+    const subtitleText = options.subtitle || 'Proses berjalan di latar belakang — Anda dapat meninggalkan layar ini.';
+    const initialStage = options.initialStage || 'Menyiapkan data...';
+    const autoSoftCap = typeof options.softCap === 'number' ? options.softCap : 86;
+
+    const spinnerSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 ewip-pt-spin" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>';
+    const closeSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+
+    const toast = document.createElement('div');
+    toast.className = 'toast info ewip-progress-toast';
+    toast.setAttribute('role', 'status');
+    toast.setAttribute('aria-live', 'polite');
+    toast.innerHTML = `
+        <div class="ewip-pt-head">
+            <span class="ewip-pt-icon">${spinnerSvg}</span>
+            <div class="ewip-pt-copy">
+                <div class="ewip-pt-title">${escapeToastText(titleText)}</div>
+                <div class="ewip-pt-subtitle">${escapeToastText(subtitleText)}</div>
+            </div>
+            <button type="button" class="ewip-pt-close" title="Sembunyikan notifikasi (proses tetap berjalan)" aria-label="Tutup notifikasi">${closeSvg}</button>
+        </div>
+        <div class="ewip-pt-meta">
+            <span class="ewip-pt-stage">${escapeToastText(initialStage)}</span>
+            <span class="ewip-pt-pct">8%</span>
+        </div>
+        <div class="ewip-pt-track">
+            <div class="ewip-pt-bar" style="width:8%"></div>
+        </div>
+    `;
+
+    container.appendChild(toast);
+    requestAnimationFrame(() => toast.classList.add('show'));
+
+    const iconEl = toast.querySelector('.ewip-pt-icon');
+    const titleEl = toast.querySelector('.ewip-pt-title');
+    const subtitleEl = toast.querySelector('.ewip-pt-subtitle');
+    const stageEl = toast.querySelector('.ewip-pt-stage');
+    const pctEl = toast.querySelector('.ewip-pt-pct');
+    const barEl = toast.querySelector('.ewip-pt-bar');
+    const closeBtn = toast.querySelector('.ewip-pt-close');
+
+    let currentPct = 8;
+    let finished = false;
+    let dismissed = false;
+    let dismissTimer = null;
+
+    const renderPct = (val) => {
+        const clamped = Math.max(0, Math.min(100, Math.round(val)));
+        currentPct = clamped;
+        if (pctEl) pctEl.textContent = `${clamped}%`;
+        if (barEl) barEl.style.width = `${clamped}%`;
+    };
+
+    const dismiss = () => {
+        if (dismissed) return;
+        dismissed = true;
+        if (trickleTimer) { clearInterval(trickleTimer); trickleTimer = null; }
+        if (dismissTimer) { clearTimeout(dismissTimer); dismissTimer = null; }
+        toast.classList.remove('show');
+        setTimeout(() => { if (toast.parentNode) toast.remove(); }, 280);
+    };
+
+    if (closeBtn) {
+        closeBtn.addEventListener('click', dismiss);
+    }
+
+    // Self-progressing smooth trickle so bar advances visibly during network/cloud sync
+    let trickleTimer = setInterval(() => {
+        if (finished || dismissed) {
+            if (trickleTimer) { clearInterval(trickleTimer); trickleTimer = null; }
+            return;
+        }
+        if (currentPct < autoSoftCap) {
+            const remaining = autoSoftCap - currentPct;
+            const step = Math.max(1, Math.min(4, Math.ceil(remaining * 0.12)));
+            renderPct(Math.min(autoSoftCap, currentPct + step));
+        }
+    }, 220);
+
+    return {
+        setProgress(pct, stageText, nextSubtitle) {
+            if (finished) return;
+            if (typeof pct === 'number' && !isNaN(pct)) {
+                renderPct(Math.max(currentPct, Math.min(98, pct)));
+            }
+            if (stageText && stageEl) stageEl.textContent = stageText;
+            if (nextSubtitle && subtitleEl) subtitleEl.textContent = nextSubtitle;
+        },
+        complete(doneTitle, doneSubtitle) {
+            if (finished) return;
+            finished = true;
+            if (trickleTimer) { clearInterval(trickleTimer); trickleTimer = null; }
+            renderPct(100);
+            toast.classList.remove('info', 'error');
+            toast.classList.add('success', 'is-done');
+            if (iconEl) iconEl.innerHTML = _EWIP_TOAST_SVGS.success;
+            if (doneTitle && titleEl) titleEl.textContent = doneTitle;
+            if (doneSubtitle && subtitleEl) subtitleEl.textContent = doneSubtitle;
+            if (stageEl) stageEl.textContent = 'Selesai tersimpan ke Cloud';
+            dismissTimer = setTimeout(dismiss, 4200);
+        },
+        fail(errTitle, errSubtitle) {
+            if (finished) return;
+            finished = true;
+            if (trickleTimer) { clearInterval(trickleTimer); trickleTimer = null; }
+            toast.classList.remove('info', 'success');
+            toast.classList.add('error', 'is-error');
+            if (iconEl) iconEl.innerHTML = _EWIP_TOAST_SVGS.error;
+            if (errTitle && titleEl) titleEl.textContent = errTitle;
+            if (errSubtitle && subtitleEl) subtitleEl.textContent = errSubtitle;
+            if (stageEl) stageEl.textContent = 'Proses gagal — perubahan dibatalkan';
+            dismissTimer = setTimeout(dismiss, 6500);
+        },
+        dismiss
+    };
+}
+
 function sanitizeHeaders(headersArray) {
     if (!headersArray) return [];
     if (typeof headersArray === 'string') headersArray = headersArray.split(',');
@@ -4950,25 +5080,63 @@ window.executeBatchConfirm = async function() {
     if(!confDate) { showToast("Tanggal Kedatangan wajib diisi!", "warning"); return; }
     let formattedDate = confDate.split('-').reverse().join('-');
     
-    let updatedCount = 0;
+    const prevStates = [];
     window.tempBatchConfirmList.forEach(item => {
         if(item.selectedId) {
             let sh = globalShMaterials.find(x => String(x.id) === String(item.selectedId));
             if(sh) {
+                prevStates.push({
+                    sh,
+                    tanggalKedatangan: sh.tanggalKedatangan,
+                    picClosed: sh.picClosed
+                });
                 sh.tanggalKedatangan = formattedDate;
                 sh.picClosed = activeUserPin ? AUTH_PROFILES[activeUserPin] : 'Sistem';
-                updatedCount++;
             }
         }
     });
 
+    const updatedCount = prevStates.length;
     if(updatedCount === 0) { showToast("Tidak ada material yang divalidasi.", "warning"); return; }
-    let btn = document.getElementById('btn-save-bc');
 
-    await executeSilentCRUD(async () => {
-        await persistShMaterialsSafely(null, 'Kedatangan Material SH dikonfirmasi');
-    }, `${updatedCount} Material berhasil di-Closed (Arrived)!`, btn);
+    // Tutup modal batch seketika agar user bisa langsung meninggalkan layar
     closeBatchConfirmModal();
+    try { if (typeof renderShMaterials === 'function') renderShMaterials(); } catch (e) {}
+
+    const progressToast = createProgressToast({
+        title: `Konfirmasi Kedatangan (${updatedCount} Material SH)`,
+        subtitle: 'Proses berjalan di latar belakang — Anda dapat meninggalkan layar ini.',
+        initialStage: 'Menyelaraskan data Cloud...'
+    });
+
+    try {
+        progressToast.setProgress(24, 'Menyelaraskan data SH dengan Cloud...');
+        await persistShMaterialsSafely((pct) => {
+            progressToast.setProgress(35 + Math.round((pct || 0) * 0.55), 'Menyimpan kedatangan ke Cloud...');
+        }, 'Kedatangan Material SH dikonfirmasi');
+
+        progressToast.setProgress(94, 'Menyegarkan tampilan dashboard...');
+        if (typeof renderShMaterials === 'function') renderShMaterials();
+        if (document.getElementById('view-overview') && !document.getElementById('view-overview').classList.contains('hidden')) renderOverviewDashboard();
+        if (document.getElementById('view-report') && !document.getElementById('view-report').classList.contains('hidden')) renderReportWIP();
+        if (document.getElementById('view-control') && !document.getElementById('view-control').classList.contains('hidden')) renderControlOutstanding();
+
+        progressToast.complete(
+            `${updatedCount} Material SH Berhasil Ditutup!`,
+            `Kedatangan (${formattedDate}) tersimpan & seluruh tampilan telah diperbarui.`
+        );
+    } catch (e) {
+        console.error(e);
+        prevStates.forEach(st => {
+            st.sh.tanggalKedatangan = st.tanggalKedatangan;
+            st.sh.picClosed = st.picClosed;
+        });
+        try { if (typeof renderShMaterials === 'function') renderShMaterials(); } catch (err) {}
+        progressToast.fail(
+            'Gagal Konfirmasi Kedatangan SH',
+            (e && e.message) ? e.message : 'Koneksi ke Cloud terganggu. Silakan coba lagi.'
+        );
+    }
 };
 
 // ==========================================
@@ -6813,6 +6981,89 @@ window.openAdvancedDrilldown = function(mode, param1, param2, options = {}) {
             return true;
         });
     }
+    else if (mode === 'MATRIX_CELL' || mode === 'MATRIX_SUMMARY') {
+        const masterByUid = new Map();
+        const masterByCleanUid = new Map();
+        globalMasterData.forEach(m => {
+            if (!m) return;
+            if (m._uid) masterByUid.set(m._uid, m);
+            const cUid = getCleanWipUid(m);
+            if (cUid && cUid !== '__' && !masterByCleanUid.has(cUid)) masterByCleanUid.set(cUid, m);
+        });
+
+        const statusLabels = {
+            OK: 'POTENSI OKE',
+            SH: 'POTENSI SH',
+            RIWAYAT: 'RIWAYAT SH',
+            ALL: 'Semua Status'
+        };
+
+        if (mode === 'MATRIX_CELL') {
+            const [targetPer, targetWpp] = String(param1 || '').split('_');
+            const [targetStatus = 'ALL', targetCat = 'ALL'] = String(param2 || 'ALL|ALL').split('|');
+            const statusLbl = statusLabels[targetStatus] || targetStatus;
+            const catLbl = (targetCat === 'ALL' || targetCat === 'GRAND') ? 'Semua Kategori' : targetCat;
+            titleStr = `Resume Matriks — ${statusLbl} · ${targetPer} WPP ${targetWpp} · ${catLbl}`;
+
+            globalWipData.forEach(row => {
+                const periode = String(row['PERIODE'] || '-').trim();
+                const wpRaw = String(row['WP'] || '-').trim();
+                const wppStr = getWPP(wpRaw);
+                const wpCat = getCategoryName(wpRaw);
+                const pwKey = periode + '_' + wppStr;
+                const itemIndex = pwKeyToIndex.has(pwKey) ? pwKeyToIndex.get(pwKey) : -1;
+
+                if (itemIndex !== -1 && itemIndex < cutoffIndex) return;
+                if (!CATEGORIES.includes(wpCat)) return;
+                if (periode !== String(targetPer).trim()) return;
+                if (String(wppStr) !== String(targetWpp) && parseInt(wppStr, 10) !== parseInt(targetWpp, 10)) return;
+                if (targetCat !== 'ALL' && targetCat !== 'GRAND' && wpCat !== targetCat) return;
+
+                const isSHActive = activeShUidSet.has(row._uid);
+                const isSHArrived = arrivedShUidSet.has(row._uid);
+                const isPotensiSH = hasWipPotensiSH(row);
+                let rowStatusType = 'OK';
+                if (isSHActive || isPotensiSH) rowStatusType = 'SH';
+                else if (isSHArrived) rowStatusType = 'RIWAYAT';
+
+                if (targetStatus !== 'ALL' && rowStatusType !== targetStatus) return;
+
+                const resolved = masterByUid.get(row._uid) || masterByCleanUid.get(getCleanWipUid(row)) || row;
+                if (resolved && resolved._uid && !wipMap.has(resolved._uid)) {
+                    wipMap.set(resolved._uid, row);
+                }
+                filtered.push(resolved);
+            });
+        } else {
+            const scope = String(param1 || 'TOTAL').toUpperCase();
+            const targetCat = String(param2 || 'ALL').toUpperCase();
+            const scopeLabel = scope === 'DELAY' ? 'DELAY' : (scope === 'ONSCHEDULE' ? 'ON SCHEDULE' : 'TOTAL LOADING');
+            const catLbl = (targetCat === 'ALL' || targetCat === 'GRAND') ? 'Semua Kategori' : targetCat;
+            titleStr = `Resume Matriks — ${scopeLabel} · ${catLbl}`;
+
+            globalWipData.forEach(row => {
+                const periode = String(row['PERIODE'] || '-').trim();
+                const wpRaw = String(row['WP'] || '-').trim();
+                const wppStr = getWPP(wpRaw);
+                const wpCat = getCategoryName(wpRaw);
+                const pwKey = periode + '_' + wppStr;
+                const itemIndex = pwKeyToIndex.has(pwKey) ? pwKeyToIndex.get(pwKey) : -1;
+
+                if (itemIndex !== -1 && itemIndex < cutoffIndex) return;
+                if (!CATEGORIES.includes(wpCat)) return;
+                if (targetCat !== 'ALL' && targetCat !== 'GRAND' && wpCat !== targetCat) return;
+
+                if (scope === 'DELAY' && !(itemIndex < delayIndex)) return;
+                if (scope === 'ONSCHEDULE' && !(itemIndex >= delayIndex)) return;
+
+                const resolved = masterByUid.get(row._uid) || masterByCleanUid.get(getCleanWipUid(row)) || row;
+                if (resolved && resolved._uid && !wipMap.has(resolved._uid)) {
+                    wipMap.set(resolved._uid, row);
+                }
+                filtered.push(resolved);
+            });
+        }
+    }
     else if(mode === 'PIE_LEGEND') {
         titleStr = `List Assy - Kategori ${param2} (${param1})`;
         filtered = globalMasterData.filter(m => {
@@ -6958,7 +7209,7 @@ window.openAdvancedDrilldown = function(mode, param1, param2, options = {}) {
              safeSetHTML('drilldown-subtitle', `Periode: <strong class="text-gray-800">${m.PERIODE||'-'}</strong> &nbsp;|&nbsp; WPP: <strong class="text-gray-800">${getWPP(m.WP||'-')}</strong> ${overdueText}`);
         } else {
              let avgQty = getAvgQtyOutlierEliminated(qtyArr);
-             safeSetHTML('drilldown-subtitle', `Total List: <strong class="text-gray-800">${totalList}</strong> &nbsp;|&nbsp; Total QTY Aktual: <strong class="text-indigo-700">${qtyArr.reduce((a,b)=>a+b,0).toLocaleString()}</strong> &nbsp;|&nbsp; Rata-rata QTY (Normalisasi): <strong class="text-indigo-700">${avgQty.toLocaleString()}</strong>`);
+             safeSetHTML('drilldown-subtitle', `Total List: <strong class="text-gray-800">${totalList}</strong> &nbsp;|&nbsp; Total CCT: <strong class="text-purple-700">${Math.round(totalCct).toLocaleString()}</strong> &nbsp;|&nbsp; Total QTY Aktual: <strong class="text-indigo-700">${qtyArr.reduce((a,b)=>a+b,0).toLocaleString()}</strong> &nbsp;|&nbsp; Rata-rata QTY (Normalisasi): <strong class="text-indigo-700">${avgQty.toLocaleString()}</strong>`);
         }
         
         safeSetText('drilldown-title', titleStr);
@@ -8267,6 +8518,36 @@ function renderReportWIP() {
     let pctFinalVal = totalFooters.TOTAL.GRAND > 0 ? Math.round(((totalFooters.TOTAL.GRAND - totalFooters.DELAY.GRAND) / totalFooters.TOTAL.GRAND) * 100) : 0;
     let matrixHtml = '';
     
+    const buildMatrixValCell = (val, cls, per, wpp, statusType, cat, statusLabel) => {
+        const num = Number(val) || 0;
+        if (num <= 0) {
+            return `<td class="text-right font-mono ${cls}"></td>`;
+        }
+        const catText = cat === 'ALL' ? 'Semua Kategori' : cat;
+        const safePer = String(per).replace(/'/g, "\\'");
+        const safeWpp = String(wpp).replace(/'/g, "\\'");
+        return `<td class="text-right font-mono ${cls} ewip-matrix-cell-clickable" onclick="openAdvancedDrilldown('MATRIX_CELL', '${safePer}_${safeWpp}', '${statusType}|${cat}')" title="Klik untuk melihat detail ${statusLabel} · ${per} WPP ${wpp} · ${catText}">${num.toLocaleString()}</td>`;
+    };
+
+    const buildMatrixLabelCell = (labelText, rowTotal, cls, per, wpp, statusType) => {
+        const num = Number(rowTotal) || 0;
+        if (num <= 0) {
+            return `<td class="${cls}">${labelText}</td>`;
+        }
+        const safePer = String(per).replace(/'/g, "\\'");
+        const safeWpp = String(wpp).replace(/'/g, "\\'");
+        return `<td class="${cls} ewip-matrix-cell-clickable" onclick="openAdvancedDrilldown('MATRIX_CELL', '${safePer}_${safeWpp}', '${statusType}|ALL')" title="Klik untuk melihat semua ${labelText} · ${per} WPP ${wpp}">${labelText}</td>`;
+    };
+
+    const buildFooterValCell = (val, cls, scope, cat, scopeLabel) => {
+        const num = Number(val) || 0;
+        if (num <= 0) {
+            return `<td class="text-right font-mono ${cls}">0</td>`;
+        }
+        const catText = cat === 'ALL' ? 'Semua Kategori' : cat;
+        return `<td class="text-right font-mono ${cls} ewip-matrix-cell-clickable" onclick="openAdvancedDrilldown('MATRIX_SUMMARY', '${scope}', '${cat}')" title="Klik untuk melihat detail ${scopeLabel} · ${catText}">${num.toLocaleString()}</td>`;
+    };
+
     sortedPeriods.forEach(periode => {
         let sortedWPPs = Object.keys(matrixData[periode]).sort((a,b) => parseInt(a) - parseInt(b));
         sortedWPPs.forEach(wpp => {
@@ -8274,43 +8555,46 @@ function renderReportWIP() {
             const ui = window.getThemeConfig().ui;
             let remarkHtml = ''; let pctHtml = '';
             let dataRIWAYAT = matrixData[periode][wpp].RIWAYAT;
+            const safePer = String(periode).replace(/'/g, "\\'");
+            const safeWpp = String(wpp).replace(/'/g, "\\'");
+
             if (currentIndex === 0) {
                 let totalRowspan = (delayCount + onSchedCount) * 3; 
-                pctHtml = `<td rowspan="${totalRowspan}" class="text-center font-black font-mono ${ui.matrixPctCell} align-middle text-xl border-l shadow-sm">${pctFinalVal}%</td>`;
+                pctHtml = `<td rowspan="${totalRowspan}" class="text-center font-black font-mono ${ui.matrixPctCell} align-middle text-xl border-l shadow-sm ewip-matrix-cell-clickable" onclick="openAdvancedDrilldown('MATRIX_SUMMARY', 'TOTAL', 'ALL')" title="Klik untuk melihat seluruh data aktif pada Resume Matriks">${pctFinalVal}%</td>`;
             }
-            if (currentIndex === 0 && delayCount > 0) remarkHtml = `<td rowspan="${delayCount * 3}" class="text-center font-black font-mono ${ui.matrixDelayRemark} align-middle text-sm shadow-sm">${totalFooters.DELAY.GRAND.toLocaleString()}</td>`;
-            else if (currentIndex === delayCount && onSchedCount > 0) remarkHtml = `<td rowspan="${onSchedCount * 3}" class="text-center font-black font-mono ${ui.matrixSchedRemark} align-middle text-sm shadow-sm">${totalFooters.ONSCHEDULE.GRAND.toLocaleString()}</td>`;
+            if (currentIndex === 0 && delayCount > 0) remarkHtml = `<td rowspan="${delayCount * 3}" class="text-center font-black font-mono ${ui.matrixDelayRemark} align-middle text-sm shadow-sm ewip-matrix-cell-clickable" onclick="openAdvancedDrilldown('MATRIX_SUMMARY', 'DELAY', 'ALL')" title="Klik untuk melihat seluruh item zona DELAY">${totalFooters.DELAY.GRAND.toLocaleString()}</td>`;
+            else if (currentIndex === delayCount && onSchedCount > 0) remarkHtml = `<td rowspan="${onSchedCount * 3}" class="text-center font-black font-mono ${ui.matrixSchedRemark} align-middle text-sm shadow-sm ewip-matrix-cell-clickable" onclick="openAdvancedDrilldown('MATRIX_SUMMARY', 'ONSCHEDULE', 'ALL')" title="Klik untuk melihat seluruh item zona ON SCHEDULE">${totalFooters.ONSCHEDULE.GRAND.toLocaleString()}</td>`;
 
             matrixHtml += `
-                <tr class="row-group-start transition-colors cursor-pointer" onclick="openAdvancedDrilldown('WPP', '${periode}_${wpp}', 'GRAND')">
-                    <td rowspan="3" class="text-center font-bold align-middle ${ui.matrixPeriodCell} text-sm border-b">${periode}</td>
-                    <td rowspan="3" class="text-center font-black align-middle font-mono ${ui.matrixWppCell} text-sm border-b">${wpp}</td>
-                    <td class="font-black ${ui.matrixOkLabel} tracking-tight text-[11px] border-l">POTENSI OKE</td>
-                    <td class="text-right font-bold font-mono ${ui.matrixOkCell}">${dataOK.ADD > 0 ? dataOK.ADD.toLocaleString() : ''}</td>
-                    <td class="text-right font-bold font-mono ${ui.matrixOkCell}">${dataOK.CAT > 0 ? dataOK.CAT.toLocaleString() : ''}</td>
-                    <td class="text-right font-bold font-mono ${ui.matrixOkCell}">${dataOK.REG > 0 ? dataOK.REG.toLocaleString() : ''}</td>
-                    <td class="text-right font-bold font-mono ${ui.matrixOkCell}">${dataOK.SMC > 0 ? dataOK.SMC.toLocaleString() : ''}</td>
-                    <td class="text-right font-bold font-mono ${ui.matrixOkCell}">${dataOK.SMV > 0 ? dataOK.SMV.toLocaleString() : ''}</td>
-                    <td class="text-right font-black font-mono ${ui.matrixOkTotal}">${dataOK.RowTotal > 0 ? dataOK.RowTotal.toLocaleString() : ''}</td>
+                <tr class="row-group-start transition-colors">
+                    <td rowspan="3" class="text-center font-bold align-middle ${ui.matrixPeriodCell} text-sm border-b ewip-matrix-cell-clickable" onclick="openAdvancedDrilldown('MATRIX_CELL', '${safePer}_${safeWpp}', 'ALL|ALL')" title="Klik untuk melihat seluruh status pada ${periode} WPP ${wpp}">${periode}</td>
+                    <td rowspan="3" class="text-center font-black align-middle font-mono ${ui.matrixWppCell} text-sm border-b ewip-matrix-cell-clickable" onclick="openAdvancedDrilldown('MATRIX_CELL', '${safePer}_${safeWpp}', 'ALL|ALL')" title="Klik untuk melihat seluruh status pada ${periode} WPP ${wpp}">${wpp}</td>
+                    ${buildMatrixLabelCell('POTENSI OKE', dataOK.RowTotal, `font-black ${ui.matrixOkLabel} tracking-tight text-[11px] border-l`, periode, wpp, 'OK')}
+                    ${buildMatrixValCell(dataOK.ADD, `font-bold ${ui.matrixOkCell}`, periode, wpp, 'OK', 'ADD', 'POTENSI OKE')}
+                    ${buildMatrixValCell(dataOK.CAT, `font-bold ${ui.matrixOkCell}`, periode, wpp, 'OK', 'CAT', 'POTENSI OKE')}
+                    ${buildMatrixValCell(dataOK.REG, `font-bold ${ui.matrixOkCell}`, periode, wpp, 'OK', 'REG', 'POTENSI OKE')}
+                    ${buildMatrixValCell(dataOK.SMC, `font-bold ${ui.matrixOkCell}`, periode, wpp, 'OK', 'SMC', 'POTENSI OKE')}
+                    ${buildMatrixValCell(dataOK.SMV, `font-bold ${ui.matrixOkCell}`, periode, wpp, 'OK', 'SMV', 'POTENSI OKE')}
+                    ${buildMatrixValCell(dataOK.RowTotal, `font-black ${ui.matrixOkTotal}`, periode, wpp, 'OK', 'ALL', 'POTENSI OKE')}
                     ${remarkHtml} ${pctHtml}
                 </tr>
-                <tr class="transition-colors cursor-pointer" onclick="openAdvancedDrilldown('MID_KPI', 'SH')">
-                    <td class="font-black ${ui.matrixShLabel} tracking-tight text-[11px] border-l">POTENSI SH</td>
-                    <td class="text-right font-bold font-mono ${ui.matrixShCell}">${dataSH.ADD > 0 ? dataSH.ADD.toLocaleString() : ''}</td>
-                    <td class="text-right font-bold font-mono ${ui.matrixShCell}">${dataSH.CAT > 0 ? dataSH.CAT.toLocaleString() : ''}</td>
-                    <td class="text-right font-bold font-mono ${ui.matrixShCell}">${dataSH.REG > 0 ? dataSH.REG.toLocaleString() : ''}</td>
-                    <td class="text-right font-bold font-mono ${ui.matrixShCell}">${dataSH.SMC > 0 ? dataSH.SMC.toLocaleString() : ''}</td>
-                    <td class="text-right font-bold font-mono ${ui.matrixShCell}">${dataSH.SMV > 0 ? dataSH.SMV.toLocaleString() : ''}</td>
-                    <td class="text-right font-black font-mono ${ui.matrixShTotal}">${dataSH.RowTotal > 0 ? dataSH.RowTotal.toLocaleString() : ''}</td>
+                <tr class="transition-colors">
+                    ${buildMatrixLabelCell('POTENSI SH', dataSH.RowTotal, `font-black ${ui.matrixShLabel} tracking-tight text-[11px] border-l`, periode, wpp, 'SH')}
+                    ${buildMatrixValCell(dataSH.ADD, `font-bold ${ui.matrixShCell}`, periode, wpp, 'SH', 'ADD', 'POTENSI SH')}
+                    ${buildMatrixValCell(dataSH.CAT, `font-bold ${ui.matrixShCell}`, periode, wpp, 'SH', 'CAT', 'POTENSI SH')}
+                    ${buildMatrixValCell(dataSH.REG, `font-bold ${ui.matrixShCell}`, periode, wpp, 'SH', 'REG', 'POTENSI SH')}
+                    ${buildMatrixValCell(dataSH.SMC, `font-bold ${ui.matrixShCell}`, periode, wpp, 'SH', 'SMC', 'POTENSI SH')}
+                    ${buildMatrixValCell(dataSH.SMV, `font-bold ${ui.matrixShCell}`, periode, wpp, 'SH', 'SMV', 'POTENSI SH')}
+                    ${buildMatrixValCell(dataSH.RowTotal, `font-black ${ui.matrixShTotal}`, periode, wpp, 'SH', 'ALL', 'POTENSI SH')}
                 </tr>
-                <tr class="transition-colors cursor-pointer border-b" onclick="openAdvancedDrilldown('MID_KPI', 'RIWAYAT_SH')">
-                    <td class="font-black ${ui.matrixRiwLabel} tracking-tight text-[11px] border-l">RIWAYAT SH</td>
-                    <td class="text-right font-bold font-mono ${ui.matrixRiwCell}">${dataRIWAYAT.ADD > 0 ? dataRIWAYAT.ADD.toLocaleString() : ''}</td>
-                    <td class="text-right font-bold font-mono ${ui.matrixRiwCell}">${dataRIWAYAT.CAT > 0 ? dataRIWAYAT.CAT.toLocaleString() : ''}</td>
-                    <td class="text-right font-bold font-mono ${ui.matrixRiwCell}">${dataRIWAYAT.REG > 0 ? dataRIWAYAT.REG.toLocaleString() : ''}</td>
-                    <td class="text-right font-bold font-mono ${ui.matrixRiwCell}">${dataRIWAYAT.SMC > 0 ? dataRIWAYAT.SMC.toLocaleString() : ''}</td>
-                    <td class="text-right font-bold font-mono ${ui.matrixRiwCell}">${dataRIWAYAT.SMV > 0 ? dataRIWAYAT.SMV.toLocaleString() : ''}</td>
-                    <td class="text-right font-black font-mono ${ui.matrixRiwTotal}">${dataRIWAYAT.RowTotal > 0 ? dataRIWAYAT.RowTotal.toLocaleString() : ''}</td>
+                <tr class="transition-colors border-b">
+                    ${buildMatrixLabelCell('RIWAYAT SH', dataRIWAYAT.RowTotal, `font-black ${ui.matrixRiwLabel} tracking-tight text-[11px] border-l`, periode, wpp, 'RIWAYAT')}
+                    ${buildMatrixValCell(dataRIWAYAT.ADD, `font-bold ${ui.matrixRiwCell}`, periode, wpp, 'RIWAYAT', 'ADD', 'RIWAYAT SH')}
+                    ${buildMatrixValCell(dataRIWAYAT.CAT, `font-bold ${ui.matrixRiwCell}`, periode, wpp, 'RIWAYAT', 'CAT', 'RIWAYAT SH')}
+                    ${buildMatrixValCell(dataRIWAYAT.REG, `font-bold ${ui.matrixRiwCell}`, periode, wpp, 'RIWAYAT', 'REG', 'RIWAYAT SH')}
+                    ${buildMatrixValCell(dataRIWAYAT.SMC, `font-bold ${ui.matrixRiwCell}`, periode, wpp, 'RIWAYAT', 'SMC', 'RIWAYAT SH')}
+                    ${buildMatrixValCell(dataRIWAYAT.SMV, `font-bold ${ui.matrixRiwCell}`, periode, wpp, 'RIWAYAT', 'SMV', 'RIWAYAT SH')}
+                    ${buildMatrixValCell(dataRIWAYAT.RowTotal, `font-black ${ui.matrixRiwTotal}`, periode, wpp, 'RIWAYAT', 'ALL', 'RIWAYAT SH')}
                 </tr>
             `;
             currentIndex++;
@@ -8323,18 +8607,32 @@ function renderReportWIP() {
     let tfootHtml = `
         <tr class="footer-row">
             <td colspan="3" class="text-right py-1.5 font-batik-display tracking-wider">TOTAL LOADING</td>
-            <td class="text-right font-mono">${totalFooters.TOTAL.ADD.toLocaleString()}</td><td class="text-right font-mono">${totalFooters.TOTAL.CAT.toLocaleString()}</td><td class="text-right font-mono">${totalFooters.TOTAL.REG.toLocaleString()}</td><td class="text-right font-mono">${totalFooters.TOTAL.SMC.toLocaleString()}</td><td class="text-right font-mono">${totalFooters.TOTAL.SMV.toLocaleString()}</td>
-            <td class="text-right ewip-accent-text font-extrabold font-mono text-sm">${totalFooters.TOTAL.GRAND.toLocaleString()}</td>
+            ${buildFooterValCell(totalFooters.TOTAL.ADD, '', 'TOTAL', 'ADD', 'TOTAL LOADING')}
+            ${buildFooterValCell(totalFooters.TOTAL.CAT, '', 'TOTAL', 'CAT', 'TOTAL LOADING')}
+            ${buildFooterValCell(totalFooters.TOTAL.REG, '', 'TOTAL', 'REG', 'TOTAL LOADING')}
+            ${buildFooterValCell(totalFooters.TOTAL.SMC, '', 'TOTAL', 'SMC', 'TOTAL LOADING')}
+            ${buildFooterValCell(totalFooters.TOTAL.SMV, '', 'TOTAL', 'SMV', 'TOTAL LOADING')}
+            ${buildFooterValCell(totalFooters.TOTAL.GRAND, 'ewip-accent-text font-extrabold text-sm', 'TOTAL', 'ALL', 'TOTAL LOADING')}
             <td class="${uiFooter.matrixEmptyCell} border-none"></td><td class="${uiFooter.matrixEmptyCell} border-none"></td>
         </tr>
         <tr class="sub-footer ${uiFooter.matrixFooterSched} font-bold">
             <td colspan="3" class="text-right py-1">ON SCHEDULE</td>
-            <td class="text-right font-mono">${totalFooters.ONSCHEDULE.ADD.toLocaleString()}</td><td class="text-right font-mono">${totalFooters.ONSCHEDULE.CAT.toLocaleString()}</td><td class="text-right font-mono">${totalFooters.ONSCHEDULE.REG.toLocaleString()}</td><td class="text-right font-mono">${totalFooters.ONSCHEDULE.SMC.toLocaleString()}</td><td class="text-right font-mono">${totalFooters.ONSCHEDULE.SMV.toLocaleString()}</td><td class="text-right font-mono">${totalFooters.ONSCHEDULE.GRAND.toLocaleString()}</td>
+            ${buildFooterValCell(totalFooters.ONSCHEDULE.ADD, '', 'ONSCHEDULE', 'ADD', 'ON SCHEDULE')}
+            ${buildFooterValCell(totalFooters.ONSCHEDULE.CAT, '', 'ONSCHEDULE', 'CAT', 'ON SCHEDULE')}
+            ${buildFooterValCell(totalFooters.ONSCHEDULE.REG, '', 'ONSCHEDULE', 'REG', 'ON SCHEDULE')}
+            ${buildFooterValCell(totalFooters.ONSCHEDULE.SMC, '', 'ONSCHEDULE', 'SMC', 'ON SCHEDULE')}
+            ${buildFooterValCell(totalFooters.ONSCHEDULE.SMV, '', 'ONSCHEDULE', 'SMV', 'ON SCHEDULE')}
+            ${buildFooterValCell(totalFooters.ONSCHEDULE.GRAND, '', 'ONSCHEDULE', 'ALL', 'ON SCHEDULE')}
             <td class="${uiFooter.matrixEmptyCell} border-none"></td><td class="${uiFooter.matrixEmptyCell} border-none"></td>
         </tr>
         <tr class="sub-footer ${uiFooter.matrixFooterDelay} font-bold">
             <td colspan="3" class="text-right py-1">DELAY</td>
-            <td class="text-right font-mono">${totalFooters.DELAY.ADD.toLocaleString()}</td><td class="text-right font-mono">${totalFooters.DELAY.CAT.toLocaleString()}</td><td class="text-right font-mono">${totalFooters.DELAY.REG.toLocaleString()}</td><td class="text-right font-mono">${totalFooters.DELAY.SMC.toLocaleString()}</td><td class="text-right font-mono">${totalFooters.DELAY.SMV.toLocaleString()}</td><td class="text-right font-mono">${totalFooters.DELAY.GRAND.toLocaleString()}</td>
+            ${buildFooterValCell(totalFooters.DELAY.ADD, '', 'DELAY', 'ADD', 'DELAY')}
+            ${buildFooterValCell(totalFooters.DELAY.CAT, '', 'DELAY', 'CAT', 'DELAY')}
+            ${buildFooterValCell(totalFooters.DELAY.REG, '', 'DELAY', 'REG', 'DELAY')}
+            ${buildFooterValCell(totalFooters.DELAY.SMC, '', 'DELAY', 'SMC', 'DELAY')}
+            ${buildFooterValCell(totalFooters.DELAY.SMV, '', 'DELAY', 'SMV', 'DELAY')}
+            ${buildFooterValCell(totalFooters.DELAY.GRAND, '', 'DELAY', 'ALL', 'DELAY')}
             <td class="${uiFooter.matrixEmptyCell} border-none"></td><td class="${uiFooter.matrixEmptyCell} border-none"></td>
         </tr>
         <tr class="sub-footer ${uiFooter.matrixFooterPct} font-bold">
@@ -10237,15 +10535,51 @@ window.confirmArrival = async function(id) {
         if(dateStr) {
             let shIndex = globalShMaterials.findIndex(x => String(x.id) === String(id));
             if(shIndex === -1) return;
-            
-            globalShMaterials[shIndex].tanggalKedatangan = dateStr;
-            globalShMaterials[shIndex].picClosed = activeUserPin ? AUTH_PROFILES[activeUserPin] : 'Sistem';
 
-            await executeSilentCRUD(async () => {
-                await persistShMaterialsSafely(null, 'Kedatangan Material SH dikonfirmasi');
-            }, "Kedatangan Material Berhasil Dikonfirmasi!", null);
-            
+            const sh = globalShMaterials[shIndex];
+            const prevTanggal = sh.tanggalKedatangan;
+            const prevPicClosed = sh.picClosed;
+            const partLabel = sh.partName || sh.itemId || 'Material SH';
+
+            sh.tanggalKedatangan = dateStr;
+            sh.picClosed = activeUserPin ? AUTH_PROFILES[activeUserPin] : 'Sistem';
+
+            // Tutup modal preview SH segera setelah konfirmasi agar user bebas meninggalkan layar
             closeShDetailModal();
+            try { if (typeof renderShMaterials === 'function') renderShMaterials(); } catch (e) {}
+
+            const progressToast = createProgressToast({
+                title: `Menutup SH: ${partLabel}`,
+                subtitle: 'Proses berjalan di latar belakang — Anda dapat meninggalkan layar ini.',
+                initialStage: 'Menyiapkan konfirmasi kedatangan...'
+            });
+
+            try {
+                progressToast.setProgress(22, 'Menyelaraskan data SH dengan Cloud...');
+                await persistShMaterialsSafely((pct) => {
+                    progressToast.setProgress(35 + Math.round((pct || 0) * 0.55), 'Menyimpan kedatangan ke Cloud...');
+                }, 'Kedatangan Material SH dikonfirmasi');
+
+                progressToast.setProgress(94, 'Menyegarkan tampilan dashboard...');
+                if (typeof renderShMaterials === 'function') renderShMaterials();
+                if (document.getElementById('view-overview') && !document.getElementById('view-overview').classList.contains('hidden')) renderOverviewDashboard();
+                if (document.getElementById('view-report') && !document.getElementById('view-report').classList.contains('hidden')) renderReportWIP();
+                if (document.getElementById('view-control') && !document.getElementById('view-control').classList.contains('hidden')) renderControlOutstanding();
+
+                progressToast.complete(
+                    'Kedatangan Material Dikonfirmasi!',
+                    `${partLabel} berhasil di-Closed (${dateStr}).`
+                );
+            } catch (e) {
+                console.error(e);
+                sh.tanggalKedatangan = prevTanggal;
+                sh.picClosed = prevPicClosed;
+                try { if (typeof renderShMaterials === 'function') renderShMaterials(); } catch (err) {}
+                progressToast.fail(
+                    'Gagal Konfirmasi Kedatangan',
+                    (e && e.message) ? e.message : 'Koneksi ke Cloud terganggu. Perubahan dibatalkan.'
+                );
+            }
         }
     });
 };

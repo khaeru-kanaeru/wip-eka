@@ -186,6 +186,22 @@ body.ewip-app #rocket-table-body td:nth-child(7) {
     font-weight: 800;
 }
 
+.excel-table td.ewip-matrix-cell-clickable {
+    cursor: pointer;
+    position: relative;
+    transition: background-color 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease;
+}
+
+.excel-table td.ewip-matrix-cell-clickable:hover {
+    box-shadow: inset 0 0 0 1.5px var(--accent-main, #4f46e5);
+    filter: brightness(0.96);
+    z-index: 2;
+}
+
+.excel-table td.ewip-matrix-cell-clickable:active {
+    transform: scale(0.985);
+}
+
 .drop-zone {
     border: 2px dashed var(--border-strong);
     border-radius: 1rem;
@@ -231,7 +247,9 @@ body.ewip-app #rocket-table-body td:nth-child(7) {
     z-index: 99999;
     display: flex;
     flex-direction: column;
+    align-items: flex-end;
     gap: 8px;
+    pointer-events: none;
 }
 
 .toast {
@@ -244,11 +262,152 @@ body.ewip-app #rocket-table-body td:nth-child(7) {
     opacity: 0;
     transform: translateY(15px);
     transition: opacity 0.26s ease, transform 0.26s ease;
+    pointer-events: auto;
 }
 
 .toast.show {
     opacity: 1;
     transform: translateY(0);
+}
+
+/* Self-Progressing Background Task Toast */
+.toast.ewip-progress-toast {
+    width: 340px;
+    max-width: calc(100vw - 32px);
+    padding: 14px 16px;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    backdrop-filter: blur(12px);
+}
+
+.ewip-pt-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.ewip-pt-icon {
+    width: 20px;
+    height: 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+@keyframes ewip-pt-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.ewip-pt-spin {
+    animation: ewip-pt-spin 0.9s linear infinite;
+}
+
+.ewip-pt-copy {
+    flex: 1;
+    min-width: 0;
+}
+
+.ewip-pt-title {
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ewip-pt-subtitle {
+    font-size: 10.5px;
+    font-weight: 500;
+    line-height: 1.38;
+    opacity: 0.88;
+    margin-top: 2px;
+}
+
+.ewip-pt-close {
+    background: transparent;
+    border: none;
+    color: currentColor;
+    opacity: 0.65;
+    cursor: pointer;
+    padding: 2px;
+    border-radius: 6px;
+    line-height: 1;
+    flex-shrink: 0;
+    transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+
+.ewip-pt-close:hover {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.ewip-pt-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 10px;
+    font-weight: 700;
+    opacity: 0.92;
+}
+
+.ewip-pt-stage {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ewip-pt-pct {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    flex-shrink: 0;
+}
+
+.ewip-pt-track {
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.22);
+    background: color-mix(in srgb, currentColor 22%, transparent);
+    overflow: hidden;
+    position: relative;
+}
+
+.ewip-pt-bar {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: currentColor;
+    position: relative;
+    overflow: hidden;
+    transition: width 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ewip-pt-bar::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.48), transparent);
+    animation: shine-progress 1.4s infinite linear;
+}
+
+.toast.ewip-progress-toast.is-done .ewip-pt-bar::after,
+.toast.ewip-progress-toast.is-error .ewip-pt-bar::after {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ewip-pt-spin,
+    .ewip-pt-bar::after {
+        animation: none;
+    }
 }
 
 /* Scrollbar Polish */
