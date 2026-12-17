@@ -5536,6 +5536,7 @@ window.syncAppAfterThemeChange = function() {
         renderShMaterials();
     }
     if (typeof window.syncBeigeScriptOverlays === 'function') window.syncBeigeScriptOverlays();
+    if (typeof window.syncDisneyPrincessOverlays === 'function') window.syncDisneyPrincessOverlays();
     if (typeof window.syncMacosSpecialOverlays === 'function') window.syncMacosSpecialOverlays();
     window.refreshLucideIcons(document.getElementById(`view-${activeTab}`));
 };
@@ -5561,6 +5562,7 @@ function switchTab(tabId) {
     if(tabId === 'master') { safeSetText('info-master-count', globalMasterData.length.toLocaleString() + ' Assy'); renderUploadedFiles(); }
     if(tabId === 'input') { updateInputStats(); renderUploadedFiles(); }
     if (typeof window.syncBeigeScriptOverlays === 'function') window.syncBeigeScriptOverlays();
+    if (typeof window.syncDisneyPrincessOverlays === 'function') window.syncDisneyPrincessOverlays();
     if (typeof window.syncMacosSpecialOverlays === 'function') window.syncMacosSpecialOverlays();
     window.refreshLucideIcons(viewActive);
 }
@@ -8286,6 +8288,7 @@ function renderOverviewDashboard() {
     }
     window.refreshLucideIcons(chartsContainer);
     if (typeof window.syncBeigeScriptOverlays === 'function') window.syncBeigeScriptOverlays();
+    if (typeof window.syncDisneyPrincessOverlays === 'function') window.syncDisneyPrincessOverlays();
 }
 
 // ==========================================

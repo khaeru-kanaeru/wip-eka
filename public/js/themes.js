@@ -5152,6 +5152,643 @@
         }
     };
 
+    function createPrincessChart(c) {
+        return {
+            plotBgTop: c.plotBgTop,
+            plotBgBottom: c.plotBgBottom,
+            plotWatermark: c.plotWatermark,
+            plotWatermarkStyle: c.watermarkStyle,
+            plotCorners: c.plotCorners,
+            gridColor: c.gridColor,
+            borderColor: c.borderColor,
+            tickColor: c.tickColor,
+            tooltipBg: c.tooltipBg,
+            tooltipBorder: c.tooltipBorder,
+            tooltipTitle: c.tooltipTitle,
+            tooltipBody: c.tooltipBody,
+            delayZoneBg: c.delayZoneBg,
+            delayZoneHatch: c.delayZoneHatch,
+            delayDivider: c.delayDivider,
+            delayLabel: c.delayLabel,
+            donutCenterBg: c.donutCenterBg,
+            donutRingOuter: c.donutRingOuter,
+            donutRingInner: c.donutRingInner,
+            donutRays: c.donutRays,
+            donutPctColor: c.donutPctColor,
+            donutSubColor: c.donutSubColor,
+            trendLine: c.trendLine,
+            trendAreaTop: c.trendAreaTop,
+            trendAreaBottom: c.trendAreaBottom,
+            trendRegression: c.trendRegression,
+            barTrend: c.barTrend,
+            pointBg: c.pointBg,
+            pointBorder: c.pointBorder,
+            sliceBorder: c.sliceBorder,
+            sliceHoverBorder: c.sliceHoverBorder,
+            datalabelText: c.datalabelText,
+            datalabelBg: c.datalabelBg,
+            series: c.series,
+            legendCaption: c.legendCaption
+        };
+    }
+
+    function createPrincessUi(p) {
+        const isDark = p.mode === 'dark';
+        return {
+            navInactive: `px-3 py-1.5 rounded-md text-xs font-semibold transition text-[${p.navText}] hover:text-[${p.navHoverText}] hover:bg-[${p.navHoverBg}] whitespace-nowrap shrink-0`,
+            navInactivePaylater: `px-3 py-1.5 rounded-md text-xs font-semibold transition text-[${p.navSubGold}] hover:text-white hover:bg-[${p.navHoverBg}] flex items-center gap-1 whitespace-nowrap shrink-0`,
+            navInactiveRocket: `px-3 py-1.5 rounded-md text-xs font-semibold transition text-[${p.navSubRose}] hover:text-white hover:bg-[${p.navHoverBg}] flex items-center gap-1 whitespace-nowrap shrink-0`,
+            navActive: `px-3 py-1.5 rounded-md text-xs font-extrabold transition bg-[${p.navActiveBg}] text-[${p.navActiveText}] shadow-md border border-[${p.navActiveBorder}] whitespace-nowrap shrink-0`,
+            navActivePaylater: `px-3 py-1.5 rounded-md text-xs font-bold transition bg-[${p.payBg}] text-[${p.payText}] shadow-md border border-[${p.navActiveBorder}] flex items-center gap-1 whitespace-nowrap shrink-0`,
+            navActiveRocket: `px-3 py-1.5 rounded-md text-xs font-bold transition bg-[${p.rocketBg}] text-[${p.rocketText}] shadow-md border border-[${p.navActiveBorder}] flex items-center gap-1 whitespace-nowrap shrink-0`,
+            navMasterIdle: `px-3 py-1.5 rounded-md text-xs font-bold transition text-[${p.navText}] bg-[${p.navIdleBg}] hover:bg-[${p.navHoverBg}] border border-[${p.navIdleBorder}] flex items-center gap-1.5 shadow-sm whitespace-nowrap shrink-0`,
+            navInputIdle: `px-3 py-1.5 rounded-md text-xs font-extrabold transition text-[${p.inputText}] bg-[${p.inputBg}] hover:brightness-110 border border-[${p.navActiveBorder}] flex items-center gap-1.5 shadow-md whitespace-nowrap shrink-0`,
+            navActionActive: `px-3 py-1.5 rounded-md text-xs font-extrabold transition text-[${p.navActiveText}] bg-[${p.navActiveBg}] border border-white flex items-center gap-1.5 shadow-md whitespace-nowrap shrink-0`,
+            catActive: `bg-[${p.accentSolid}] text-[${p.accentOn}] border border-[${p.accentBorder}] shadow-sm font-bold`,
+            catInactive: isDark
+                ? `text-[${p.textMuted}] hover:text-[${p.textPrimary}] hover:bg-[${p.surfaceHover}] border border-transparent`
+                : `text-[${p.textSecondary}] hover:text-[${p.textPrimary}] hover:bg-white border border-transparent`,
+            closedCard: isDark
+                ? `border-[${p.okBorder}]/40 bg-[${p.okSurface}] hover:bg-[${p.okSurfaceHover}]`
+                : `border-[${p.okBorder}]/35 bg-[${p.okSurface}] hover:bg-[${p.okSurfaceHover}]`,
+            closedTitle: `text-[${p.okTitle}]`,
+            closedSub: `text-[${p.okSub}]`,
+            closedChip: isDark
+                ? `bg-[${p.surfaceInset}] border-[${p.okBorder}]/45 text-[${p.textPrimary}]`
+                : `bg-white border-[${p.borderStrong}] text-[${p.textSecondary}]`,
+            closedChipVal: `text-[${p.okTitle}]`,
+            cnd3Card: `bg-[${p.delaySurface}] border-[${p.delayBorder}]/45 text-[${p.delayTitle}]`,
+            cnd2Card: `bg-[${p.warnSurface}] border-[${p.warnBorder}]/50 text-[${p.warnTitle}]`,
+            cndTitle: `text-[${p.textPrimary}]`,
+            shArrivedCard: `bg-[${p.okSurface}] border-[${p.okBorder}]/35 opacity-85 hover:opacity-100`,
+            shOpenCard: `bg-[${p.warnSurface}] border-[${p.warnBorder}]/55`,
+            shArrivedBadge: `text-[${p.okBadgeText}] bg-[${p.okBadgeBg}] border-[${p.okBorder}]`,
+            shOpenBadge: `text-[${p.shBadgeText}] bg-[${p.shBadgeBg}] border-[${p.warnBorder}]`,
+            chartHeader: `bg-[${p.chartHeadBg}] border-[${p.borderStrong}]/55`,
+            chartTitle: `text-[${p.chartHeadTitle}]`,
+            chartSub: `text-[${p.chartHeadSub}]`,
+            chartTotalBox: `text-[${p.chartTotalText}] border-[${p.chartHeadSub}]/55 bg-[${p.chartTotalBg}]`,
+            chartTotalVal: `text-[${p.chartTotalVal}]`,
+            chartDivider: `bg-[${p.borderStrong}]/35`,
+            chartLegendBox: `bg-[${p.surface2}] border-[${p.borderSubtle}]`,
+            legendSchedCard: `text-[${p.schedText}] bg-[${p.schedBg}] border-[${p.schedBorder}]/45`,
+            legendSchedLabel: `text-[${p.schedLabel}]`,
+            legendSchedVal: `text-[${p.schedVal}]`,
+            legendSchedSh: `bg-[${p.warnSurface}] text-[${p.warnTitle}] border-[${p.warnBorder}]/50`,
+            legendSchedPct: isDark
+                ? `bg-[${p.surfaceInset}] text-[${p.schedVal}] border-[${p.schedBorder}]/55`
+                : `bg-white text-[${p.schedVal}] border-[${p.schedBorder}]/45`,
+            legendDelayCard: `text-[${p.delayTitle}] bg-[${p.delaySurface}] border-[${p.delayBorder}]/45`,
+            legendDelayLabel: `text-[${p.delaySub}]`,
+            legendDelayVal: `text-[${p.delayVal}]`,
+            legendDelaySh: `bg-[${p.shDelayBg}] text-[${p.shDelayText}] border-[${p.shDelayBorder}]/50`,
+            legendDelayPct: isDark
+                ? `bg-[${p.surfaceInset}] text-[${p.delaySub}] border-[${p.delayBorder}]/55`
+                : `bg-white text-[${p.delayTitle}] border-[${p.delayBorder}]/45`,
+            legendMeta: `text-[${p.textMuted}]`,
+            matrixPctCell: `text-[${p.accentOn}] bg-[${p.accentSolid}] border-[${p.accentBorder}]`,
+            matrixDelayRemark: `text-white bg-[${p.delayStrongBg}]`,
+            matrixSchedRemark: `text-[${p.schedBadgeText}] bg-[${p.schedStrongBg}]`,
+            matrixPeriodCell: `text-[${p.textPrimary}] bg-[${p.surface2}] border-[${p.borderSubtle}]`,
+            matrixWppCell: `text-[${p.accentText}] bg-[${p.surfaceInset}] border-[${p.borderStrong}]`,
+            matrixOkLabel: `text-[${p.okTitle}] bg-[${p.okSurface}] border-[${p.okBorder}]/40`,
+            matrixOkCell: `text-[${p.textPrimary}] bg-[${p.surface}]`,
+            matrixOkTotal: `bg-[${p.okBadgeBg}] text-[${p.okBadgeText}]`,
+            matrixShLabel: `text-[${p.delayTitle}] bg-[${p.delaySurface}] border-[${p.delayBorder}]/40`,
+            matrixShCell: `text-[${p.delayTitle}] bg-[${p.delayCellBg}]`,
+            matrixShTotal: `bg-[${p.delayTotalBg}] text-[${p.delayTotalText}]`,
+            matrixRiwLabel: `text-[${p.warnTitle}] bg-[${p.warnSurface}] border-[${p.warnBorder}]/45`,
+            matrixRiwCell: `text-[${p.warnTitle}] bg-[${p.warnCellBg}]`,
+            matrixRiwTotal: `bg-[${p.warnTotalBg}] text-[${p.warnTotalText}]`,
+            matrixFooterSched: `text-[${p.okTitle}] bg-[${p.okSurface}]`,
+            matrixFooterDelay: `text-[${p.delayTitle}] bg-[${p.delaySurface}]`,
+            matrixFooterPct: `text-[${p.textPrimary}] bg-[${p.surface2}]`,
+            matrixFooterPctVal: `bg-[${p.accentSolid}] text-[${p.accentOn}]`,
+            matrixEmptyCell: `bg-[${p.surfaceInset}]`,
+            recapWrap: `bg-[${p.surface}] border-[${p.borderSubtle}]`,
+            recapTh: `bg-[${p.thBg}] text-[${p.thText}] border-[${p.borderStrong}]/45`,
+            recapRow: `border-[${p.borderSubtle}] hover:bg-[${p.surfaceHover}]`,
+            recapText: `text-[${p.textPrimary}]`,
+            recapMuted: `text-[${p.textMuted}]`
+        };
+    }
+
+    function registerPrincessTheme(spec) {
+        EWIP_THEMES[spec.id] = {
+            id: spec.id,
+            name: spec.name,
+            shortName: spec.shortName,
+            subtitle: spec.subtitle,
+            badge: spec.badge,
+            category: 'Disney Princess',
+            mode: spec.mode,
+            useBatikPatterns: false,
+            showGunungan: false,
+            showPrincessOverlays: true,
+            swatches: spec.swatches,
+            chart: createPrincessChart(spec.chart),
+            export: spec.export,
+            ui: createPrincessUi(spec.ui)
+        };
+    }
+
+    const DISNEY_PRINCESS_SPECS = [
+        {
+            id: 'princess-elsa',
+            name: 'Princess Elsa (Frozen • Ice Palace)',
+            shortName: 'Elsa',
+            subtitle: 'Kristal es Arendelle, biru glasial & aurora berkilau (Frozen)',
+            badge: 'Elsa • Ice',
+            mode: 'light',
+            swatches: ['#0284c7', '#7dd3fc', '#0c2442', '#eef7ff'],
+            chart: {
+                plotBgTop: 'rgba(248, 252, 255, 0.97)', plotBgBottom: 'rgba(224, 242, 254, 0.85)',
+                plotWatermark: 'rgba(2, 132, 199, 0.14)', watermarkStyle: 'snowflakes', plotCorners: 'rgba(56, 189, 248, 0.72)',
+                gridColor: 'rgba(12, 74, 110, 0.09)', borderColor: 'rgba(2, 132, 199, 0.34)', tickColor: '#0c4a6e',
+                tooltipBg: 'rgba(12, 36, 66, 0.96)', tooltipBorder: '#7dd3fc', tooltipTitle: '#bae6fd', tooltipBody: '#f0f9ff',
+                delayZoneBg: 'rgba(225, 29, 72, 0.08)', delayZoneHatch: 'rgba(225, 29, 72, 0.14)', delayDivider: '#e11d48', delayLabel: '#be123c',
+                donutCenterBg: '#f8fcff', donutRingOuter: 'rgba(56, 189, 248, 0.78)', donutRingInner: 'rgba(2, 132, 199, 0.32)', donutRays: 'rgba(125, 211, 252, 0.55)',
+                donutPctColor: '#0c2442', donutSubColor: '#0369a1',
+                trendLine: '#0284c7', trendAreaTop: 'rgba(56, 189, 248, 0.28)', trendAreaBottom: 'rgba(224, 242, 254, 0.02)', trendRegression: '#06b6d4', barTrend: '#0c2442',
+                pointBg: '#ffffff', pointBorder: '#0284c7', sliceBorder: '#ffffff', sliceHoverBorder: '#0284c7',
+                datalabelText: '#ffffff', datalabelBg: 'rgba(12, 36, 66, 0.88)',
+                series: { sched: { fill: '#0284c7', border: '#0369a1' }, shOnsched: { fill: '#38bdf8', border: '#0284c7' }, delay: { fill: '#e11d48', border: '#be123c' }, shDelay: { fill: '#7c3aed', border: '#6d28d9' } },
+                legendCaption: 'Glacial Blue = On-Sched • Aurora Frost = Potensi SH • Crimson = Delay • Royal Violet = Delay SH'
+            },
+            export: { bg: '#eef7ff', border: '#38bdf8', title: '#0c2442', subtitle: '#0369a1', thBg: '#0c2442', thText: '#e0f2fe', bodyText: '#0f172a', tableBg: '#ffffff', cellBorder: '#bae6fd' },
+            ui: {
+                mode: 'light', navText: '#e0f2fe', navHoverText: '#ffffff', navHoverBg: '#075985', navSubGold: '#bae6fd', navSubRose: '#c4b5fd',
+                navActiveBg: '#7dd3fc', navActiveText: '#0c2442', navActiveBorder: '#ffffff',
+                payBg: '#6366f1', payText: '#ffffff', rocketBg: '#0284c7', rocketText: '#ffffff',
+                navIdleBg: '#103561', navIdleBorder: '#7dd3fc', inputBg: '#bae6fd', inputText: '#0c2442',
+                accentSolid: '#0284c7', accentOn: '#ffffff', accentBorder: '#7dd3fc', accentText: '#0369a1',
+                textPrimary: '#0c2442', textSecondary: '#0369a1', textMuted: '#3b6a8c',
+                surface: '#ffffff', surface2: '#f0f9ff', surfaceHover: '#e0f2fe', surfaceInset: '#f5faff',
+                borderSubtle: '#bae6fd', borderStrong: '#38bdf8', thBg: '#0c2442', thText: '#e0f2fe',
+                okSurface: '#ecfdf5', okSurfaceHover: '#d1fae5', okBorder: '#10b981', okTitle: '#065f46', okSub: '#047857', okBadgeBg: '#bbf7d0', okBadgeText: '#064e3b',
+                delaySurface: '#fff1f2', delayBorder: '#f43f5e', delayTitle: '#9f1239', delaySub: '#be123c', delayVal: '#881337', delayCellBg: '#fff5f7', delayTotalBg: '#fecdd3', delayTotalText: '#881337', delayStrongBg: '#be123c',
+                warnSurface: '#e0f2fe', warnBorder: '#0284c7', warnTitle: '#0c4a6e', warnCellBg: '#f0f9ff', warnTotalBg: '#bae6fd', warnTotalText: '#0c2442',
+                shBadgeBg: '#0284c7', shBadgeText: '#ffffff',
+                shDelayBg: '#ede9fe', shDelayText: '#5b21b6', shDelayBorder: '#8b5cf6',
+                chartHeadBg: '#0c2442', chartHeadTitle: '#f0f9ff', chartHeadSub: '#7dd3fc', chartTotalBg: '#071830', chartTotalText: '#bae6fd', chartTotalVal: '#ffffff',
+                schedBg: '#e0f2fe', schedBorder: '#0284c7', schedText: '#0369a1', schedLabel: '#0284c7', schedVal: '#0c2442', schedStrongBg: '#0284c7', schedBadgeText: '#ffffff'
+            }
+        },
+        {
+            id: 'princess-rapunzel',
+            name: 'Princess Rapunzel (Tangled • Floating Lantern)',
+            shortName: 'Rapunzel',
+            subtitle: 'Ungu lavender Corona & cahaya lentera emas mengambang (Tangled)',
+            badge: 'Rapunzel',
+            mode: 'light',
+            swatches: ['#7e22ce', '#f59e0b', '#e9d5ff', '#faf5ff'],
+            chart: {
+                plotBgTop: 'rgba(255, 252, 255, 0.97)', plotBgBottom: 'rgba(243, 232, 255, 0.85)',
+                plotWatermark: 'rgba(126, 34, 206, 0.13)', watermarkStyle: 'stars', plotCorners: 'rgba(245, 158, 11, 0.72)',
+                gridColor: 'rgba(88, 28, 135, 0.09)', borderColor: 'rgba(126, 34, 206, 0.34)', tickColor: '#581c87',
+                tooltipBg: 'rgba(59, 7, 100, 0.96)', tooltipBorder: '#fbbf24', tooltipTitle: '#fef3c7', tooltipBody: '#f3e8ff',
+                delayZoneBg: 'rgba(225, 29, 72, 0.08)', delayZoneHatch: 'rgba(225, 29, 72, 0.14)', delayDivider: '#e11d48', delayLabel: '#be123c',
+                donutCenterBg: '#fdfaff', donutRingOuter: 'rgba(168, 85, 247, 0.78)', donutRingInner: 'rgba(245, 158, 11, 0.45)', donutRays: 'rgba(251, 191, 36, 0.5)',
+                donutPctColor: '#3b0764', donutSubColor: '#7e22ce',
+                trendLine: '#7e22ce', trendAreaTop: 'rgba(168, 85, 247, 0.28)', trendAreaBottom: 'rgba(250, 245, 255, 0.02)', trendRegression: '#f59e0b', barTrend: '#3b0764',
+                pointBg: '#ffffff', pointBorder: '#7e22ce', sliceBorder: '#ffffff', sliceHoverBorder: '#f59e0b',
+                datalabelText: '#ffffff', datalabelBg: 'rgba(59, 7, 100, 0.88)',
+                series: { sched: { fill: '#7e22ce', border: '#6b21a8' }, shOnsched: { fill: '#f59e0b', border: '#d97706' }, delay: { fill: '#e11d48', border: '#be123c' }, shDelay: { fill: '#4c1d95', border: '#3b0764' } },
+                legendCaption: 'Corona Violet = On-Sched • Lantern Gold = Potensi SH • Crimson = Delay • Midnight Plum = Delay SH'
+            },
+            export: { bg: '#faf5ff', border: '#c084fc', title: '#3b0764', subtitle: '#7e22ce', thBg: '#581c87', thText: '#fef3c7', bodyText: '#3b0764', tableBg: '#ffffff', cellBorder: '#e9d5ff' },
+            ui: {
+                mode: 'light', navText: '#f3e8ff', navHoverText: '#ffffff', navHoverBg: '#6b21a8', navSubGold: '#fde68a', navSubRose: '#fbcfe8',
+                navActiveBg: '#fbbf24', navActiveText: '#3b0764', navActiveBorder: '#ffffff',
+                payBg: '#9333ea', payText: '#ffffff', rocketBg: '#db2777', rocketText: '#ffffff',
+                navIdleBg: '#4c1d95', navIdleBorder: '#d8b4fe', inputBg: '#fde68a', inputText: '#3b0764',
+                accentSolid: '#7e22ce', accentOn: '#ffffff', accentBorder: '#fbbf24', accentText: '#6b21a8',
+                textPrimary: '#3b0764', textSecondary: '#6b21a8', textMuted: '#7e22ce',
+                surface: '#ffffff', surface2: '#faf5ff', surfaceHover: '#f3e8ff', surfaceInset: '#fdfaff',
+                borderSubtle: '#e9d5ff', borderStrong: '#c084fc', thBg: '#581c87', thText: '#fef3c7',
+                okSurface: '#ecfdf5', okSurfaceHover: '#d1fae5', okBorder: '#10b981', okTitle: '#065f46', okSub: '#047857', okBadgeBg: '#bbf7d0', okBadgeText: '#064e3b',
+                delaySurface: '#fff1f2', delayBorder: '#f43f5e', delayTitle: '#9f1239', delaySub: '#be123c', delayVal: '#881337', delayCellBg: '#fff5f7', delayTotalBg: '#fecdd3', delayTotalText: '#881337', delayStrongBg: '#be123c',
+                warnSurface: '#fef3c7', warnBorder: '#f59e0b', warnTitle: '#92400e', warnCellBg: '#fffbeb', warnTotalBg: '#fde68a', warnTotalText: '#451a03',
+                shBadgeBg: '#d97706', shBadgeText: '#ffffff',
+                shDelayBg: '#f3e8ff', shDelayText: '#581c87', shDelayBorder: '#a855f7',
+                chartHeadBg: '#4c1d95', chartHeadTitle: '#faf5ff', chartHeadSub: '#fde68a', chartTotalBg: '#3b0764', chartTotalText: '#f3e8ff', chartTotalVal: '#fef3c7',
+                schedBg: '#f3e8ff', schedBorder: '#9333ea', schedText: '#6b21a8', schedLabel: '#7e22ce', schedVal: '#3b0764', schedStrongBg: '#7e22ce', schedBadgeText: '#ffffff'
+            }
+        },
+        {
+            id: 'princess-vanellope',
+            name: 'Vanellope (Wreck-It Ralph • Sugar Rush)',
+            shortName: 'Vanellope',
+            subtitle: 'Mint permen Sugar Rush, frosting pink cerah & kilau pixel arcade',
+            badge: 'Vanellope',
+            mode: 'light',
+            swatches: ['#0d9488', '#ec4899', '#99f6e4', '#ecfdf9'],
+            chart: {
+                plotBgTop: 'rgba(248, 255, 253, 0.97)', plotBgBottom: 'rgba(204, 251, 241, 0.80)',
+                plotWatermark: 'rgba(13, 148, 136, 0.14)', watermarkStyle: 'diamonds', plotCorners: 'rgba(236, 72, 153, 0.72)',
+                gridColor: 'rgba(15, 118, 110, 0.10)', borderColor: 'rgba(13, 148, 136, 0.36)', tickColor: '#115e59',
+                tooltipBg: 'rgba(15, 41, 38, 0.96)', tooltipBorder: '#5eead4', tooltipTitle: '#f9a8d4', tooltipBody: '#f0fdfa',
+                delayZoneBg: 'rgba(236, 72, 153, 0.09)', delayZoneHatch: 'rgba(236, 72, 153, 0.18)', delayDivider: '#db2777', delayLabel: '#9d174d',
+                donutCenterBg: '#f8fffd', donutRingOuter: 'rgba(20, 184, 166, 0.80)', donutRingInner: 'rgba(236, 72, 153, 0.48)', donutRays: 'rgba(94, 234, 212, 0.55)',
+                donutPctColor: '#0f2926', donutSubColor: '#0f766e',
+                trendLine: '#0d9488', trendAreaTop: 'rgba(20, 184, 166, 0.28)', trendAreaBottom: 'rgba(236, 253, 245, 0.02)', trendRegression: '#ec4899', barTrend: '#0f2926',
+                pointBg: '#ffffff', pointBorder: '#ec4899', sliceBorder: '#ffffff', sliceHoverBorder: '#0d9488',
+                datalabelText: '#ffffff', datalabelBg: 'rgba(15, 41, 38, 0.88)',
+                series: { sched: { fill: '#0d9488', border: '#0f766e' }, shOnsched: { fill: '#f59e0b', border: '#d97706' }, delay: { fill: '#ec4899', border: '#be185d' }, shDelay: { fill: '#8b5cf6', border: '#6d28d9' } },
+                legendCaption: 'Sugar Mint = On-Sched • Caramel Gold = Potensi SH • Candy Pink = Delay • Gummy Violet = Delay SH'
+            },
+            export: { bg: '#ecfdf9', border: '#14b8a6', title: '#0f2926', subtitle: '#0f766e', thBg: '#0f766e', thText: '#f0fdfa', bodyText: '#0f2926', tableBg: '#ffffff', cellBorder: '#99f6e4' },
+            ui: {
+                mode: 'light', navText: '#f0fdfa', navHoverText: '#ffffff', navHoverBg: '#115e59', navSubGold: '#fde68a', navSubRose: '#fbcfe8',
+                navActiveBg: '#ec4899', navActiveText: '#ffffff', navActiveBorder: '#ffffff',
+                payBg: '#8b5cf6', payText: '#ffffff', rocketBg: '#f43f5e', rocketText: '#ffffff',
+                navIdleBg: '#134e4a', navIdleBorder: '#5eead4', inputBg: '#99f6e4', inputText: '#0f2926',
+                accentSolid: '#0d9488', accentOn: '#ffffff', accentBorder: '#5eead4', accentText: '#0f766e',
+                textPrimary: '#0f2926', textSecondary: '#0f766e', textMuted: '#115e59',
+                surface: '#ffffff', surface2: '#f0fdfa', surfaceHover: '#ccfbf1', surfaceInset: '#f5fffd',
+                borderSubtle: '#99f6e4', borderStrong: '#14b8a6', thBg: '#0f766e', thText: '#f0fdfa',
+                okSurface: '#ecfdf5', okSurfaceHover: '#d1fae5', okBorder: '#10b981', okTitle: '#065f46', okSub: '#047857', okBadgeBg: '#bbf7d0', okBadgeText: '#064e3b',
+                delaySurface: '#fdf2f8', delayBorder: '#ec4899', delayTitle: '#9d174d', delaySub: '#be185d', delayVal: '#831843', delayCellBg: '#fff5fa', delayTotalBg: '#fbcfe8', delayTotalText: '#831843', delayStrongBg: '#db2777',
+                warnSurface: '#fef3c7', warnBorder: '#f59e0b', warnTitle: '#92400e', warnCellBg: '#fffbeb', warnTotalBg: '#fde68a', warnTotalText: '#451a03',
+                shBadgeBg: '#ec4899', shBadgeText: '#ffffff',
+                shDelayBg: '#ede9fe', shDelayText: '#5b21b6', shDelayBorder: '#8b5cf6',
+                chartHeadBg: '#0f766e', chartHeadTitle: '#ffffff', chartHeadSub: '#f9a8d4', chartTotalBg: '#0f2926', chartTotalText: '#99f6e4', chartTotalVal: '#ffffff',
+                schedBg: '#f0fdfa', schedBorder: '#0d9488', schedText: '#0f766e', schedLabel: '#0d9488', schedVal: '#0f2926', schedStrongBg: '#0d9488', schedBadgeText: '#ffffff'
+            }
+        },
+        {
+            id: 'princess-snow-white',
+            name: 'Princess Snow White (Apple & Royal Gold)',
+            shortName: 'Snow White',
+            subtitle: 'Putih porselen, biru safir kerajaan, pita apel merah & emas klasik',
+            badge: 'Snow White',
+            mode: 'light',
+            swatches: ['#1d4ed8', '#dc2626', '#f59e0b', '#fffdf7'],
+            chart: {
+                plotBgTop: 'rgba(255, 253, 247, 0.97)', plotBgBottom: 'rgba(239, 246, 255, 0.85)',
+                plotWatermark: 'rgba(29, 78, 216, 0.11)', watermarkStyle: 'diamonds', plotCorners: 'rgba(220, 38, 38, 0.65)',
+                gridColor: 'rgba(30, 58, 138, 0.09)', borderColor: 'rgba(29, 78, 216, 0.34)', tickColor: '#1e3a8a',
+                tooltipBg: 'rgba(23, 37, 84, 0.96)', tooltipBorder: '#fbbf24', tooltipTitle: '#fef3c7', tooltipBody: '#eff6ff',
+                delayZoneBg: 'rgba(220, 38, 38, 0.09)', delayZoneHatch: 'rgba(220, 38, 38, 0.16)', delayDivider: '#dc2626', delayLabel: '#b91c1c',
+                donutCenterBg: '#fffdf7', donutRingOuter: 'rgba(29, 78, 216, 0.78)', donutRingInner: 'rgba(245, 158, 11, 0.45)', donutRays: 'rgba(251, 191, 36, 0.48)',
+                donutPctColor: '#172554', donutSubColor: '#1d4ed8',
+                trendLine: '#1d4ed8', trendAreaTop: 'rgba(37, 99, 235, 0.26)', trendAreaBottom: 'rgba(255, 253, 247, 0.02)', trendRegression: '#dc2626', barTrend: '#172554',
+                pointBg: '#ffffff', pointBorder: '#dc2626', sliceBorder: '#fffdf7', sliceHoverBorder: '#f59e0b',
+                datalabelText: '#ffffff', datalabelBg: 'rgba(23, 37, 84, 0.88)',
+                series: { sched: { fill: '#1d4ed8', border: '#1e40af' }, shOnsched: { fill: '#f59e0b', border: '#d97706' }, delay: { fill: '#dc2626', border: '#b91c1c' }, shDelay: { fill: '#7f1d1d', border: '#450a0a' } },
+                legendCaption: 'Royal Sapphire = On-Sched • Golden Cape = Potensi SH • Crimson Apple = Delay • Berry = Delay SH'
+            },
+            export: { bg: '#fffdf7', border: '#3b82f6', title: '#172554', subtitle: '#1d4ed8', thBg: '#1e3a8a', thText: '#fef3c7', bodyText: '#1e293b', tableBg: '#ffffff', cellBorder: '#dbeafe' },
+            ui: {
+                mode: 'light', navText: '#eff6ff', navHoverText: '#ffffff', navHoverBg: '#1d4ed8', navSubGold: '#fde68a', navSubRose: '#fecaca',
+                navActiveBg: '#fbbf24', navActiveText: '#172554', navActiveBorder: '#ffffff',
+                payBg: '#dc2626', payText: '#ffffff', rocketBg: '#be123c', rocketText: '#ffffff',
+                navIdleBg: '#172554', navIdleBorder: '#93c5fd', inputBg: '#dc2626', inputText: '#ffffff',
+                accentSolid: '#1d4ed8', accentOn: '#ffffff', accentBorder: '#fbbf24', accentText: '#1e40af',
+                textPrimary: '#172554', textSecondary: '#1e40af', textMuted: '#475569',
+                surface: '#ffffff', surface2: '#fffdf7', surfaceHover: '#fef9c3', surfaceInset: '#f8fafc',
+                borderSubtle: '#dbeafe', borderStrong: '#f59e0b', thBg: '#1e3a8a', thText: '#fef3c7',
+                okSurface: '#ecfdf5', okSurfaceHover: '#d1fae5', okBorder: '#10b981', okTitle: '#065f46', okSub: '#047857', okBadgeBg: '#bbf7d0', okBadgeText: '#064e3b',
+                delaySurface: '#fef2f2', delayBorder: '#dc2626', delayTitle: '#991b1b', delaySub: '#dc2626', delayVal: '#7f1d1d', delayCellBg: '#fff5f5', delayTotalBg: '#fecaca', delayTotalText: '#7f1d1d', delayStrongBg: '#dc2626',
+                warnSurface: '#fef3c7', warnBorder: '#f59e0b', warnTitle: '#92400e', warnCellBg: '#fffbeb', warnTotalBg: '#fde68a', warnTotalText: '#451a03',
+                shBadgeBg: '#dc2626', shBadgeText: '#ffffff',
+                shDelayBg: '#fee2e2', shDelayText: '#7f1d1d', shDelayBorder: '#ef4444',
+                chartHeadBg: '#1e3a8a', chartHeadTitle: '#fffdf7', chartHeadSub: '#fde68a', chartTotalBg: '#172554', chartTotalText: '#dbeafe', chartTotalVal: '#fef3c7',
+                schedBg: '#eff6ff', schedBorder: '#2563eb', schedText: '#1e40af', schedLabel: '#1d4ed8', schedVal: '#172554', schedStrongBg: '#1d4ed8', schedBadgeText: '#ffffff'
+            }
+        },
+        {
+            id: 'princess-belle',
+            name: 'Princess Belle (Enchanted Rose & Gold)',
+            shortName: 'Belle',
+            subtitle: 'Ballroom biru malam, gaun emas berkilau & mawar merah abadi',
+            badge: 'Belle • Dark',
+            mode: 'dark',
+            swatches: ['#0b1224', '#eab308', '#e11d48', '#17223b'],
+            chart: {
+                plotBgTop: 'rgba(19, 29, 54, 0.96)', plotBgBottom: 'rgba(11, 18, 36, 0.99)',
+                plotWatermark: 'rgba(234, 179, 8, 0.12)', watermarkStyle: 'stars', plotCorners: 'rgba(250, 204, 21, 0.72)',
+                gridColor: 'rgba(254, 240, 138, 0.08)', borderColor: 'rgba(234, 179, 8, 0.36)', tickColor: '#fef08a',
+                tooltipBg: 'rgba(11, 18, 36, 0.97)', tooltipBorder: '#eab308', tooltipTitle: '#fef08a', tooltipBody: '#fffbeb',
+                delayZoneBg: 'rgba(225, 29, 72, 0.14)', delayZoneHatch: 'rgba(225, 29, 72, 0.24)', delayDivider: '#fb7185', delayLabel: '#fecdd3',
+                donutCenterBg: '#101930', donutRingOuter: 'rgba(234, 179, 8, 0.80)', donutRingInner: 'rgba(225, 29, 72, 0.50)', donutRays: 'rgba(250, 204, 21, 0.32)',
+                donutPctColor: '#fef9c3', donutSubColor: '#fde047',
+                trendLine: '#facc15', trendAreaTop: 'rgba(234, 179, 8, 0.24)', trendAreaBottom: 'rgba(234, 179, 8, 0.02)', trendRegression: '#fb7185', barTrend: '#fde047',
+                pointBg: '#0b1224', pointBorder: '#facc15', sliceBorder: '#101930', sliceHoverBorder: '#fde047',
+                datalabelText: '#0b1224', datalabelBg: 'rgba(250, 204, 21, 0.94)',
+                series: { sched: { fill: '#eab308', border: '#fef08a' }, shOnsched: { fill: '#38bdf8', border: '#bae6fd' }, delay: { fill: '#e11d48', border: '#fda4af' }, shDelay: { fill: '#9333ea', border: '#e9d5ff' } },
+                legendCaption: 'Ballroom Gold = On-Sched • Starlight = Potensi SH • Enchanted Rose = Delay • Royal Velvet = Delay SH'
+            },
+            export: { bg: '#0b1224', border: '#eab308', title: '#fef9c3', subtitle: '#fde047', thBg: '#17223b', thText: '#fef08a', bodyText: '#fefce8', tableBg: '#111a30', cellBorder: '#2a3759' },
+            ui: {
+                mode: 'dark', navText: '#fef9c3', navHoverText: '#ffffff', navHoverBg: '#1f2d4d', navSubGold: '#fde047', navSubRose: '#fda4af',
+                navActiveBg: '#eab308', navActiveText: '#0b1224', navActiveBorder: '#fef9c3',
+                payBg: '#7c3aed', payText: '#ffffff', rocketBg: '#e11d48', rocketText: '#ffffff',
+                navIdleBg: '#17223b', navIdleBorder: '#eab308', inputBg: '#facc15', inputText: '#0b1224',
+                accentSolid: '#eab308', accentOn: '#0b1224', accentBorder: '#fef08a', accentText: '#fde047',
+                textPrimary: '#fefce8', textSecondary: '#fde047', textMuted: '#cbd5e1',
+                surface: '#111a30', surface2: '#17223b', surfaceHover: '#1f2d4d', surfaceInset: '#0b1224',
+                borderSubtle: '#2a3759', borderStrong: '#eab308', thBg: '#17223b', thText: '#fef08a',
+                okSurface: '#0d261f', okSurfaceHover: '#13382e', okBorder: '#34d399', okTitle: '#6ee7b7', okSub: '#34d399', okBadgeBg: '#064e3b', okBadgeText: '#a7f3d0',
+                delaySurface: '#2e101c', delayBorder: '#fb7185', delayTitle: '#fecdd3', delaySub: '#fda4af', delayVal: '#ffffff', delayCellBg: '#230d17', delayTotalBg: '#881337', delayTotalText: '#ffe4e6', delayStrongBg: '#be123c',
+                warnSurface: '#29200b', warnBorder: '#eab308', warnTitle: '#fef08a', warnCellBg: '#1f1809', warnTotalBg: '#713f12', warnTotalText: '#fef9c3',
+                shBadgeBg: '#eab308', shBadgeText: '#0b1224',
+                shDelayBg: '#24143a', shDelayText: '#e9d5ff', shDelayBorder: '#a855f7',
+                chartHeadBg: '#17223b', chartHeadTitle: '#fefce8', chartHeadSub: '#fde047', chartTotalBg: '#0b1224', chartTotalText: '#fef08a', chartTotalVal: '#ffffff',
+                schedBg: '#182440', schedBorder: '#eab308', schedText: '#fef08a', schedLabel: '#fde047', schedVal: '#ffffff', schedStrongBg: '#eab308', schedBadgeText: '#0b1224'
+            }
+        },
+        {
+            id: 'princess-jasmine',
+            name: 'Princess Jasmine (Agrabah • Peacock Gold)',
+            shortName: 'Jasmine',
+            subtitle: 'Pirus merak Agrabah, langit malam Arab & emas istana sultan',
+            badge: 'Jasmine • Dark',
+            mode: 'dark',
+            swatches: ['#041f24', '#14b8a6', '#f59e0b', '#0a333b'],
+            chart: {
+                plotBgTop: 'rgba(10, 51, 59, 0.96)', plotBgBottom: 'rgba(4, 31, 36, 0.99)',
+                plotWatermark: 'rgba(45, 212, 191, 0.12)', watermarkStyle: 'arabesque', plotCorners: 'rgba(245, 158, 11, 0.72)',
+                gridColor: 'rgba(153, 246, 228, 0.08)', borderColor: 'rgba(20, 184, 166, 0.36)', tickColor: '#99f6e4',
+                tooltipBg: 'rgba(4, 31, 36, 0.97)', tooltipBorder: '#f59e0b', tooltipTitle: '#fde68a', tooltipBody: '#ecfeff',
+                delayZoneBg: 'rgba(225, 29, 72, 0.14)', delayZoneHatch: 'rgba(225, 29, 72, 0.24)', delayDivider: '#fb7185', delayLabel: '#fecdd3',
+                donutCenterBg: '#06262c', donutRingOuter: 'rgba(45, 212, 191, 0.80)', donutRingInner: 'rgba(245, 158, 11, 0.55)', donutRays: 'rgba(94, 234, 212, 0.28)',
+                donutPctColor: '#ecfeff', donutSubColor: '#fcd34d',
+                trendLine: '#2dd4bf', trendAreaTop: 'rgba(45, 212, 191, 0.24)', trendAreaBottom: 'rgba(20, 184, 166, 0.02)', trendRegression: '#fbbf24', barTrend: '#fcd34d',
+                pointBg: '#041f24', pointBorder: '#2dd4bf', sliceBorder: '#06262c', sliceHoverBorder: '#fcd34d',
+                datalabelText: '#041f24', datalabelBg: 'rgba(94, 234, 212, 0.94)',
+                series: { sched: { fill: '#14b8a6', border: '#99f6e4' }, shOnsched: { fill: '#f59e0b', border: '#fde68a' }, delay: { fill: '#f43f5e', border: '#fecdd3' }, shDelay: { fill: '#a855f7', border: '#e9d5ff' } },
+                legendCaption: 'Peacock Teal = On-Sched • Palace Gold = Potensi SH • Ruby = Delay • Amethyst = Delay SH'
+            },
+            export: { bg: '#041f24', border: '#2dd4bf', title: '#ecfeff', subtitle: '#fcd34d', thBg: '#0a333b', thText: '#99f6e4', bodyText: '#ecfeff', tableBg: '#072a30', cellBorder: '#164e59' },
+            ui: {
+                mode: 'dark', navText: '#ccfbf1', navHoverText: '#ffffff', navHoverBg: '#134e59', navSubGold: '#fcd34d', navSubRose: '#e9d5ff',
+                navActiveBg: '#2dd4bf', navActiveText: '#041f24', navActiveBorder: '#fef3c7',
+                payBg: '#9333ea', payText: '#ffffff', rocketBg: '#f59e0b', rocketText: '#041f24',
+                navIdleBg: '#0a333b', navIdleBorder: '#2dd4bf', inputBg: '#f59e0b', inputText: '#041f24',
+                accentSolid: '#2dd4bf', accentOn: '#041f24', accentBorder: '#fcd34d', accentText: '#5eead4',
+                textPrimary: '#ecfeff', textSecondary: '#5eead4', textMuted: '#94d2bd',
+                surface: '#072a30', surface2: '#0a333b', surfaceHover: '#11454f', surfaceInset: '#041f24',
+                borderSubtle: '#164e59', borderStrong: '#2dd4bf', thBg: '#0a333b', thText: '#99f6e4',
+                okSurface: '#072e24', okSurfaceHover: '#0d4234', okBorder: '#34d399', okTitle: '#6ee7b7', okSub: '#34d399', okBadgeBg: '#064e3b', okBadgeText: '#a7f3d0',
+                delaySurface: '#2e101c', delayBorder: '#fb7185', delayTitle: '#fecdd3', delaySub: '#fda4af', delayVal: '#ffffff', delayCellBg: '#230d17', delayTotalBg: '#881337', delayTotalText: '#ffe4e6', delayStrongBg: '#e11d48',
+                warnSurface: '#291e09', warnBorder: '#f59e0b', warnTitle: '#fde68a', warnCellBg: '#1f1707', warnTotalBg: '#78350f', warnTotalText: '#fef3c7',
+                shBadgeBg: '#f59e0b', shBadgeText: '#041f24',
+                shDelayBg: '#28143d', shDelayText: '#e9d5ff', shDelayBorder: '#a855f7',
+                chartHeadBg: '#0a333b', chartHeadTitle: '#ecfeff', chartHeadSub: '#fcd34d', chartTotalBg: '#041f24', chartTotalText: '#99f6e4', chartTotalVal: '#ffffff',
+                schedBg: '#0a3840', schedBorder: '#2dd4bf', schedText: '#99f6e4', schedLabel: '#5eead4', schedVal: '#ffffff', schedStrongBg: '#2dd4bf', schedBadgeText: '#041f24'
+            }
+        },
+        {
+            id: 'princess-ariel',
+            name: 'Princess Ariel (Atlantica • Seafoam & Coral)',
+            shortName: 'Ariel',
+            subtitle: 'Biru laguna Atlantica, aksen rambut koral cerah & kerang ungu laut',
+            badge: 'Ariel • Ocean',
+            mode: 'light',
+            swatches: ['#0891b2', '#e11d48', '#7c3aed', '#ecfeff'],
+            chart: {
+                plotBgTop: 'rgba(244, 254, 255, 0.97)', plotBgBottom: 'rgba(207, 250, 254, 0.82)',
+                plotWatermark: 'rgba(8, 145, 178, 0.13)', watermarkStyle: 'waves', plotCorners: 'rgba(225, 29, 72, 0.65)',
+                gridColor: 'rgba(14, 116, 144, 0.09)', borderColor: 'rgba(8, 145, 178, 0.34)', tickColor: '#155e75',
+                tooltipBg: 'rgba(22, 78, 99, 0.96)', tooltipBorder: '#67e8f9', tooltipTitle: '#cffafe', tooltipBody: '#ffffff',
+                delayZoneBg: 'rgba(225, 29, 72, 0.08)', delayZoneHatch: 'rgba(225, 29, 72, 0.15)', delayDivider: '#e11d48', delayLabel: '#be123c',
+                donutCenterBg: '#f6feff', donutRingOuter: 'rgba(6, 182, 212, 0.78)', donutRingInner: 'rgba(124, 58, 237, 0.35)', donutRays: 'rgba(103, 232, 249, 0.5)',
+                donutPctColor: '#083344', donutSubColor: '#0e7490',
+                trendLine: '#0891b2', trendAreaTop: 'rgba(6, 182, 212, 0.28)', trendAreaBottom: 'rgba(236, 254, 255, 0.02)', trendRegression: '#e11d48', barTrend: '#083344',
+                pointBg: '#ffffff', pointBorder: '#e11d48', sliceBorder: '#ffffff', sliceHoverBorder: '#7c3aed',
+                datalabelText: '#ffffff', datalabelBg: 'rgba(22, 78, 99, 0.88)',
+                series: { sched: { fill: '#0891b2', border: '#0e7490' }, shOnsched: { fill: '#7c3aed', border: '#6d28d9' }, delay: { fill: '#e11d48', border: '#be123c' }, shDelay: { fill: '#9f1239', border: '#881337' } },
+                legendCaption: 'Atlantica Aqua = On-Sched • Seashell Violet = Potensi SH • Coral Red = Delay • Deep Reef = Delay SH'
+            },
+            export: { bg: '#ecfeff', border: '#06b6d4', title: '#083344', subtitle: '#0e7490', thBg: '#0e7490', thText: '#ecfeff', bodyText: '#083344', tableBg: '#ffffff', cellBorder: '#a5f3fc' },
+            ui: {
+                mode: 'light', navText: '#ecfeff', navHoverText: '#ffffff', navHoverBg: '#155e75', navSubGold: '#fde68a', navSubRose: '#fecdd3',
+                navActiveBg: '#67e8f9', navActiveText: '#083344', navActiveBorder: '#ffffff',
+                payBg: '#7c3aed', payText: '#ffffff', rocketBg: '#e11d48', rocketText: '#ffffff',
+                navIdleBg: '#164e63', navIdleBorder: '#67e8f9', inputBg: '#e11d48', inputText: '#ffffff',
+                accentSolid: '#0891b2', accentOn: '#ffffff', accentBorder: '#67e8f9', accentText: '#0e7490',
+                textPrimary: '#083344', textSecondary: '#0e7490', textMuted: '#155e75',
+                surface: '#ffffff', surface2: '#ecfeff', surfaceHover: '#cffafe', surfaceInset: '#f4feff',
+                borderSubtle: '#a5f3fc', borderStrong: '#22d3ee', thBg: '#0e7490', thText: '#ecfeff',
+                okSurface: '#ecfdf5', okSurfaceHover: '#d1fae5', okBorder: '#10b981', okTitle: '#065f46', okSub: '#047857', okBadgeBg: '#bbf7d0', okBadgeText: '#064e3b',
+                delaySurface: '#fff1f2', delayBorder: '#e11d48', delayTitle: '#9f1239', delaySub: '#be123c', delayVal: '#881337', delayCellBg: '#fff5f7', delayTotalBg: '#fecdd3', delayTotalText: '#881337', delayStrongBg: '#e11d48',
+                warnSurface: '#f3e8ff', warnBorder: '#9333ea', warnTitle: '#581c87', warnCellBg: '#faf5ff', warnTotalBg: '#e9d5ff', warnTotalText: '#3b0764',
+                shBadgeBg: '#7c3aed', shBadgeText: '#ffffff',
+                shDelayBg: '#ffe4e6', shDelayText: '#9f1239', shDelayBorder: '#fb7185',
+                chartHeadBg: '#0e7490', chartHeadTitle: '#ffffff', chartHeadSub: '#a5f3fc', chartTotalBg: '#083344', chartTotalText: '#cffafe', chartTotalVal: '#ffffff',
+                schedBg: '#ecfeff', schedBorder: '#0891b2', schedText: '#0e7490', schedLabel: '#0891b2', schedVal: '#083344', schedStrongBg: '#0891b2', schedBadgeText: '#ffffff'
+            }
+        },
+        {
+            id: 'princess-cinderella',
+            name: 'Princess Cinderella (Glass Slipper Blue)',
+            shortName: 'Cinderella',
+            subtitle: 'Biru gaun pesta tengah malam, perak tiara & kilau sepatu kaca',
+            badge: 'Cinderella',
+            mode: 'light',
+            swatches: ['#2563eb', '#93c5fd', '#0f1f44', '#f1f6ff'],
+            chart: {
+                plotBgTop: 'rgba(248, 250, 255, 0.97)', plotBgBottom: 'rgba(219, 234, 254, 0.85)',
+                plotWatermark: 'rgba(37, 99, 235, 0.12)', watermarkStyle: 'snowflakes', plotCorners: 'rgba(96, 165, 250, 0.72)',
+                gridColor: 'rgba(30, 58, 138, 0.08)', borderColor: 'rgba(37, 99, 235, 0.34)', tickColor: '#1e3a8a',
+                tooltipBg: 'rgba(15, 31, 68, 0.96)', tooltipBorder: '#93c5fd', tooltipTitle: '#dbeafe', tooltipBody: '#ffffff',
+                delayZoneBg: 'rgba(225, 29, 72, 0.08)', delayZoneHatch: 'rgba(225, 29, 72, 0.14)', delayDivider: '#e11d48', delayLabel: '#be123c',
+                donutCenterBg: '#f8faff', donutRingOuter: 'rgba(59, 130, 246, 0.78)', donutRingInner: 'rgba(147, 197, 253, 0.5)', donutRays: 'rgba(191, 219, 254, 0.6)',
+                donutPctColor: '#0f1f44', donutSubColor: '#1d4ed8',
+                trendLine: '#2563eb', trendAreaTop: 'rgba(59, 130, 246, 0.28)', trendAreaBottom: 'rgba(239, 246, 255, 0.02)', trendRegression: '#06b6d4', barTrend: '#0f1f44',
+                pointBg: '#ffffff', pointBorder: '#2563eb', sliceBorder: '#ffffff', sliceHoverBorder: '#1d4ed8',
+                datalabelText: '#ffffff', datalabelBg: 'rgba(15, 31, 68, 0.88)',
+                series: { sched: { fill: '#2563eb', border: '#1d4ed8' }, shOnsched: { fill: '#60a5fa', border: '#3b82f6' }, delay: { fill: '#e11d48', border: '#be123c' }, shDelay: { fill: '#4f46e5', border: '#4338ca' } },
+                legendCaption: 'Ballgown Blue = On-Sched • Glass Sparkle = Potensi SH • Midnight Rose = Delay • Indigo = Delay SH'
+            },
+            export: { bg: '#f1f6ff', border: '#60a5fa', title: '#0f1f44', subtitle: '#1d4ed8', thBg: '#1e3a8a', thText: '#eff6ff', bodyText: '#0f172a', tableBg: '#ffffff', cellBorder: '#bfdbfe' },
+            ui: {
+                mode: 'light', navText: '#eff6ff', navHoverText: '#ffffff', navHoverBg: '#1d4ed8', navSubGold: '#fde68a', navSubRose: '#c7d2fe',
+                navActiveBg: '#dbeafe', navActiveText: '#0f1f44', navActiveBorder: '#ffffff',
+                payBg: '#4f46e5', payText: '#ffffff', rocketBg: '#0284c7', rocketText: '#ffffff',
+                navIdleBg: '#172554', navIdleBorder: '#93c5fd', inputBg: '#93c5fd', inputText: '#0f1f44',
+                accentSolid: '#2563eb', accentOn: '#ffffff', accentBorder: '#93c5fd', accentText: '#1d4ed8',
+                textPrimary: '#0f1f44', textSecondary: '#1d4ed8', textMuted: '#3b5998',
+                surface: '#ffffff', surface2: '#f1f6ff', surfaceHover: '#dbeafe', surfaceInset: '#f8faff',
+                borderSubtle: '#bfdbfe', borderStrong: '#60a5fa', thBg: '#1e3a8a', thText: '#eff6ff',
+                okSurface: '#ecfdf5', okSurfaceHover: '#d1fae5', okBorder: '#10b981', okTitle: '#065f46', okSub: '#047857', okBadgeBg: '#bbf7d0', okBadgeText: '#064e3b',
+                delaySurface: '#fff1f2', delayBorder: '#f43f5e', delayTitle: '#9f1239', delaySub: '#be123c', delayVal: '#881337', delayCellBg: '#fff5f7', delayTotalBg: '#fecdd3', delayTotalText: '#881337', delayStrongBg: '#be123c',
+                warnSurface: '#e0f2fe', warnBorder: '#38bdf8', warnTitle: '#0369a1', warnCellBg: '#f0f9ff', warnTotalBg: '#bae6fd', warnTotalText: '#0c2442',
+                shBadgeBg: '#2563eb', shBadgeText: '#ffffff',
+                shDelayBg: '#e0e7ff', shDelayText: '#3730a3', shDelayBorder: '#6366f1',
+                chartHeadBg: '#1e3a8a', chartHeadTitle: '#ffffff', chartHeadSub: '#bfdbfe', chartTotalBg: '#0f1f44', chartTotalText: '#dbeafe', chartTotalVal: '#ffffff',
+                schedBg: '#eff6ff', schedBorder: '#3b82f6', schedText: '#1d4ed8', schedLabel: '#2563eb', schedVal: '#0f1f44', schedStrongBg: '#2563eb', schedBadgeText: '#ffffff'
+            }
+        },
+        {
+            id: 'princess-mulan',
+            name: 'Mulan (Imperial Magnolia • Jade & Crimson)',
+            shortName: 'Mulan',
+            subtitle: 'Batu giok kekaisaran, merah perisai ksatria & kelopak bunga magnolia',
+            badge: 'Mulan • Jade',
+            mode: 'light',
+            swatches: ['#047857', '#b91c1c', '#d97706', '#fcf8f2'],
+            chart: {
+                plotBgTop: 'rgba(252, 248, 242, 0.97)', plotBgBottom: 'rgba(236, 253, 245, 0.80)',
+                plotWatermark: 'rgba(4, 120, 87, 0.12)', watermarkStyle: 'petals', plotCorners: 'rgba(185, 28, 28, 0.65)',
+                gridColor: 'rgba(6, 95, 70, 0.09)', borderColor: 'rgba(4, 120, 87, 0.34)', tickColor: '#064e3b',
+                tooltipBg: 'rgba(6, 78, 59, 0.96)', tooltipBorder: '#fbbf24', tooltipTitle: '#fef3c7', tooltipBody: '#ecfdf5',
+                delayZoneBg: 'rgba(185, 28, 28, 0.09)', delayZoneHatch: 'rgba(185, 28, 28, 0.16)', delayDivider: '#b91c1c', delayLabel: '#991b1b',
+                donutCenterBg: '#fcf8f2', donutRingOuter: 'rgba(4, 120, 87, 0.78)', donutRingInner: 'rgba(217, 119, 6, 0.45)', donutRays: 'rgba(251, 191, 36, 0.45)',
+                donutPctColor: '#064e3b', donutSubColor: '#b91c1c',
+                trendLine: '#047857', trendAreaTop: 'rgba(16, 185, 129, 0.25)', trendAreaBottom: 'rgba(252, 248, 242, 0.02)', trendRegression: '#b91c1c', barTrend: '#064e3b',
+                pointBg: '#ffffff', pointBorder: '#b91c1c', sliceBorder: '#fcf8f2', sliceHoverBorder: '#d97706',
+                datalabelText: '#ffffff', datalabelBg: 'rgba(6, 78, 59, 0.88)',
+                series: { sched: { fill: '#047857', border: '#065f46' }, shOnsched: { fill: '#d97706', border: '#b45309' }, delay: { fill: '#b91c1c', border: '#991b1b' }, shDelay: { fill: '#881337', border: '#4c0519' } },
+                legendCaption: 'Imperial Jade = On-Sched • Blossom Gold = Potensi SH • Warrior Crimson = Delay • Plum = Delay SH'
+            },
+            export: { bg: '#fcf8f2', border: '#059669', title: '#064e3b', subtitle: '#b91c1c', thBg: '#065f46', thText: '#fef3c7', bodyText: '#1e293b', tableBg: '#ffffff', cellBorder: '#a7f3d0' },
+            ui: {
+                mode: 'light', navText: '#ecfdf5', navHoverText: '#ffffff', navHoverBg: '#047857', navSubGold: '#fde68a', navSubRose: '#fecaca',
+                navActiveBg: '#fef3c7', navActiveText: '#064e3b', navActiveBorder: '#fbbf24',
+                payBg: '#b91c1c', payText: '#ffffff', rocketBg: '#d97706', rocketText: '#ffffff',
+                navIdleBg: '#064e3b', navIdleBorder: '#6ee7b7', inputBg: '#b91c1c', inputText: '#ffffff',
+                accentSolid: '#047857', accentOn: '#ffffff', accentBorder: '#d97706', accentText: '#065f46',
+                textPrimary: '#064e3b', textSecondary: '#047857', textMuted: '#4b5563',
+                surface: '#ffffff', surface2: '#fcf8f2', surfaceHover: '#ecfdf5', surfaceInset: '#f7f3eb',
+                borderSubtle: '#d1fae5', borderStrong: '#d97706', thBg: '#065f46', thText: '#fef3c7',
+                okSurface: '#ecfdf5', okSurfaceHover: '#d1fae5', okBorder: '#059669', okTitle: '#065f46', okSub: '#047857', okBadgeBg: '#bbf7d0', okBadgeText: '#064e3b',
+                delaySurface: '#fef2f2', delayBorder: '#b91c1c', delayTitle: '#991b1b', delaySub: '#b91c1c', delayVal: '#7f1d1d', delayCellBg: '#fff5f5', delayTotalBg: '#fecaca', delayTotalText: '#7f1d1d', delayStrongBg: '#b91c1c',
+                warnSurface: '#fef3c7', warnBorder: '#d97706', warnTitle: '#92400e', warnCellBg: '#fffbeb', warnTotalBg: '#fde68a', warnTotalText: '#451a03',
+                shBadgeBg: '#b91c1c', shBadgeText: '#ffffff',
+                shDelayBg: '#ffe4e6', shDelayText: '#881337', shDelayBorder: '#fb7185',
+                chartHeadBg: '#065f46', chartHeadTitle: '#fcf8f2', chartHeadSub: '#fde68a', chartTotalBg: '#042f24', chartTotalText: '#d1fae5', chartTotalVal: '#fef3c7',
+                schedBg: '#ecfdf5', schedBorder: '#059669', schedText: '#065f46', schedLabel: '#047857', schedVal: '#064e3b', schedStrongBg: '#047857', schedBadgeText: '#ffffff'
+            }
+        },
+        {
+            id: 'princess-moana',
+            name: 'Moana (Motunui • Reef & Hibiscus)',
+            shortName: 'Moana',
+            subtitle: 'Samudra hijau Motunui, bunga kembang sepatu koral & pasir tapa hangat',
+            badge: 'Moana • Ocean',
+            mode: 'light',
+            swatches: ['#0d9488', '#ea580c', '#eab308', '#fef9f0'],
+            chart: {
+                plotBgTop: 'rgba(254, 249, 240, 0.97)', plotBgBottom: 'rgba(204, 251, 241, 0.78)',
+                plotWatermark: 'rgba(13, 148, 136, 0.13)', watermarkStyle: 'waves', plotCorners: 'rgba(234, 88, 12, 0.68)',
+                gridColor: 'rgba(17, 94, 89, 0.09)', borderColor: 'rgba(13, 148, 136, 0.34)', tickColor: '#115e59',
+                tooltipBg: 'rgba(17, 94, 89, 0.96)', tooltipBorder: '#fdba74', tooltipTitle: '#fef3c7', tooltipBody: '#f0fdfa',
+                delayZoneBg: 'rgba(234, 88, 12, 0.09)', delayZoneHatch: 'rgba(234, 88, 12, 0.16)', delayDivider: '#ea580c', delayLabel: '#c2410c',
+                donutCenterBg: '#fef9f0', donutRingOuter: 'rgba(13, 148, 136, 0.78)', donutRingInner: 'rgba(234, 88, 12, 0.45)', donutRays: 'rgba(253, 186, 116, 0.5)',
+                donutPctColor: '#134e4a', donutSubColor: '#c2410c',
+                trendLine: '#0d9488', trendAreaTop: 'rgba(20, 184, 166, 0.28)', trendAreaBottom: 'rgba(254, 249, 240, 0.02)', trendRegression: '#ea580c', barTrend: '#134e4a',
+                pointBg: '#ffffff', pointBorder: '#ea580c', sliceBorder: '#fef9f0', sliceHoverBorder: '#ea580c',
+                datalabelText: '#ffffff', datalabelBg: 'rgba(17, 94, 89, 0.88)',
+                series: { sched: { fill: '#0d9488', border: '#0f766e' }, shOnsched: { fill: '#eab308', border: '#ca8a04' }, delay: { fill: '#ea580c', border: '#c2410c' }, shDelay: { fill: '#b91c1c', border: '#991b1b' } },
+                legendCaption: 'Te Fiti Lagoon = On-Sched • Sunlit Sand = Potensi SH • Hibiscus Coral = Delay • Lava Red = Delay SH'
+            },
+            export: { bg: '#fef9f0', border: '#0d9488', title: '#134e4a', subtitle: '#c2410c', thBg: '#115e59', thText: '#fef9f0', bodyText: '#134e4a', tableBg: '#ffffff', cellBorder: '#99f6e4' },
+            ui: {
+                mode: 'light', navText: '#f0fdfa', navHoverText: '#ffffff', navHoverBg: '#0f766e', navSubGold: '#fde68a', navSubRose: '#fed7aa',
+                navActiveBg: '#fed7aa', navActiveText: '#431407', navActiveBorder: '#ffffff',
+                payBg: '#ea580c', payText: '#ffffff', rocketBg: '#ca8a04', rocketText: '#ffffff',
+                navIdleBg: '#134e4a', navIdleBorder: '#5eead4', inputBg: '#ea580c', inputText: '#ffffff',
+                accentSolid: '#0d9488', accentOn: '#ffffff', accentBorder: '#ea580c', accentText: '#0f766e',
+                textPrimary: '#134e4a', textSecondary: '#0f766e', textMuted: '#475569',
+                surface: '#ffffff', surface2: '#fef9f0', surfaceHover: '#f0fdfa', surfaceInset: '#fdf5e6',
+                borderSubtle: '#fed7aa', borderStrong: '#0d9488', thBg: '#115e59', thText: '#fef9f0',
+                okSurface: '#ecfdf5', okSurfaceHover: '#d1fae5', okBorder: '#10b981', okTitle: '#065f46', okSub: '#047857', okBadgeBg: '#bbf7d0', okBadgeText: '#064e3b',
+                delaySurface: '#fff7ed', delayBorder: '#ea580c', delayTitle: '#9a3412', delaySub: '#c2410c', delayVal: '#7c2d12', delayCellBg: '#fffaf5', delayTotalBg: '#fed7aa', delayTotalText: '#7c2d12', delayStrongBg: '#ea580c',
+                warnSurface: '#fef3c7', warnBorder: '#eab308', warnTitle: '#854d0e', warnCellBg: '#fffbeb', warnTotalBg: '#fef08a', warnTotalText: '#422006',
+                shBadgeBg: '#ea580c', shBadgeText: '#ffffff',
+                shDelayBg: '#fee2e2', shDelayText: '#991b1b', shDelayBorder: '#ef4444',
+                chartHeadBg: '#115e59', chartHeadTitle: '#fef9f0', chartHeadSub: '#fed7aa', chartTotalBg: '#0a3834', chartTotalText: '#ccfbf1', chartTotalVal: '#fef3c7',
+                schedBg: '#f0fdfa', schedBorder: '#0d9488', schedText: '#0f766e', schedLabel: '#0d9488', schedVal: '#134e4a', schedStrongBg: '#0d9488', schedBadgeText: '#ffffff'
+            }
+        },
+        {
+            id: 'princess-tiana',
+            name: 'Princess Tiana (Bayou Waterlily • Emerald)',
+            shortName: 'Tiana',
+            subtitle: 'Zamrud rawa kunang-kunang New Orleans, teratai & emas Jazz klasik',
+            badge: 'Tiana • Dark',
+            mode: 'dark',
+            swatches: ['#061a14', '#10b981', '#eab308', '#0c2b21'],
+            chart: {
+                plotBgTop: 'rgba(12, 43, 33, 0.96)', plotBgBottom: 'rgba(6, 26, 20, 0.99)',
+                plotWatermark: 'rgba(16, 185, 129, 0.13)', watermarkStyle: 'petals', plotCorners: 'rgba(234, 179, 8, 0.72)',
+                gridColor: 'rgba(167, 243, 208, 0.08)', borderColor: 'rgba(16, 185, 129, 0.36)', tickColor: '#a7f3d0',
+                tooltipBg: 'rgba(6, 26, 20, 0.97)', tooltipBorder: '#eab308', tooltipTitle: '#fde68a', tooltipBody: '#ecfdf5',
+                delayZoneBg: 'rgba(225, 29, 72, 0.14)', delayZoneHatch: 'rgba(225, 29, 72, 0.24)', delayDivider: '#fb7185', delayLabel: '#fecdd3',
+                donutCenterBg: '#082119', donutRingOuter: 'rgba(52, 211, 153, 0.80)', donutRingInner: 'rgba(234, 179, 8, 0.50)', donutRays: 'rgba(167, 243, 208, 0.28)',
+                donutPctColor: '#ecfdf5', donutSubColor: '#fde047',
+                trendLine: '#34d399', trendAreaTop: 'rgba(16, 185, 129, 0.26)', trendAreaBottom: 'rgba(16, 185, 129, 0.02)', trendRegression: '#facc15', barTrend: '#fde047',
+                pointBg: '#061a14', pointBorder: '#34d399', sliceBorder: '#082119', sliceHoverBorder: '#fde047',
+                datalabelText: '#061a14', datalabelBg: 'rgba(110, 231, 183, 0.94)',
+                series: { sched: { fill: '#10b981', border: '#a7f3d0' }, shOnsched: { fill: '#eab308', border: '#fef08a' }, delay: { fill: '#f43f5e', border: '#fecdd3' }, shDelay: { fill: '#a855f7', border: '#e9d5ff' } },
+                legendCaption: 'Bayou Emerald = On-Sched • Firefly Gold = Potensi SH • Crimson = Delay • Jazz Violet = Delay SH'
+            },
+            export: { bg: '#061a14', border: '#34d399', title: '#ecfdf5', subtitle: '#fde047', thBg: '#0c2b21', thText: '#a7f3d0', bodyText: '#ecfdf5', tableBg: '#09241b', cellBorder: '#164d3b' },
+            ui: {
+                mode: 'dark', navText: '#d1fae5', navHoverText: '#ffffff', navHoverBg: '#134031', navSubGold: '#fde047', navSubRose: '#f9a8d4',
+                navActiveBg: '#34d399', navActiveText: '#061a14', navActiveBorder: '#fef08a',
+                payBg: '#eab308', payText: '#061a14', rocketBg: '#ec4899', rocketText: '#ffffff',
+                navIdleBg: '#0c2b21', navIdleBorder: '#34d399', inputBg: '#eab308', inputText: '#061a14',
+                accentSolid: '#34d399', accentOn: '#061a14', accentBorder: '#fde047', accentText: '#6ee7b7',
+                textPrimary: '#ecfdf5', textSecondary: '#fde047', textMuted: '#86efac',
+                surface: '#09241b', surface2: '#0c2b21', surfaceHover: '#134031', surfaceInset: '#061a14',
+                borderSubtle: '#164d3b', borderStrong: '#34d399', thBg: '#0c2b21', thText: '#a7f3d0',
+                okSurface: '#0a2e22', okSurfaceHover: '#114534', okBorder: '#34d399', okTitle: '#6ee7b7', okSub: '#34d399', okBadgeBg: '#064e3b', okBadgeText: '#a7f3d0',
+                delaySurface: '#2e101c', delayBorder: '#fb7185', delayTitle: '#fecdd3', delaySub: '#fda4af', delayVal: '#ffffff', delayCellBg: '#230d17', delayTotalBg: '#881337', delayTotalText: '#ffe4e6', delayStrongBg: '#e11d48',
+                warnSurface: '#29200b', warnBorder: '#eab308', warnTitle: '#fef08a', warnCellBg: '#1f1809', warnTotalBg: '#713f12', warnTotalText: '#fef9c3',
+                shBadgeBg: '#eab308', shBadgeText: '#061a14',
+                shDelayBg: '#24143a', shDelayText: '#e9d5ff', shDelayBorder: '#a855f7',
+                chartHeadBg: '#0c2b21', chartHeadTitle: '#ecfdf5', chartHeadSub: '#fde047', chartTotalBg: '#061a14', chartTotalText: '#a7f3d0', chartTotalVal: '#ffffff',
+                schedBg: '#0e3629', schedBorder: '#34d399', schedText: '#a7f3d0', schedLabel: '#6ee7b7', schedVal: '#ffffff', schedStrongBg: '#34d399', schedBadgeText: '#061a14'
+            }
+        },
+        {
+            id: 'princess-aurora',
+            name: 'Princess Aurora (Briar Rose • Pink & Blue)',
+            shortName: 'Aurora',
+            subtitle: 'Mawar merah muda, biru sihir peri & mahkota emas Sleeping Beauty',
+            badge: 'Aurora',
+            mode: 'light',
+            swatches: ['#db2777', '#4f46e5', '#f59e0b', '#fff5f8'],
+            chart: {
+                plotBgTop: 'rgba(255, 248, 251, 0.97)', plotBgBottom: 'rgba(252, 231, 243, 0.85)',
+                plotWatermark: 'rgba(219, 39, 119, 0.12)', watermarkStyle: 'stars', plotCorners: 'rgba(79, 70, 229, 0.65)',
+                gridColor: 'rgba(131, 24, 67, 0.08)', borderColor: 'rgba(219, 39, 119, 0.34)', tickColor: '#831843',
+                tooltipBg: 'rgba(80, 7, 36, 0.96)', tooltipBorder: '#f9a8d4', tooltipTitle: '#fbcfe8', tooltipBody: '#fff5f9',
+                delayZoneBg: 'rgba(225, 29, 72, 0.08)', delayZoneHatch: 'rgba(225, 29, 72, 0.15)', delayDivider: '#e11d48', delayLabel: '#be123c',
+                donutCenterBg: '#fff8fb', donutRingOuter: 'rgba(219, 39, 119, 0.78)', donutRingInner: 'rgba(79, 70, 229, 0.42)', donutRays: 'rgba(249, 168, 212, 0.55)',
+                donutPctColor: '#500724', donutSubColor: '#4f46e5',
+                trendLine: '#db2777', trendAreaTop: 'rgba(219, 39, 119, 0.25)', trendAreaBottom: 'rgba(255, 245, 248, 0.02)', trendRegression: '#4f46e5', barTrend: '#500724',
+                pointBg: '#ffffff', pointBorder: '#4f46e5', sliceBorder: '#fff8fb', sliceHoverBorder: '#4f46e5',
+                datalabelText: '#ffffff', datalabelBg: 'rgba(80, 7, 36, 0.88)',
+                series: { sched: { fill: '#4f46e5', border: '#4338ca' }, shOnsched: { fill: '#f59e0b', border: '#d97706' }, delay: { fill: '#db2777', border: '#be185d' }, shDelay: { fill: '#9f1239', border: '#881337' } },
+                legendCaption: 'Fairy Blue = On-Sched • Crown Gold = Potensi SH • Briar Rose Pink = Delay • Crimson = Delay SH'
+            },
+            export: { bg: '#fff5f8', border: '#f472b6', title: '#500724', subtitle: '#4f46e5', thBg: '#831843', thText: '#fce7f3', bodyText: '#500724', tableBg: '#ffffff', cellBorder: '#fbcfe8' },
+            ui: {
+                mode: 'light', navText: '#fce7f3', navHoverText: '#ffffff', navHoverBg: '#9d174d', navSubGold: '#fde68a', navSubRose: '#c7d2fe',
+                navActiveBg: '#fbcfe8', navActiveText: '#500724', navActiveBorder: '#ffffff',
+                payBg: '#4f46e5', payText: '#ffffff', rocketBg: '#db2777', rocketText: '#ffffff',
+                navIdleBg: '#70123b', navIdleBorder: '#f9a8d4', inputBg: '#4f46e5', inputText: '#ffffff',
+                accentSolid: '#db2777', accentOn: '#ffffff', accentBorder: '#4f46e5', accentText: '#be185d',
+                textPrimary: '#500724', textSecondary: '#831843', textMuted: '#9d174d',
+                surface: '#ffffff', surface2: '#fff5f8', surfaceHover: '#fce7f3', surfaceInset: '#fff9fb',
+                borderSubtle: '#fbcfe8', borderStrong: '#f472b6', thBg: '#831843', thText: '#fce7f3',
+                okSurface: '#ecfdf5', okSurfaceHover: '#d1fae5', okBorder: '#10b981', okTitle: '#065f46', okSub: '#047857', okBadgeBg: '#bbf7d0', okBadgeText: '#064e3b',
+                delaySurface: '#fdf2f8', delayBorder: '#db2777', delayTitle: '#9d174d', delaySub: '#be185d', delayVal: '#831843', delayCellBg: '#fff5fa', delayTotalBg: '#fbcfe8', delayTotalText: '#831843', delayStrongBg: '#db2777',
+                warnSurface: '#fef3c7', warnBorder: '#f59e0b', warnTitle: '#92400e', warnCellBg: '#fffbeb', warnTotalBg: '#fde68a', warnTotalText: '#451a03',
+                shBadgeBg: '#db2777', shBadgeText: '#ffffff',
+                shDelayBg: '#ffe4e6', shDelayText: '#9f1239', shDelayBorder: '#fb7185',
+                chartHeadBg: '#831843', chartHeadTitle: '#fff5f8', chartHeadSub: '#c7d2fe', chartTotalBg: '#500724', chartTotalText: '#fce7f3', chartTotalVal: '#ffffff',
+                schedBg: '#eef2ff', schedBorder: '#4f46e5', schedText: '#3730a3', schedLabel: '#4f46e5', schedVal: '#1e1b4b', schedStrongBg: '#4f46e5', schedBadgeText: '#ffffff'
+            }
+        }
+    ];
+
+    DISNEY_PRINCESS_SPECS.forEach(registerPrincessTheme);
+
     window.EWIP_THEMES = EWIP_THEMES;
 
     let themeTransitionTimer = null;
@@ -5213,7 +5850,19 @@
             'burberry':          { bg: '#f4ead9', nav: '#141414', card: '#fffcf7', border: '#C8A472', bar1: '#15803d', bar2: '#C8A472', bar3: '#B91C1C', accent: '#f5e3c6', badge: '#faf2e4', kind: 'burberry' },
             'rolls-royce':       { bg: '#090b12', nav: '#151b2b', card: '#111520', border: '#cbd5e1', bar1: '#cbd5e1', bar2: '#D8B878', bar3: '#be123c', accent: '#D8B878', badge: '#1c2336', kind: 'rollsroyce' },
             'beige-script':      { bg: '#f4ece0', nav: '#fdf9f2', card: '#fdf9f2', border: '#b86343', bar1: '#5f7a58', bar2: '#c78f46', bar3: '#b54949', accent: '#b86343', badge: '#efe3d0', kind: 'beigescript' },
-            'macos-special':     { bg: '#e9eef6', nav: '#f6f8fc', card: '#ffffff', border: '#007aff', bar1: '#34c759', bar2: '#007aff', bar3: '#ff3b30', accent: '#007aff', badge: '#e8f1ff', kind: 'macos' }
+            'macos-special':     { bg: '#e9eef6', nav: '#f6f8fc', card: '#ffffff', border: '#007aff', bar1: '#34c759', bar2: '#007aff', bar3: '#ff3b30', accent: '#007aff', badge: '#e8f1ff', kind: 'macos' },
+            'princess-elsa':       { bg: '#eef7ff', nav: '#0c2442', card: '#ffffff', border: '#38bdf8', bar1: '#0284c7', bar2: '#38bdf8', bar3: '#e11d48', accent: '#7dd3fc', badge: '#e0f2fe', kind: 'p-elsa' },
+            'princess-rapunzel':   { bg: '#faf5ff', nav: '#581c87', card: '#ffffff', border: '#c084fc', bar1: '#7e22ce', bar2: '#f59e0b', bar3: '#e11d48', accent: '#fbbf24', badge: '#f3e8ff', kind: 'p-rapunzel' },
+            'princess-vanellope':  { bg: '#ecfdf9', nav: '#0f766e', card: '#ffffff', border: '#14b8a6', bar1: '#0d9488', bar2: '#f59e0b', bar3: '#ec4899', accent: '#f9a8d4', badge: '#ccfbf1', kind: 'p-vanellope' },
+            'princess-snow-white': { bg: '#fffdf7', nav: '#1e3a8a', card: '#ffffff', border: '#f59e0b', bar1: '#1d4ed8', bar2: '#f59e0b', bar3: '#dc2626', accent: '#fbbf24', badge: '#fef3c7', kind: 'p-snowwhite' },
+            'princess-belle':      { bg: '#0b1224', nav: '#17223b', card: '#111a30', border: '#eab308', bar1: '#eab308', bar2: '#38bdf8', bar3: '#e11d48', accent: '#fde047', badge: '#29200b', kind: 'p-belle' },
+            'princess-jasmine':    { bg: '#041f24', nav: '#0a333b', card: '#072a30', border: '#2dd4bf', bar1: '#14b8a6', bar2: '#f59e0b', bar3: '#f43f5e', accent: '#fcd34d', badge: '#0a3840', kind: 'p-jasmine' },
+            'princess-ariel':      { bg: '#ecfeff', nav: '#0e7490', card: '#ffffff', border: '#22d3ee', bar1: '#0891b2', bar2: '#7c3aed', bar3: '#e11d48', accent: '#67e8f9', badge: '#cffafe', kind: 'p-ariel' },
+            'princess-cinderella': { bg: '#f1f6ff', nav: '#1e3a8a', card: '#ffffff', border: '#60a5fa', bar1: '#2563eb', bar2: '#60a5fa', bar3: '#e11d48', accent: '#dbeafe', badge: '#dbeafe', kind: 'p-cinderella' },
+            'princess-mulan':      { bg: '#fcf8f2', nav: '#065f46', card: '#ffffff', border: '#d97706', bar1: '#047857', bar2: '#d97706', bar3: '#b91c1c', accent: '#fde68a', badge: '#ecfdf5', kind: 'p-mulan' },
+            'princess-moana':      { bg: '#fef9f0', nav: '#115e59', card: '#ffffff', border: '#0d9488', bar1: '#0d9488', bar2: '#eab308', bar3: '#ea580c', accent: '#fed7aa', badge: '#fff7ed', kind: 'p-moana' },
+            'princess-tiana':      { bg: '#061a14', nav: '#0c2b21', card: '#09241b', border: '#34d399', bar1: '#10b981', bar2: '#eab308', bar3: '#f43f5e', accent: '#fde047', badge: '#0e3629', kind: 'p-tiana' },
+            'princess-aurora':     { bg: '#fff5f8', nav: '#831843', card: '#ffffff', border: '#f472b6', bar1: '#4f46e5', bar2: '#f59e0b', bar3: '#db2777', accent: '#fbcfe8', badge: '#fce7f3', kind: 'p-aurora' }
         };
         const p = palettes[t.id] || {
             bg: t.swatches[2] || '#f8fafc',
@@ -5309,6 +5958,30 @@
                     <path d="M22 6.5 Q27 4 31 6.5 T38 6" fill="none" stroke="#38281d" stroke-width="1" stroke-linecap="round"/>
                     <circle cx="45.5" cy="6" r="3.6" fill="none" stroke="#5f7a58" stroke-width="0.7" stroke-dasharray="1.5 1.2"/>
                 </g>`;
+        } else if (p.kind === 'p-elsa') {
+            motif = `<g stroke="#bae6fd" stroke-width="0.95" stroke-linecap="round"><line x1="45.5" y1="2.8" x2="45.5" y2="9.2"/><line x1="42.7" y1="4.4" x2="48.3" y2="7.6"/><line x1="48.3" y1="4.4" x2="42.7" y2="7.6"/><circle cx="45.5" cy="6" r="1.1" fill="#ffffff" stroke="none"/></g>`;
+        } else if (p.kind === 'p-rapunzel') {
+            motif = `<rect x="43" y="2.8" width="5" height="6.4" rx="1.1" fill="#fbbf24" stroke="#fef3c7" stroke-width="0.7"/><circle cx="45.5" cy="6" r="1.3" fill="#fffbeb"/>`;
+        } else if (p.kind === 'p-vanellope') {
+            motif = `<circle cx="45.5" cy="6" r="3.2" fill="#ffffff" stroke="#ec4899" stroke-width="0.9"/><path d="M43 6 Q45.5 3.6 48 6 Q45.5 8.4 43 6 Z" fill="#14b8a6"/><circle cx="45.5" cy="6" r="0.8" fill="#ec4899"/>`;
+        } else if (p.kind === 'p-snowwhite') {
+            motif = `<circle cx="45.5" cy="6.6" r="2.9" fill="#dc2626" stroke="#fbbf24" stroke-width="0.7"/><path d="M45.5 3.7 Q47.6 2.2 48.2 3.8 Q46.6 4.4 45.5 3.7 Z" fill="#22c55e"/>`;
+        } else if (p.kind === 'p-belle') {
+            motif = `<circle cx="45.5" cy="6" r="3.2" fill="#111a30" stroke="#eab308" stroke-width="0.8"/><circle cx="45.5" cy="5.6" r="1.7" fill="#e11d48"/><line x1="45.5" y1="7.3" x2="45.5" y2="8.8" stroke="#34d399" stroke-width="0.9"/>`;
+        } else if (p.kind === 'p-jasmine') {
+            motif = `<path d="M46.8 3.2 A3 3 0 1 1 43.2 8.2 A2.3 2.3 0 1 0 46.8 3.2 Z" fill="#fcd34d"/><circle cx="43.8" cy="4.8" r="0.8" fill="#2dd4bf"/>`;
+        } else if (p.kind === 'p-ariel') {
+            motif = `<path d="M42 7.8 Q45.5 2.4 49 7.8 Z" fill="#f9a8d4" stroke="#ffffff" stroke-width="0.7"/><circle cx="45.5" cy="7.2" r="1.1" fill="#ffffff"/>`;
+        } else if (p.kind === 'p-cinderella') {
+            motif = `<polygon points="45.5,2.6 47.4,5.8 45.5,9.2 43.6,5.8" fill="#e0f2fe" stroke="#60a5fa" stroke-width="0.8"/>`;
+        } else if (p.kind === 'p-mulan') {
+            motif = `<circle cx="45.5" cy="4.4" r="1.2" fill="#fbcfe8"/><circle cx="47.3" cy="6" r="1.2" fill="#fbcfe8"/><circle cx="45.5" cy="7.6" r="1.2" fill="#fbcfe8"/><circle cx="43.7" cy="6" r="1.2" fill="#fbcfe8"/><circle cx="45.5" cy="6" r="1" fill="#fbbf24"/>`;
+        } else if (p.kind === 'p-moana') {
+            motif = `<circle cx="45.5" cy="6" r="3" fill="#0d9488" stroke="#fed7aa" stroke-width="0.8"/><path d="M44.2 6 A1.3 1.3 0 1 1 46.6 6.8" fill="none" stroke="#99f6e4" stroke-width="1" stroke-linecap="round"/>`;
+        } else if (p.kind === 'p-tiana') {
+            motif = `<path d="M42 8 L43.4 4.2 L45.5 6.2 L47.6 4.2 L49 8 Z" fill="#fde047" stroke="#34d399" stroke-width="0.6"/>`;
+        } else if (p.kind === 'p-aurora') {
+            motif = `<path d="M42 8 L43.2 4.3 L45.5 6.3 L47.8 4.3 L49 8 Z" fill="#fbcfe8" stroke="#fbbf24" stroke-width="0.7"/><circle cx="45.5" cy="4" r="0.8" fill="#4f46e5"/>`;
         } else {
             motif = `<rect x="40" y="4.5" width="8" height="3" rx="1.5" fill="${p.accent}" opacity="0.95"/>`;
         }
@@ -5352,6 +6025,44 @@
         });
     }
 
+    let _themePickerFilter = 'all';
+
+    function renderThemePickerCard(t, activeId) {
+        const isActive = t.id === activeId;
+        return `
+            <button type="button" data-theme-id="${t.id}" data-theme-cat="${t.category === 'Disney Princess' ? 'princess' : 'core'}" onclick="window.applyTheme('${t.id}', { closeMenu: true, toast: true, animate: true, event: event })"
+                class="theme-option-card ${isActive ? 'is-active' : ''}">
+                <div class="theme-preview-icon" aria-hidden="true">
+                    ${buildThemePreviewSvg(t)}
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-bold text-xs truncate">${t.name}</span>
+                        <span class="theme-mode-tag shrink-0">${t.badge}</span>
+                    </div>
+                    <p class="text-[10px] opacity-75 truncate mt-0.5">${t.subtitle}</p>
+                    <div class="flex items-center gap-1 mt-1" aria-hidden="true">
+                        <span class="w-2.5 h-2.5 rounded-full border border-black/15" style="background:${t.swatches[0]}"></span>
+                        <span class="w-2.5 h-2.5 rounded-full border border-black/15" style="background:${t.swatches[1]}"></span>
+                        <span class="w-2.5 h-2.5 rounded-full border border-black/15" style="background:${t.swatches[2]}"></span>
+                        <span class="w-2.5 h-2.5 rounded-full border border-black/15" style="background:${t.swatches[3]}"></span>
+                    </div>
+                </div>
+                <span class="theme-active-check w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${isActive ? '' : 'hidden'}" style="background:var(--accent-main);color:var(--accent-on);">${THEME_ACTIVE_CHECK_SVG}</span>
+            </button>
+        `;
+    }
+
+    window.setThemePickerFilter = function(filter, e) {
+        if (e) e.stopPropagation();
+        _themePickerFilter = (filter === 'princess' || filter === 'core') ? filter : 'all';
+        const listEl = document.getElementById('theme-picker-list');
+        if (listEl) {
+            listEl.dataset.rendered = '';
+            renderThemePickerMenu();
+        }
+    };
+
     function renderThemePickerMenu() {
         const listEl = document.getElementById('theme-picker-list');
         if (!listEl) return;
@@ -5360,32 +6071,46 @@
             return;
         }
         const activeId = getActiveThemeId();
+        const allThemes = Object.values(EWIP_THEMES);
+        const princessThemes = allThemes.filter(t => t.category === 'Disney Princess');
+        const coreThemes = allThemes.filter(t => t.category !== 'Disney Princess');
 
-        listEl.innerHTML = Object.values(EWIP_THEMES).map(t => {
-            const isActive = t.id === activeId;
-            return `
-                <button type="button" data-theme-id="${t.id}" onclick="window.applyTheme('${t.id}', { closeMenu: true, toast: true, animate: true, event: event })"
-                    class="theme-option-card ${isActive ? 'is-active' : ''}">
-                    <div class="theme-preview-icon" aria-hidden="true">
-                        ${buildThemePreviewSvg(t)}
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="font-bold text-xs truncate">${t.name}</span>
-                            <span class="theme-mode-tag shrink-0">${t.badge}</span>
-                        </div>
-                        <p class="text-[10px] opacity-75 truncate mt-0.5">${t.subtitle}</p>
-                        <div class="flex items-center gap-1 mt-1" aria-hidden="true">
-                            <span class="w-2.5 h-2.5 rounded-full border border-black/15" style="background:${t.swatches[0]}"></span>
-                            <span class="w-2.5 h-2.5 rounded-full border border-black/15" style="background:${t.swatches[1]}"></span>
-                            <span class="w-2.5 h-2.5 rounded-full border border-black/15" style="background:${t.swatches[2]}"></span>
-                            <span class="w-2.5 h-2.5 rounded-full border border-black/15" style="background:${t.swatches[3]}"></span>
-                        </div>
-                    </div>
-                    <span class="theme-active-check w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${isActive ? '' : 'hidden'}" style="background:var(--accent-main);color:var(--accent-on);">${THEME_ACTIVE_CHECK_SVG}</span>
-                </button>
+        const tabBtnStyle = (key) => {
+            const selected = _themePickerFilter === key;
+            return selected
+                ? 'background:var(--accent-main);color:var(--accent-on);border-color:var(--accent-main);'
+                : 'background:var(--surface-inset);color:var(--text-muted);border-color:var(--border-subtle);';
+        };
+
+        const filterBarHtml = `
+            <div class="sticky top-0 z-10 flex items-center gap-1 pb-2 pt-0.5 mb-1 border-b" style="background:var(--surface);border-color:var(--border-subtle);">
+                <button type="button" onclick="window.setThemePickerFilter('all', event)" class="px-2 py-1 rounded-md text-[10px] font-bold border transition cursor-pointer" style="${tabBtnStyle('all')}">Semua (${allThemes.length})</button>
+                <button type="button" onclick="window.setThemePickerFilter('princess', event)" class="px-2 py-1 rounded-md text-[10px] font-bold border transition cursor-pointer" style="${tabBtnStyle('princess')}">Disney Princess (${princessThemes.length})</button>
+                <button type="button" onclick="window.setThemePickerFilter('core', event)" class="px-2 py-1 rounded-md text-[10px] font-bold border transition cursor-pointer" style="${tabBtnStyle('core')}">Koleksi Utama (${coreThemes.length})</button>
+            </div>
+        `;
+
+        let bodyHtml = '';
+        if (_themePickerFilter === 'princess') {
+            bodyHtml = princessThemes.map(t => renderThemePickerCard(t, activeId)).join('');
+        } else if (_themePickerFilter === 'core') {
+            bodyHtml = coreThemes.map(t => renderThemePickerCard(t, activeId)).join('');
+        } else {
+            bodyHtml = `
+                <div class="px-1 pt-0.5 pb-1 flex items-center justify-between">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider" style="color:var(--text-muted);">Koleksi Disney Princess</span>
+                    <span class="text-[9px] font-bold px-1.5 py-0.5 rounded" style="background:var(--surface-2);color:var(--text-secondary);border:1px solid var(--border-subtle);">${princessThemes.length} Tema</span>
+                </div>
+                ${princessThemes.map(t => renderThemePickerCard(t, activeId)).join('')}
+                <div class="px-1 pt-2.5 pb-1 mt-1 border-t flex items-center justify-between" style="border-color:var(--border-subtle);">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider" style="color:var(--text-muted);">Koleksi Utama &amp; Brand</span>
+                    <span class="text-[9px] font-bold px-1.5 py-0.5 rounded" style="background:var(--surface-2);color:var(--text-secondary);border:1px solid var(--border-subtle);">${coreThemes.length} Tema</span>
+                </div>
+                ${coreThemes.map(t => renderThemePickerCard(t, activeId)).join('')}
             `;
-        }).join('');
+        }
+
+        listEl.innerHTML = filterBarHtml + bodyHtml;
         listEl.dataset.rendered = '1';
     }
 
@@ -5842,6 +6567,671 @@
     window.syncBeigeScriptOverlays = function() {
         const theme = getThemeConfig(getActiveThemeId());
         syncBeigeScriptOverlays(theme);
+    };
+
+    const PRINCESS_ART_DEFS = {
+        'princess-elsa': {
+            title: 'Ice Palace Crest',
+            crest: `
+                <circle cx="24" cy="24" r="21" fill="#0c2442" stroke="#7dd3fc" stroke-width="1.8"/>
+                <circle cx="24" cy="24" r="17.5" fill="none" stroke="#bae6fd" stroke-width="0.9" stroke-dasharray="2.5 2"/>
+                <g stroke="#e0f2fe" stroke-width="2" stroke-linecap="round">
+                    <line x1="24" y1="8" x2="24" y2="40"/>
+                    <line x1="10.1" y1="16" x2="37.9" y2="32"/>
+                    <line x1="37.9" y1="16" x2="10.1" y2="32"/>
+                </g>
+                <g stroke="#7dd3fc" stroke-width="1.4" stroke-linecap="round">
+                    <polyline points="20.5 11.5 24 14.5 27.5 11.5" fill="none"/>
+                    <polyline points="20.5 36.5 24 33.5 27.5 36.5" fill="none"/>
+                    <polyline points="12.5 20.5 16.5 19.8 14.8 15.8" fill="none"/>
+                    <polyline points="35.5 27.5 31.5 28.2 33.2 32.2" fill="none"/>
+                    <polyline points="33.2 15.8 31.5 19.8 35.5 20.5" fill="none"/>
+                    <polyline points="14.8 32.2 16.5 28.2 12.5 27.5" fill="none"/>
+                </g>
+                <polygon points="24,18 29,24 24,30 19,24" fill="#38bdf8" stroke="#ffffff" stroke-width="1.2"/>
+            `,
+            mini: `
+                <g stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none">
+                    <line x1="12" y1="2.5" x2="12" y2="21.5"/>
+                    <line x1="3.8" y1="7.2" x2="20.2" y2="16.8"/>
+                    <line x1="20.2" y1="7.2" x2="3.8" y2="16.8"/>
+                    <polygon points="12,8.5 15,12 12,15.5 9,12" fill="#bae6fd" stroke="currentColor" stroke-width="1.1"/>
+                </g>
+            `,
+            medallion: `
+                <polygon points="44,6 76,24 76,62 44,80 12,62 12,24" fill="#0c2442" fill-opacity="0.22" stroke="#bae6fd" stroke-width="1.8"/>
+                <polygon points="44,14 68,28 68,58 44,72 20,58 20,28" fill="none" stroke="#7dd3fc" stroke-width="1" stroke-dasharray="3 2"/>
+                <path d="M44 16 L49 34 L56 32 L54 58 H34 L32 32 L39 34 Z" fill="#e0f2fe" fill-opacity="0.28" stroke="#ffffff" stroke-width="1.4" stroke-linejoin="round"/>
+                <path d="M44 16 L44 58 M34 40 L54 40" stroke="#7dd3fc" stroke-width="1.2"/>
+                <g stroke="#ffffff" stroke-width="1.5" stroke-linecap="round">
+                    <line x1="22" y1="26" x2="22" y2="34"/><line x1="18.5" y1="28" x2="25.5" y2="32"/><line x1="25.5" y1="28" x2="18.5" y2="32"/>
+                    <line x1="66" y1="50" x2="66" y2="58"/><line x1="62.5" y1="52" x2="69.5" y2="56"/><line x1="69.5" y1="52" x2="62.5" y2="56"/>
+                </g>
+            `,
+            leftCorner: `
+                <path d="M-8 136 L26 88 L40 104 L68 58 L84 96 L112 72 L134 136 Z" fill="#bae6fd" fill-opacity="0.24" stroke="#0284c7" stroke-opacity="0.28" stroke-width="1.4" stroke-linejoin="round"/>
+                <path d="M12 136 L34 98 L56 136 M62 136 L82 94 L106 136" fill="none" stroke="#ffffff" stroke-opacity="0.65" stroke-width="1.5"/>
+                <g stroke="#0284c7" stroke-opacity="0.52" stroke-width="1.7" stroke-linecap="round">
+                    <line x1="36" y1="42" x2="36" y2="70"/><line x1="24" y1="49" x2="48" y2="63"/><line x1="48" y1="49" x2="24" y2="63"/>
+                    <line x1="96" y1="92" x2="96" y2="112"/><line x1="87" y1="97" x2="105" y2="107"/><line x1="105" y1="97" x2="87" y2="107"/>
+                </g>
+                <polygon points="36,51 40,56 36,61 32,56" fill="#ffffff" fill-opacity="0.8"/>
+            `,
+            rightCorner: `
+                <path d="M40 128 C76 92 108 108 148 56 C162 38 176 46 184 62" fill="none" stroke="#38bdf8" stroke-opacity="0.34" stroke-width="10" stroke-linecap="round"/>
+                <path d="M56 130 C92 98 118 110 154 64" fill="none" stroke="#818cf8" stroke-opacity="0.22" stroke-width="5" stroke-linecap="round"/>
+                <polygon points="134,36 140,48 152,52 140,56 134,68 128,56 116,52 128,48" fill="#ffffff" stroke="#0284c7" stroke-opacity="0.45" stroke-width="1.2"/>
+                <g stroke="#0284c7" stroke-opacity="0.45" stroke-width="1.6" stroke-linecap="round">
+                    <line x1="98" y1="74" x2="98" y2="94"/><line x1="89" y1="79" x2="107" y2="89"/><line x1="107" y1="79" x2="89" y2="89"/>
+                </g>
+            `
+        },
+        'princess-rapunzel': {
+            title: 'Corona Sun Crest',
+            crest: `
+                <circle cx="24" cy="24" r="21" fill="#581c87" stroke="#fbbf24" stroke-width="1.8"/>
+                <circle cx="24" cy="24" r="17" fill="none" stroke="#fde68a" stroke-width="0.9" stroke-dasharray="3 2"/>
+                <g fill="#fbbf24">
+                    <polygon points="24,6 26.2,13.5 21.8,13.5"/>
+                    <polygon points="24,42 26.2,34.5 21.8,34.5"/>
+                    <polygon points="6,24 13.5,21.8 13.5,26.2"/>
+                    <polygon points="42,24 34.5,21.8 34.5,26.2"/>
+                    <polygon points="11.2,11.2 17.8,15 15,17.8"/>
+                    <polygon points="36.8,36.8 30.2,33 33,30.2"/>
+                    <polygon points="36.8,11.2 33,17.8 30.2,15"/>
+                    <polygon points="11.2,36.8 15,30.2 17.8,33"/>
+                </g>
+                <circle cx="24" cy="24" r="7.5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.6"/>
+                <circle cx="24" cy="24" r="3.4" fill="#7e22ce"/>
+            `,
+            mini: `
+                <circle cx="12" cy="12" r="4.8" fill="#fbbf24" stroke="currentColor" stroke-width="1.4"/>
+                <path d="M12 2.5 V5 M12 19 V21.5 M2.5 12 H5 M19 12 H21.5 M5.2 5.2 L7 7 M17 17 L18.8 18.8 M18.8 5.2 L17 7 M7 17 L5.2 18.8" stroke="#f59e0b" stroke-width="1.8" stroke-linecap="round"/>
+            `,
+            medallion: `
+                <rect x="24" y="16" width="40" height="52" rx="9" fill="#f59e0b" fill-opacity="0.28" stroke="#fde68a" stroke-width="1.8"/>
+                <ellipse cx="44" cy="16" rx="14" ry="4" fill="none" stroke="#fef3c7" stroke-width="1.4"/>
+                <ellipse cx="44" cy="68" rx="13" ry="3.5" fill="#fbbf24" fill-opacity="0.5" stroke="#fef3c7" stroke-width="1.2"/>
+                <circle cx="44" cy="42" r="9.5" fill="#fef3c7" fill-opacity="0.92" stroke="#f59e0b" stroke-width="1.4"/>
+                <path d="M44 28 V31 M44 53 V56 M30 42 H33 M55 42 H58 M34 32 L36.5 34.5 M51.5 49.5 L54 52 M54 32 L51.5 34.5 M36.5 49.5 L34 52" stroke="#fef3c7" stroke-width="1.6" stroke-linecap="round"/>
+                <circle cx="44" cy="42" r="3.6" fill="#7e22ce"/>
+            `,
+            leftCorner: `
+                <path d="M6 136 C24 108 16 86 38 72 C58 58 64 82 84 68 C100 56 106 38 124 34" fill="none" stroke="#f59e0b" stroke-opacity="0.45" stroke-width="9" stroke-linecap="round"/>
+                <path d="M12 136 C30 112 22 90 44 76 C64 62 70 86 90 72 C106 60 112 42 130 38" fill="none" stroke="#fde047" stroke-opacity="0.65" stroke-width="4" stroke-linecap="round" stroke-dasharray="10 6"/>
+                <circle cx="38" cy="72" r="6" fill="#c084fc" fill-opacity="0.8" stroke="#ffffff" stroke-width="1"/>
+                <circle cx="38" cy="72" r="2.2" fill="#fef08a"/>
+                <circle cx="84" cy="68" r="5.5" fill="#f472b6" fill-opacity="0.8" stroke="#ffffff" stroke-width="1"/>
+                <circle cx="84" cy="68" r="2" fill="#fef08a"/>
+                <circle cx="122" cy="36" r="4.8" fill="#a855f7" fill-opacity="0.8" stroke="#ffffff" stroke-width="1"/>
+                <circle cx="122" cy="36" r="1.8" fill="#fef08a"/>
+            `,
+            rightCorner: `
+                <g>
+                    <rect x="122" y="26" width="28" height="36" rx="6" fill="#f59e0b" fill-opacity="0.42" stroke="#d97706" stroke-opacity="0.65" stroke-width="1.4"/>
+                    <circle cx="136" cy="44" r="6" fill="#fef3c7" fill-opacity="0.9"/>
+                    <circle cx="136" cy="44" r="2.5" fill="#7e22ce" fill-opacity="0.7"/>
+                    <rect x="76" y="54" width="22" height="28" rx="5" fill="#a855f7" fill-opacity="0.28" stroke="#7e22ce" stroke-opacity="0.55" stroke-width="1.3"/>
+                    <circle cx="87" cy="68" r="4.5" fill="#fde68a"/>
+                    <rect x="108" y="84" width="24" height="30" rx="5" fill="#fbbf24" fill-opacity="0.48" stroke="#b45309" stroke-opacity="0.6" stroke-width="1.3"/>
+                    <circle cx="120" cy="99" r="5" fill="#fffbeb"/>
+                </g>
+            `
+        },
+        'princess-vanellope': {
+            title: 'Sugar Rush Medal',
+            crest: `
+                <circle cx="24" cy="24" r="21" fill="#0f766e" stroke="#f472b6" stroke-width="2"/>
+                <path d="M24 38 L13 27 C9 23 11 16 17 16 C20.5 16 22.8 18 24 20 C25.2 18 27.5 16 31 16 C37 16 39 23 35 27 Z" fill="#fbcfe8" stroke="#ec4899" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M24 35 L15.5 26.5 C13.2 24.2 14.2 19.5 18 19.5 C20.6 19.5 22.5 21 24 22.8 C25.5 21 27.4 19.5 30 19.5 C33.8 19.5 34.8 24.2 32.5 26.5 Z" fill="#f472b6"/>
+                <rect x="17" y="23" width="3" height="2" fill="#fde047" rx="0.5"/>
+                <rect x="27" y="24" width="3" height="2" fill="#5eead4" rx="0.5"/>
+                <rect x="22" y="28" width="3" height="2" fill="#ffffff" rx="0.5"/>
+            `,
+            mini: `
+                <circle cx="12" cy="12" r="8.5" fill="#ffffff" stroke="#ec4899" stroke-width="2"/>
+                <path d="M12 3.5 A8.5 8.5 0 0 1 20.5 12 H12 Z" fill="#14b8a6"/>
+                <path d="M12 20.5 A8.5 8.5 0 0 1 3.5 12 H12 Z" fill="#f472b6"/>
+                <circle cx="12" cy="12" r="2.5" fill="#fde047"/>
+            `,
+            medallion: `
+                <circle cx="44" cy="44" r="32" fill="#0f766e" fill-opacity="0.3" stroke="#99f6e4" stroke-width="2" stroke-dasharray="6 4"/>
+                <path d="M44 68 L22 47 C15 40 18 26 29 26 C35.5 26 40.5 29.5 44 34 C47.5 29.5 52.5 26 59 26 C70 26 73 40 66 47 Z" fill="#fdf2f8" stroke="#ec4899" stroke-width="2.4" stroke-linejoin="round"/>
+                <path d="M44 62 L27 45.5 C22 40.5 24 31 31.5 31 C36.5 31 41 34 44 38 C47 34 51.5 31 56.5 31 C64 31 66 40.5 61 45.5 Z" fill="#f472b6"/>
+                <rect x="33" y="39" width="6" height="3" rx="1.5" fill="#fde047" transform="rotate(-15 33 39)"/>
+                <rect x="49" y="42" width="6" height="3" rx="1.5" fill="#2dd4bf" transform="rotate(20 49 42)"/>
+                <rect x="40" y="50" width="6" height="3" rx="1.5" fill="#ffffff"/>
+            `,
+            leftCorner: `
+                <g opacity="0.82">
+                    <rect x="10" y="96" width="14" height="14" fill="#115e59" fill-opacity="0.32"/><rect x="24" y="96" width="14" height="14" fill="#ffffff" fill-opacity="0.72"/>
+                    <rect x="38" y="96" width="14" height="14" fill="#115e59" fill-opacity="0.32"/><rect x="52" y="96" width="14" height="14" fill="#ffffff" fill-opacity="0.72"/>
+                    <rect x="10" y="110" width="14" height="14" fill="#ffffff" fill-opacity="0.72"/><rect x="24" y="110" width="14" height="14" fill="#115e59" fill-opacity="0.32"/>
+                    <rect x="38" y="110" width="14" height="14" fill="#ffffff" fill-opacity="0.72"/><rect x="52" y="110" width="14" height="14" fill="#115e59" fill-opacity="0.32"/>
+                </g>
+                <circle cx="88" cy="76" r="18" fill="#ffffff" fill-opacity="0.85" stroke="#ec4899" stroke-width="2.2"/>
+                <path d="M88 58 A18 18 0 0 1 106 76 H88 Z" fill="#14b8a6" fill-opacity="0.55"/>
+                <path d="M88 94 A18 18 0 0 1 70 76 H88 Z" fill="#f472b6" fill-opacity="0.65"/>
+                <rect x="12" y="62" width="10" height="4" rx="2" fill="#ec4899" transform="rotate(-28 12 62)"/>
+                <rect x="46" y="48" width="10" height="4" rx="2" fill="#f59e0b" transform="rotate(24 46 48)"/>
+            `,
+            rightCorner: `
+                <circle cx="136" cy="72" r="24" fill="#ffffff" fill-opacity="0.9" stroke="#ec4899" stroke-width="2.5"/>
+                <path d="M136 72 C136 62 150 62 150 72 C150 84 122 84 122 70 C122 54 156 54 156 72" fill="none" stroke="#14b8a6" stroke-width="3.2" stroke-linecap="round"/>
+                <line x1="136" y1="96" x2="136" y2="136" stroke="#f9a8d4" stroke-width="4" stroke-linecap="round"/>
+                <rect x="86" y="92" width="8" height="8" fill="#ec4899" fill-opacity="0.5"/>
+                <rect x="98" y="84" width="6" height="6" fill="#14b8a6" fill-opacity="0.55"/>
+                <rect x="108" y="102" width="7" height="7" fill="#f59e0b" fill-opacity="0.6"/>
+            `
+        },
+        'princess-snow-white': {
+            title: 'Enchanted Apple',
+            crest: `
+                <circle cx="24" cy="24" r="21" fill="#1e3a8a" stroke="#fbbf24" stroke-width="1.8"/>
+                <path d="M24 16 C18 14 13 18 13.5 25 C14 33 19.5 38 24 36.5 C28.5 38 34 33 34.5 25 C35 18 30 14 24 16 Z" fill="#dc2626" stroke="#fef3c7" stroke-width="1.2"/>
+                <path d="M24 16 C25 11.5 28 9.5 31 10.5" fill="none" stroke="#fbbf24" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M24 14 C27 10 33 11 32 15.5 C28.5 16.5 25.5 16 24 14 Z" fill="#22c55e" stroke="#14532d" stroke-width="0.8"/>
+                <ellipse cx="19" cy="22" rx="2" ry="4" transform="rotate(-18 19 22)" fill="#fca5a5" opacity="0.75"/>
+            `,
+            mini: `
+                <path d="M12 7.5 C8.5 6.5 5.5 9 5.8 13.5 C6 18.5 9.5 21 12 20 C14.5 21 18 18.5 18.2 13.5 C18.5 9 15.5 6.5 12 7.5 Z" fill="#dc2626" stroke="currentColor" stroke-width="1.3"/>
+                <path d="M12 7 C14 4 17.5 4.2 17.5 7 C15.5 8 13.5 8 12 7 Z" fill="#22c55e"/>
+            `,
+            medallion: `
+                <ellipse cx="44" cy="44" rx="26" ry="34" fill="#172554" fill-opacity="0.28" stroke="#fbbf24" stroke-width="2.4"/>
+                <ellipse cx="44" cy="44" rx="21" ry="29" fill="none" stroke="#fef3c7" stroke-width="1" stroke-dasharray="3 2.5"/>
+                <path d="M44 29 C35 26 28 32 29 43 C30 55 37.5 62 44 60 C50.5 62 58 55 59 43 C60 32 53 26 44 29 Z" fill="#dc2626" stroke="#fde68a" stroke-width="1.4"/>
+                <path d="M44 27 C48 20 56 21 55 28 C50 30 46 29 44 27 Z" fill="#22c55e" stroke="#14532d" stroke-width="1"/>
+                <path d="M36 22 L38 14 L44 19 L50 14 L52 22 Z" fill="#fbbf24" stroke="#ffffff" stroke-width="0.9"/>
+            `,
+            leftCorner: `
+                <path d="M4 128 C28 112 52 98 86 78" fill="none" stroke="#78350f" stroke-opacity="0.45" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M36 108 C30 94 42 88 49 98 C44 104 40 106 36 108 Z" fill="#22c55e" fill-opacity="0.55" stroke="#166534" stroke-opacity="0.55" stroke-width="1.1"/>
+                <path d="M56 96 C46 93 40 100 41 109 C42 118 49 124 56 122 C63 124 70 118 71 109 C72 100 66 93 56 96 Z" fill="#dc2626" fill-opacity="0.78" stroke="#991b1b" stroke-opacity="0.6" stroke-width="1.4"/>
+                <path d="M98 72 L106 60 L114 72 L106 84 Z" fill="#38bdf8" fill-opacity="0.55" stroke="#1d4ed8" stroke-opacity="0.6" stroke-width="1.2"/>
+                <path d="M118 88 L124 80 L130 88 L124 96 Z" fill="#fbbf24" fill-opacity="0.65" stroke="#b45309" stroke-opacity="0.6" stroke-width="1.1"/>
+            `,
+            rightCorner: `
+                <ellipse cx="132" cy="82" rx="28" ry="38" fill="#1e3a8a" fill-opacity="0.16" stroke="#f59e0b" stroke-opacity="0.75" stroke-width="3"/>
+                <ellipse cx="132" cy="82" rx="22" ry="31" fill="#eff6ff" fill-opacity="0.55" stroke="#fbbf24" stroke-opacity="0.7" stroke-width="1.4"/>
+                <path d="M114 48 L126 52 L132 45 L138 52 L150 48 L142 58 L132 54 L122 58 Z" fill="#dc2626" fill-opacity="0.82"/>
+                <circle cx="132" cy="53" r="3.5" fill="#fbbf24"/>
+            `
+        },
+        'princess-belle': {
+            title: 'Enchanted Rose',
+            crest: `
+                <circle cx="24" cy="24" r="21" fill="#111a30" stroke="#eab308" stroke-width="1.8"/>
+                <path d="M14 35 V21 C14 14 18.5 10 24 10 C29.5 10 34 14 34 21 V35 Z" fill="#38bdf8" fill-opacity="0.14" stroke="#bae6fd" stroke-width="1.3"/>
+                <rect x="12" y="35" width="24" height="3.5" rx="1.5" fill="#eab308"/>
+                <line x1="24" y1="24" x2="24" y2="34.5" stroke="#34d399" stroke-width="1.6" stroke-linecap="round"/>
+                <circle cx="24" cy="20.5" r="4.5" fill="#e11d48" stroke="#fda4af" stroke-width="0.9"/>
+                <path d="M21 20 C23 17.5 26 18 26.5 21" fill="none" stroke="#ffe4e6" stroke-width="1" stroke-linecap="round"/>
+                <circle cx="28" cy="30" r="1.4" fill="#e11d48"/>
+            `,
+            mini: `
+                <path d="M7 20 V11 C7 7 9.2 4.5 12 4.5 C14.8 4.5 17 7 17 11 V20 Z" fill="none" stroke="#fde047" stroke-width="1.4"/>
+                <circle cx="12" cy="11.5" r="3.2" fill="#e11d48"/>
+                <line x1="12" y1="14.5" x2="12" y2="19.5" stroke="#34d399" stroke-width="1.4"/>
+            `,
+            medallion: `
+                <path d="M24 68 V34 C24 18 33 10 44 10 C55 10 64 18 64 34 V68 Z" fill="#38bdf8" fill-opacity="0.12" stroke="#fef08a" stroke-width="1.8"/>
+                <rect x="18" y="68" width="52" height="6" rx="3" fill="#eab308" stroke="#fef08a" stroke-width="1"/>
+                <line x1="44" y1="42" x2="44" y2="67" stroke="#34d399" stroke-width="2.2" stroke-linecap="round"/>
+                <path d="M44 56 C38 54 36 49 41 48 C43 49 44 52 44 56 Z" fill="#34d399"/>
+                <circle cx="44" cy="34" r="9.5" fill="#e11d48" stroke="#fda4af" stroke-width="1.2"/>
+                <path d="M39 33 C42 28 48 29 49 35 C47 38 42 38 41 34" fill="none" stroke="#ffe4e6" stroke-width="1.3" stroke-linecap="round"/>
+                <path d="M51 55 Q55 58 52 62 Q48 60 51 55 Z" fill="#fb7185"/>
+                <circle cx="33" cy="24" r="1.8" fill="#fef08a"/>
+                <circle cx="55" cy="26" r="1.5" fill="#fde047"/>
+            `,
+            leftCorner: `
+                <path d="M12 132 L12 72 Q12 60 24 60 L66 60" fill="none" stroke="#eab308" stroke-opacity="0.62" stroke-width="2.4" stroke-linecap="round"/>
+                <path d="M22 126 L22 72 L60 72" fill="none" stroke="#fde047" stroke-opacity="0.35" stroke-width="1.2" stroke-dasharray="4 3"/>
+                <path d="M28 112 L58 102 L88 112 L88 130 L58 122 L28 130 Z" fill="#1e293b" fill-opacity="0.72" stroke="#eab308" stroke-opacity="0.7" stroke-width="1.4"/>
+                <line x1="58" y1="102" x2="58" y2="122" stroke="#eab308" stroke-opacity="0.65" stroke-width="1.2"/>
+                <circle cx="24" cy="60" r="4" fill="#e11d48" stroke="#fef08a" stroke-width="1"/>
+            `,
+            rightCorner: `
+                <path d="M108 124 V74 C108 54 120 42 134 42 C148 42 160 54 160 74 V124 Z" fill="#38bdf8" fill-opacity="0.10" stroke="#fde047" stroke-opacity="0.7" stroke-width="2"/>
+                <rect x="100" y="124" width="68" height="7" rx="3.5" fill="#eab308" fill-opacity="0.85"/>
+                <line x1="134" y1="84" x2="134" y2="123" stroke="#34d399" stroke-width="2.2"/>
+                <circle cx="134" cy="74" r="11" fill="#e11d48"/>
+                <path d="M128 72 C132 67 139 68 140 75" fill="none" stroke="#fecdd3" stroke-width="1.4" stroke-linecap="round"/>
+                <circle cx="144" cy="108" r="2.2" fill="#fb7185"/>
+                <circle cx="122" cy="98" r="1.8" fill="#fef08a"/>
+            `
+        },
+        'princess-jasmine': {
+            title: 'Magic Lamp',
+            crest: `
+                <circle cx="24" cy="24" r="21" fill="#072a30" stroke="#fcd34d" stroke-width="1.8"/>
+                <path d="M13 29 C16 24 22 23 28 24 C32 25 36 22 37 20 C35 26 30 32 22 32 C17 32 14 31 13 29 Z" fill="#f59e0b" stroke="#fef3c7" stroke-width="1.2" stroke-linejoin="round"/>
+                <path d="M18 32 H26 L24 35 H20 Z" fill="#fcd34d"/>
+                <path d="M13 26 C10 23 11 19 14 20" fill="none" stroke="#fcd34d" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M37 19 C38 14 33 13 31 9 C36 9 39 14 37 19 Z" fill="#2dd4bf" fill-opacity="0.8"/>
+                <circle cx="28" cy="12" r="2" fill="#fef3c7"/>
+            `,
+            mini: `
+                <path d="M4 16 C7 11 13 11 17 12 C19.5 12.5 21 10 21.5 9 C20 14 16 18 10 18 C6.5 18 5 17 4 16 Z" fill="#fcd34d" stroke="currentColor" stroke-width="1.1"/>
+                <circle cx="19" cy="6" r="1.8" fill="#2dd4bf"/>
+            `,
+            medallion: `
+                <path d="M22 68 Q22 34 44 16 Q66 34 66 68 Z" fill="#0a3840" fill-opacity="0.45" stroke="#fcd34d" stroke-width="1.8"/>
+                <ellipse cx="44" cy="44" rx="14" ry="20" fill="#14b8a6" fill-opacity="0.32" stroke="#5eead4" stroke-width="1.4"/>
+                <ellipse cx="44" cy="42" rx="8" ry="12" fill="#0f766e" stroke="#fcd34d" stroke-width="1.2"/>
+                <circle cx="44" cy="41" r="4" fill="#fcd34d"/>
+                <path d="M26 24 A6 6 0 1 1 20 32 A4.5 4.5 0 1 0 26 24 Z" fill="#fef3c7"/>
+            `,
+            leftCorner: `
+                <path d="M8 134 V98 Q8 76 30 62 Q52 76 52 98 V134 Z" fill="#0a3840" fill-opacity="0.7" stroke="#fcd34d" stroke-opacity="0.58" stroke-width="1.8"/>
+                <path d="M58 134 V108 Q58 92 74 82 Q90 92 90 108 V134 Z" fill="#0d444d" fill-opacity="0.55" stroke="#2dd4bf" stroke-opacity="0.55" stroke-width="1.5"/>
+                <line x1="30" y1="62" x2="30" y2="50" stroke="#fcd34d" stroke-width="1.8"/>
+                <circle cx="30" cy="48" r="2.5" fill="#fcd34d"/>
+                <circle cx="88" cy="60" r="2.2" fill="#fef3c7"/>
+            `,
+            rightCorner: `
+                <path d="M102 114 C112 102 126 100 142 103 C152 105 160 98 164 93 C158 109 144 122 124 122 C112 122 105 119 102 114 Z" fill="#f59e0b" fill-opacity="0.88" stroke="#fef3c7" stroke-width="1.5"/>
+                <path d="M116 122 H136 L132 129 H120 Z" fill="#fcd34d"/>
+                <path d="M162 90 C166 72 146 66 152 46 C140 58 144 76 154 84 Z" fill="#2dd4bf" fill-opacity="0.45"/>
+                <path d="M126 52 A10 10 0 1 1 114 68 A7.8 7.8 0 1 0 126 52 Z" fill="#fcd34d"/>
+            `
+        },
+        'princess-ariel': {
+            title: 'Atlantica Shell',
+            crest: `
+                <circle cx="24" cy="24" r="21" fill="#0e7490" stroke="#f9a8d4" stroke-width="1.8"/>
+                <path d="M10 30 Q24 9 38 30 L31 35 H17 Z" fill="#fbcfe8" stroke="#ffffff" stroke-width="1.3" stroke-linejoin="round"/>
+                <line x1="24" y1="18" x2="24" y2="35" stroke="#be185d" stroke-opacity="0.45" stroke-width="1.2"/>
+                <line x1="17" y1="22" x2="21" y2="35" stroke="#be185d" stroke-opacity="0.4" stroke-width="1.1"/>
+                <line x1="31" y1="22" x2="27" y2="35" stroke="#be185d" stroke-opacity="0.4" stroke-width="1.1"/>
+                <circle cx="24" cy="31" r="4" fill="#ffffff" stroke="#67e8f9" stroke-width="1"/>
+            `,
+            mini: `
+                <path d="M4 16 Q12 4 20 16 L16 19 H8 Z" fill="#f9a8d4" stroke="currentColor" stroke-width="1.3"/>
+                <circle cx="12" cy="15.5" r="2.6" fill="#ffffff"/>
+            `,
+            medallion: `
+                <circle cx="44" cy="44" r="30" fill="#0891b2" fill-opacity="0.22" stroke="#67e8f9" stroke-width="1.6"/>
+                <path d="M44 16 V68 M34 26 V40 Q34 48 44 48 Q54 48 54 40 V26" fill="none" stroke="#fde047" stroke-width="2.4" stroke-linecap="round"/>
+                <polygon points="44,11 47.5,19 40.5,19" fill="#fde047"/>
+                <polygon points="34,20 37,27 31,27" fill="#fde047"/>
+                <polygon points="54,20 57,27 51,27" fill="#fde047"/>
+                <circle cx="22" cy="30" r="3.5" fill="#ffffff" fill-opacity="0.65" stroke="#bae6fd" stroke-width="1"/>
+                <circle cx="65" cy="54" r="4" fill="#f9a8d4" fill-opacity="0.7" stroke="#ffffff" stroke-width="1"/>
+            `,
+            leftCorner: `
+                <path d="M18 136 C12 108 26 92 22 72 M22 98 C34 90 42 78 38 64" fill="none" stroke="#f43f5e" stroke-opacity="0.45" stroke-width="5" stroke-linecap="round"/>
+                <path d="M48 136 C56 112 46 96 58 76 M52 104 C66 96 74 88 76 74" fill="none" stroke="#7c3aed" stroke-opacity="0.38" stroke-width="4.5" stroke-linecap="round"/>
+                <circle cx="88" cy="96" r="6" fill="#ffffff" fill-opacity="0.65" stroke="#0891b2" stroke-opacity="0.5" stroke-width="1.2"/>
+                <circle cx="76" cy="72" r="4" fill="#ffffff" fill-opacity="0.65" stroke="#0891b2" stroke-opacity="0.5" stroke-width="1.1"/>
+                <circle cx="96" cy="58" r="2.8" fill="#67e8f9" fill-opacity="0.8"/>
+            `,
+            rightCorner: `
+                <path d="M98 118 Q132 58 166 118 L150 130 H114 Z" fill="#fbcfe8" fill-opacity="0.65" stroke="#0891b2" stroke-opacity="0.55" stroke-width="1.8"/>
+                <line x1="132" y1="84" x2="132" y2="128" stroke="#be185d" stroke-opacity="0.3" stroke-width="1.4"/>
+                <line x1="115" y1="96" x2="124" y2="128" stroke="#be185d" stroke-opacity="0.28" stroke-width="1.3"/>
+                <line x1="149" y1="96" x2="140" y2="128" stroke="#be185d" stroke-opacity="0.28" stroke-width="1.3"/>
+                <circle cx="132" cy="118" r="9" fill="#ffffff" stroke="#67e8f9" stroke-width="1.5"/>
+                <circle cx="90" cy="86" r="5" fill="#ffffff" fill-opacity="0.68" stroke="#22d3ee" stroke-width="1.2"/>
+            `
+        },
+        'princess-cinderella': {
+            title: 'Glass Slipper',
+            crest: `
+                <circle cx="24" cy="24" r="21" fill="#1e3a8a" stroke="#93c5fd" stroke-width="1.8"/>
+                <path d="M13 31 H17 V24 C20 26 24 30 33 30 C35.5 30 36 33 33.5 33.5 H19 L17 28 V33 H13 Z" fill="#e0f2fe" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round"/>
+                <polygon points="31,11 32.5,15 36.5,16.5 32.5,18 31,22 29.5,18 25.5,16.5 29.5,15" fill="#ffffff"/>
+                <polygon points="16,13 17,15.5 19.5,16.5 17,17.5 16,20 15,17.5 12.5,16.5 15,15.5" fill="#bae6fd"/>
+            `,
+            mini: `
+                <path d="M5 17 H8 V12 C10.5 13.5 13.5 16 19.5 16 C21 16 21 18.2 19 18.5 H10 L8 15 V18.5 H5 Z" fill="#bae6fd" stroke="currentColor" stroke-width="1.1"/>
+                <polygon points="16,5 17,7.5 19.5,8.5 17,9.5 16,12 15,9.5 12.5,8.5 15,7.5" fill="#ffffff"/>
+            `,
+            medallion: `
+                <circle cx="44" cy="44" r="29" fill="#1d4ed8" fill-opacity="0.22" stroke="#dbeafe" stroke-width="2"/>
+                <circle cx="44" cy="44" r="23" fill="none" stroke="#93c5fd" stroke-width="1.2" stroke-dasharray="2.5 3"/>
+                <line x1="44" y1="44" x2="44" y2="26" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+                <line x1="44" y1="44" x2="35" y2="33" stroke="#bae6fd" stroke-width="1.8" stroke-linecap="round"/>
+                <circle cx="44" cy="44" r="3" fill="#ffffff"/>
+                <polygon points="62,18 64,23 69,25 64,27 62,32 60,27 55,25 60,23" fill="#ffffff"/>
+            `,
+            leftCorner: `
+                <circle cx="48" cy="96" r="28" fill="#dbeafe" fill-opacity="0.45" stroke="#2563eb" stroke-opacity="0.52" stroke-width="2.2"/>
+                <circle cx="48" cy="96" r="18" fill="none" stroke="#60a5fa" stroke-opacity="0.5" stroke-width="1.4"/>
+                <line x1="48" y1="68" x2="48" y2="124" stroke="#2563eb" stroke-opacity="0.38" stroke-width="1.4"/>
+                <line x1="20" y1="96" x2="76" y2="96" stroke="#2563eb" stroke-opacity="0.38" stroke-width="1.4"/>
+                <line x1="28" y1="76" x2="68" y2="116" stroke="#2563eb" stroke-opacity="0.32" stroke-width="1.2"/>
+                <line x1="68" y1="76" x2="28" y2="116" stroke="#2563eb" stroke-opacity="0.32" stroke-width="1.2"/>
+                <polygon points="96,62 98.5,69 105.5,71.5 98.5,74 96,81 93.5,74 86.5,71.5 93.5,69" fill="#ffffff" stroke="#3b82f6" stroke-width="1"/>
+            `,
+            rightCorner: `
+                <circle cx="128" cy="84" r="30" fill="#ffffff" fill-opacity="0.78" stroke="#2563eb" stroke-opacity="0.65" stroke-width="2.4"/>
+                <circle cx="128" cy="84" r="24" fill="none" stroke="#93c5fd" stroke-width="1.2" stroke-dasharray="3 3"/>
+                <line x1="128" y1="84" x2="128" y2="64" stroke="#1e3a8a" stroke-width="2.4" stroke-linecap="round"/>
+                <line x1="128" y1="84" x2="119" y2="71" stroke="#2563eb" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="128" cy="84" r="2.8" fill="#1e3a8a"/>
+                <path d="M84 114 H90 V101 C96 105 103 111 118 111 C122 111 122 117 117 118 H94 L90 109 V118 H84 Z" fill="#bae6fd" stroke="#1d4ed8" stroke-width="1.4"/>
+            `
+        },
+        'princess-mulan': {
+            title: 'Magnolia Blossom',
+            crest: `
+                <circle cx="24" cy="24" r="21" fill="#065f46" stroke="#fbbf24" stroke-width="1.8"/>
+                <g fill="#fbcfe8" stroke="#be185d" stroke-width="0.8">
+                    <ellipse cx="24" cy="14" rx="4.5" ry="6.5"/>
+                    <ellipse cx="24" cy="34" rx="4.5" ry="6.5"/>
+                    <ellipse cx="14" cy="24" rx="6.5" ry="4.5"/>
+                    <ellipse cx="34" cy="24" rx="6.5" ry="4.5"/>
+                </g>
+                <circle cx="24" cy="24" r="4.5" fill="#fbbf24" stroke="#b91c1c" stroke-width="1"/>
+            `,
+            mini: `
+                <circle cx="12" cy="7.5" r="3" fill="#fbcfe8" stroke="currentColor" stroke-width="0.9"/>
+                <circle cx="16.5" cy="12" r="3" fill="#fbcfe8" stroke="currentColor" stroke-width="0.9"/>
+                <circle cx="12" cy="16.5" r="3" fill="#fbcfe8" stroke="currentColor" stroke-width="0.9"/>
+                <circle cx="7.5" cy="12" r="3" fill="#fbcfe8" stroke="currentColor" stroke-width="0.9"/>
+                <circle cx="12" cy="12" r="2.2" fill="#f59e0b"/>
+            `,
+            medallion: `
+                <circle cx="44" cy="44" r="30" fill="#065f46" fill-opacity="0.22" stroke="#fde68a" stroke-width="2"/>
+                <circle cx="44" cy="44" r="23" fill="none" stroke="#d97706" stroke-width="1.2" stroke-dasharray="4 2.5"/>
+                <rect x="29" y="42" width="30" height="12" rx="4" fill="#10b981" fill-opacity="0.85" stroke="#fef3c7" stroke-width="1.2"/>
+                <path d="M33 54 V66 M39 54 V66 M44 54 V67 M49 54 V66 M55 54 V66" stroke="#fde68a" stroke-width="1.8" stroke-linecap="round"/>
+                <circle cx="44" cy="30" r="8.5" fill="#fbcfe8" stroke="#be185d" stroke-width="1.1"/>
+                <circle cx="44" cy="30" r="3" fill="#fbbf24"/>
+            `,
+            leftCorner: `
+                <path d="M4 128 C28 114 58 92 98 68" fill="none" stroke="#5c2d16" stroke-opacity="0.52" stroke-width="3.6" stroke-linecap="round"/>
+                <circle cx="48" cy="96" r="10" fill="#fbcfe8" fill-opacity="0.88" stroke="#be185d" stroke-opacity="0.55" stroke-width="1.2"/>
+                <circle cx="48" cy="96" r="3.5" fill="#f59e0b"/>
+                <circle cx="88" cy="70" r="12" fill="#fce7f3" fill-opacity="0.92" stroke="#be185d" stroke-opacity="0.55" stroke-width="1.2"/>
+                <circle cx="88" cy="70" r="4" fill="#fbbf24"/>
+                <path d="M16 74 H36 V84 H16 Z" fill="#10b981" fill-opacity="0.65" stroke="#065f46" stroke-width="1.2"/>
+            `,
+            rightCorner: `
+                <ellipse cx="132" cy="78" rx="18" ry="22" fill="#dc2626" fill-opacity="0.78" stroke="#fbbf24" stroke-width="1.8"/>
+                <line x1="116" y1="78" x2="148" y2="78" stroke="#fde68a" stroke-opacity="0.55" stroke-width="1"/>
+                <rect x="122" y="54" width="20" height="4" rx="1.5" fill="#fbbf24"/>
+                <rect x="122" y="98" width="20" height="4" rx="1.5" fill="#fbbf24"/>
+                <line x1="132" y1="102" x2="132" y2="124" stroke="#b91c1c" stroke-width="2.4" stroke-linecap="round"/>
+                <circle cx="96" cy="96" r="8" fill="#fbcfe8" fill-opacity="0.85" stroke="#be185d" stroke-opacity="0.5" stroke-width="1"/>
+                <circle cx="96" cy="96" r="2.8" fill="#fbbf24"/>
+            `
+        },
+        'princess-moana': {
+            title: 'Heart of Te Fiti',
+            crest: `
+                <circle cx="24" cy="24" r="21" fill="#115e59" stroke="#fed7aa" stroke-width="1.8"/>
+                <circle cx="24" cy="24" r="13.5" fill="#10b981" stroke="#a7f3d0" stroke-width="1.5"/>
+                <path d="M24 24 C24 20 29 20 29 24 C29 29.5 18 29.5 18 23.5 C18 16 32 16 32 24" fill="none" stroke="#ecfdf5" stroke-width="2.1" stroke-linecap="round"/>
+                <circle cx="35" cy="13" r="4.2" fill="#ea580c" stroke="#fed7aa" stroke-width="1"/>
+                <circle cx="35" cy="13" r="1.4" fill="#fde047"/>
+            `,
+            mini: `
+                <circle cx="12" cy="12" r="8.5" fill="#10b981" stroke="currentColor" stroke-width="1.3"/>
+                <path d="M12 12 C12 9.5 15 9.5 15 12 C15 15.5 8.5 15.5 8.5 11.5 C8.5 7 17 7 17 12" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>
+            `,
+            medallion: `
+                <circle cx="44" cy="44" r="30" fill="#115e59" fill-opacity="0.22" stroke="#99f6e4" stroke-width="1.8"/>
+                <circle cx="44" cy="44" r="20" fill="#10b981" fill-opacity="0.88" stroke="#a7f3d0" stroke-width="2"/>
+                <path d="M44 44 C44 38 51 38 51 44 C51 52 35 52 35 43 C35 32 55 32 55 44" fill="none" stroke="#ecfdf5" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="24" cy="24" r="6" fill="#ea580c" stroke="#fed7aa" stroke-width="1.2"/>
+                <circle cx="24" cy="24" r="2" fill="#fde047"/>
+            `,
+            leftCorner: `
+                <path d="M0 124 L14 106 L28 124 L42 106 L56 124 L70 106 L84 124" fill="none" stroke="#0d9488" stroke-opacity="0.48" stroke-width="2.6" stroke-linejoin="round"/>
+                <circle cx="44" cy="78" r="14" fill="#ea580c" fill-opacity="0.72" stroke="#9a3412" stroke-opacity="0.45" stroke-width="1.4"/>
+                <circle cx="44" cy="78" r="4.5" fill="#fde047"/>
+                <path d="M58 84 C74 72 90 76 96 92 C78 96 66 92 58 84 Z" fill="#10b981" fill-opacity="0.52" stroke="#065f46" stroke-opacity="0.45" stroke-width="1.2"/>
+            `,
+            rightCorner: `
+                <path d="M74 126 Q106 88 144 96 Q126 108 116 124 Q142 114 174 126 Z" fill="#14b8a6" fill-opacity="0.34" stroke="#0f766e" stroke-opacity="0.55" stroke-width="1.6"/>
+                <path d="M132 50 L150 96 L124 96 Z" fill="#fed7aa" fill-opacity="0.78" stroke="#c2410c" stroke-opacity="0.55" stroke-width="1.4"/>
+                <path d="M137 68 C137 64 142 64 142 68 C142 73 132 73 132 67" fill="none" stroke="#ea580c" stroke-width="1.6" stroke-linecap="round"/>
+                <circle cx="104" cy="70" r="11" fill="#10b981" fill-opacity="0.85" stroke="#a7f3d0" stroke-width="1.4"/>
+                <path d="M104 70 C104 67 108 67 108 70 C108 74 100 74 100 69.5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>
+            `
+        },
+        'princess-tiana': {
+            title: 'Bayou Waterlily',
+            crest: `
+                <circle cx="24" cy="24" r="21" fill="#09241b" stroke="#34d399" stroke-width="1.8"/>
+                <ellipse cx="24" cy="31" rx="14" ry="5" fill="#10b981" stroke="#6ee7b7" stroke-width="1.1"/>
+                <path d="M14 29 L17 17 L21.5 23 L24 13 L26.5 23 L31 17 L34 29 Z" fill="#fde047" stroke="#fef9c3" stroke-width="1"/>
+                <circle cx="24" cy="22" r="2.2" fill="#34d399"/>
+                <circle cx="12" cy="14" r="1.5" fill="#fef08a"/>
+                <circle cx="35" cy="12" r="1.8" fill="#fef08a"/>
+            `,
+            mini: `
+                <path d="M4 17 L7 8 L10.5 13 L12 5.5 L13.5 13 L17 8 L20 17 Z" fill="#fde047" stroke="#10b981" stroke-width="1.1"/>
+                <circle cx="12" cy="12.5" r="1.8" fill="#34d399"/>
+            `,
+            medallion: `
+                <path d="M18 70 V26 L28 16 H60 L70 26 V70 Z" fill="#064e3b" fill-opacity="0.35" stroke="#fde047" stroke-width="1.8"/>
+                <ellipse cx="44" cy="56" rx="22" ry="7" fill="#10b981" fill-opacity="0.72" stroke="#a7f3d0" stroke-width="1.2"/>
+                <path d="M27 52 C27 38 35 32 44 22 C53 32 61 38 61 52 Z" fill="#fef9c3" stroke="#eab308" stroke-width="1.4"/>
+                <path d="M35 52 C37 40 41 34 44 26 C47 34 51 40 53 52 Z" fill="#fde047"/>
+                <circle cx="24" cy="26" r="2.5" fill="#fef08a"/>
+                <circle cx="64" cy="28" r="2" fill="#34d399"/>
+            `,
+            leftCorner: `
+                <path d="M12 132 V72 L24 60 H72 M22 132 V78 L30 70 H64" fill="none" stroke="#fde047" stroke-opacity="0.52" stroke-width="2"/>
+                <circle cx="48" cy="98" r="12" fill="none" stroke="#34d399" stroke-opacity="0.45" stroke-width="1.8"/>
+                <circle cx="38" cy="82" r="2.8" fill="#fef08a"/>
+                <circle cx="72" cy="76" r="2.2" fill="#fef08a"/>
+                <circle cx="88" cy="98" r="2" fill="#34d399"/>
+            `,
+            rightCorner: `
+                <ellipse cx="130" cy="112" rx="34" ry="11" fill="#10b981" fill-opacity="0.58" stroke="#6ee7b7" stroke-width="1.4"/>
+                <path d="M106 108 C108 88 120 80 130 68 C140 80 152 88 154 108 Z" fill="#fef9c3" stroke="#fde047" stroke-width="1.5"/>
+                <path d="M118 108 C120 92 126 84 130 74 C134 84 140 92 142 108 Z" fill="#fde047"/>
+                <circle cx="102" cy="64" r="3" fill="#fef08a"/>
+                <circle cx="152" cy="58" r="2.4" fill="#fef08a"/>
+                <circle cx="90" cy="86" r="2" fill="#a7f3d0"/>
+            `
+        },
+        'princess-aurora': {
+            title: 'Briar Rose Crown',
+            crest: `
+                <circle cx="24" cy="24" r="21" fill="#831843" stroke="#fbbf24" stroke-width="1.8"/>
+                <path d="M11 32 L14 17 L19.5 23 L24 13 L28.5 23 L34 17 L37 32 Z" fill="#fde68a" stroke="#f59e0b" stroke-width="1.3" stroke-linejoin="round"/>
+                <circle cx="17" cy="27" r="2.1" fill="#db2777"/>
+                <circle cx="24" cy="25.5" r="2.5" fill="#4f46e5"/>
+                <circle cx="31" cy="27" r="2.1" fill="#db2777"/>
+                <polygon points="36,10 37,13 40,14 37,15 36,18 35,15 32,14 35,13" fill="#fbcfe8"/>
+            `,
+            mini: `
+                <path d="M4 17 L6.5 8 L10 12.5 L12 6 L14 12.5 L17.5 8 L20 17 Z" fill="#fde68a" stroke="#f59e0b" stroke-width="1.1"/>
+                <circle cx="9" cy="14" r="1.4" fill="#db2777"/>
+                <circle cx="15" cy="14" r="1.4" fill="#4f46e5"/>
+            `,
+            medallion: `
+                <path d="M22 68 V34 Q22 14 44 10 Q66 14 66 34 V68 Z" fill="#831843" fill-opacity="0.22" stroke="#fbcfe8" stroke-width="1.8"/>
+                <path d="M24 52 L28 30 L37 38 L44 24 L51 38 L60 30 L64 52 Z" fill="#fde68a" stroke="#f59e0b" stroke-width="1.6" stroke-linejoin="round"/>
+                <circle cx="34" cy="45" r="3.2" fill="#db2777"/>
+                <circle cx="44" cy="43" r="3.6" fill="#4f46e5"/>
+                <circle cx="54" cy="45" r="3.2" fill="#db2777"/>
+                <polygon points="20,26 21.8,30.5 26.2,32 21.8,33.5 20,38 18.2,33.5 13.8,32 18.2,30.5" fill="#fbcfe8"/>
+                <polygon points="66,26 67.8,30.5 72.2,32 67.8,33.5 66,38 64.2,33.5 59.8,32 64.2,30.5" fill="#818cf8"/>
+            `,
+            leftCorner: `
+                <path d="M8 128 C28 110 42 84 82 68" fill="none" stroke="#15803d" stroke-opacity="0.45" stroke-width="2.6" stroke-linecap="round"/>
+                <circle cx="42" cy="96" r="9.5" fill="#f472b6" fill-opacity="0.82" stroke="#9d174d" stroke-opacity="0.5" stroke-width="1.2"/>
+                <circle cx="42" cy="96" r="3.5" fill="#fce7f3"/>
+                <circle cx="76" cy="70" r="8" fill="#db2777" fill-opacity="0.72" stroke="#831843" stroke-opacity="0.45" stroke-width="1.2"/>
+                <polygon points="94,54 96,60 102,62 96,64 94,70 92,64 86,62 92,60" fill="#f472b6"/>
+            `,
+            rightCorner: `
+                <path d="M84 114 Q112 72 152 62" fill="none" stroke="#4f46e5" stroke-opacity="0.42" stroke-width="4" stroke-linecap="round" stroke-dasharray="6 4"/>
+                <path d="M96 126 Q128 96 164 88" fill="none" stroke="#db2777" stroke-opacity="0.42" stroke-width="4" stroke-linecap="round" stroke-dasharray="6 4"/>
+                <path d="M114 96 L119 72 L127 81 L134 64 L141 81 L149 72 L154 96 Z" fill="#fde68a" stroke="#d97706" stroke-width="1.4"/>
+                <circle cx="124" cy="88" r="2.6" fill="#db2777"/>
+                <circle cx="134" cy="86" r="3" fill="#4f46e5"/>
+                <circle cx="144" cy="88" r="2.6" fill="#db2777"/>
+            `
+        }
+    };
+
+    function buildPrincessCrestSvg(id, sizeClass = 'w-7 h-7') {
+        const art = PRINCESS_ART_DEFS[id] || PRINCESS_ART_DEFS['princess-elsa'];
+        return `<svg viewBox="0 0 48 48" class="${sizeClass} shrink-0 overflow-visible" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${art.crest}</svg>`;
+    }
+
+    function buildPrincessMiniOrnamentSvg(id) {
+        const art = PRINCESS_ART_DEFS[id] || PRINCESS_ART_DEFS['princess-elsa'];
+        return `<svg viewBox="0 0 24 24" class="w-full h-full overflow-visible" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${art.mini}</svg>`;
+    }
+
+    function buildPrincessMedallionSvg(id) {
+        const art = PRINCESS_ART_DEFS[id] || PRINCESS_ART_DEFS['princess-elsa'];
+        return `<svg viewBox="0 0 88 88" class="w-full h-full overflow-visible" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${art.medallion}</svg>`;
+    }
+
+    function ensurePrincessOrnament(parent, selectorClass, innerHtml, princessId, makeRelative = true) {
+        if (!parent) return null;
+        if (makeRelative && typeof window.getComputedStyle === 'function' && window.getComputedStyle(parent).position === 'static') {
+            parent.classList.add('relative');
+        }
+        let el = parent.querySelector(`:scope > .${selectorClass}`);
+        if (!el) {
+            el = document.createElement('div');
+            el.className = `ewip-princess-overlay-el ${selectorClass}`;
+            el.setAttribute('aria-hidden', 'true');
+            parent.appendChild(el);
+        }
+        if (el.dataset.princessId !== princessId) {
+            el.innerHTML = innerHtml;
+            el.dataset.princessId = princessId;
+        }
+        el.classList.remove('hidden');
+        return el;
+    }
+
+    function syncDisneyPrincessOverlays(theme) {
+        const showPrincess = !!(theme && theme.showPrincessOverlays);
+
+        if (!showPrincess) {
+            document.querySelectorAll('.ewip-princess-overlay-el').forEach(el => {
+                el.classList.add('hidden');
+            });
+            return;
+        }
+
+        const pid = theme.id;
+        const art = PRINCESS_ART_DEFS[pid] || PRINCESS_ART_DEFS['princess-elsa'];
+
+        // 1. Navbar brand crest icon (swaps seamlessly between all 12 Princesses)
+        document.querySelectorAll('.ewip-brand-box').forEach(box => {
+            let crest = box.querySelector('.ewip-princess-brand-crest');
+            if (!crest) {
+                crest = document.createElement('div');
+                crest.className = 'ewip-princess-brand-crest ewip-princess-overlay-el flex items-center justify-center shrink-0';
+                crest.setAttribute('aria-hidden', 'true');
+                box.insertBefore(crest, box.firstChild);
+            }
+            if (crest.dataset.princessId !== pid) {
+                crest.innerHTML = buildPrincessCrestSvg(pid, 'w-7 h-7');
+                crest.dataset.princessId = pid;
+            }
+            crest.classList.remove('hidden');
+        });
+
+        // 2. Loading screen radiant princess crest
+        const loadingLogoRow = document.querySelector('#loading-overlay .flex.items-center.gap-3.mb-2');
+        if (loadingLogoRow) {
+            let loadCrest = loadingLogoRow.querySelector('.ewip-princess-loading-crest');
+            if (!loadCrest) {
+                loadCrest = document.createElement('div');
+                loadCrest.className = 'ewip-princess-loading-crest ewip-princess-overlay-el flex items-center justify-center shrink-0';
+                loadCrest.setAttribute('aria-hidden', 'true');
+                loadingLogoRow.insertBefore(loadCrest, loadingLogoRow.firstChild);
+            }
+            if (loadCrest.dataset.princessId !== pid) {
+                loadCrest.innerHTML = buildPrincessCrestSvg(pid, 'w-14 h-14');
+                loadCrest.dataset.princessId = pid;
+            }
+            loadCrest.classList.remove('hidden');
+        }
+
+        // 3. Global Threshold Control Mini Emblem Badge
+        const barTitleWrap = document.querySelector('#global-threshold-bar > div:first-child');
+        if (barTitleWrap) {
+            let barCrest = barTitleWrap.querySelector('.ewip-princess-bar-crest');
+            if (!barCrest) {
+                barCrest = document.createElement('span');
+                barCrest.className = 'ewip-princess-overlay-el ewip-princess-bar-crest inline-flex items-center justify-center w-5 h-5 shrink-0';
+                barCrest.setAttribute('aria-hidden', 'true');
+                barTitleWrap.insertBefore(barCrest, barTitleWrap.firstChild);
+            }
+            if (barCrest.dataset.princessId !== pid) {
+                barCrest.innerHTML = buildPrincessMiniOrnamentSvg(pid);
+                barCrest.dataset.princessId = pid;
+            }
+            barCrest.classList.remove('hidden');
+        }
+
+        // 4. Hero KPI Card Large Signature Medallion Crest
+        ensurePrincessOrnament(
+            document.getElementById('kpi-card-master-total'),
+            'ewip-princess-hero-medallion',
+            buildPrincessMedallionSvg(pid),
+            pid
+        );
+
+        // 5. Overview Secondary KPI Cards subtle bottom-right miniature emblem
+        ['kpi-card-master-onsched', 'kpi-card-master-cnd2', 'kpi-card-master-cnd3', 'kpi-card-master-closed'].forEach(cardId => {
+            ensurePrincessOrnament(
+                document.getElementById(cardId),
+                'ewip-princess-tile-gem',
+                buildPrincessMiniOrnamentSvg(pid),
+                pid
+            );
+        });
+
+        // 6. Overview List Panels (bottom-right non-blocking corner crest) & Chart Cards (bottom-center jewel)
+        ['overview-overdue-list', 'overview-closed-list', 'overview-sh-list'].forEach(listId => {
+            const listEl = document.getElementById(listId);
+            if (listEl && listEl.parentElement) {
+                ensurePrincessOrnament(
+                    listEl.parentElement,
+                    'ewip-princess-list-gem',
+                    buildPrincessMiniOrnamentSvg(pid),
+                    pid
+                );
+            }
+        });
+        document.querySelectorAll('#overview-charts-container .bento-box').forEach(card => {
+            ensurePrincessOrnament(
+                card,
+                'ewip-princess-chart-gem',
+                buildPrincessMiniOrnamentSvg(pid),
+                pid
+            );
+        });
+
+        // 7. Ambient Corner Character Illustrations (Left & Right Viewport Edges)
+        let ambient = document.getElementById('ewip-princess-ambient-overlay');
+        if (!ambient) {
+            ambient = document.createElement('div');
+            ambient.id = 'ewip-princess-ambient-overlay';
+            ambient.className = 'ewip-princess-overlay-el ewip-princess-ambient-wrap';
+            ambient.setAttribute('aria-hidden', 'true');
+            document.body.appendChild(ambient);
+        }
+        if (ambient.dataset.princessId !== pid) {
+            ambient.innerHTML = `
+                <svg class="ewip-princess-ambient-corner is-bottom-left" viewBox="0 0 180 140" fill="none" xmlns="http://www.w3.org/2000/svg">${art.leftCorner}</svg>
+                <svg class="ewip-princess-ambient-corner is-bottom-right" viewBox="0 0 180 140" fill="none" xmlns="http://www.w3.org/2000/svg">${art.rightCorner}</svg>
+            `;
+            ambient.dataset.princessId = pid;
+        }
+        ambient.classList.remove('hidden');
+    }
+
+    window.syncDisneyPrincessOverlays = function() {
+        const theme = getThemeConfig(getActiveThemeId());
+        syncDisneyPrincessOverlays(theme);
     };
 
     const MACOS_TAB_META = {
@@ -6448,6 +7838,9 @@
 
         // Toggle Aesthetic Beige Script stationery overlays across UI
         syncBeigeScriptOverlays(theme);
+
+        // Toggle Disney Princess iconic crests, medallions & corner illustrations across UI
+        syncDisneyPrincessOverlays(theme);
 
         // Toggle macOS Special desktop OS overlays & Floating Dock across UI
         syncMacosSpecialOverlays(theme);
