@@ -170,7 +170,9 @@ const REALTIME_KEY_LABELS = {
     last_wip_date: 'Tanggal Sync WIP diperbarui',
     last_wip_periode_wpp: 'Referensi Rentang WIP diperbarui',
     closed_today_records: 'Daftar Closed Hari Ini diperbarui',
-    paylater_last_sync: 'Waktu Sync GSheet Paylater diperbarui'
+    paylater_last_sync: 'Waktu Sync GSheet Paylater diperbarui',
+    whereused_master: 'Database Master Where-Used diperbarui',
+    whereused_files: 'Riwayat Master Where-Used diperbarui'
 };
 
 function getDefaultChangeLabelForKey(key) {
@@ -196,7 +198,8 @@ function buildRealtimeToastMessage(changedKeys, metaMap) {
     const keySet = new Set(changedKeys);
     const hasPrimaryWip = keySet.has('uploaded_wip_files') || keySet.has('consolidated_master');
     const hasPrimaryMaster = keySet.has('uploaded_master_files');
-    const hasPrimaryDomain = keySet.has('sh_materials') || keySet.has('assy_paylater') || keySet.has('assy_rocket') || keySet.has('stwc_settings') || keySet.has('global_cutoff_key') || keySet.has('global_delay_key');
+    const hasPrimaryWu = keySet.has('whereused_master');
+    const hasPrimaryDomain = keySet.has('sh_materials') || keySet.has('assy_paylater') || keySet.has('assy_rocket') || keySet.has('stwc_settings') || keySet.has('global_cutoff_key') || keySet.has('global_delay_key') || hasPrimaryWu;
 
     const effectiveKeys = changedKeys.filter(k => {
         if (k === 'last_wip_date' && hasPrimaryWip) return false;
@@ -205,6 +208,7 @@ function buildRealtimeToastMessage(changedKeys, metaMap) {
         if (k === 'daily_history' && (hasPrimaryWip || hasPrimaryDomain)) return false;
         if (k === 'master_headers' && (hasPrimaryMaster || hasPrimaryWip)) return false;
         if (k === 'consolidated_master' && keySet.has('uploaded_wip_files')) return false;
+        if (k === 'whereused_files' && hasPrimaryWu) return false;
         return true;
     });
 
@@ -224,18 +228,35 @@ function buildRealtimeToastMessage(changedKeys, metaMap) {
     return `Sync Realtime: ${summary}${actorSuffix}`;
 }
 
+function withTimeout(promise, ms, timeoutMessage = 'Waktu koneksi Cloud habis') {
+    let timerId = null;
+    const timeoutPromise = new Promise((_, reject) => {
+        timerId = setTimeout(() => reject(new Error(timeoutMessage)), ms);
+    });
+    return Promise.race([
+        Promise.resolve(promise).finally(() => {
+            if (timerId !== null) clearTimeout(timerId);
+        }),
+        timeoutPromise
+    ]);
+}
+
 async function saveDB(key, data, progressCb, changeLabel = null) {
     if (!isFirebaseActive) return;
     try { 
         const serializedData = JSON.stringify(data); 
         const chunkSize = 400000; 
-        const chunksCount = Math.ceil(serializedData.length / chunkSize);
+        const chunksCount = Math.max(1, Math.ceil(serializedData.length / chunkSize));
         const runId = Date.now().toString() + '_' + Math.random().toString(36).slice(2, 6);
 
         let oldRunId = null;
         let oldChunksCount = 0;
         try {
-            const oldMeta = await db.collection("wip_dashboard").doc(key + "_meta").get();
+            const oldMeta = await withTimeout(
+                db.collection("wip_dashboard").doc(key + "_meta").get(),
+                8000,
+                'Timeout membaca metadata lama'
+            );
             if(oldMeta.exists) {
                 oldRunId = oldMeta.data().runId;
                 oldChunksCount = oldMeta.data().chunks;
@@ -247,16 +268,20 @@ async function saveDB(key, data, progressCb, changeLabel = null) {
             let retriesChunk = 3;
             while(retriesChunk > 0) {
                 try {
-                    await db.collection("wip_dashboard").doc(`${key}_${runId}_${i}`).set({ payload: chunkStr });
+                    await withTimeout(
+                        db.collection("wip_dashboard").doc(`${key}_${runId}_${i}`).set({ payload: chunkStr }),
+                        15000,
+                        `Timeout menyimpan bagian data (${i + 1}/${chunksCount})`
+                    );
                     break;
                 } catch(e) {
                     retriesChunk--;
                     if(retriesChunk === 0) throw e;
-                    await new Promise(r => setTimeout(r, 1500));
+                    await new Promise(r => setTimeout(r, 1000));
                 }
             }
             if(progressCb) progressCb(Math.round(((i + 1) / chunksCount) * 100));
-            await new Promise(resolve => setTimeout(resolve, 100));
+            if (i < chunksCount - 1) await new Promise(resolve => setTimeout(resolve, 60));
         }
 
         // Catat runId lokal sebelum menulis meta agar listener snapshot lokal mengabaikan write sendiri
@@ -268,28 +293,41 @@ async function saveDB(key, data, progressCb, changeLabel = null) {
         let retriesMetaEnd = 3;
         while(retriesMetaEnd > 0) {
             try {
-                await db.collection("wip_dashboard").doc(key + "_meta").set({
-                    chunks: chunksCount,
-                    runId: runId,
-                    updatedBy: CLIENT_INSTANCE_ID,
-                    updatedByName: actorName,
-                    changeLabel: resolvedLabel,
-                    updatedAt: Date.now()
-                });
+                await withTimeout(
+                    db.collection("wip_dashboard").doc(key + "_meta").set({
+                        chunks: chunksCount,
+                        runId: runId,
+                        updatedBy: CLIENT_INSTANCE_ID,
+                        updatedByName: actorName,
+                        changeLabel: resolvedLabel,
+                        updatedAt: Date.now()
+                    }),
+                    15000,
+                    'Timeout menyelesaikan simpan metadata Cloud'
+                );
                 break;
             } catch(e) {
                 retriesMetaEnd--;
                 if(retriesMetaEnd === 0) throw e;
-                await new Promise(r => setTimeout(r, 1000));
+                await new Promise(r => setTimeout(r, 800));
             }
         }
 
+        // Bersihkan chunk lama secara non-blocking setelah commit metadata selesai agar UI/progress tidak tertahan
         if (oldChunksCount > 0) {
-            for(let i = 0; i < oldChunksCount; i++){
-                const oldDocId = oldRunId ? `${key}_${oldRunId}_${i}` : `${key}_${i}`;
-                try { await db.collection("wip_dashboard").doc(oldDocId).delete(); } catch(e){}
-                await new Promise(r => setTimeout(r, 20)); // Memberi jeda napas ke Firebase agar tidak Resource-Exhausted
-            }
+            (async () => {
+                for(let i = 0; i < oldChunksCount; i++){
+                    const oldDocId = oldRunId ? `${key}_${oldRunId}_${i}` : `${key}_${i}`;
+                    try {
+                        await withTimeout(
+                            db.collection("wip_dashboard").doc(oldDocId).delete(),
+                            8000,
+                            'Timeout hapus chunk lama'
+                        );
+                    } catch(e) {}
+                    await new Promise(r => setTimeout(r, 25));
+                }
+            })();
         }
     } catch(e) { throw e; }
 }
@@ -299,32 +337,58 @@ async function loadDB(key) {
     const maxAttempts = 3;
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
         try {
-            const metaSnap = await db.collection("wip_dashboard").doc(key + "_meta").get();
+            const metaSnap = await withTimeout(
+                db.collection("wip_dashboard").doc(key + "_meta").get(),
+                12000,
+                `Timeout membaca metadata ${key}`
+            );
             if (!metaSnap.exists) {
-                const oldSnap = await db.collection("wip_dashboard").doc(key).get();
+                const oldSnap = await withTimeout(
+                    db.collection("wip_dashboard").doc(key).get(),
+                    12000,
+                    `Timeout membaca ${key}`
+                );
                 if (oldSnap.exists) return JSON.parse(oldSnap.data().payload);
                 return null;
             }
 
             const metaData = metaSnap.data() || {};
-            const chunksCount = metaData.chunks;
+            const chunksCount = Number(metaData.chunks || 0);
             const runId = metaData.runId;
             if (runId) lastKnownRunIds[key] = runId;
-            let fullString = "";
-            let missingChunk = false;
+            if (chunksCount <= 0) return null;
 
-            for (let i = 0; i < chunksCount; i++) {
-                const docId = runId ? `${key}_${runId}_${i}` : `${key}_${i}`;
-                const chunkSnap = await db.collection("wip_dashboard").doc(docId).get();
-                if (chunkSnap.exists) {
-                    fullString += chunkSnap.data().payload;
-                } else {
-                    missingChunk = true;
-                    break;
+            const chunkStrings = new Array(chunksCount);
+            let missingChunk = false;
+            const batchSize = 6;
+
+            for (let start = 0; start < chunksCount; start += batchSize) {
+                const end = Math.min(start + batchSize, chunksCount);
+                const batchPromises = [];
+                for (let i = start; i < end; i++) {
+                    const docId = runId ? `${key}_${runId}_${i}` : `${key}_${i}`;
+                    batchPromises.push(
+                        withTimeout(
+                            db.collection("wip_dashboard").doc(docId).get(),
+                            12000,
+                            `Timeout membaca chunk ${docId}`
+                        ).then(snap => ({ i, snap }))
+                    );
                 }
+                const batchResults = await Promise.all(batchPromises);
+                for (const res of batchResults) {
+                    if (res.snap && res.snap.exists) {
+                        chunkStrings[res.i] = res.snap.data().payload || '';
+                    } else {
+                        missingChunk = true;
+                        break;
+                    }
+                }
+                if (missingChunk) break;
             }
+
             if (!missingChunk) {
-                return JSON.parse(fullString);
+                return JSON.parse(chunkStrings.join(''));
             }
         } catch(e) {
             if (attempt === maxAttempts) {
@@ -356,7 +420,9 @@ const REALTIME_SYNC_KEYS = [
     'last_wip_date',
     'last_wip_periode_wpp',
     'closed_today_records',
-    'paylater_last_sync'
+    'paylater_last_sync',
+    'whereused_master',
+    'whereused_files'
 ];
 
 function refreshOpenModalsOnRealtimeSync(changedKeys) {
@@ -414,6 +480,8 @@ function scheduleRealtimeUiRefresh() {
             }
             if (typeof updateInputStats === 'function') updateInputStats();
             if (typeof renderUploadedFiles === 'function') renderUploadedFiles();
+            if (typeof updateWhereUsedStats === 'function') updateWhereUsedStats();
+            if (typeof renderWhereUsedFiles === 'function') renderWhereUsedFiles();
             safeSetText('info-master-count', globalMasterData.length.toLocaleString() + ' Assy');
 
             const activeTab = window.currentActiveTab || 'overview';
@@ -533,6 +601,16 @@ async function applyRemoteKeySync(key) {
         } else if (key === 'paylater_last_sync') {
             window.paylaterLastSyncText = val || '-';
             safeSetText('py-last-sync-info', `Sync GSheet: ${window.paylaterLastSyncText}`);
+        } else if (key === 'whereused_master') {
+            if (val && typeof val === 'object' && !Array.isArray(val)) {
+                globalWhereUsedDB = val;
+                saveCachedWhereUsedMaster(globalWhereUsedDB);
+                if (typeof updateWhereUsedStats === 'function') updateWhereUsedStats();
+            }
+        } else if (key === 'whereused_files') {
+            uploadedWhereUsedFiles = Array.isArray(val) ? val : [];
+            saveCachedWhereUsedFiles(uploadedWhereUsedFiles);
+            if (typeof renderWhereUsedFiles === 'function') renderWhereUsedFiles();
         }
 
         realtimePendingKeys.add(key);
@@ -1858,6 +1936,46 @@ window.updatePaylaterActionButtonsVisibility = function() {
     if (syncBtn) syncBtn.classList.toggle('hidden', !isLoggedIn);
 };
 
+window.closeAllShDropdowns = function() {
+    document.querySelectorAll('.sh-menu-dropdown-panel').forEach(panel => {
+        panel.classList.add('hidden');
+    });
+};
+
+window.toggleShActionDropdown = function(menuId, event) {
+    if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+    }
+    const target = document.getElementById(menuId);
+    if (!target) return;
+    const willOpen = target.classList.contains('hidden');
+    window.closeAllShDropdowns();
+    if (willOpen) {
+        target.classList.remove('hidden');
+        window.refreshLucideIcons(target);
+    }
+};
+
+document.addEventListener('click', (e) => {
+    if (!e.target.closest('.sh-menu-dropdown-wrap')) {
+        window.closeAllShDropdowns();
+    }
+    const nwuWrap = e.target.closest('#nwu-part-search, #nwu-search-dropdown');
+    if (!nwuWrap) {
+        const dd = document.getElementById('nwu-search-dropdown');
+        if (dd) dd.classList.add('hidden');
+    }
+});
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        window.closeAllShDropdowns();
+        const dd = document.getElementById('nwu-search-dropdown');
+        if (dd) dd.classList.add('hidden');
+    }
+});
+
 window.updateShActionButtonsVisibility = function() {
     const isLoggedIn = Boolean(activeUserPin);
     const isMclUser = activeUserPin === '050205';
@@ -1867,10 +1985,13 @@ window.updateShActionButtonsVisibility = function() {
     const loginBtn = document.getElementById('btn-sh-login');
     if (loginBtn) loginBtn.classList.toggle('hidden', isLoggedIn);
 
-    ['btn-sh-refresh-all', 'btn-sh-batch-confirm', 'btn-sh-batch-input', 'btn-sh-single-input'].forEach(id => {
+    ['btn-sh-no-wu-input', 'btn-sh-refresh-all', 'btn-sh-batch-confirm', 'btn-sh-batch-input', 'btn-sh-single-input'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.toggle('hidden', !canUseShActions);
     });
+
+    const wuMenuWrap = document.getElementById('btn-sh-wu-menu-wrap');
+    if (wuMenuWrap) wuMenuWrap.classList.toggle('hidden', !canUseShActions);
 
     const chatRespBtn = document.getElementById('btn-sh-chat-response');
     if (chatRespBtn) chatRespBtn.classList.toggle('hidden', !isMclUser);
@@ -1885,6 +2006,12 @@ window.updateShActionButtonsVisibility = function() {
 
     const remarksBtn = document.getElementById('btn-sh-batch-remarks');
     if (remarksBtn) remarksBtn.classList.toggle('hidden', !canUseBatchRemarks);
+
+    const manageMenuWrap = document.getElementById('btn-sh-manage-menu-wrap');
+    if (manageMenuWrap) manageMenuWrap.classList.toggle('hidden', !(canUseShActions || canUseBatchRemarks));
+
+    window.closeAllShDropdowns();
+    window.refreshLucideIcons(document.getElementById('sh-action-toolbar'));
 
     if (typeof window.updatePaylaterActionButtonsVisibility === 'function') {
         window.updatePaylaterActionButtonsVisibility();
@@ -2060,6 +2187,133 @@ let globalWipData = [];
 let globalShMaterials = [];
 const SH_MATERIALS_CACHE_KEY = 'ewip_sh_materials_backup';
 const deletedShIdsSession = new Set();
+
+function isShItemClosed(sh) {
+    return Boolean(sh && sh.tanggalKedatangan !== null && sh.tanggalKedatangan !== undefined && String(sh.tanggalKedatangan).trim() !== '');
+}
+
+function isShItemOpen(sh) {
+    return Boolean(sh && !isShItemClosed(sh));
+}
+
+function normalizeShPartKey(val) {
+    return String(val || '').trim().toUpperCase();
+}
+
+function getShItemPartKeys(sh) {
+    if (!sh) return [];
+    const seen = new Set();
+    const out = [];
+    [sh.partName, sh.itemId].forEach(raw => {
+        const k = normalizeShPartKey(raw);
+        if (k && !seen.has(k)) {
+            seen.add(k);
+            out.push(k);
+        }
+    });
+    return out;
+}
+
+function getOpenShByKeyMap(options = {}) {
+    const excludeId = options && options.excludeId !== undefined && options.excludeId !== null
+        ? String(options.excludeId)
+        : null;
+    const map = new Map();
+    (globalShMaterials || []).forEach(sh => {
+        if (!isShItemOpen(sh)) return;
+        if (excludeId !== null && String(sh.id) === excludeId) return;
+        const keys = getShItemPartKeys(sh);
+        keys.forEach(k => {
+            if (!map.has(k)) map.set(k, []);
+            const arr = map.get(k);
+            if (!arr.includes(sh)) arr.push(sh);
+        });
+    });
+    return map;
+}
+
+function findOpenShConflictsForKeys(keysOrVal, options = {}) {
+    const rawList = Array.isArray(keysOrVal) ? keysOrVal : [keysOrVal];
+    const queryKeys = rawList.map(normalizeShPartKey).filter(Boolean);
+    if (queryKeys.length === 0) return [];
+    const openMap = options.openMap || getOpenShByKeyMap(options);
+    const seen = new Set();
+    const matches = [];
+    queryKeys.forEach(k => {
+        const list = openMap.get(k);
+        if (!list) return;
+        list.forEach(sh => {
+            if (!seen.has(sh)) {
+                seen.add(sh);
+                matches.push(sh);
+            }
+        });
+    });
+    return matches;
+}
+
+function getDuplicateOpenShReport() {
+    const openItems = (globalShMaterials || []).filter(isShItemOpen);
+    const keyBuckets = new Map();
+    openItems.forEach(sh => {
+        const keys = getShItemPartKeys(sh);
+        if (keys.length === 0) return;
+        keys.forEach(k => {
+            if (!keyBuckets.has(k)) keyBuckets.set(k, new Set());
+            keyBuckets.get(k).add(sh);
+        });
+    });
+
+    const dupGroupsMap = new Map();
+    keyBuckets.forEach((itemSet, key) => {
+        if (itemSet.size <= 1) return;
+        const items = Array.from(itemSet);
+        const canonKey = normalizeShPartKey(items[0].partName || items[0].itemId) || key;
+        if (!dupGroupsMap.has(canonKey)) {
+            dupGroupsMap.set(canonKey, {
+                key: canonKey,
+                displayName: String(items[0].partName || items[0].itemId || canonKey).trim(),
+                items: [...items],
+                count: items.length
+            });
+        } else {
+            const existing = dupGroupsMap.get(canonKey);
+            const seen = new Set(existing.items);
+            items.forEach(it => {
+                if (!seen.has(it)) {
+                    seen.add(it);
+                    existing.items.push(it);
+                }
+            });
+            existing.count = existing.items.length;
+        }
+    });
+
+    const dupItemsSet = new Set();
+    const itemToDupInfo = new Map();
+    dupGroupsMap.forEach(group => {
+        group.items.forEach(sh => {
+            dupItemsSet.add(sh);
+            const prev = itemToDupInfo.get(sh);
+            if (!prev || group.count > prev.count) {
+                itemToDupInfo.set(sh, {
+                    key: group.key,
+                    displayName: group.displayName,
+                    count: group.count
+                });
+            }
+        });
+    });
+
+    const groups = Array.from(dupGroupsMap.values()).sort((a, b) => b.count - a.count || a.displayName.localeCompare(b.displayName));
+    return {
+        groups,
+        dupItemsSet,
+        itemToDupInfo,
+        duplicatePartCount: groups.length,
+        duplicateRowCount: dupItemsSet.size
+    };
+}
 
 function loadCachedShMaterials() {
     try {
@@ -2425,7 +2679,7 @@ async function persistShMaterialsSafely(progressCb = null, changeLabel = 'Data S
 
     let cloudSh = null;
     try {
-        cloudSh = await loadDB('sh_materials');
+        cloudSh = await withTimeout(loadDB('sh_materials'), 10000, 'Timeout memuat data SH terbaru');
     } catch (e) {
         cloudSh = null;
     }
@@ -2438,7 +2692,11 @@ async function persistShMaterialsSafely(progressCb = null, changeLabel = 'Data S
 
     globalShMaterials = mergedList;
     saveCachedShMaterials(globalShMaterials);
-    await saveDB('sh_materials', globalShMaterials, progressCb, changeLabel);
+    await withTimeout(
+        saveDB('sh_materials', globalShMaterials, progressCb, changeLabel),
+        25000,
+        'Timeout saat menyimpan data SH ke Cloud'
+    );
     if (!options.skipGsheetSync) {
         window.scheduleShGsheetAutoSync(changeLabel);
     }
@@ -3713,10 +3971,20 @@ const safeSetHTML = (id, htmlContent) => { const el = document.getElementById(id
 const safeSetText = (id, textContent) => { const el = document.getElementById(id); if (el) el.innerText = textContent; };
 function preventD(e) { e.preventDefault(); e.stopPropagation(); }
 
+function escapeHtml(val) {
+    return String(val === undefined || val === null ? '' : val)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
 function escapeHtmlAttr(val) {
     return String(val === undefined || val === null ? '' : val)
         .replace(/&/g, '&amp;')
         .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;');
 }
@@ -3925,6 +4193,8 @@ function createProgressToast(options = {}) {
     let finished = false;
     let dismissed = false;
     let dismissTimer = null;
+    let watchdogTimer = null;
+    let trickleTimer = null;
 
     const renderPct = (val) => {
         const clamped = Math.max(0, Math.min(100, Math.round(val)));
@@ -3938,16 +4208,23 @@ function createProgressToast(options = {}) {
         dismissed = true;
         if (trickleTimer) { clearInterval(trickleTimer); trickleTimer = null; }
         if (dismissTimer) { clearTimeout(dismissTimer); dismissTimer = null; }
+        if (watchdogTimer) { clearTimeout(watchdogTimer); watchdogTimer = null; }
         toast.classList.remove('show');
         setTimeout(() => { if (toast.parentNode) toast.remove(); }, 280);
     };
 
     if (closeBtn) {
-        closeBtn.addEventListener('click', dismiss);
+        closeBtn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            dismiss();
+        });
     }
+    toast.addEventListener('click', () => {
+        if (finished) dismiss();
+    });
 
     // Self-progressing smooth trickle so bar advances visibly during network/cloud sync
-    let trickleTimer = setInterval(() => {
+    trickleTimer = setInterval(() => {
         if (finished || dismissed) {
             if (trickleTimer) { clearInterval(trickleTimer); trickleTimer = null; }
             return;
@@ -3959,9 +4236,25 @@ function createProgressToast(options = {}) {
         }
     }, 220);
 
+    // Watchdog agar progress modal tidak pernah macet selamanya
+    const maxLifetimeMs = typeof options.maxLifetimeMs === 'number' ? options.maxLifetimeMs : 45000;
+    watchdogTimer = setTimeout(() => {
+        if (!finished && !dismissed) {
+            finished = true;
+            if (trickleTimer) { clearInterval(trickleTimer); trickleTimer = null; }
+            renderPct(100);
+            toast.classList.remove('info', 'error');
+            toast.classList.add('success', 'is-done');
+            if (iconEl) iconEl.innerHTML = _EWIP_TOAST_SVGS.success;
+            if (stageEl) stageEl.textContent = 'Tersimpan lokal & disinkronkan di latar belakang';
+            dismissTimer = setTimeout(dismiss, 2400);
+        }
+    }, maxLifetimeMs);
+
     return {
+        isFinished() { return finished || dismissed; },
         setProgress(pct, stageText, nextSubtitle) {
-            if (finished) return;
+            if (finished || dismissed) return;
             if (typeof pct === 'number' && !isNaN(pct)) {
                 renderPct(Math.max(currentPct, Math.min(98, pct)));
             }
@@ -3969,9 +4262,10 @@ function createProgressToast(options = {}) {
             if (nextSubtitle && subtitleEl) subtitleEl.textContent = nextSubtitle;
         },
         complete(doneTitle, doneSubtitle) {
-            if (finished) return;
+            if (finished || dismissed) return;
             finished = true;
             if (trickleTimer) { clearInterval(trickleTimer); trickleTimer = null; }
+            if (watchdogTimer) { clearTimeout(watchdogTimer); watchdogTimer = null; }
             renderPct(100);
             toast.classList.remove('info', 'error');
             toast.classList.add('success', 'is-done');
@@ -3979,19 +4273,20 @@ function createProgressToast(options = {}) {
             if (doneTitle && titleEl) titleEl.textContent = doneTitle;
             if (doneSubtitle && subtitleEl) subtitleEl.textContent = doneSubtitle;
             if (stageEl) stageEl.textContent = 'Selesai tersimpan ke Cloud';
-            dismissTimer = setTimeout(dismiss, 4200);
+            dismissTimer = setTimeout(dismiss, 2600);
         },
         fail(errTitle, errSubtitle) {
-            if (finished) return;
+            if (finished || dismissed) return;
             finished = true;
             if (trickleTimer) { clearInterval(trickleTimer); trickleTimer = null; }
+            if (watchdogTimer) { clearTimeout(watchdogTimer); watchdogTimer = null; }
             toast.classList.remove('info', 'success');
             toast.classList.add('error', 'is-error');
             if (iconEl) iconEl.innerHTML = _EWIP_TOAST_SVGS.error;
             if (errTitle && titleEl) titleEl.textContent = errTitle;
             if (errSubtitle && subtitleEl) subtitleEl.textContent = errSubtitle;
             if (stageEl) stageEl.textContent = 'Proses gagal — perubahan dibatalkan';
-            dismissTimer = setTimeout(dismiss, 6500);
+            dismissTimer = setTimeout(dismiss, 5500);
         },
         dismiss
     };
@@ -4535,6 +4830,8 @@ window.openBatchShModal = function() {
     window._batchShValidateSeq++;
     const fileEl = document.getElementById('sh-batch-excel');
     if (fileEl) fileEl.value = '';
+    const bshBanner = document.getElementById('bsh-duplicate-banner');
+    if (bshBanner) bshBanner.classList.add('hidden');
     renderBatchShTable();
     
     document.getElementById('sh-batch-input-modal').classList.remove('hidden');
@@ -4550,6 +4847,47 @@ window.removeBatchShPart = function(id) {
     if (target) target.validateSeq = (target.validateSeq || 0) + 1;
     window.tempBatchShParts = window.tempBatchShParts.filter(p => String(p.id) !== String(id));
     renderBatchShTable();
+};
+
+function getBatchShDuplicateConflicts() {
+    const list = window.tempBatchShParts || [];
+    const openMap = getOpenShByKeyMap();
+    const keyCounts = new Map();
+    list.forEach(p => {
+        const k = normalizeShPartKey(p.part);
+        if (k) keyCounts.set(k, (keyCounts.get(k) || 0) + 1);
+    });
+    const openConflictsById = new Map();
+    const intraDupIds = new Set();
+    const seenKeys = new Set();
+    list.forEach(p => {
+        const k = normalizeShPartKey(p.part);
+        const matches = findOpenShConflictsForKeys(k, { openMap });
+        if (matches.length > 0) openConflictsById.set(String(p.id), matches);
+        if (k && (keyCounts.get(k) || 0) > 1) {
+            if (seenKeys.has(k)) intraDupIds.add(String(p.id));
+            else seenKeys.add(k);
+        }
+    });
+    return { openConflictsById, intraDupIds };
+}
+
+window.removeBatchDuplicateOpenParts = function() {
+    const list = window.tempBatchShParts || [];
+    if (list.length === 0) return;
+    const { openConflictsById, intraDupIds } = getBatchShDuplicateConflicts();
+    const beforeCount = list.length;
+    window.tempBatchShParts = list.filter(p => {
+        const sid = String(p.id);
+        const blocked = openConflictsById.has(sid) || intraDupIds.has(sid);
+        if (blocked) p.validateSeq = (p.validateSeq || 0) + 1;
+        return !blocked;
+    });
+    const removed = beforeCount - window.tempBatchShParts.length;
+    renderBatchShTable();
+    if (removed > 0) {
+        showToast(`${removed} Part duplikat SH OPEN berhasil dihapus dari daftar Batch.`, 'success');
+    }
 };
 
 window.updateBatchPartCategory = function(id, newCat) {
@@ -4597,16 +4935,39 @@ window.updateBatchPartEnd = function(id, newEnd) {
 
 function updateBatchShSummary() {
     const list = window.tempBatchShParts || [];
+    const bannerEl = document.getElementById('bsh-duplicate-banner');
+    const bannerTextEl = document.getElementById('bsh-duplicate-banner-text');
+
     if (list.length === 0) {
+        if (bannerEl) bannerEl.classList.add('hidden');
         safeSetText('bsh-validation-summary', 'Menunggu upload Where Used...');
         return;
     }
+    const { openConflictsById, intraDupIds } = getBatchShDuplicateConflicts();
+    const dupCount = list.filter(p => openConflictsById.has(String(p.id)) || intraDupIds.has(String(p.id))).length;
+    if (bannerEl) {
+        if (dupCount > 0) {
+            const dupNames = list
+                .filter(p => openConflictsById.has(String(p.id)) || intraDupIds.has(String(p.id)))
+                .slice(0, 4)
+                .map(p => p.part)
+                .join(', ');
+            if (bannerTextEl) {
+                bannerTextEl.textContent = `DITOLAK: ${dupCount} Part masih berstatus SH OPEN / duplikat (${dupNames}${dupCount > 4 ? ', ...' : ''}). Hapus sebelum menyimpan.`;
+            }
+            bannerEl.classList.remove('hidden');
+        } else {
+            bannerEl.classList.add('hidden');
+        }
+    }
+
     const validatedCount = list.filter(p => p.isValidated).length;
     const validatingCount = list.filter(p => p.isValidating).length;
     const errorCount = list.filter(p => p.errorMsg).length;
     let summary = `${list.length} Part terdeteksi • ${validatedCount}/${list.length} tervalidasi`;
     if (validatingCount > 0) summary += ` • ${validatingCount} sedang memproses...`;
     if (errorCount > 0) summary += ` • ${errorCount} rentang tidak valid`;
+    if (dupCount > 0) summary += ` • ${dupCount} duplikat SH OPEN (ditolak)`;
     safeSetText('bsh-validation-summary', summary);
 }
 
@@ -4678,18 +5039,32 @@ function renderBatchShTable() {
     }
     const cats = ['Terminal', 'Accessories', 'Wire', 'Tube', 'Lain-lain'];
     const baseOpts = window.batchShPeriodOptionsHtml || '';
+    const { openConflictsById, intraDupIds } = getBatchShDuplicateConflicts();
     const html = window.tempBatchShParts.map(p => {
         const catOpts = cats.map(c => `<option value="${c}" ${p.cat === c ? 'selected' : ''}>${c}</option>`).join('');
         const startOpts = `<option value="" ${!p.pStart ? 'selected' : ''} disabled>- Pilih Awal -</option>` + baseOpts;
         const endOpts = `<option value="" ${!p.pEnd ? 'selected' : ''} disabled>- Pilih Akhir -</option>` + baseOpts + `<option value="Sekarang" class="font-bold text-sky-600">Sekarang</option>`;
         const assyInfo = p.assyCount ? `<span class="text-[10px] font-medium text-gray-400 ml-1">(${p.assyCount} Assy WU)</span>` : '';
+        const openMatches = openConflictsById.get(String(p.id)) || [];
+        const isIntraDup = intraDupIds.has(String(p.id));
+        const isBlocked = openMatches.length > 0 || isIntraDup;
+        const rowBg = isBlocked
+            ? 'bg-red-50/90 hover:bg-red-100/80 border-l-4 border-l-red-500'
+            : 'hover:bg-gray-50/80';
+        let dupBadge = '';
+        if (openMatches.length > 0) {
+            const firstMatch = openMatches[0];
+            dupBadge = `<span class="inline-flex items-center gap-1 bg-red-600 text-white px-1.5 py-0.5 rounded text-[9px] font-black ml-1.5" title="Sudah ada SH OPEN sejak ${escapeShChatHtml(firstMatch.tanggalSH || '-')} oleh ${escapeShChatHtml(firstMatch.inputter || 'Sistem')}">SH OPEN (Ditolak)</span>`;
+        } else if (isIntraDup) {
+            dupBadge = `<span class="inline-flex items-center gap-1 bg-amber-600 text-white px-1.5 py-0.5 rounded text-[9px] font-black ml-1.5">Duplikat List</span>`;
+        }
 
         return `
-        <tr id="bsh-row-${p.id}" class="border-b border-gray-100 hover:bg-gray-50/80">
+        <tr id="bsh-row-${p.id}" class="border-b border-gray-100 ${rowBg}">
             <td class="p-2 text-center">
                 <button onclick="removeBatchShPart('${p.id}')" title="Hapus Part" class="text-red-500 hover:bg-red-50 p-1 rounded transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
             </td>
-            <td class="p-2 font-bold text-gray-800 whitespace-nowrap">${p.part}${assyInfo}</td>
+            <td class="p-2 font-bold ${isBlocked ? 'text-red-800' : 'text-gray-800'} whitespace-nowrap">${escapeShChatHtml(p.part)}${assyInfo}${dupBadge}</td>
             <td class="p-2">
                 <select onchange="updateBatchPartCategory('${p.id}', this.value)" class="w-full text-[11px] border border-gray-200 rounded px-2 py-1 bg-white text-gray-700 font-semibold focus:border-indigo-500 outline-none">${catOpts}</select>
             </td>
@@ -4939,6 +5314,16 @@ window.handleBatchShExcel = async function(event) {
             await new Promise(r => setTimeout(r, 0));
             if (parseSeq !== window._batchShValidateSeq) return;
 
+            const shPeriodeList = getAvailableShPeriodeWPP();
+            const defaultStart = shPeriodeList.length > 0 ? shPeriodeList[0] : '';
+            const defaultEnd = defaultStart ? 'Sekarang' : '';
+            if (!window.batchShPeriodOptionsHtml && shPeriodeList.length > 0) {
+                window.batchShPeriodOptionsHtml = shPeriodeList.map(pwKey => {
+                    const [per, wp] = pwKey.split('_');
+                    return `<option value="${pwKey}">${per} - WP ${wp}</option>`;
+                }).join('');
+            }
+
             const baseId = Date.now() * 1000;
             let idxCounter = 0;
 
@@ -4946,8 +5331,8 @@ window.handleBatchShExcel = async function(event) {
                 id: baseId + (idxCounter++),
                 part: info.part,
                 cat: info.cat,
-                pStart: '',
-                pEnd: '',
+                pStart: defaultStart,
+                pEnd: defaultEnd,
                 assyCount: info.assySet.size,
                 relevantAssys: Array.from(info.assySet),
                 usageMap: info.usageMap,
@@ -4955,14 +5340,28 @@ window.handleBatchShExcel = async function(event) {
                 totalNeedMaterial: 0,
                 totalCct: 0,
                 isValidated: false,
-                isValidating: false,
+                isValidating: Boolean(defaultStart && defaultEnd),
                 validateSeq: 0,
                 errorMsg: '',
                 autoParsed: true
             }));
 
             renderBatchShTable();
-            showToast(`Berhasil ekstrak ${window.tempBatchShParts.length} Part (${window.tempBatchShExcelData.length} baris). Isi Kategori & Rentang langsung di tabel!`, "success");
+            const { openConflictsById } = getBatchShDuplicateConflicts();
+            if (defaultStart && defaultEnd) {
+                await validateBatchPartsBulk(window.tempBatchShParts, parseSeq, () => window._batchShValidateSeq, 'bsh');
+                if (openConflictsById.size > 0) {
+                    showToast(`Terdeteksi ${openConflictsById.size} Part masih berstatus SH OPEN (ditolak). Hapus Part duplikat sebelum menyimpan.`, "error");
+                } else {
+                    showToast(`Berhasil ekstrak ${window.tempBatchShParts.length} Part (${window.tempBatchShExcelData.length} baris) & validasi otomatis selesai!`, "success");
+                }
+            } else {
+                if (openConflictsById.size > 0) {
+                    showToast(`Terdeteksi ${openConflictsById.size} Part masih berstatus SH OPEN (ditolak). Hapus Part duplikat sebelum menyimpan.`, "error");
+                } else {
+                    showToast(`Berhasil ekstrak ${window.tempBatchShParts.length} Part (${window.tempBatchShExcelData.length} baris). Pilih Kategori & Rentang langsung di tabel!`, "success");
+                }
+            }
         } else {
             window.tempBatchShParts = [];
             renderBatchShTable();
@@ -4975,9 +5374,118 @@ window.handleBatchShExcel = async function(event) {
     }
 };
 
+async function validateBatchPartsBulk(partsList, parseSeq, getSeqFn, prefix = 'bsh') {
+    if (!Array.isArray(partsList) || partsList.length === 0) return;
+    const shPeriodeList = getAvailableShPeriodeWPP();
+    const wipMap = new Map();
+    globalWipData.forEach(w => wipMap.set(w._uid, w));
+
+    const masterOpenByAssy = new Map();
+    const totalMaster = globalMasterData.length;
+    for (let i = 0; i < totalMaster; i++) {
+        const m = globalMasterData[i];
+        if (!m || m._status === 'CLOSED') continue;
+        const cleanA = superCleanAssy(m.ASSY);
+        if (!cleanA) continue;
+        if (!masterOpenByAssy.has(cleanA)) masterOpenByAssy.set(cleanA, []);
+        masterOpenByAssy.get(cleanA).push(m);
+    }
+
+    const findIdx = (val) => {
+        const v = String(val).trim();
+        let idx = shPeriodeList.indexOf(v);
+        if (idx === -1 && !v.includes('_')) idx = shPeriodeList.findIndex(k => k.startsWith(v));
+        return idx;
+    };
+
+    for (let idx = 0; idx < partsList.length; idx++) {
+        if (parseSeq !== getSeqFn()) return;
+        const partObj = partsList[idx];
+        if (!partObj.pStart || !partObj.pEnd) {
+            partObj.isValidating = false;
+            partObj.isValidated = false;
+            continue;
+        }
+        const sIdx = findIdx(partObj.pStart);
+        let validKeys = [];
+        if (partObj.pEnd === 'Sekarang') {
+            if (sIdx === -1) {
+                partObj.isValidating = false;
+                partObj.isValidated = false;
+                partObj.errorMsg = 'Rentang awal tidak valid';
+                if (prefix === 'nwu') renderNoWuShRowResult(partObj);
+                else renderBatchShRowResult(partObj);
+                continue;
+            }
+            validKeys = shPeriodeList.slice(sIdx);
+        } else {
+            const eIdx = findIdx(partObj.pEnd);
+            if (sIdx === -1 || eIdx === -1 || sIdx > eIdx) {
+                partObj.isValidating = false;
+                partObj.isValidated = false;
+                partObj.errorMsg = 'Rentang tidak valid (Awal > Akhir)';
+                if (prefix === 'nwu') renderNoWuShRowResult(partObj);
+                else renderBatchShRowResult(partObj);
+                continue;
+            }
+            validKeys = shPeriodeList.slice(sIdx, eIdx + 1);
+        }
+
+        const validKeySet = new Set(validKeys);
+        const usageMap = partObj.usageMap || {};
+        const assys = partObj.relevantAssys || [];
+        let totalCct = 0;
+        let totalNeed = 0;
+        const uids = [];
+
+        for (let a = 0; a < assys.length; a++) {
+            const cleanA = assys[a];
+            const matches = masterOpenByAssy.get(cleanA);
+            if (!matches) continue;
+            const usage = usageMap[cleanA] || 1;
+            for (let k = 0; k < matches.length; k++) {
+                const m = matches[k];
+                const mPwKey = (m.PERIODE || '-') + '_' + getWPP(String(m.WP || '-').trim());
+                if (!validKeySet.has(mPwKey)) continue;
+                const w = wipMap.get(m._uid);
+                totalCct += (w && w['PP CCT'] ? parseFloat(w['PP CCT']) : parseFloat(m['TOTAL CCT'] || 0));
+                totalNeed += parseFloat(m['QTY'] || 0) * usage;
+                uids.push(m._uid);
+            }
+        }
+
+        partObj.targetUids = uids;
+        partObj.totalNeedMaterial = totalNeed;
+        partObj.totalCct = totalCct;
+        partObj.isValidating = false;
+        partObj.isValidated = true;
+        partObj.errorMsg = '';
+        if (prefix === 'nwu') renderNoWuShRowResult(partObj);
+        else renderBatchShRowResult(partObj);
+
+        if ((idx + 1) % 25 === 0) {
+            if (prefix === 'nwu') updateNoWuShSummary();
+            else updateBatchShSummary();
+            await new Promise(r => setTimeout(r, 0));
+        }
+    }
+    if (prefix === 'nwu') updateNoWuShSummary();
+    else updateBatchShSummary();
+}
+
 window.confirmBatchSh = async function() {
     if (!Array.isArray(window.tempBatchShParts) || window.tempBatchShParts.length === 0) {
         showToast("Upload file Where Used terlebih dahulu!", "warning");
+        return;
+    }
+
+    const { openConflictsById, intraDupIds } = getBatchShDuplicateConflicts();
+    if (openConflictsById.size > 0 || intraDupIds.size > 0) {
+        renderBatchShTable();
+        const conflictNames = window.tempBatchShParts
+            .filter(p => openConflictsById.has(String(p.id)) || intraDupIds.has(String(p.id)))
+            .map(p => p.part);
+        showToast(`DITOLAK: ${conflictNames.length} Part masih berstatus SH OPEN / duplikat (${conflictNames.slice(0, 3).join(', ')}${conflictNames.length > 3 ? '...' : ''}). Hapus Part duplikat terlebih dahulu!`, "error");
         return;
     }
 
@@ -5000,9 +5508,24 @@ window.confirmBatchSh = async function() {
             if (!ok) return;
         }
     }
+
+    const postCheck = getBatchShDuplicateConflicts();
+    if (postCheck.openConflictsById.size > 0 || postCheck.intraDupIds.size > 0) {
+        renderBatchShTable();
+        showToast("DITOLAK: Terdapat Part yang sudah berstatus SH OPEN di sistem. Hapus Part duplikat terlebih dahulu!", "error");
+        return;
+    }
     
     let dateToday = getTodayDateStr().split('-').reverse().join('-');
     const baseBatchId = Date.now() * 1000;
+    const compNameByPart = new Map();
+    (window.tempBatchShExcelData || []).forEach(r => {
+        if (r && r.part && r.componentName && !compNameByPart.has(r.part.toUpperCase())) {
+            compNameByPart.set(r.part.toUpperCase(), r.componentName);
+        }
+    });
+    const wuEntriesToSave = [];
+
     window.tempBatchShParts.forEach((p, idx) => {
         globalShMaterials.push({
             partName: p.part,
@@ -5022,10 +5545,20 @@ window.confirmBatchSh = async function() {
             tanggalKedatangan: null,
             inputter: activeUserPin ? AUTH_PROFILES[activeUserPin] : 'Sistem'
         });
+        wuEntriesToSave.push({
+            part: p.part,
+            category: p.cat,
+            componentName: compNameByPart.get(String(p.part).toUpperCase()) || '',
+            usageMap: p.usageMap || {},
+            assys: p.relevantAssys || []
+        });
     });
 
     await executeSilentCRUD(async () => {
         await persistShMaterialsSafely(null, 'Data SH (Batch) ditambahkan');
+        if (wuEntriesToSave.length > 0 && typeof upsertWhereUsedEntries === 'function') {
+            upsertWhereUsedEntries(wuEntriesToSave, { changeLabel: 'Auto-simpan Where-Used dari Batch SH' });
+        }
     }, "Batch Shortage Berhasil Disimpan!", btn);
     closeBatchShModal();
 };
@@ -5109,33 +5642,53 @@ window.executeBatchConfirm = async function() {
         initialStage: 'Menyelaraskan data Cloud...'
     });
 
+    let cloudCommitted = false;
+    let settled = false;
     try {
         progressToast.setProgress(24, 'Menyelaraskan data SH dengan Cloud...');
         await persistShMaterialsSafely((pct) => {
             progressToast.setProgress(35 + Math.round((pct || 0) * 0.55), 'Menyimpan kedatangan ke Cloud...');
         }, 'Kedatangan Material SH dikonfirmasi');
+        cloudCommitted = true;
 
-        progressToast.setProgress(94, 'Menyegarkan tampilan dashboard...');
-        if (typeof renderShMaterials === 'function') renderShMaterials();
-        if (document.getElementById('view-overview') && !document.getElementById('view-overview').classList.contains('hidden')) renderOverviewDashboard();
-        if (document.getElementById('view-report') && !document.getElementById('view-report').classList.contains('hidden')) renderReportWIP();
-        if (document.getElementById('view-control') && !document.getElementById('view-control').classList.contains('hidden')) renderControlOutstanding();
+        progressToast.setProgress(95, 'Menyegarkan tampilan dashboard...');
+        try { if (typeof renderShMaterials === 'function') renderShMaterials(); } catch (uiErr) { console.warn('Render SH warning:', uiErr); }
+        try { if (document.getElementById('view-overview') && !document.getElementById('view-overview').classList.contains('hidden')) renderOverviewDashboard(); } catch (uiErr) { console.warn('Render overview warning:', uiErr); }
+        try { if (document.getElementById('view-report') && !document.getElementById('view-report').classList.contains('hidden')) renderReportWIP(); } catch (uiErr) { console.warn('Render report warning:', uiErr); }
+        try { if (document.getElementById('view-control') && !document.getElementById('view-control').classList.contains('hidden')) renderControlOutstanding(); } catch (uiErr) { console.warn('Render control warning:', uiErr); }
 
+        settled = true;
         progressToast.complete(
             `${updatedCount} Material SH Berhasil Ditutup!`,
             `Kedatangan (${formattedDate}) tersimpan & seluruh tampilan telah diperbarui.`
         );
     } catch (e) {
         console.error(e);
-        prevStates.forEach(st => {
-            st.sh.tanggalKedatangan = st.tanggalKedatangan;
-            st.sh.picClosed = st.picClosed;
-        });
-        try { if (typeof renderShMaterials === 'function') renderShMaterials(); } catch (err) {}
-        progressToast.fail(
-            'Gagal Konfirmasi Kedatangan SH',
-            (e && e.message) ? e.message : 'Koneksi ke Cloud terganggu. Silakan coba lagi.'
-        );
+        if (!cloudCommitted) {
+            prevStates.forEach(st => {
+                st.sh.tanggalKedatangan = st.tanggalKedatangan;
+                st.sh.picClosed = st.picClosed;
+            });
+            try { if (typeof renderShMaterials === 'function') renderShMaterials(); } catch (err) {}
+            settled = true;
+            progressToast.fail(
+                'Gagal Konfirmasi Kedatangan SH',
+                (e && e.message) ? e.message : 'Koneksi ke Cloud terganggu. Silakan coba lagi.'
+            );
+        } else {
+            settled = true;
+            progressToast.complete(
+                `${updatedCount} Material SH Berhasil Ditutup!`,
+                `Kedatangan (${formattedDate}) telah tersimpan.`
+            );
+        }
+    } finally {
+        if (!settled && progressToast && !progressToast.isFinished()) {
+            progressToast.complete(
+                `${updatedCount} Material SH Berhasil Ditutup!`,
+                `Kedatangan (${formattedDate}) telah diproses.`
+            );
+        }
     }
 };
 
@@ -5315,6 +5868,32 @@ window.onload = async function() {
     } else {
         globalShMaterials = cachedShMaterials;
     }
+
+    const [loadedWuMaster, loadedWuFiles, cachedWuMaster, cachedWuFiles] = await Promise.all([
+        loadDB('whereused_master'),
+        loadDB('whereused_files'),
+        loadCachedWhereUsedMaster(),
+        loadCachedWhereUsedFiles()
+    ]);
+    if (loadedWuMaster && typeof loadedWuMaster === 'object' && !Array.isArray(loadedWuMaster) && Object.keys(loadedWuMaster).length > 0) {
+        globalWhereUsedDB = loadedWuMaster;
+        saveCachedWhereUsedMaster(globalWhereUsedDB);
+    } else if (cachedWuMaster && typeof cachedWuMaster === 'object' && Object.keys(cachedWuMaster).length > 0) {
+        globalWhereUsedDB = cachedWuMaster;
+    } else {
+        globalWhereUsedDB = {};
+    }
+    if (Array.isArray(loadedWuFiles) && loadedWuFiles.length > 0) {
+        uploadedWhereUsedFiles = loadedWuFiles;
+        saveCachedWhereUsedFiles(uploadedWhereUsedFiles);
+    } else if (Array.isArray(cachedWuFiles) && cachedWuFiles.length > 0) {
+        uploadedWhereUsedFiles = cachedWuFiles;
+    } else {
+        uploadedWhereUsedFiles = [];
+    }
+    if (typeof hydrateWhereUsedFromShHistory === 'function') {
+        hydrateWhereUsedFromShHistory();
+    }
     dailyHistory = (await loadDB('daily_history')) || [];
     globalAssyPaylater = (await loadDB('assy_paylater')) || [];
     let savedPyLastSync = await loadDB('paylater_last_sync');
@@ -5420,6 +5999,9 @@ window.onload = async function() {
 
     setLoaderState('Menyiapkan Dashboard...', 'Merender antarmuka pengguna', 98, 'Finishing up');
     
+    if (typeof updateWhereUsedStats === 'function') updateWhereUsedStats();
+    if (typeof renderWhereUsedFiles === 'function') renderWhereUsedFiles();
+
     if(globalMasterData.length > 0) {
         updateWipDependencies(); updateInputStats(); updateGlobalThresholdUI(); renderUploadedFiles();
         try { setupControlHeaders(); } catch(e) { console.error(e); }
@@ -5542,6 +6124,7 @@ window.syncAppAfterThemeChange = function() {
 };
 
 function switchTab(tabId) {
+    if (typeof window.closeAllShDropdowns === 'function') window.closeAllShDropdowns();
     window.currentActiveTab = tabId;
     window.__ewipDirtyTabs.delete(tabId);
     ['overview', 'report', 'control', 'sh', 'paylater', 'rocket', 'master', 'input'].forEach(id => {
@@ -5559,7 +6142,12 @@ function switchTab(tabId) {
     if(tabId === 'sh') renderShMaterials();
     if(tabId === 'paylater') renderPaylaterTable();
     if(tabId === 'rocket') renderRocketTable();
-    if(tabId === 'master') { safeSetText('info-master-count', globalMasterData.length.toLocaleString() + ' Assy'); renderUploadedFiles(); }
+    if(tabId === 'master') {
+        safeSetText('info-master-count', globalMasterData.length.toLocaleString() + ' Assy');
+        renderUploadedFiles();
+        if (typeof updateWhereUsedStats === 'function') updateWhereUsedStats();
+        if (typeof renderWhereUsedFiles === 'function') renderWhereUsedFiles();
+    }
     if(tabId === 'input') { updateInputStats(); renderUploadedFiles(); }
     if (typeof window.syncBeigeScriptOverlays === 'function') window.syncBeigeScriptOverlays();
     if (typeof window.syncDisneyPrincessOverlays === 'function') window.syncDisneyPrincessOverlays();
@@ -5570,6 +6158,9 @@ function switchTab(tabId) {
 async function resetData() {
     if(confirm("Yakin melakukan Factory Reset? Seluruh Data Master, WIP, dan SH Material akan dihapus permanen di Server Cloud.")) {
         globalMasterData = []; globalWipData = []; globalUniquePeriodeWPP = []; globalLastUniquePeriodeWPP = []; globalPrevWipSnapshot = []; globalClosedTodayRecords = { date: '', cycleDate: '', items: [] }; dailyHistory = []; globalSTWCSettings = {};
+        globalWhereUsedDB = {}; uploadedWhereUsedFiles = [];
+        saveCachedWhereUsedMaster(globalWhereUsedDB);
+        saveCachedWhereUsedFiles(uploadedWhereUsedFiles);
         saveCachedLastPeriodeWpp([]);
         saveCachedClosedTodayRecords(globalClosedTodayRecords);
         globalCutoffPWKey = null; globalDelayPWKey = null; masterHeaders = []; activePeriodeTab = 'ALL'; activeOverviewCat = 'ALL'; activeOverdueWP = 'ALL'; activeClosedWP = 'ALL';
@@ -5583,11 +6174,16 @@ async function resetData() {
             await saveDB('wip_prev_snapshot', []);
             await saveDB('closed_today_records', { date: '', cycleDate: '', items: [] });
             await saveDB('last_wip_consolidate', null);
+            await saveDB('whereused_master', {});
+            await saveDB('whereused_files', []);
             
             document.getElementById('nav-center-menus').classList.remove('flex'); document.getElementById('nav-center-menus').classList.add('hidden');
             document.getElementById('global-threshold-bar').classList.add('hidden');
             document.getElementById('btn-reset').classList.add('hidden');
-            updateInputStats(); switchTab('master'); showToast('Factory Reset Berhasil.', 'success');
+            updateInputStats();
+            if (typeof updateWhereUsedStats === 'function') updateWhereUsedStats();
+            if (typeof renderWhereUsedFiles === 'function') renderWhereUsedFiles();
+            switchTab('master'); showToast('Factory Reset Berhasil.', 'success');
         } catch(e) {}
     }
 }
@@ -5848,6 +6444,58 @@ function parseSpreadsheetMlXmlToRows(xmlStr) {
     return grid;
 }
 
+function parseDelimitedTextToRows(text) {
+    const src = String(text || '');
+    if (!src.trim()) return [];
+    const firstLineEnd = src.indexOf('\n');
+    const firstLine = firstLineEnd === -1 ? src.slice(0, 1024) : src.slice(0, firstLineEnd);
+    const commaCount = (firstLine.match(/,/g) || []).length;
+    const semiCount = (firstLine.match(/;/g) || []).length;
+    const tabCount = (firstLine.match(/\t/g) || []).length;
+    let delim = ',';
+    if (tabCount > commaCount && tabCount > semiCount) delim = '\t';
+    else if (semiCount > commaCount) delim = ';';
+
+    const rows = [];
+    let row = [];
+    let cur = '';
+    let inQuotes = false;
+    for (let i = 0; i < src.length; i++) {
+        const c = src[i];
+        if (inQuotes) {
+            if (c === '"' && src[i + 1] === '"') {
+                cur += '"';
+                i++;
+            } else if (c === '"') {
+                inQuotes = false;
+            } else {
+                cur += c;
+            }
+        } else {
+            if (c === '"') {
+                inQuotes = true;
+            } else if (c === delim) {
+                row.push(cur);
+                cur = '';
+            } else if (c === '\n') {
+                row.push(cur);
+                rows.push(row);
+                row = [];
+                cur = '';
+            } else if (c === '\r') {
+                // ignore CR
+            } else {
+                cur += c;
+            }
+        }
+    }
+    if (cur.length > 0 || row.length > 0) {
+        row.push(cur);
+        rows.push(row);
+    }
+    return rows;
+}
+
 function parseExcelToSheetRows(uint8Array, fileName = '') {
     if (!uint8Array || uint8Array.length === 0) return { rows: [], workbook: null };
 
@@ -5880,6 +6528,12 @@ function parseExcelToSheetRows(uint8Array, fileName = '') {
             } catch (e) {}
             const xmlRows = parseSpreadsheetMlXmlToRows(text);
             if (xmlRows.length > 0) return { rows: xmlRows, workbook: null };
+        }
+        if (/\.csv$/i.test(String(fileName || '').trim()) || /[,;\t]/.test(headSample)) {
+            const csvRows = parseDelimitedTextToRows(text);
+            if (csvRows.length > 0 && csvRows.some(r => r.length > 1)) {
+                return { rows: csvRows, workbook: null };
+            }
         }
         try {
             const wbTxt = XLSX.read(text, { type: 'string', raw: false });
@@ -6010,6 +6664,1278 @@ function renderUploadedFiles() {
     window.refreshLucideIcons(masterList);
     window.refreshLucideIcons(wipList);
 }
+
+// ==========================================
+// MASTER WHERE-USED ENGINE & INPUT SH (TANPA WHEREUSED)
+// ==========================================
+let globalWhereUsedDB = {};
+let uploadedWhereUsedFiles = [];
+const WU_IDB_NAME = 'ewip_cache_v1';
+const WU_IDB_STORE = 'kv';
+const WU_MASTER_LS_KEY = 'ewip_whereused_master_v1';
+const WU_FILES_LS_KEY = 'ewip_whereused_files_v1';
+
+function openWuIdb() {
+    return new Promise((resolve) => {
+        if (typeof indexedDB === 'undefined') { resolve(null); return; }
+        try {
+            const req = indexedDB.open(WU_IDB_NAME, 1);
+            req.onupgradeneeded = (ev) => {
+                const dbRef = ev.target.result;
+                if (!dbRef.objectStoreNames.contains(WU_IDB_STORE)) {
+                    dbRef.createObjectStore(WU_IDB_STORE);
+                }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(null);
+        } catch (e) { resolve(null); }
+    });
+}
+
+async function idbGetValue(key) {
+    const dbRef = await openWuIdb();
+    if (!dbRef) return null;
+    return new Promise((resolve) => {
+        try {
+            const tx = dbRef.transaction(WU_IDB_STORE, 'readonly');
+            const store = tx.objectStore(WU_IDB_STORE);
+            const req = store.get(key);
+            req.onsuccess = () => resolve(req.result !== undefined ? req.result : null);
+            req.onerror = () => resolve(null);
+        } catch (e) { resolve(null); }
+    });
+}
+
+async function idbSetValue(key, val) {
+    const dbRef = await openWuIdb();
+    if (!dbRef) return false;
+    return new Promise((resolve) => {
+        try {
+            const tx = dbRef.transaction(WU_IDB_STORE, 'readwrite');
+            const store = tx.objectStore(WU_IDB_STORE);
+            const req = store.put(val, key);
+            req.onsuccess = () => resolve(true);
+            req.onerror = () => resolve(false);
+        } catch (e) { resolve(false); }
+    });
+}
+
+async function loadCachedWhereUsedMaster() {
+    const fromIdb = await idbGetValue('whereused_master');
+    if (fromIdb && typeof fromIdb === 'object' && !Array.isArray(fromIdb)) return fromIdb;
+    try {
+        const raw = localStorage.getItem(WU_MASTER_LS_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+    } catch (e) { return {}; }
+}
+
+function saveCachedWhereUsedMaster(dbObj) {
+    const safeObj = (dbObj && typeof dbObj === 'object' && !Array.isArray(dbObj)) ? dbObj : {};
+    idbSetValue('whereused_master', safeObj).catch(() => {});
+    try {
+        const str = JSON.stringify(safeObj);
+        if (str.length < 1800000) localStorage.setItem(WU_MASTER_LS_KEY, str);
+    } catch (e) {}
+}
+
+async function loadCachedWhereUsedFiles() {
+    const fromIdb = await idbGetValue('whereused_files');
+    if (Array.isArray(fromIdb)) return fromIdb;
+    try {
+        const raw = localStorage.getItem(WU_FILES_LS_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        return Array.isArray(parsed) ? parsed : [];
+    } catch (e) { return []; }
+}
+
+function saveCachedWhereUsedFiles(list) {
+    const safeList = Array.isArray(list) ? list : [];
+    idbSetValue('whereused_files', safeList).catch(() => {});
+    try { localStorage.setItem(WU_FILES_LS_KEY, JSON.stringify(safeList)); } catch (e) {}
+}
+
+function getWhereUsedStats() {
+    const keys = Object.keys(globalWhereUsedDB || {});
+    let totalRelations = 0;
+    for (let i = 0; i < keys.length; i++) {
+        const entry = globalWhereUsedDB[keys[i]];
+        if (entry && entry.a && typeof entry.a === 'object') {
+            totalRelations += Object.keys(entry.a).length;
+        }
+    }
+    return { partsCount: keys.length, relationsCount: totalRelations };
+}
+
+function updateWhereUsedStats() {
+    const stats = getWhereUsedStats();
+    const partsEl = document.getElementById('info-whereused-parts');
+    if (partsEl) partsEl.innerHTML = `${stats.partsCount.toLocaleString('id-ID')} <span class="text-xs font-bold">Part</span>`;
+    const rowsEl = document.getElementById('info-whereused-rows');
+    if (rowsEl) rowsEl.innerHTML = `${stats.relationsCount.toLocaleString('id-ID')} <span class="text-xs font-bold">Relasi</span>`;
+    safeSetText('nwu-db-status', `${stats.partsCount.toLocaleString('id-ID')} Part • ${stats.relationsCount.toLocaleString('id-ID')} Relasi`);
+}
+
+function renderWhereUsedFiles() {
+    const listEl = document.getElementById('whereused-file-list');
+    if (!listEl) return;
+    if (!Array.isArray(uploadedWhereUsedFiles) || uploadedWhereUsedFiles.length === 0) {
+        listEl.innerHTML = '<p class="text-[10px] text-gray-400 font-medium">Belum ada file Master Where-Used terunggah.</p>';
+        return;
+    }
+    listEl.innerHTML = uploadedWhereUsedFiles.map(item => {
+        const isObj = item && typeof item === 'object';
+        const fname = isObj ? (item.name || '-') : String(item || '-');
+        const meta = isObj
+            ? `${Number(item.partsCount || 0).toLocaleString('id-ID')} Part • ${Number(item.rowsCount || 0).toLocaleString('id-ID')} baris${item.uploadedAt ? ' • ' + item.uploadedAt : ''}`
+            : 'Master Where-Used';
+        return `
+        <div class="flex items-center justify-between bg-white border border-amber-200/80 px-3 py-2 rounded-lg shadow-sm">
+            <div class="flex items-center gap-2 min-w-0">
+                <i data-lucide="file-spreadsheet" class="w-4 h-4 text-amber-500 shrink-0"></i>
+                <div class="min-w-0">
+                    <div class="text-[11px] font-bold text-gray-700 truncate" title="${escapeHtmlAttr(fname)}">${escapeHtmlAttr(fname)}</div>
+                    <div class="text-[9px] text-gray-400 font-medium truncate">${escapeHtmlAttr(meta)}</div>
+                </div>
+            </div>
+        </div>`;
+    }).join('');
+    window.refreshLucideIcons(listEl);
+}
+
+function upsertWhereUsedEntries(entries, options = {}) {
+    if (!Array.isArray(entries) || entries.length === 0) return false;
+    const onlyIfMissing = Boolean(options && options.onlyIfMissing);
+    let changed = false;
+
+    entries.forEach(item => {
+        if (!item || !item.part) return;
+        const partDisplay = String(item.part).trim();
+        if (!partDisplay) return;
+        const partKey = partDisplay.toUpperCase();
+        const catVal = String(item.category || '').trim();
+        const compName = String(item.componentName || '').trim();
+        const usageMap = (item.usageMap && typeof item.usageMap === 'object') ? item.usageMap : {};
+        const assyList = Array.isArray(item.assys) ? item.assys : Object.keys(usageMap);
+
+        let existing = globalWhereUsedDB[partKey];
+        if (!existing) {
+            existing = {
+                p: partDisplay,
+                c: catVal || (compName ? mapShCategoryFromName(compName) : '') || 'Lain-lain',
+                a: {}
+            };
+            if (compName) existing.n = compName;
+            globalWhereUsedDB[partKey] = existing;
+            changed = true;
+        } else {
+            if (!existing.a || typeof existing.a !== 'object') existing.a = {};
+            if (!onlyIfMissing) {
+                if (catVal && (catVal !== 'Lain-lain' || !existing.c)) {
+                    if (existing.c !== catVal) { existing.c = catVal; changed = true; }
+                }
+                if (compName && existing.n !== compName) {
+                    existing.n = compName;
+                    changed = true;
+                }
+            }
+        }
+
+        const addAssy = (rawA, usageRaw) => {
+            const cleanA = superCleanAssy(rawA);
+            if (!cleanA) return;
+            const parsedUsage = parseFloat(usageRaw);
+            const usageVal = (!isNaN(parsedUsage) && parsedUsage > 0) ? parsedUsage : 1;
+            if (onlyIfMissing && existing.a[cleanA] !== undefined) return;
+            if (existing.a[cleanA] !== usageVal) {
+                existing.a[cleanA] = usageVal;
+                changed = true;
+            }
+        };
+
+        Object.keys(usageMap).forEach(aKey => addAssy(aKey, usageMap[aKey]));
+        assyList.forEach(aKey => {
+            const cleanA = superCleanAssy(aKey);
+            if (cleanA && existing.a[cleanA] === undefined && usageMap[aKey] === undefined) {
+                addAssy(cleanA, 1);
+            }
+        });
+    });
+
+    if (changed) {
+        saveCachedWhereUsedMaster(globalWhereUsedDB);
+        if (typeof updateWhereUsedStats === 'function') updateWhereUsedStats();
+        if (!options.skipCloudSave && isFirebaseActive) {
+            const label = options.changeLabel || 'Database Master Where-Used diperbarui';
+            saveDB('whereused_master', globalWhereUsedDB, null, label).catch(err => {
+                console.warn('Background save whereused_master warning:', err);
+            });
+        }
+    }
+    return changed;
+}
+
+function hydrateWhereUsedFromShHistory() {
+    if (!Array.isArray(globalShMaterials) || globalShMaterials.length === 0) return;
+    const entries = [];
+    globalShMaterials.forEach(sh => {
+        if (!sh) return;
+        const part = String(sh.partName || sh.itemId || '').trim();
+        const hasAssys = Array.isArray(sh.affectedAssys) && sh.affectedAssys.length > 0;
+        const hasUsageMap = sh.assyUsageMap && typeof sh.assyUsageMap === 'object' && Object.keys(sh.assyUsageMap).length > 0;
+        if (!part || (!hasAssys && !hasUsageMap)) return;
+        entries.push({
+            part,
+            category: sh.type || 'Lain-lain',
+            usageMap: sh.assyUsageMap || {},
+            assys: sh.affectedAssys || []
+        });
+    });
+    if (entries.length > 0) {
+        upsertWhereUsedEntries(entries, { onlyIfMissing: true, skipCloudSave: true });
+    }
+}
+
+window.resetWhereUsedData = async function() {
+    if (confirm("Hapus SELURUH Database Master Where-Used (SH) dari Server? Menu Input SH (Tanpa WhereUsed) akan kehilangan referensi sampai data diupload ulang.")) {
+        globalWhereUsedDB = {};
+        uploadedWhereUsedFiles = [];
+        saveCachedWhereUsedMaster({});
+        saveCachedWhereUsedFiles([]);
+        updateWhereUsedStats();
+        renderWhereUsedFiles();
+        try {
+            await saveDB('whereused_master', {}, null, 'Database Master Where-Used dikosongkan');
+            await saveDB('whereused_files', []);
+            showToast('Database Master Where-Used telah dikosongkan.', 'success');
+        } catch (e) {
+            console.warn('Reset whereused cloud warning:', e);
+            showToast('Database Master Where-Used lokal dikosongkan.', 'warning');
+        }
+    }
+};
+
+function parseWhereUsedSheetRowsIntoMap(jsonData, targetMap) {
+    if (!Array.isArray(jsonData) || jsonData.length === 0) return { valid: false, rowsCount: 0 };
+    const metaInfo = extractWhereUsedMetadata(jsonData);
+    let partIdx = -1, assyIdx = -1, qtyIdx = -1, nameIdx = -1;
+    let startRow = -1;
+
+    for (let r = 0; r < Math.min(40, jsonData.length); r++) {
+        const row = jsonData[r];
+        if (!row) continue;
+        let pIdx = -1, aIdx = -1, qIdx = -1, nIdx = -1;
+        for (let c = 0; c < row.length; c++) {
+            const val = String(row[c] || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+            if (!val) continue;
+            if (pIdx === -1 && (val === 'ITEMID' || val === 'PARTNO' || val === 'PARTID' || val === 'ITEMCODE' || val === 'ITEMNO' || val === 'COMPONENTITEM' || val.includes('ITEMID') || val.includes('PARTNO'))) pIdx = c;
+            if (aIdx === -1 && (val === 'ASSYNO' || val === 'ASSY' || val === 'ASSYNUMBER' || val === 'ASSYCODE' || val.includes('ASSYNO'))) aIdx = c;
+            if (qIdx === -1 && (val === 'BOMQTY' || val === 'QTY' || val === 'USAGE' || val === 'USAGEQTY' || val === 'QTYUSAGE' || val === 'NEEDQTY' || val === 'QUANTITY' || val.includes('BOMQTY'))) qIdx = c;
+            if (nIdx === -1 && (val === 'COMPONENTNAME' || val === 'ITEMNAME' || val === 'PARTNAME' || val === 'MATERIALNAME' || val === 'DESC' || val === 'DESCRIPTION')) nIdx = c;
+        }
+        if (aIdx !== -1 && (qIdx !== -1 || pIdx !== -1 || metaInfo.partNo)) {
+            partIdx = pIdx; assyIdx = aIdx; qtyIdx = qIdx; nameIdx = nIdx;
+            startRow = r + 1;
+            break;
+        }
+    }
+
+    if (startRow === -1) return { valid: false, rowsCount: 0 };
+
+    let rowsAdded = 0;
+    for (let i = startRow; i < jsonData.length; i++) {
+        const row = jsonData[i];
+        if (!row) continue;
+        const partVal = partIdx !== -1 ? String(row[partIdx] ?? '').trim() : (metaInfo.partNo || '');
+        const assyRaw = String(row[assyIdx] ?? '').trim();
+        if (!partVal || !assyRaw) continue;
+        const cleanAssy = superCleanAssy(assyRaw);
+        if (!cleanAssy) continue;
+
+        let usageVal = 1;
+        if (qtyIdx !== -1 && row[qtyIdx] !== undefined) {
+            const parsedUsage = parseFloat(String(row[qtyIdx] ?? '').trim().replace(',', '.'));
+            if (!isNaN(parsedUsage) && parsedUsage > 0) usageVal = parsedUsage;
+        }
+
+        const compNameVal = nameIdx !== -1 ? String(row[nameIdx] ?? '').trim() : (metaInfo.componentName || '');
+        const partKey = partVal.toUpperCase();
+        if (!targetMap.has(partKey)) {
+            targetMap.set(partKey, {
+                part: partVal,
+                category: compNameVal ? mapShCategoryFromName(compNameVal) : (metaInfo.category || ''),
+                componentName: compNameVal,
+                usageMap: { [cleanAssy]: usageVal },
+                assys: []
+            });
+        } else {
+            const entry = targetMap.get(partKey);
+            entry.usageMap[cleanAssy] = usageVal;
+            if (compNameVal && !entry.componentName) {
+                entry.componentName = compNameVal;
+                entry.category = mapShCategoryFromName(compNameVal);
+            }
+        }
+        rowsAdded++;
+    }
+    return { valid: true, rowsCount: rowsAdded };
+}
+
+async function processWhereUsedFiles(files) {
+    if (!files || files.length === 0) return;
+    const overlay = document.getElementById('loading-overlay');
+    if (overlay) overlay.classList.remove('hidden');
+
+    let totalPartsImported = 0;
+    let totalRowsImported = 0;
+
+    try {
+        for (let i = 0; i < files.length; i++) {
+            const file = files[i];
+            setLoaderState('Membaca Master Where-Used...', `Memproses ${file.name}`, Math.round((i / files.length) * 40), `File ${i + 1} dari ${files.length}`);
+            await new Promise(r => setTimeout(r, 0));
+
+            const fileObj = await readExcelFile(file);
+            const parsed = parseExcelToSheetRows(fileObj.data, file.name);
+            const parsedMap = new Map();
+            let fileRows = 0;
+
+            const sheetRes = parseWhereUsedSheetRowsIntoMap(parsed.rows || [], parsedMap);
+            if (sheetRes.valid) fileRows += sheetRes.rowsCount;
+
+            if (parsed.workbook && Array.isArray(parsed.workbook.SheetNames) && parsed.workbook.SheetNames.length > 1) {
+                for (let s = 1; s < parsed.workbook.SheetNames.length; s++) {
+                    const sRows = XLSX.utils.sheet_to_json(parsed.workbook.Sheets[parsed.workbook.SheetNames[s]], { header: 1, defval: '' });
+                    const resS = parseWhereUsedSheetRowsIntoMap(sRows, parsedMap);
+                    if (resS.valid) fileRows += resS.rowsCount;
+                }
+            }
+
+            if (parsedMap.size === 0) {
+                showToast(`File "${file.name}" tidak memiliki kolom Item Id / Part No & Assy No yang valid.`, 'error');
+                continue;
+            }
+
+            setLoaderState('Menggabungkan Master Where-Used...', `${parsedMap.size.toLocaleString('id-ID')} Part (${fileRows.toLocaleString('id-ID')} baris) dari ${file.name}`, 65, 'Menyimpan index...');
+            await new Promise(r => setTimeout(r, 0));
+
+            const entriesArr = Array.from(parsedMap.values());
+            upsertWhereUsedEntries(entriesArr, { skipCloudSave: true });
+
+            const todayDisp = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+            uploadedWhereUsedFiles = uploadedWhereUsedFiles.filter(f => (f && f.name ? f.name : f) !== file.name);
+            uploadedWhereUsedFiles.unshift({
+                name: file.name,
+                uploadedAt: todayDisp,
+                partsCount: parsedMap.size,
+                rowsCount: fileRows
+            });
+            totalPartsImported += parsedMap.size;
+            totalRowsImported += fileRows;
+        }
+
+        if (totalPartsImported > 0) {
+            saveCachedWhereUsedMaster(globalWhereUsedDB);
+            saveCachedWhereUsedFiles(uploadedWhereUsedFiles);
+            updateWhereUsedStats();
+            renderWhereUsedFiles();
+
+            if (isFirebaseActive) {
+                setLoaderState('Menyimpan ke Cloud...', 'Sinkronisasi Master Where-Used ke Server', 75, `${totalPartsImported.toLocaleString('id-ID')} Part`);
+                await saveDB('whereused_master', globalWhereUsedDB, (pct) => {
+                    setLoaderState('Menyimpan ke Cloud...', 'Upload Master Where-Used...', 75 + Math.round((pct || 0) * 0.2), `${pct}%`);
+                }, 'Master Where-Used diperbarui');
+                await saveDB('whereused_files', uploadedWhereUsedFiles);
+            }
+            showToast(`Master Where-Used berhasil diperbarui (${totalPartsImported.toLocaleString('id-ID')} Part, ${totalRowsImported.toLocaleString('id-ID')} relasi)!`, 'success');
+        }
+    } catch (e) {
+        console.error('processWhereUsedFiles error:', e);
+        showToast('Gagal memproses Master Where-Used: ' + (e.message || e), 'error');
+    } finally {
+        if (overlay) overlay.classList.add('hidden');
+        const inp = document.getElementById('file-input-whereused');
+        if (inp) inp.value = '';
+    }
+}
+
+const dropZoneWhereUsed = document.getElementById('drop-zone-whereused');
+const fileInputWhereUsed = document.getElementById('file-input-whereused');
+if (dropZoneWhereUsed && fileInputWhereUsed) {
+    dropZoneWhereUsed.addEventListener('click', () => fileInputWhereUsed.click());
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(e => {
+        dropZoneWhereUsed.addEventListener(e, preventD, false);
+    });
+    ['dragenter', 'dragover'].forEach(e => dropZoneWhereUsed.addEventListener(e, () => dropZoneWhereUsed.classList.add('drag-active'), false));
+    ['dragleave', 'drop'].forEach(e => dropZoneWhereUsed.addEventListener(e, () => dropZoneWhereUsed.classList.remove('drag-active'), false));
+    dropZoneWhereUsed.addEventListener('drop', (e) => {
+        if (e.dataTransfer.files.length > 0) processWhereUsedFiles(e.dataTransfer.files);
+    });
+    fileInputWhereUsed.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) processWhereUsedFiles(e.target.files);
+    });
+}
+
+// ---------- MODAL INPUT SH (TANPA WHEREUSED) ----------
+window.tempNoWuShParts = [];
+window.noWuShPeriodOptionsHtml = '';
+window._noWuShValidateSeq = 0;
+window._nwuActiveDropdownIdx = -1;
+window._nwuDropdownMatches = [];
+window._nwuSkipNextFocusDropdown = false;
+window._nwuListenersBound = false;
+
+function ensureNoWuDropdownListeners() {
+    if (window._nwuListenersBound) return;
+    window._nwuListenersBound = true;
+    document.addEventListener('mousedown', (ev) => {
+        const ddEl = document.getElementById('nwu-search-dropdown');
+        const wrapEl = document.getElementById('nwu-search-wrapper');
+        if (!ddEl || ddEl.classList.contains('hidden')) return;
+        if (wrapEl && !wrapEl.contains(ev.target)) {
+            ddEl.classList.add('hidden');
+            window._nwuActiveDropdownIdx = -1;
+        }
+    });
+}
+
+function getNoWuDuplicateConflicts() {
+    const list = window.tempNoWuShParts || [];
+    const openMap = getOpenShByKeyMap();
+    const keyCounts = new Map();
+    list.forEach(p => {
+        const k = normalizeShPartKey(p.part);
+        if (k) keyCounts.set(k, (keyCounts.get(k) || 0) + 1);
+    });
+    const openConflictsById = new Map();
+    const intraDupIds = new Set();
+    const seenKeys = new Set();
+    list.forEach(p => {
+        const k = normalizeShPartKey(p.part);
+        const matches = findOpenShConflictsForKeys(k, { openMap });
+        if (matches.length > 0) openConflictsById.set(String(p.id), matches);
+        if (k && (keyCounts.get(k) || 0) > 1) {
+            if (seenKeys.has(k)) intraDupIds.add(String(p.id));
+            else seenKeys.add(k);
+        }
+    });
+    return { openConflictsById, intraDupIds };
+}
+
+window.removeNoWuDuplicateOpenParts = function() {
+    const list = window.tempNoWuShParts || [];
+    if (list.length === 0) return;
+    const { openConflictsById, intraDupIds } = getNoWuDuplicateConflicts();
+    const before = list.length;
+    window.tempNoWuShParts = list.filter(p => {
+        const sid = String(p.id);
+        const blocked = openConflictsById.has(sid) || intraDupIds.has(sid);
+        if (blocked) p.validateSeq = (p.validateSeq || 0) + 1;
+        return !blocked;
+    });
+    const removed = before - window.tempNoWuShParts.length;
+    renderNoWuShTable();
+    if (removed > 0) showToast(`${removed} Part duplikat SH OPEN berhasil dihapus.`, 'success');
+};
+
+window.openNoWuShModal = function() {
+    ensureNoWuDropdownListeners();
+    const shPeriodeList = getAvailableShPeriodeWPP();
+    window.noWuShPeriodOptionsHtml = shPeriodeList.map(pwKey => {
+        const [per, wp] = pwKey.split('_');
+        return `<option value="${pwKey}">${per} - WP ${wp}</option>`;
+    }).join('');
+
+    window.tempNoWuShParts = [];
+    window._noWuShValidateSeq++;
+    window._nwuActiveDropdownIdx = -1;
+    window._nwuDropdownMatches = [];
+    window._nwuSkipNextFocusDropdown = false;
+
+    const searchEl = document.getElementById('nwu-part-search');
+    if (searchEl) searchEl.value = '';
+    const clearBtn = document.getElementById('nwu-clear-search-btn');
+    if (clearBtn) clearBtn.classList.add('hidden');
+    const ddEl = document.getElementById('nwu-search-dropdown');
+    if (ddEl) { ddEl.innerHTML = ''; ddEl.classList.add('hidden'); }
+    const dupBanner = document.getElementById('nwu-duplicate-banner');
+    if (dupBanner) dupBanner.classList.add('hidden');
+
+    updateWhereUsedStats();
+    renderNoWuShTable();
+    const modalEl = document.getElementById('sh-no-wu-modal');
+    if (modalEl) modalEl.classList.remove('hidden');
+    window.refreshLucideIcons(modalEl);
+    setTimeout(() => {
+        if (searchEl) {
+            window._nwuSkipNextFocusDropdown = true;
+            searchEl.focus();
+        }
+    }, 60);
+};
+
+window.closeNoWuShModal = function() {
+    window._noWuShValidateSeq++;
+    window._nwuActiveDropdownIdx = -1;
+    const ddEl = document.getElementById('nwu-search-dropdown');
+    if (ddEl) ddEl.classList.add('hidden');
+    const modalEl = document.getElementById('sh-no-wu-modal');
+    if (modalEl) modalEl.classList.add('hidden');
+};
+
+window.clearNoWuSearchInput = function() {
+    const searchEl = document.getElementById('nwu-part-search');
+    if (searchEl) {
+        searchEl.value = '';
+        searchEl.focus();
+    }
+    window._nwuActiveDropdownIdx = -1;
+    window.filterNoWuSearchResults();
+};
+
+function highlightNoWuMatchText(text, query) {
+    const raw = String(text || '');
+    const q = String(query || '').trim();
+    if (!q) return escapeHtml(raw);
+    const upperRaw = raw.toUpperCase();
+    const upperQ = q.toUpperCase();
+    const idx = upperRaw.indexOf(upperQ);
+    if (idx === -1) return escapeHtml(raw);
+    const before = escapeHtml(raw.slice(0, idx));
+    const match = escapeHtml(raw.slice(idx, idx + q.length));
+    const after = escapeHtml(raw.slice(idx + q.length));
+    return `${before}<mark class="bg-amber-200/80 text-amber-950 rounded px-0.5">${match}</mark>${after}`;
+}
+
+function findWhereUsedMatches(queryText, limit = 60) {
+    const keys = Object.keys(globalWhereUsedDB || {});
+    if (keys.length === 0) return [];
+    const q = String(queryText || '').trim().toUpperCase();
+    const exactMatches = [];
+    const prefixMatches = [];
+    const containsMatches = [];
+
+    for (let i = 0; i < keys.length; i++) {
+        const key = keys[i];
+        const entry = globalWhereUsedDB[key];
+        if (!entry) continue;
+        const pName = String(entry.p || key).toUpperCase();
+        const cName = String(entry.n || '').toUpperCase();
+        if (!q) {
+            prefixMatches.push(key);
+            if (prefixMatches.length >= limit) break;
+            continue;
+        }
+        if (key === q || pName === q) {
+            exactMatches.push(key);
+        } else if (key.startsWith(q) || pName.startsWith(q)) {
+            prefixMatches.push(key);
+        } else if (key.includes(q) || pName.includes(q) || (cName && cName.includes(q))) {
+            containsMatches.push(key);
+        }
+    }
+    return [...exactMatches, ...prefixMatches, ...containsMatches].slice(0, limit);
+}
+
+window.filterNoWuSearchResults = function() {
+    if (window._nwuSkipNextFocusDropdown) {
+        window._nwuSkipNextFocusDropdown = false;
+        return;
+    }
+    const searchEl = document.getElementById('nwu-part-search');
+    const ddEl = document.getElementById('nwu-search-dropdown');
+    const clearBtn = document.getElementById('nwu-clear-search-btn');
+    if (!searchEl || !ddEl) return;
+
+    const rawQ = String(searchEl.value || '');
+    if (clearBtn) {
+        if (rawQ.trim().length > 0) clearBtn.classList.remove('hidden');
+        else clearBtn.classList.add('hidden');
+    }
+
+    const stats = getWhereUsedStats();
+    if (stats.partsCount === 0) {
+        window._nwuDropdownMatches = [];
+        window._nwuActiveDropdownIdx = -1;
+        ddEl.innerHTML = `<div class="p-4 text-center text-xs text-gray-500">Belum ada data di <strong>Master Where-Used</strong>. Silakan upload di menu <strong>Master Data</strong> atau input Single/Batch SH terlebih dahulu.</div>`;
+        ddEl.classList.remove('hidden');
+        return;
+    }
+
+    const firstToken = rawQ.trim().split(/[\n,;\t]+/)[0].trim();
+    const matches = findWhereUsedMatches(firstToken, 50);
+    window._nwuDropdownMatches = matches;
+    if (window._nwuActiveDropdownIdx >= matches.length) {
+        window._nwuActiveDropdownIdx = matches.length > 0 ? 0 : -1;
+    }
+
+    if (matches.length === 0) {
+        window._nwuActiveDropdownIdx = -1;
+        ddEl.innerHTML = `<div class="p-3.5 text-center text-xs text-red-500 font-semibold">Part "${escapeHtml(firstToken)}" tidak ditemukan di Master Where-Used.</div>`;
+        ddEl.classList.remove('hidden');
+        return;
+    }
+
+    const selectedKeys = new Set((window.tempNoWuShParts || []).map(p => normalizeShPartKey(p.part)));
+    const openMap = getOpenShByKeyMap();
+
+    const html = matches.map((key, idx) => {
+        const entry = globalWhereUsedDB[key];
+        const partDisplay = String((entry && entry.p) || key);
+        const assyCount = entry && entry.a ? Object.keys(entry.a).length : 0;
+        const cat = (entry && entry.c) ? entry.c : 'Lain-lain';
+        const compNote = (entry && entry.n) ? `<span class="text-[10px] text-gray-400 truncate max-w-[180px]">• ${highlightNoWuMatchText(entry.n, firstToken)}</span>` : '';
+        const isSelected = selectedKeys.has(normalizeShPartKey(key)) || selectedKeys.has(normalizeShPartKey(partDisplay));
+        const openConflicts = findOpenShConflictsForKeys([key, partDisplay], { openMap });
+        const isOpenSh = openConflicts.length > 0;
+        const isActive = idx === window._nwuActiveDropdownIdx;
+        const badges = [];
+        if (isSelected) badges.push('<span class="bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded text-[9px] font-bold">Sudah Dipilih</span>');
+        if (isOpenSh) badges.push('<span class="bg-red-600 text-white px-1.5 py-0.5 rounded text-[9px] font-black">SH OPEN (Ditolak)</span>');
+
+        const stateCls = isOpenSh
+            ? 'bg-red-50/70 hover:bg-red-100/70'
+            : (isSelected ? 'bg-emerald-50/50 hover:bg-emerald-50' : (isActive ? 'bg-amber-100/80 ring-1 ring-inset ring-amber-400' : 'hover:bg-amber-50/70'));
+
+        return `
+        <button type="button" data-nwu-idx="${idx}" onmousedown="event.preventDefault(); addNoWuShPart('${escapeHtmlAttr(key)}');" onmouseenter="window._nwuActiveDropdownIdx=${idx}" class="nwu-search-item w-full text-left px-3.5 py-2.5 flex items-center justify-between gap-2 transition ${stateCls}">
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="font-bold text-xs ${isOpenSh ? 'text-red-700' : 'text-gray-800'} whitespace-nowrap">${highlightNoWuMatchText(partDisplay, firstToken)}</span>
+                <span class="bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded text-[9px] font-bold shrink-0">${escapeHtml(cat)}</span>
+                ${compNote}
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                ${badges.join('')}
+                <span class="text-[10px] font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">${assyCount.toLocaleString('id-ID')} Assy WU</span>
+            </div>
+        </button>`;
+    }).join('');
+
+    ddEl.innerHTML = html;
+    ddEl.classList.remove('hidden');
+};
+
+function updateNoWuDropdownActiveHighlight() {
+    const ddEl = document.getElementById('nwu-search-dropdown');
+    if (!ddEl) return;
+    const items = ddEl.querySelectorAll('.nwu-search-item');
+    items.forEach((btn, idx) => {
+        if (idx === window._nwuActiveDropdownIdx) {
+            btn.classList.add('bg-amber-100/80', 'ring-1', 'ring-inset', 'ring-amber-400');
+            btn.scrollIntoView({ block: 'nearest' });
+        } else {
+            btn.classList.remove('bg-amber-100/80', 'ring-1', 'ring-inset', 'ring-amber-400');
+        }
+    });
+}
+
+window.handleNoWuSearchKeydown = function(event) {
+    if (!event) return;
+    const ddEl = document.getElementById('nwu-search-dropdown');
+    const matches = window._nwuDropdownMatches || [];
+
+    if (event.key === 'Escape') {
+        if (ddEl) ddEl.classList.add('hidden');
+        window._nwuActiveDropdownIdx = -1;
+        return;
+    }
+
+    if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        if (ddEl && ddEl.classList.contains('hidden')) {
+            window.filterNoWuSearchResults();
+            return;
+        }
+        if (matches.length > 0) {
+            window._nwuActiveDropdownIdx = (window._nwuActiveDropdownIdx + 1) % matches.length;
+            updateNoWuDropdownActiveHighlight();
+        }
+        return;
+    }
+
+    if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        if (matches.length > 0) {
+            window._nwuActiveDropdownIdx = window._nwuActiveDropdownIdx <= 0 ? matches.length - 1 : window._nwuActiveDropdownIdx - 1;
+            updateNoWuDropdownActiveHighlight();
+        }
+        return;
+    }
+
+    if (event.key !== 'Enter') return;
+    event.preventDefault();
+    const searchEl = document.getElementById('nwu-part-search');
+    const rawVal = searchEl ? searchEl.value.trim() : '';
+    if (!rawVal && window._nwuActiveDropdownIdx < 0) return;
+
+    if (rawVal && /[\n,;\t]/.test(rawVal)) {
+        window.addMatchingNoWuPartsBulk();
+        return;
+    }
+
+    const activeIdx = window._nwuActiveDropdownIdx;
+    if (activeIdx >= 0 && matches[activeIdx]) {
+        window.addNoWuShPart(matches[activeIdx]);
+        return;
+    }
+
+    const freshMatches = findWhereUsedMatches(rawVal, 10);
+    if (freshMatches.length > 0) {
+        window.addNoWuShPart(freshMatches[0]);
+    } else {
+        showToast(`Part "${rawVal}" tidak ditemukan di Master Where-Used.`, 'warning');
+    }
+};
+
+window.addMatchingNoWuPartsBulk = function() {
+    const searchEl = document.getElementById('nwu-part-search');
+    const rawVal = searchEl ? searchEl.value.trim() : '';
+    if (!rawVal) {
+        showToast('Ketik atau paste Part Name terlebih dahulu.', 'warning');
+        return;
+    }
+    const tokens = rawVal.split(/[\n,;\t]+/).map(t => t.trim()).filter(Boolean);
+    const keysToAdd = [];
+    const seen = new Set();
+
+    if (tokens.length > 1) {
+        tokens.forEach(tok => {
+            const upperTok = tok.toUpperCase();
+            if (globalWhereUsedDB[upperTok] && !seen.has(upperTok)) {
+                seen.add(upperTok);
+                keysToAdd.push(upperTok);
+            } else {
+                const m = findWhereUsedMatches(tok, 1);
+                if (m.length > 0 && !seen.has(m[0])) {
+                    seen.add(m[0]);
+                    keysToAdd.push(m[0]);
+                }
+            }
+        });
+    } else {
+        const matches = findWhereUsedMatches(tokens[0], 50);
+        matches.forEach(k => {
+            if (!seen.has(k)) { seen.add(k); keysToAdd.push(k); }
+        });
+    }
+
+    if (keysToAdd.length === 0) {
+        showToast('Tidak ada Part yang cocok di Master Where-Used.', 'warning');
+        return;
+    }
+
+    const openMap = getOpenShByKeyMap();
+    let addedCount = 0;
+    const rejectedOpenNames = [];
+
+    keysToAdd.forEach(k => {
+        const entry = globalWhereUsedDB[k];
+        const partDisplay = entry ? (entry.p || k) : k;
+        const conflicts = findOpenShConflictsForKeys([k, partDisplay], { openMap });
+        if (conflicts.length > 0) {
+            rejectedOpenNames.push(partDisplay);
+            return;
+        }
+        if (addNoWuShPartInternal(k)) addedCount++;
+    });
+
+    if (searchEl) searchEl.value = '';
+    const clearBtn = document.getElementById('nwu-clear-search-btn');
+    if (clearBtn) clearBtn.classList.add('hidden');
+    const ddEl = document.getElementById('nwu-search-dropdown');
+    if (ddEl) ddEl.classList.add('hidden');
+    window._nwuActiveDropdownIdx = -1;
+    renderNoWuShTable();
+
+    const seq = window._noWuShValidateSeq;
+    validateBatchPartsBulk(window.tempNoWuShParts.filter(p => !p.isValidated && p.pStart && p.pEnd), seq, () => window._noWuShValidateSeq, 'nwu');
+    if (addedCount > 0 && rejectedOpenNames.length > 0) {
+        showToast(`${addedCount} Part ditambahkan. Ditolak ${rejectedOpenNames.length} Part karena masih SH OPEN (${rejectedOpenNames.slice(0, 3).join(', ')}).`, 'warning');
+    } else if (addedCount > 0) {
+        showToast(`${addedCount} Part ditambahkan & divalidasi otomatis.`, 'success');
+    } else if (rejectedOpenNames.length > 0) {
+        showToast(`DITOLAK: ${rejectedOpenNames.length} Part masih berstatus SH OPEN (${rejectedOpenNames.slice(0, 3).join(', ')}).`, 'error');
+    } else {
+        showToast('Semua Part yang cocok sudah ada di daftar.', 'info');
+    }
+};
+
+function addNoWuShPartInternal(partKey) {
+    const key = normalizeShPartKey(partKey);
+    const entry = globalWhereUsedDB[key];
+    if (!entry) return false;
+
+    const entryNorm = normalizeShPartKey(entry.p || key);
+    const already = window.tempNoWuShParts.some(p => {
+        const pk = normalizeShPartKey(p.part);
+        return pk === key || pk === entryNorm;
+    });
+    if (already) return false;
+
+    const usageMap = { ...(entry.a || {}) };
+    const relevantAssys = Object.keys(usageMap);
+    const shPeriodeList = getAvailableShPeriodeWPP();
+    const defaultStart = shPeriodeList.length > 0 ? shPeriodeList[0] : '';
+    const defaultEnd = defaultStart ? 'Sekarang' : '';
+
+    if (!window.noWuShPeriodOptionsHtml && shPeriodeList.length > 0) {
+        window.noWuShPeriodOptionsHtml = shPeriodeList.map(pwKey => {
+            const [per, wp] = pwKey.split('_');
+            return `<option value="${pwKey}">${per} - WP ${wp}</option>`;
+        }).join('');
+    }
+
+    window.tempNoWuShParts.push({
+        id: Date.now() * 1000 + window.tempNoWuShParts.length + Math.floor(Math.random() * 500),
+        part: entry.p || key,
+        partKey: key,
+        cat: entry.c || 'Lain-lain',
+        pStart: defaultStart,
+        pEnd: defaultEnd,
+        assyCount: relevantAssys.length,
+        relevantAssys: relevantAssys,
+        usageMap: usageMap,
+        targetUids: [],
+        totalNeedMaterial: 0,
+        totalCct: 0,
+        isValidated: false,
+        isValidating: Boolean(defaultStart && defaultEnd),
+        validateSeq: 0,
+        errorMsg: ''
+    });
+    return true;
+}
+
+window.addNoWuShPart = function(partKey) {
+    const key = normalizeShPartKey(partKey);
+    const entry = globalWhereUsedDB[key];
+    if (!entry) return;
+    const partLabel = entry.p || key;
+
+    const openConflicts = findOpenShConflictsForKeys([key, partLabel]);
+    if (openConflicts.length > 0) {
+        const first = openConflicts[0];
+        showToast(`DITOLAK: Material [${partLabel}] masih berstatus SH OPEN (Tgl SH: ${first.tanggalSH || '-'})! Tidak dapat ditambahkan.`, 'error');
+        return;
+    }
+
+    if (window.tempNoWuShParts.some(p => normalizeShPartKey(p.part) === key || normalizeShPartKey(p.part) === normalizeShPartKey(partLabel))) {
+        showToast(`Part [${partLabel}] sudah dipilih di daftar.`, 'info');
+        return;
+    }
+
+    addNoWuShPartInternal(key);
+    renderNoWuShTable();
+    const addedObj = window.tempNoWuShParts[window.tempNoWuShParts.length - 1];
+    if (addedObj && addedObj.pStart && addedObj.pEnd) {
+        validateSingleNoWuPart(addedObj.id);
+    }
+
+    // Reset kotak cari agar kosong lagi & tutup dropdown agar user siap mencari part berikutnya
+    const searchEl = document.getElementById('nwu-part-search');
+    const clearBtn = document.getElementById('nwu-clear-search-btn');
+    const ddEl = document.getElementById('nwu-search-dropdown');
+    window._nwuActiveDropdownIdx = -1;
+    window._nwuDropdownMatches = [];
+    if (clearBtn) clearBtn.classList.add('hidden');
+    if (ddEl) ddEl.classList.add('hidden');
+    if (searchEl) {
+        searchEl.value = '';
+        window._nwuSkipNextFocusDropdown = true;
+        searchEl.focus();
+    }
+};
+
+window.removeNoWuShPart = function(id) {
+    const target = window.tempNoWuShParts.find(p => String(p.id) === String(id));
+    if (target) target.validateSeq = (target.validateSeq || 0) + 1;
+    window.tempNoWuShParts = window.tempNoWuShParts.filter(p => String(p.id) !== String(id));
+    renderNoWuShTable();
+    const ddEl = document.getElementById('nwu-search-dropdown');
+    if (ddEl && !ddEl.classList.contains('hidden')) window.filterNoWuSearchResults();
+};
+
+window.updateNoWuPartCategory = function(id, newCat) {
+    const partObj = window.tempNoWuShParts.find(p => String(p.id) === String(id));
+    if (partObj) partObj.cat = newCat;
+};
+
+window.updateNoWuPartStart = function(id, newStart) {
+    const partObj = window.tempNoWuShParts.find(p => String(p.id) === String(id));
+    if (!partObj) return;
+    partObj.pStart = newStart;
+    if (partObj.pStart && partObj.pEnd) {
+        validateSingleNoWuPart(partObj.id);
+    } else {
+        partObj.validateSeq = (partObj.validateSeq || 0) + 1;
+        partObj.isValidating = false;
+        partObj.isValidated = false;
+        partObj.errorMsg = '';
+        renderNoWuShRowResult(partObj);
+        updateNoWuShSummary();
+    }
+};
+
+window.updateNoWuPartEnd = function(id, newEnd) {
+    const partObj = window.tempNoWuShParts.find(p => String(p.id) === String(id));
+    if (!partObj) return;
+    partObj.pEnd = newEnd;
+    if (partObj.pStart && partObj.pEnd) {
+        validateSingleNoWuPart(partObj.id);
+    } else {
+        partObj.validateSeq = (partObj.validateSeq || 0) + 1;
+        partObj.isValidating = false;
+        partObj.isValidated = false;
+        partObj.errorMsg = '';
+        renderNoWuShRowResult(partObj);
+        updateNoWuShSummary();
+    }
+};
+
+function updateNoWuShSummary() {
+    const list = window.tempNoWuShParts || [];
+    const bannerEl = document.getElementById('nwu-duplicate-banner');
+    const bannerTextEl = document.getElementById('nwu-duplicate-banner-text');
+
+    if (list.length === 0) {
+        if (bannerEl) bannerEl.classList.add('hidden');
+        safeSetText('nwu-validation-summary', 'Belum ada Part dipilih');
+        return;
+    }
+
+    const { openConflictsById, intraDupIds } = getNoWuDuplicateConflicts();
+    const dupCount = list.filter(p => openConflictsById.has(String(p.id)) || intraDupIds.has(String(p.id))).length;
+    if (bannerEl) {
+        if (dupCount > 0) {
+            const dupNames = list
+                .filter(p => openConflictsById.has(String(p.id)) || intraDupIds.has(String(p.id)))
+                .slice(0, 4)
+                .map(p => p.part)
+                .join(', ');
+            if (bannerTextEl) bannerTextEl.textContent = `DITOLAK: ${dupCount} Part masih berstatus SH OPEN / duplikat (${dupNames}${dupCount > 4 ? ', ...' : ''}).`;
+            bannerEl.classList.remove('hidden');
+        } else {
+            bannerEl.classList.add('hidden');
+        }
+    }
+
+    const validatedCount = list.filter(p => p.isValidated).length;
+    const validatingCount = list.filter(p => p.isValidating).length;
+    const totalAssy = list.reduce((s, p) => s + (p.targetUids ? p.targetUids.length : 0), 0);
+    const totalCct = list.reduce((s, p) => s + Number(p.totalCct || 0), 0);
+    let summary = `${list.length} Part dipilih • ${validatedCount}/${list.length} tervalidasi • ${totalAssy.toLocaleString('id-ID')} Assy Aktif (${totalCct.toLocaleString('id-ID')} CCT)`;
+    if (validatingCount > 0) summary += ` • ${validatingCount} memproses...`;
+    if (dupCount > 0) summary += ` • ${dupCount} duplikat SH OPEN (ditolak)`;
+    safeSetText('nwu-validation-summary', summary);
+}
+
+function renderNoWuShRowResult(p, pct = 0, progLabel = '') {
+    const assyEl = document.getElementById(`nwu-res-assy-${p.id}`);
+    const needEl = document.getElementById(`nwu-res-need-${p.id}`);
+    const cctEl = document.getElementById(`nwu-res-cct-${p.id}`);
+    const progEl = document.getElementById(`nwu-res-prog-${p.id}`);
+    if (!assyEl || !needEl || !cctEl || !progEl) return;
+
+    if (p.isValidating) {
+        const safePct = Math.min(100, Math.max(0, Math.round(pct || 0)));
+        assyEl.classList.add('hidden');
+        needEl.classList.add('hidden');
+        cctEl.classList.add('hidden');
+        progEl.classList.remove('hidden');
+        progEl.innerHTML = `
+            <div class="flex flex-col gap-1 min-w-[180px]">
+                <div class="flex items-center justify-between text-[10px] font-bold text-amber-700">
+                    <span>${progLabel || 'Memvalidasi...'}</span>
+                    <span class="font-mono">${safePct}%</span>
+                </div>
+                <div class="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+                    <div class="h-full bg-amber-500 transition-all duration-100 rounded-full" style="width: ${safePct}%"></div>
+                </div>
+            </div>`;
+        return;
+    }
+
+    progEl.classList.add('hidden');
+    progEl.innerHTML = '';
+    assyEl.classList.remove('hidden');
+    needEl.classList.remove('hidden');
+    cctEl.classList.remove('hidden');
+
+    if (p.errorMsg) {
+        assyEl.className = 'p-2 text-center font-bold text-red-500 text-[10px]';
+        assyEl.textContent = 'Rentang Error';
+        needEl.className = 'p-2 text-right font-semibold text-red-400 text-[10px]';
+        needEl.textContent = '-';
+        cctEl.className = 'p-2 text-right font-semibold text-red-400 text-[10px]';
+        cctEl.textContent = '-';
+        return;
+    }
+
+    if (p.isValidated) {
+        assyEl.className = 'p-2 text-center font-bold text-gray-900';
+        assyEl.textContent = `${(p.targetUids || []).length} Assy`;
+        needEl.className = 'p-2 text-right text-pink-700 font-bold';
+        needEl.textContent = Number(p.totalNeedMaterial || 0).toLocaleString();
+        cctEl.className = 'p-2 text-right text-red-600 font-bold';
+        cctEl.textContent = Number(p.totalCct || 0).toLocaleString();
+    } else {
+        assyEl.className = 'p-2 text-center text-gray-400 text-[10px] italic';
+        assyEl.textContent = 'Pilih Rentang';
+        needEl.className = 'p-2 text-right text-gray-300 font-medium';
+        needEl.textContent = '-';
+        cctEl.className = 'p-2 text-right text-gray-300 font-medium';
+        cctEl.textContent = '-';
+    }
+}
+
+function renderNoWuShTable() {
+    if (!Array.isArray(window.tempNoWuShParts) || window.tempNoWuShParts.length === 0) {
+        safeSetHTML('nwu-validation-tbody', '<tr><td colspan="8" class="text-center p-8 text-gray-400 font-medium">Cari &amp; pilih satu atau lebih Part di kolom pencarian atas untuk langsung memvalidasi dampak Assy.</td></tr>');
+        updateNoWuShSummary();
+        return;
+    }
+
+    const cats = ['Terminal', 'Accessories', 'Wire', 'Tube', 'Lain-lain'];
+    const baseOpts = window.noWuShPeriodOptionsHtml || '';
+    const { openConflictsById, intraDupIds } = getNoWuDuplicateConflicts();
+    const html = window.tempNoWuShParts.map(p => {
+        const catOpts = cats.map(c => `<option value="${c}" ${p.cat === c ? 'selected' : ''}>${c}</option>`).join('');
+        const startOpts = `<option value="" ${!p.pStart ? 'selected' : ''} disabled>- Pilih Awal -</option>` + baseOpts;
+        const endOpts = `<option value="" ${!p.pEnd ? 'selected' : ''} disabled>- Pilih Akhir -</option>` + baseOpts + `<option value="Sekarang" class="font-bold text-sky-600">Sekarang</option>`;
+        const assyInfo = p.assyCount ? `<span class="text-[10px] font-medium text-gray-400 ml-1">(${p.assyCount} Assy WU)</span>` : '';
+        const openMatches = openConflictsById.get(String(p.id)) || [];
+        const isIntraDup = intraDupIds.has(String(p.id));
+        const isBlocked = openMatches.length > 0 || isIntraDup;
+        const rowBg = isBlocked ? 'bg-red-50/90 hover:bg-red-100/80 border-l-4 border-l-red-500' : 'hover:bg-gray-50/80';
+        const dupBadge = openMatches.length > 0
+            ? `<span class="inline-flex items-center gap-1 bg-red-600 text-white px-1.5 py-0.5 rounded text-[9px] font-black ml-1.5">SH OPEN (Ditolak)</span>`
+            : (isIntraDup ? `<span class="inline-flex items-center gap-1 bg-amber-600 text-white px-1.5 py-0.5 rounded text-[9px] font-black ml-1.5">Duplikat List</span>` : '');
+
+        return `
+        <tr id="nwu-row-${p.id}" class="border-b border-gray-100 ${rowBg}">
+            <td class="p-2 text-center">
+                <button onclick="removeNoWuShPart('${p.id}')" title="Hapus Part" class="text-red-500 hover:bg-red-50 p-1 rounded transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            </td>
+            <td class="p-2 font-bold ${isBlocked ? 'text-red-800' : 'text-gray-800'} whitespace-nowrap">${escapeHtml(p.part)}${assyInfo}${dupBadge}</td>
+            <td class="p-2">
+                <select onchange="updateNoWuPartCategory('${p.id}', this.value)" class="w-full text-[11px] border border-gray-200 rounded px-2 py-1 bg-white text-gray-700 font-semibold focus:border-amber-500 outline-none">${catOpts}</select>
+            </td>
+            <td class="p-2">
+                <select data-nwu-start="${p.id}" onchange="updateNoWuPartStart('${p.id}', this.value)" class="w-full text-[11px] border border-gray-200 rounded px-2 py-1 bg-white text-indigo-700 font-semibold focus:border-amber-500 outline-none">${startOpts}</select>
+            </td>
+            <td class="p-2">
+                <select data-nwu-end="${p.id}" onchange="updateNoWuPartEnd('${p.id}', this.value)" class="w-full text-[11px] border border-gray-200 rounded px-2 py-1 bg-white text-indigo-700 font-semibold focus:border-amber-500 outline-none">${endOpts}</select>
+            </td>
+            <td id="nwu-res-assy-${p.id}" class="p-2 text-center text-gray-400 text-[10px] italic">Menunggu...</td>
+            <td id="nwu-res-need-${p.id}" class="p-2 text-right text-gray-300 font-medium">-</td>
+            <td id="nwu-res-cct-${p.id}" class="p-2 text-right text-gray-300 font-medium">-</td>
+            <td colspan="3" id="nwu-res-prog-${p.id}" class="p-2 hidden"></td>
+        </tr>`;
+    }).join('');
+
+    safeSetHTML('nwu-validation-tbody', html);
+    window.tempNoWuShParts.forEach(p => {
+        const sEl = document.querySelector(`select[data-nwu-start="${p.id}"]`);
+        const eEl = document.querySelector(`select[data-nwu-end="${p.id}"]`);
+        if (sEl && p.pStart) sEl.value = p.pStart;
+        if (eEl && p.pEnd) eEl.value = p.pEnd;
+        renderNoWuShRowResult(p);
+    });
+    updateNoWuShSummary();
+    window.refreshLucideIcons(document.getElementById('nwu-validation-tbody'));
+}
+
+async function validateSingleNoWuPart(id) {
+    const partObj = window.tempNoWuShParts.find(p => String(p.id) === String(id));
+    if (!partObj || !partObj.pStart || !partObj.pEnd) return false;
+
+    const shPeriodeList = getAvailableShPeriodeWPP();
+    const findIdx = (val) => {
+        const v = String(val).trim();
+        let idx = shPeriodeList.indexOf(v);
+        if (idx === -1 && !v.includes('_')) idx = shPeriodeList.findIndex(k => k.startsWith(v));
+        return idx;
+    };
+
+    const sIdx = findIdx(partObj.pStart);
+    let validKeys = [];
+    if (partObj.pEnd === 'Sekarang') {
+        if (sIdx === -1) {
+            partObj.validateSeq = (partObj.validateSeq || 0) + 1;
+            partObj.isValidating = false;
+            partObj.isValidated = false;
+            partObj.errorMsg = 'Rentang awal tidak valid';
+            renderNoWuShRowResult(partObj);
+            updateNoWuShSummary();
+            showToast(`Rentang awal part [${partObj.part}] tidak valid.`, 'warning');
+            return false;
+        }
+        validKeys = shPeriodeList.slice(sIdx);
+    } else {
+        const eIdx = findIdx(partObj.pEnd);
+        if (sIdx === -1 || eIdx === -1 || sIdx > eIdx) {
+            partObj.validateSeq = (partObj.validateSeq || 0) + 1;
+            partObj.isValidating = false;
+            partObj.isValidated = false;
+            partObj.errorMsg = 'Rentang tidak valid (Awal > Akhir)';
+            renderNoWuShRowResult(partObj);
+            updateNoWuShSummary();
+            showToast(`Rentang periode part [${partObj.part}] tidak valid (Awal > Akhir).`, 'warning');
+            return false;
+        }
+        validKeys = shPeriodeList.slice(sIdx, eIdx + 1);
+    }
+
+    const rowSeq = (partObj.validateSeq || 0) + 1;
+    partObj.validateSeq = rowSeq;
+    const modalSeq = window._noWuShValidateSeq;
+
+    partObj.isValidating = true;
+    partObj.isValidated = false;
+    partObj.errorMsg = '';
+    partObj.targetUids = [];
+    partObj.totalNeedMaterial = 0;
+    partObj.totalCct = 0;
+
+    const totalMaster = globalMasterData.length;
+    renderNoWuShRowResult(partObj, 5, 'Memindai DB...');
+    updateNoWuShSummary();
+    await new Promise(r => setTimeout(r, 0));
+    if (rowSeq !== partObj.validateSeq || modalSeq !== window._noWuShValidateSeq) return false;
+
+    const validKeySet = new Set(validKeys);
+    const relevantAssySet = new Set(partObj.relevantAssys || []);
+    const usageMap = partObj.usageMap || {};
+    const wipMap = new Map();
+    globalWipData.forEach(w => wipMap.set(w._uid, w));
+
+    let totalCct = 0;
+    let totalNeed = 0;
+    const uids = [];
+    const chunkSize = 2000;
+
+    for (let mIdx = 0; mIdx < totalMaster; mIdx += chunkSize) {
+        if (rowSeq !== partObj.validateSeq || modalSeq !== window._noWuShValidateSeq) return false;
+        const end = Math.min(mIdx + chunkSize, totalMaster);
+        for (let j = mIdx; j < end; j++) {
+            const m = globalMasterData[j];
+            if (m._status === 'CLOSED') continue;
+            const cleanA = superCleanAssy(m.ASSY);
+            if (!relevantAssySet.has(cleanA)) continue;
+            const mPwKey = (m.PERIODE || '-') + '_' + getWPP(String(m.WP || '-').trim());
+            if (!validKeySet.has(mPwKey)) continue;
+
+            const w = wipMap.get(m._uid);
+            totalCct += (w && w['PP CCT'] ? parseFloat(w['PP CCT']) : parseFloat(m['TOTAL CCT'] || 0));
+            const usage = usageMap[cleanA] || 1;
+            totalNeed += parseFloat(m['QTY'] || 0) * usage;
+            uids.push(m._uid);
+        }
+
+        const pct = totalMaster > 0 ? Math.min(99, Math.round((end / totalMaster) * 100)) : 100;
+        renderNoWuShRowResult(partObj, pct, `${end.toLocaleString('id-ID')} / ${totalMaster.toLocaleString('id-ID')}`);
+        await new Promise(r => setTimeout(r, 0));
+    }
+
+    if (rowSeq !== partObj.validateSeq || modalSeq !== window._noWuShValidateSeq) return false;
+
+    partObj.targetUids = uids;
+    partObj.totalNeedMaterial = totalNeed;
+    partObj.totalCct = totalCct;
+    partObj.isValidating = false;
+    partObj.isValidated = true;
+    partObj.errorMsg = '';
+
+    renderNoWuShRowResult(partObj);
+    updateNoWuShSummary();
+    return true;
+}
+
+window.confirmNoWuSh = async function() {
+    if (!Array.isArray(window.tempNoWuShParts) || window.tempNoWuShParts.length === 0) {
+        showToast('Pilih minimal 1 Part dari pencarian terlebih dahulu!', 'warning');
+        return;
+    }
+
+    const { openConflictsById, intraDupIds } = getNoWuDuplicateConflicts();
+    if (openConflictsById.size > 0 || intraDupIds.size > 0) {
+        renderNoWuShTable();
+        const conflictNames = window.tempNoWuShParts
+            .filter(p => openConflictsById.has(String(p.id)) || intraDupIds.has(String(p.id)))
+            .map(p => p.part);
+        showToast(`DITOLAK: ${conflictNames.length} Part masih berstatus SH OPEN / duplikat (${conflictNames.slice(0, 3).join(', ')}). Hapus Part duplikat terlebih dahulu!`, 'error');
+        return;
+    }
+
+    const missingParts = window.tempNoWuShParts.filter(p => !p.pStart || !p.pEnd).map(p => p.part);
+    if (missingParts.length > 0) {
+        showToast(`Lengkapi Rentang Awal & Akhir untuk: ${missingParts.slice(0, 3).join(', ')}`, 'warning');
+        return;
+    }
+    const invalidParts = window.tempNoWuShParts.filter(p => p.errorMsg).map(p => p.part);
+    if (invalidParts.length > 0) {
+        showToast(`Perbaiki rentang tidak valid untuk: ${invalidParts.slice(0, 3).join(', ')}`, 'warning');
+        return;
+    }
+
+    const btn = document.getElementById('btn-save-no-wu-sh');
+    for (const p of window.tempNoWuShParts) {
+        if (!p.isValidated || p.isValidating) {
+            const ok = await validateSingleNoWuPart(p.id);
+            if (!ok) return;
+        }
+    }
+
+    const postCheck = getNoWuDuplicateConflicts();
+    if (postCheck.openConflictsById.size > 0 || postCheck.intraDupIds.size > 0) {
+        renderNoWuShTable();
+        showToast('DITOLAK: Terdapat Part yang sudah berstatus SH OPEN di sistem. Hapus Part duplikat terlebih dahulu!', 'error');
+        return;
+    }
+
+    const dateToday = getTodayDateStr().split('-').reverse().join('-');
+    const baseId = Date.now() * 1000;
+    const updatedCats = [];
+
+    window.tempNoWuShParts.forEach((p, idx) => {
+        globalShMaterials.push({
+            partName: p.part,
+            type: p.cat,
+            itemId: p.part,
+            startPeriod: p.pStart,
+            endPeriod: p.pEnd,
+            targetUids: p.targetUids || [],
+            affectedAssys: p.relevantAssys || [],
+            assyUsageMap: p.usageMap || {},
+            totalNeedMaterial: p.totalNeedMaterial || 0,
+            totalCct: p.totalCct || 0,
+            tanggalSH: dateToday,
+            estimasiKedatangan: null,
+            remarks: null,
+            id: baseId + idx,
+            tanggalKedatangan: null,
+            inputter: activeUserPin ? AUTH_PROFILES[activeUserPin] : 'Sistem'
+        });
+
+        const wuEntry = globalWhereUsedDB[p.partKey || String(p.part).toUpperCase()];
+        if (wuEntry && p.cat && wuEntry.c !== p.cat) {
+            updatedCats.push({
+                part: p.part,
+                category: p.cat,
+                usageMap: p.usageMap || {},
+                assys: p.relevantAssys || []
+            });
+        }
+    });
+
+    await executeSilentCRUD(async () => {
+        await persistShMaterialsSafely(null, 'Data SH (Tanpa WhereUsed) ditambahkan');
+        if (updatedCats.length > 0) {
+            upsertWhereUsedEntries(updatedCats, { changeLabel: 'Kategori Master Where-Used diperbarui' });
+        }
+    }, `${window.tempNoWuShParts.length} Material Shortage Berhasil Ditetapkan!`, btn);
+    closeNoWuShModal();
+};
 
 window.removeMasterFile = function(filename) {
     requireSuperAdmin(async () => {
@@ -9539,22 +11465,52 @@ window.openShInputModal = function() {
         optHtml += `<option value="${pwKey}">${per} - WP ${wp}</option>`;
     });
     
-    let optHtmlStart = `<option value="" disabled selected>- Pilih Rentang Awal -</option>` + optHtml;
-    let optHtmlEnd = `<option value="" disabled selected>- Pilih Rentang Akhir -</option>` + optHtml + `<option value="Sekarang" class="font-bold text-sky-600">Sekarang (Seterusnya)</option>`;
+    let optHtmlStart = `<option value="" disabled>- Pilih Rentang Awal -</option>` + optHtml;
+    let optHtmlEnd = `<option value="" disabled>- Pilih Rentang Akhir -</option>` + optHtml + `<option value="Sekarang" class="font-bold text-sky-600">Sekarang (Seterusnya)</option>`;
     
+    const defaultStart = shPeriodeList.length > 0 ? shPeriodeList[0] : '';
+    const defaultEnd = defaultStart ? 'Sekarang' : '';
+
     let elStart = document.getElementById('sh-per-start');
     let elEnd = document.getElementById('sh-per-end');
-    if(elStart) { elStart.innerHTML = optHtmlStart; elStart.value = ""; }
-    if(elEnd) { elEnd.innerHTML = optHtmlEnd; elEnd.value = ""; }
+    if(elStart) { elStart.innerHTML = optHtmlStart; elStart.value = defaultStart; }
+    if(elEnd) { elEnd.innerHTML = optHtmlEnd; elEnd.value = defaultEnd; }
 
-    safeSetHTML('sh-validation-tbody', '<tr><td colspan="9" class="text-center p-8 text-gray-400 font-medium">Upload file Excel "Where Used" di atas, lalu isi Rentang Periode DB untuk validasi otomatis.</td></tr>');
+    safeSetHTML('sh-validation-tbody', '<tr><td colspan="9" class="text-center p-8 text-gray-400 font-medium">Upload file Excel "Where Used" di atas. Rentang Periode DB otomatis terisi dari awal hingga Sekarang untuk validasi langsung.</td></tr>');
     safeSetText('sh-validation-summary', 'Total Validasi: 0 Assy');
     window.tempShValidatedData = [];
     window.tempShAssyList = [];
     window.tempShCleanAssyList = [];
     window.tempShAssyUsageMap = {};
+    window.tempShDetectedComponentName = '';
+    checkSingleShOpenDuplicate('');
     document.getElementById('sh-input-modal').classList.remove('hidden');
 };
+
+function checkSingleShOpenDuplicate(itemIdVal) {
+    const bannerEl = document.getElementById('sh-duplicate-open-banner');
+    const msgEl = document.getElementById('sh-duplicate-open-msg');
+    const saveBtn = document.getElementById('btn-save-single-sh');
+    const conflicts = findOpenShConflictsForKeys(itemIdVal);
+    if (bannerEl && msgEl) {
+        if (conflicts.length > 0) {
+            const first = conflicts[0];
+            msgEl.textContent = `Material [${itemIdVal}] sudah memiliki status SH OPEN (${conflicts.length} data • Tgl SH: ${first.tanggalSH || '-'} • PIC: ${first.inputter || 'Sistem'}). Selesaikan (Closed) data lama terlebih dahulu sebelum menginput ulang.`;
+            bannerEl.classList.remove('hidden');
+        } else {
+            msgEl.textContent = '';
+            bannerEl.classList.add('hidden');
+        }
+    }
+    if (saveBtn) {
+        if (conflicts.length > 0) {
+            saveBtn.classList.add('opacity-60');
+        } else {
+            saveBtn.classList.remove('opacity-60');
+        }
+    }
+    return conflicts;
+}
 
 window.closeShInputModal = function() {
     window._shValidateSeq++;
@@ -9663,17 +11619,33 @@ window.handleShExcelUpload = async function(event) {
             const typeInputEl = document.getElementById('sh-type-input');
             if (itemInputEl) itemInputEl.value = detectedPartNo;
             if (typeInputEl) typeInputEl.value = detectedCategory || '';
+            window.tempShDetectedComponentName = metaInfo.componentName || (colNameVals.size === 1 ? Array.from(colNameVals)[0] : '');
 
-            const pStartVal = document.getElementById('sh-per-start') ? document.getElementById('sh-per-start').value : '';
-            const pEndVal = document.getElementById('sh-per-end') ? document.getElementById('sh-per-end').value : '';
+            const elStart = document.getElementById('sh-per-start');
+            const elEnd = document.getElementById('sh-per-end');
+            const shPeriodeList = getAvailableShPeriodeWPP();
+            if (elStart && !elStart.value && shPeriodeList.length > 0) elStart.value = shPeriodeList[0];
+            if (elEnd && !elEnd.value && shPeriodeList.length > 0) elEnd.value = 'Sekarang';
+
+            const pStartVal = elStart ? elStart.value : '';
+            const pEndVal = elEnd ? elEnd.value : '';
+            const dupConflicts = checkSingleShOpenDuplicate(detectedPartNo);
 
             if (pStartVal && pEndVal) {
-                showToast(`Deteksi Part [${detectedPartNo || '-'}] (${detectedCategory || '-'}) & ${window.tempShAssyList.length} Assy. Memvalidasi...`, 'success');
+                if (dupConflicts.length > 0) {
+                    showToast(`DITOLAK: Material [${detectedPartNo}] masih berstatus SH OPEN! Tidak dapat menginput duplikat.`, 'error');
+                } else {
+                    showToast(`Deteksi Part [${detectedPartNo || '-'}] (${detectedCategory || '-'}) & ${window.tempShAssyList.length} Assy. Memvalidasi...`, 'success');
+                }
                 validateShData();
             } else {
                 safeSetHTML('sh-validation-tbody', `<tr><td colspan="9" class="text-center p-8 text-indigo-600 font-bold">Terdeteksi Part: <span class="underline">${detectedPartNo || '-'}</span> • Kategori: <span class="underline">${detectedCategory || '-'}</span> (${window.tempShAssyList.length} Assy). Silakan isi <strong>Rentang Periode DB</strong> di atas untuk memulai validasi otomatis.</td></tr>`);
                 safeSetText('sh-validation-summary', `Siap Validasi: ${window.tempShAssyList.length} Assy (${detectedPartNo || 'Part tidak terdeteksi'}).`);
-                showToast(`Part [${detectedPartNo || '-'}] (${detectedCategory || '-'}) terdeteksi! Silakan isi Rentang Periode DB.`, 'success');
+                if (dupConflicts.length > 0) {
+                    showToast(`DITOLAK: Material [${detectedPartNo}] masih berstatus SH OPEN!`, 'error');
+                } else {
+                    showToast(`Part [${detectedPartNo || '-'}] (${detectedCategory || '-'}) terdeteksi! Silakan isi Rentang Periode DB.`, 'success');
+                }
             }
         } else {
             safeSetHTML('sh-validation-tbody', '<tr><td colspan="9" class="text-center p-8 text-red-500 font-bold">Gagal menemukan kolom "ASSY NO" di file Where Used.</td></tr>');
@@ -9696,9 +11668,9 @@ window.validateShData = async function() {
 
     let itemId = document.getElementById('sh-item-id-input').value.trim();
     if(itemId) {
-        let isDuplicate = globalShMaterials.some(sh => sh.tanggalKedatangan === null && (sh.partName.toUpperCase() === itemId.toUpperCase() || sh.itemId.toUpperCase() === itemId.toUpperCase()));
-        if (isDuplicate) {
-            showToast(`PERINGATAN: Material [${itemId}] pernah di-SH kan dan masih berstatus OPEN/Aktif!`, "warning");
+        const dupConflicts = checkSingleShOpenDuplicate(itemId);
+        if (dupConflicts.length > 0) {
+            showToast(`DITOLAK: Material [${itemId}] masih berstatus SH OPEN!`, "error");
         }
     }
 
@@ -9857,6 +11829,11 @@ window.confirmSaveSh = async function() {
     if(!pType) { showToast("Kategori Part WAJIB dipilih!", "error"); return; }
     let itemId = document.getElementById('sh-item-id-input').value.trim();
     if(!itemId) { showToast("Nama Part / Item ID wajib diisi sebagai identitas.", "error"); return; }
+    const openConflicts = checkSingleShOpenDuplicate(itemId);
+    if (openConflicts.length > 0) {
+        showToast(`DITOLAK: Material [${itemId}] masih berstatus SH OPEN! Tidak dapat menginput duplikat.`, "error");
+        return;
+    }
     let pStart = document.getElementById('sh-per-start').value;
     let pEnd = document.getElementById('sh-per-end').value;
     let estDate = '';
@@ -9891,6 +11868,15 @@ window.confirmSaveSh = async function() {
         document.getElementById('loading-overlay').classList.remove('hidden');
         
         await persistShMaterialsSafely((pct) => setLoaderState('Mengunci Shortage...', 'Upload data Shortage ke Cloud', pct, 'Menyimpan...'), 'Data SH diperbarui');
+        if (typeof upsertWhereUsedEntries === 'function') {
+            upsertWhereUsedEntries([{
+                part: itemId,
+                category: pType,
+                componentName: window.tempShDetectedComponentName || '',
+                usageMap: window.tempShAssyUsageMap || {},
+                assys: window.tempShCleanAssyList || []
+            }], { changeLabel: 'Auto-simpan Where-Used dari Single SH' });
+        }
         setLoaderState('Memperbarui UI...', 'Merender Tabel & Dashboard', 99, '');
         await new Promise(r => setTimeout(r, 100));
 
@@ -10557,31 +12543,51 @@ window.confirmArrival = async function(id) {
                 initialStage: 'Menyiapkan konfirmasi kedatangan...'
             });
 
+            let cloudCommitted = false;
+            let settled = false;
             try {
                 progressToast.setProgress(22, 'Menyelaraskan data SH dengan Cloud...');
                 await persistShMaterialsSafely((pct) => {
                     progressToast.setProgress(35 + Math.round((pct || 0) * 0.55), 'Menyimpan kedatangan ke Cloud...');
                 }, 'Kedatangan Material SH dikonfirmasi');
+                cloudCommitted = true;
 
-                progressToast.setProgress(94, 'Menyegarkan tampilan dashboard...');
-                if (typeof renderShMaterials === 'function') renderShMaterials();
-                if (document.getElementById('view-overview') && !document.getElementById('view-overview').classList.contains('hidden')) renderOverviewDashboard();
-                if (document.getElementById('view-report') && !document.getElementById('view-report').classList.contains('hidden')) renderReportWIP();
-                if (document.getElementById('view-control') && !document.getElementById('view-control').classList.contains('hidden')) renderControlOutstanding();
+                progressToast.setProgress(95, 'Menyegarkan tampilan dashboard...');
+                try { if (typeof renderShMaterials === 'function') renderShMaterials(); } catch (uiErr) { console.warn('Render SH warning:', uiErr); }
+                try { if (document.getElementById('view-overview') && !document.getElementById('view-overview').classList.contains('hidden')) renderOverviewDashboard(); } catch (uiErr) { console.warn('Render overview warning:', uiErr); }
+                try { if (document.getElementById('view-report') && !document.getElementById('view-report').classList.contains('hidden')) renderReportWIP(); } catch (uiErr) { console.warn('Render report warning:', uiErr); }
+                try { if (document.getElementById('view-control') && !document.getElementById('view-control').classList.contains('hidden')) renderControlOutstanding(); } catch (uiErr) { console.warn('Render control warning:', uiErr); }
 
+                settled = true;
                 progressToast.complete(
                     'Kedatangan Material Dikonfirmasi!',
                     `${partLabel} berhasil di-Closed (${dateStr}).`
                 );
             } catch (e) {
                 console.error(e);
-                sh.tanggalKedatangan = prevTanggal;
-                sh.picClosed = prevPicClosed;
-                try { if (typeof renderShMaterials === 'function') renderShMaterials(); } catch (err) {}
-                progressToast.fail(
-                    'Gagal Konfirmasi Kedatangan',
-                    (e && e.message) ? e.message : 'Koneksi ke Cloud terganggu. Perubahan dibatalkan.'
-                );
+                if (!cloudCommitted) {
+                    sh.tanggalKedatangan = prevTanggal;
+                    sh.picClosed = prevPicClosed;
+                    try { if (typeof renderShMaterials === 'function') renderShMaterials(); } catch (err) {}
+                    settled = true;
+                    progressToast.fail(
+                        'Gagal Konfirmasi Kedatangan',
+                        (e && e.message) ? e.message : 'Koneksi ke Cloud terganggu. Perubahan dibatalkan.'
+                    );
+                } else {
+                    settled = true;
+                    progressToast.complete(
+                        'Kedatangan Material Dikonfirmasi!',
+                        `${partLabel} telah berhasil di-Closed (${dateStr}).`
+                    );
+                }
+            } finally {
+                if (!settled && progressToast && !progressToast.isFinished()) {
+                    progressToast.complete(
+                        'Kedatangan Material Dikonfirmasi!',
+                        `${partLabel} telah di-Closed (${dateStr}).`
+                    );
+                }
             }
         }
     });
@@ -10592,9 +12598,14 @@ window.undoClosedSh = async function(id) {
         const shIndex = globalShMaterials.findIndex(x => String(x.id) === String(id));
         if (shIndex === -1) return;
         const sh = globalShMaterials[shIndex];
-        if (!sh.tanggalKedatangan) {
+        if (!isShItemClosed(sh)) {
             showToast("Material SH ini sudah berstatus OPEN.", "info");
             openShDetailModal(id, { preserveInput: true });
+            return;
+        }
+        const openConflicts = findOpenShConflictsForKeys(getShItemPartKeys(sh), { excludeId: sh.id });
+        if (openConflicts.length > 0) {
+            showToast(`DITOLAK: Material [${sh.partName || sh.itemId}] sudah memiliki data SH lain yang masih OPEN (Tgl SH: ${openConflicts[0].tanggalSH || '-'})!`, "error");
             return;
         }
         if (!confirm(`Yakin ingin membatalkan status CLOSED (Undo Closed SH) untuk "${sh.partName}" agar kembali menjadi OPEN?`)) return;
@@ -10777,8 +12788,59 @@ window.copyReportText = function() {
     window.copyToClipboardText(text, "Format Report berhasil disalin ke Clipboard!");
 };
 
+window.toggleFilterShDuplicates = function() {
+    const sel = document.getElementById('filter-sh-status');
+    if (!sel) return;
+    sel.value = sel.value === 'DUPLIKAT_OPEN' ? 'ALL' : 'DUPLIKAT_OPEN';
+    renderShMaterials();
+};
+
+window.filterShDuplicatePart = function(partName) {
+    const nameEl = document.getElementById('filter-sh-name');
+    const statusEl = document.getElementById('filter-sh-status');
+    if (nameEl) nameEl.value = partName || '';
+    if (statusEl) statusEl.value = 'DUPLIKAT_OPEN';
+    renderShMaterials();
+};
+
+function updateShDuplicateAlertBanner(dupReport) {
+    const bannerEl = document.getElementById('sh-duplicate-alert-banner');
+    if (!bannerEl) return;
+    const report = dupReport || getDuplicateOpenShReport();
+    if (report.duplicatePartCount === 0) {
+        bannerEl.classList.add('hidden');
+        return;
+    }
+
+    const titleEl = document.getElementById('sh-dup-banner-title');
+    if (titleEl) {
+        titleEl.textContent = `Terdeteksi ${report.duplicatePartCount} Material dengan SH OPEN Duplikat (${report.duplicateRowCount} baris)! Klik nama Part untuk meninjau:`;
+    }
+    const listEl = document.getElementById('sh-dup-banner-list');
+    if (listEl) {
+        const chipsHtml = report.groups.slice(0, 12).map(g => `
+            <button type="button" onclick="filterShDuplicatePart('${escapeHtmlAttr(g.displayName)}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white hover:bg-rose-100 border border-rose-300 text-rose-800 text-[10px] font-bold transition shadow-sm" title="Filter baris duplikat untuk ${escapeHtmlAttr(g.displayName)}">
+                <span>${escapeShChatHtml(g.displayName)}</span>
+                <span class="bg-rose-600 text-white px-1 rounded text-[9px] font-black">${g.count}x</span>
+            </button>
+        `).join('');
+        const extra = report.groups.length > 12
+            ? `<span class="text-[10px] font-bold text-rose-700">+${report.groups.length - 12} part lainnya</span>`
+            : '';
+        listEl.innerHTML = chipsHtml + extra;
+    }
+
+    const statusSel = document.getElementById('filter-sh-status');
+    const btnLabel = document.getElementById('btn-filter-sh-dup-label');
+    if (btnLabel && statusSel) {
+        btnLabel.textContent = statusSel.value === 'DUPLIKAT_OPEN' ? 'Tampilkan Semua Status' : 'Filter Duplikat OPEN';
+    }
+    bannerEl.classList.remove('hidden');
+}
+
 window.renderShMaterials = function() {
-    if (typeof updateShSummaryDashboard === 'function') updateShSummaryDashboard();
+    const dupReport = getDuplicateOpenShReport();
+    if (typeof updateShSummaryDashboard === 'function') updateShSummaryDashboard(dupReport);
     const tbody = document.getElementById('sh-table-body');
     if(!tbody) return;
 
@@ -10788,7 +12850,7 @@ window.renderShMaterials = function() {
     let filterStatus = document.getElementById('filter-sh-status') ? document.getElementById('filter-sh-status').value : 'ALL';
     let filterMcl = document.getElementById('filter-sh-mcl') ? document.getElementById('filter-sh-mcl').value : 'ALL';
     
-    let filteredSh = globalShMaterials;
+    let filteredSh = [...(globalShMaterials || [])];
     
     if(filterType !== 'ALL') { filteredSh = filteredSh.filter(sh => sh.type === filterType); }
     if(filterName) { filteredSh = filteredSh.filter(sh => (sh.partName || '').toLowerCase().includes(filterName) || (sh.itemId || '').toLowerCase().includes(filterName)); }
@@ -10801,8 +12863,9 @@ window.renderShMaterials = function() {
     }
     if(filterStatus !== 'ALL') {
         filteredSh = filteredSh.filter(sh => {
-            if (filterStatus === 'ARRIVED') return sh.tanggalKedatangan !== null;
-            if (filterStatus === 'OPEN' || filterStatus === 'CND 1') return sh.tanggalKedatangan === null;
+            if (filterStatus === 'ARRIVED') return isShItemClosed(sh);
+            if (filterStatus === 'OPEN' || filterStatus === 'CND 1') return isShItemOpen(sh);
+            if (filterStatus === 'DUPLIKAT_OPEN') return dupReport.dupItemsSet.has(sh);
             return true;
         });
     }
@@ -10829,16 +12892,31 @@ window.renderShMaterials = function() {
         : new Set();
     
     filteredSh.sort((a,b) => {
-        if (a.tanggalKedatangan === null && b.tanggalKedatangan !== null) return -1;
-        if (a.tanggalKedatangan !== null && b.tanggalKedatangan === null) return 1;
+        if (filterStatus === 'DUPLIKAT_OPEN') {
+            const pA = normalizeShPartKey(a.partName || a.itemId);
+            const pB = normalizeShPartKey(b.partName || b.itemId);
+            if (pA !== pB) return pA.localeCompare(pB);
+        }
+        const aClosed = isShItemClosed(a);
+        const bClosed = isShItemClosed(b);
+        if (!aClosed && bClosed) return -1;
+        if (aClosed && !bClosed) return 1;
         return b.id - a.id; 
     });
 
     let html = '';
     filteredSh.forEach(sh => {
-        let isDatang = sh.tanggalKedatangan !== null;
-        let bgRow = isDatang ? 'bg-emerald-100 hover:bg-emerald-200 cursor-pointer transition' : 'bg-red-50 hover:bg-red-100 cursor-pointer transition';
+        let isDatang = isShItemClosed(sh);
+        const dupInfo = dupReport.itemToDupInfo.get(sh);
+        let bgRow = isDatang
+            ? 'bg-emerald-100 hover:bg-emerald-200 cursor-pointer transition'
+            : (dupInfo
+                ? 'bg-rose-100 hover:bg-rose-200 border-l-4 border-l-rose-600 cursor-pointer transition'
+                : 'bg-red-50 hover:bg-red-100 cursor-pointer transition');
         let statBadge = isDatang ? `<span class="bg-emerald-200 text-emerald-800 px-2 py-0.5 rounded font-black text-[9px] border border-emerald-300">ARRIVED</span>` : `<span class="bg-red-200 text-red-800 px-2 py-0.5 rounded font-black text-[9px] border border-red-300">OPEN</span>`;
+        if (dupInfo) {
+            statBadge += `<div class="mt-1"><span class="inline-flex items-center gap-1 bg-rose-600 text-white px-1.5 py-0.5 rounded text-[8px] font-black shadow-sm" title="Terdapat ${dupInfo.count} data SH OPEN untuk Part ini">DUPLIKAT (${dupInfo.count}x)</span></div>`;
+        }
         let estStr = sh.estimasiKedatangan ? sh.estimasiKedatangan.split('-').reverse().join('-') : '<span class="bg-red-100 text-red-600 px-1.5 py-0.5 rounded text-[8px] font-bold border border-red-200">Belum Konfirmasi</span>';
         let assyCount = sh.targetUids ? sh.targetUids.length : 0;
         let cctStr = (sh.totalCct||0).toLocaleString();
@@ -10862,15 +12940,19 @@ window.renderShMaterials = function() {
         let badgeColor = sh.konfirmasiMcl ? 'bg-amber-100 text-amber-700 border-amber-200' : 'bg-gray-100 text-gray-400 border-gray-200';
         let konfirmHtml = `<div class="text-[9px] font-bold border px-2 py-1 rounded shadow-sm whitespace-nowrap text-center ${badgeColor}">${sh.konfirmasiMcl || 'Waiting...'}</div>`;
         let safePartName = (sh.partName || '-').replace(/"/g, '&quot;').replace(/'/g, '\\\'');
+        const dupPartBadge = dupInfo
+            ? `<span class="bg-rose-600 text-white px-1.5 py-0.5 rounded text-[8px] font-black shrink-0" title="Part ini memiliki ${dupInfo.count} baris SH OPEN">DUPLIKAT OPEN ${dupInfo.count}x</span>`
+            : '';
 
         html += `
         <tr class="border-b border-gray-100 transition ${bgRow}" ondblclick="openShDetailModal(${sh.id})" title="Klik 2x (Double-Click) baris ini untuk melihat / membalas detail material">
             <td class="p-3 align-top">
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2 flex-wrap">
                     <div class="font-black text-gray-800 text-[11px]">${sh.partName}</div>
                     <button onclick="event.stopPropagation(); copyToClipboardText('${safePartName}')" class="text-gray-400 hover:text-sky-500 bg-white border border-gray-200 shadow-sm p-1 rounded transition" title="Copy Nama Part ke Clipboard">
                         <i data-lucide="copy" class="w-3 h-3"></i>
                     </button>
+                    ${dupPartBadge}
                 </div>
                 <div class="text-[9px] text-gray-500 font-bold mt-0.5">ID: ${sh.itemId}</div>
             </td>
@@ -13642,11 +15724,11 @@ function renderOverviewKpiSparklines(liveValues) {
 // ==========================================
 // RINGKASAN DASHBOARD TAB SH, PAYLATER, ROCKET
 // ==========================================
-function updateShSummaryDashboard() {
+function updateShSummaryDashboard(dupReportArg) {
     const list = Array.isArray(globalShMaterials) ? globalShMaterials : [];
     const total = list.length;
-    const openList = list.filter(sh => sh.tanggalKedatangan === null);
-    const closedList = list.filter(sh => sh.tanggalKedatangan !== null);
+    const openList = list.filter(isShItemOpen);
+    const closedList = list.filter(isShItemClosed);
     const openCount = openList.length;
     const closedCount = closedList.length;
 
@@ -13685,6 +15767,7 @@ function updateShSummaryDashboard() {
     safeSetText('sh-sum-impact-cct', `Total CCT: ${Math.round(totalOpenCct).toLocaleString('id-ID')}`);
     safeSetText('sh-sum-no-eta', noEtaCount.toLocaleString('id-ID'));
     safeSetText('sh-sum-no-mcl', `Belum Konfirm. MCL: ${noMclCount.toLocaleString('id-ID')}`);
+    updateShDuplicateAlertBanner(dupReportArg);
 }
 
 window.quickFilterShStatus = function(status) {
@@ -13692,6 +15775,8 @@ window.quickFilterShStatus = function(status) {
     if (!sel) return;
     if (status === 'OPEN') {
         sel.value = Array.from(sel.options).some(o => o.value === 'OPEN') ? 'OPEN' : 'CND 1';
+    } else if (status === 'DUPLIKAT_OPEN') {
+        sel.value = 'DUPLIKAT_OPEN';
     } else {
         sel.value = status;
     }
@@ -14031,7 +16116,9 @@ window.qaActionRefreshDatabase = async function() {
             lastWipPeriodeWpp,
             closedTodayRec,
             prevWipSnap,
-            pyLastSync
+            pyLastSync,
+            wuMaster,
+            wuFiles
         ] = await Promise.all([
             loadDB('consolidated_master'),
             loadDB('uploaded_master_files'),
@@ -14047,7 +16134,9 @@ window.qaActionRefreshDatabase = async function() {
             loadDB('last_wip_periode_wpp'),
             loadDB('closed_today_records'),
             loadDB('wip_prev_snapshot'),
-            loadDB('paylater_last_sync')
+            loadDB('paylater_last_sync'),
+            loadDB('whereused_master'),
+            loadDB('whereused_files')
         ]);
 
         if (Array.isArray(consolidatedMaster) && consolidatedMaster.length > 0) {
@@ -14069,6 +16158,17 @@ window.qaActionRefreshDatabase = async function() {
         if (Array.isArray(shMat)) {
             globalShMaterials = shMat;
             saveCachedShMaterials(globalShMaterials);
+        }
+        if (wuMaster && typeof wuMaster === 'object' && !Array.isArray(wuMaster)) {
+            globalWhereUsedDB = wuMaster;
+            saveCachedWhereUsedMaster(globalWhereUsedDB);
+        }
+        if (Array.isArray(wuFiles)) {
+            uploadedWhereUsedFiles = wuFiles;
+            saveCachedWhereUsedFiles(uploadedWhereUsedFiles);
+        }
+        if (typeof hydrateWhereUsedFromShHistory === 'function') {
+            hydrateWhereUsedFromShHistory();
         }
         dailyHistory = Array.isArray(hist) ? hist : [];
         globalAssyPaylater = Array.isArray(paylater) ? paylater : [];
@@ -14102,6 +16202,8 @@ window.qaActionRefreshDatabase = async function() {
         updateInputStats();
         updateGlobalThresholdUI();
         renderUploadedFiles();
+        if (typeof updateWhereUsedStats === 'function') updateWhereUsedStats();
+        if (typeof renderWhereUsedFiles === 'function') renderWhereUsedFiles();
 
         const activeTab = window.currentActiveTab || 'overview';
         markOtherTabsDirty(activeTab);

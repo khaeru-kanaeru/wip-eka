@@ -68,7 +68,7 @@
     </script>
 
     <!-- Separated Pure CSS Architecture (No Frameworks) -->
-    <link rel="stylesheet" href="css/base.css?v=20261216c">
+    <link rel="stylesheet" href="css/base.css?v=20261217b">
     <link rel="stylesheet" href="css/themes.css?v=20261216c">
 </head>
 <body class="ewip-app flex flex-col h-screen overflow-hidden font-sans text-sm relative" data-theme="royal-batik" data-theme-mode="dark">
@@ -636,47 +636,93 @@
         </section>
 
         <!-- ================= MASTER DATA INPUT (UPLOAD) VIEW ================= -->
-        <section id="view-master" class="hidden h-full flex flex-col items-center justify-start py-10 overflow-auto">
-            <div class="bento-box max-w-2xl w-full p-8 text-center relative overflow-hidden shadow-xl shrink-0">
-                <div class="ewip-upload-strip absolute top-0 left-0 w-full"></div>
-                <div class="absolute top-4 right-4" id="greet-master"></div>
-                <div class="ewip-upload-icon w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-5 border shadow-inner">
-                    <i data-lucide="library" class="w-8 h-8"></i>
-                </div>
-                <h2 class="font-batik-display text-2xl font-black ewip-accent-text mb-2 tracking-wide">Database Master (MPP)</h2>
-                <p class="text-gray-500 text-xs mb-8 leading-relaxed px-4">Sistem mengekstrak <strong class="text-indigo-600">Seluruh Sheet</strong> secara otomatis.<br/>Data tersimpan terpisah per-file di Server Cloud.</p>
-                
-                <div id="drop-zone-master" class="drop-zone group mb-4">
-                    <input type="file" id="file-input-master" class="hidden" accept=".xlsx, .xls, .csv" multiple>
-                    <div class="bg-white w-14 h-14 rounded-full shadow-sm flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform border border-gray-100 pointer-events-none">
-                        <i data-lucide="upload-cloud" class="text-gray-400 group-hover:text-indigo-500 w-6 h-6 transition-colors"></i>
+        <section id="view-master" class="hidden h-full flex flex-col items-center justify-start py-6 overflow-auto">
+            <div class="w-full max-w-6xl px-4 grid grid-cols-1 lg:grid-cols-2 gap-6 items-start shrink-0">
+                <!-- CARD 1: DATABASE MASTER (MPP) -->
+                <div class="bento-box w-full p-7 text-center relative overflow-hidden shadow-xl">
+                    <div class="ewip-upload-strip absolute top-0 left-0 w-full"></div>
+                    <div class="absolute top-4 right-4" id="greet-master"></div>
+                    <div class="ewip-upload-icon w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4 border shadow-inner">
+                        <i data-lucide="library" class="w-7 h-7"></i>
                     </div>
-                    <h3 class="text-sm font-bold text-gray-700 group-hover:text-indigo-700 transition pointer-events-none">Upload File MPP All Line</h3>
-                    <p class="text-[10px] text-gray-400 mt-1 pointer-events-none">Seret & lepas 1 atau banyak file Excel di sini</p>
+                    <h2 class="font-batik-display text-xl font-black ewip-accent-text mb-1.5 tracking-wide">Database Master (MPP)</h2>
+                    <p class="text-gray-500 text-xs mb-6 leading-relaxed px-2">Sistem mengekstrak <strong class="text-indigo-600">Seluruh Sheet</strong> secara otomatis.<br/>Data tersimpan terpisah per-file di Server Cloud.</p>
+                    
+                    <div id="drop-zone-master" class="drop-zone group mb-4">
+                        <input type="file" id="file-input-master" class="hidden" accept=".xlsx, .xls, .csv" multiple>
+                        <div class="bg-white w-12 h-12 rounded-full shadow-sm flex items-center justify-center mx-auto mb-2.5 group-hover:scale-110 transition-transform border border-gray-100 pointer-events-none">
+                            <i data-lucide="upload-cloud" class="text-gray-400 group-hover:text-indigo-500 w-6 h-6 transition-colors"></i>
+                        </div>
+                        <h3 class="text-sm font-bold text-gray-700 group-hover:text-indigo-700 transition pointer-events-none">Upload File MPP All Line</h3>
+                        <p class="text-[10px] text-gray-400 mt-1 pointer-events-none">Seret &amp; lepas 1 atau banyak file Excel di sini</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-indigo-50 p-3.5 rounded-xl border border-indigo-100 text-[11px] mb-4">
+                        <div class="flex flex-col text-left">
+                            <span class="text-gray-500 font-medium">Total Master Terdaftar</span> 
+                            <strong id="info-master-count" class="text-indigo-800 text-lg font-black leading-none mt-1">0 <span class="text-xs font-bold">Assy</span></strong>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button onclick="recalculateValidation()" class="px-3 py-2 bg-white hover:bg-blue-50 text-blue-600 font-bold rounded-lg border border-blue-200 shadow-sm flex items-center gap-1.5 transition">
+                                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Recalculate
+                            </button>
+                            <button onclick="requireSuperAdmin(resetMasterData)" class="px-3 py-2 bg-white hover:bg-red-50 text-red-600 font-bold rounded-lg border border-red-100 shadow-sm flex items-center gap-1.5 transition">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Kosongkan
+                            </button>
+                            <button onclick="requireSuperAdmin(resetData)" id="btn-reset" class="hidden px-3 py-2 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg shadow-sm flex items-center gap-1.5 transition">
+                                <i data-lucide="power" class="w-3.5 h-3.5"></i> Factory Reset
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- LIST FILE MASTER UPLOADED -->
+                    <div class="text-left mt-2 border-t border-gray-100 pt-3">
+                        <h4 class="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-2 flex items-center gap-1"><i data-lucide="folder-open" class="w-3.5 h-3.5"></i> File Tergabung saat ini:</h4>
+                        <div id="master-file-list" class="flex flex-col gap-2 max-h-40 overflow-y-auto pr-2 scrollbar-hide"></div>
+                    </div>
                 </div>
 
-                <div class="flex items-center justify-between bg-indigo-50 p-4 rounded-xl border border-indigo-100 text-[11px] mb-4">
-                    <div class="flex flex-col text-left">
-                        <span class="text-gray-500 font-medium">Total Master Terdaftar</span> 
-                        <strong id="info-master-count" class="text-indigo-800 text-lg font-black leading-none mt-1">0 <span class="text-xs font-bold">Assy</span></strong>
+                <!-- CARD 2: DATABASE MASTER WHERE-USED (MATERIAL -> ASSY) -->
+                <div class="bento-box w-full p-7 text-center relative overflow-hidden shadow-xl">
+                    <div class="ewip-upload-strip absolute top-0 left-0 w-full"></div>
+                    <div class="ewip-upload-icon w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4 border shadow-inner">
+                        <i data-lucide="git-branch" class="w-7 h-7"></i>
                     </div>
-                    <div class="flex gap-2">
-                        <button onclick="recalculateValidation()" class="px-4 py-2 bg-white hover:bg-blue-50 text-blue-600 font-bold rounded-lg border border-blue-200 shadow-sm flex items-center gap-1.5 transition">
-                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Paksa Recalculate
-                        </button>
-                        <button onclick="requireSuperAdmin(resetMasterData)" class="px-4 py-2 bg-white hover:bg-red-50 text-red-600 font-bold rounded-lg border border-red-100 shadow-sm flex items-center gap-1.5 transition">
-                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Kosongkan
-                        </button>
-                        <button onclick="requireSuperAdmin(resetData)" id="btn-reset" class="hidden px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg shadow-sm flex items-center gap-1.5 transition">
-                            <i data-lucide="power" class="w-3.5 h-3.5"></i> Factory Reset
-                        </button>
+                    <h2 class="font-batik-display text-xl font-black ewip-accent-text mb-1.5 tracking-wide">Master Where-Used (SH)</h2>
+                    <p class="text-gray-500 text-xs mb-6 leading-relaxed px-2">Upload Excel/CSV format <strong class="text-amber-600">Item Id, Assy No, Bom Qty</strong>.<br/>Menjadi sumber validasi menu <strong>Input SH (Tanpa WhereUsed)</strong>.</p>
+                    
+                    <div id="drop-zone-whereused" class="drop-zone group mb-4">
+                        <input type="file" id="file-input-whereused" class="hidden" accept=".xlsx, .xls, .csv" multiple>
+                        <div class="bg-white w-12 h-12 rounded-full shadow-sm flex items-center justify-center mx-auto mb-2.5 group-hover:scale-110 transition-transform border border-gray-100 pointer-events-none">
+                            <i data-lucide="file-spreadsheet" class="text-gray-400 group-hover:text-amber-500 w-6 h-6 transition-colors"></i>
+                        </div>
+                        <h3 class="text-sm font-bold text-gray-700 group-hover:text-amber-700 transition pointer-events-none">Upload File Master Where-Used</h3>
+                        <p class="text-[10px] text-gray-400 mt-1 pointer-events-none">Otomatis menggabung &amp; memperbarui data Part &amp; Assy</p>
                     </div>
-                </div>
-                
-                <!-- LIST FILE MASTER UPLOADED -->
-                <div class="text-left mt-2 border-t border-gray-100 pt-4">
-                    <h4 class="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-2 flex items-center gap-1"><i data-lucide="folder-open" class="w-3.5 h-3.5"></i> File Tergabung saat ini:</h4>
-                    <div id="master-file-list" class="flex flex-col gap-2 max-h-40 overflow-y-auto pr-2 scrollbar-hide"></div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-amber-50 p-3.5 rounded-xl border border-amber-200/80 text-[11px] mb-4">
+                        <div class="flex items-center gap-4 text-left">
+                            <div class="flex flex-col">
+                                <span class="text-gray-500 font-medium">Total Material (Part)</span>
+                                <strong id="info-whereused-parts" class="text-amber-800 text-lg font-black leading-none mt-1">0 <span class="text-xs font-bold">Part</span></strong>
+                            </div>
+                            <div class="w-px h-8 bg-amber-200"></div>
+                            <div class="flex flex-col">
+                                <span class="text-gray-500 font-medium">Total Relasi Assy</span>
+                                <strong id="info-whereused-rows" class="text-amber-700 text-lg font-black leading-none mt-1">0 <span class="text-xs font-bold">Relasi</span></strong>
+                            </div>
+                        </div>
+                        <div class="flex gap-1.5">
+                            <button onclick="requireSuperAdmin(resetWhereUsedData)" class="px-3 py-2 bg-white hover:bg-red-50 text-red-600 font-bold rounded-lg border border-red-100 shadow-sm flex items-center gap-1.5 transition">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Kosongkan
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="text-left mt-2 border-t border-gray-100 pt-3">
+                        <h4 class="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-2 flex items-center gap-1"><i data-lucide="folder-open" class="w-3.5 h-3.5"></i> Riwayat Upload Where-Used:</h4>
+                        <div id="whereused-file-list" class="flex flex-col gap-2 max-h-40 overflow-y-auto pr-2 scrollbar-hide"></div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -823,42 +869,110 @@
 
         <!-- ================= SH MATERIAL VIEW ================= -->
         <section id="view-sh" class="hidden h-full flex flex-col gap-3 overflow-hidden pb-4">
-            <div class="flex justify-between items-center shrink-0 px-4 mt-2">
+            <div class="flex flex-wrap justify-between items-center gap-3 shrink-0 px-4 mt-2">
                 <div>
                     <h2 class="text-lg font-black text-gray-800 flex items-center gap-2 tracking-tight"><i data-lucide="shield-alert" class="text-amber-500 w-5 h-5"></i> Daftar Shortage Material</h2>
-                    <p class="text-[10px] text-gray-500 font-medium">Klik pada baris material untuk melihat detail & konfirmasi kedatangan.</p>
+                    <p class="text-[10px] text-gray-500 font-medium">Klik pada baris material untuk melihat detail &amp; konfirmasi kedatangan.</p>
                 </div>
-                <div class="flex items-center gap-2">
-                    <div id="greet-sh" class="mr-2"></div>
+                <div id="sh-action-toolbar" class="flex flex-wrap items-center gap-2 justify-end">
+                    <div id="greet-sh" class="mr-1"></div>
                     <button id="btn-sh-login" onclick="requireAccess(Object.keys(AUTH_PROFILES), () => {})" class="bg-gray-800 hover:bg-gray-900 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition shadow-sm" title="Login untuk mengakses menu SH">
                         <i data-lucide="lock" class="w-3.5 h-3.5"></i> Login Akses
                     </button>
-                    <button onclick="exportTabShToExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition shadow-sm" title="Export Excel">
-                        <i data-lucide="download" class="w-4 h-4"></i> Export
+
+                    <!-- Direct Primary Button: Input SH (Tanpa WhereUsed) -->
+                    <button id="btn-sh-no-wu-input" onclick="requireAccess(SH_ACTION_PINS, openNoWuShModal)" class="hidden bg-amber-500 hover:bg-amber-600 text-white px-3.5 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition shadow-sm" title="Cari Part langsung dari Master Where-Used tanpa upload file">
+                        <i data-lucide="search-check" class="w-4 h-4"></i> Input SH (Tanpa WhereUsed)
                     </button>
-                    <button id="btn-sh-sync-gsheet" onclick="triggerManualShGsheetSync()" class="hidden bg-teal-600 hover:bg-teal-700 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition shadow-sm" title="Sinkronkan seluruh data SH Material & Detail Assy ke Google Sheets sekarang">
-                        <i data-lucide="sheet" class="w-4 h-4"></i> Sync GSheet
-                    </button>
-                    <button id="btn-sh-refresh-all" onclick="requireAccess(['110603', '111111'], refreshAllOpenShImpact)" class="hidden bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-300 px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition shadow-sm" title="Refresh seluruh list Assy terdampak dari SH yang masih OPEN">
-                        <i data-lucide="refresh-cw" class="w-4 h-4"></i> Refresh All Open SH
-                    </button>
+
+                    <!-- Dropdown 1: Input WhereUsed (Single SH & Batch SH) -->
+                    <div id="btn-sh-wu-menu-wrap" class="sh-menu-dropdown-wrap hidden relative">
+                        <button type="button" onclick="toggleShActionDropdown('sh-menu-wu', event)" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition shadow-sm">
+                            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                            <span>Input WhereUsed</span>
+                            <i data-lucide="chevron-down" class="w-3.5 h-3.5 opacity-80"></i>
+                        </button>
+                        <div id="sh-menu-wu" class="sh-menu-dropdown-panel hidden right-0 mt-1.5 w-60">
+                            <button id="btn-sh-single-input" onclick="closeAllShDropdowns(); requireAccess(['110603', '111111'], openShInputModal)" class="hidden sh-menu-dropdown-item">
+                                <span class="sh-menu-icon bg-amber-100 text-amber-700"><i data-lucide="plus-circle" class="w-4 h-4"></i></span>
+                                <span class="sh-menu-copy">
+                                    <strong>Single SH</strong>
+                                    <small>Upload 1 file Where-Used per Part</small>
+                                </span>
+                            </button>
+                            <button id="btn-sh-batch-input" onclick="closeAllShDropdowns(); requireAccess(['110603', '111111'], openBatchShModal)" class="hidden sh-menu-dropdown-item">
+                                <span class="sh-menu-icon bg-indigo-100 text-indigo-700"><i data-lucide="layers" class="w-4 h-4"></i></span>
+                                <span class="sh-menu-copy">
+                                    <strong>Batch SH</strong>
+                                    <small>Upload 1 Excel Where-Used multi-Part</small>
+                                </span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Direct Alert Button for MCL -->
                     <button id="btn-sh-chat-response" onclick="requireAccess(['050205'], openMclChatResponseModal, { strict: true })" class="hidden bg-rose-600 hover:bg-rose-700 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition shadow-sm" title="Material yang sudah direspon MCL dan mendapat balasan ulang dari Produksi">
                         <i data-lucide="messages-square" class="w-4 h-4"></i>
                         <span>Chat Response</span>
                         <span id="btn-sh-chat-response-badge" class="hidden bg-white text-rose-700 text-[10px] font-black px-1.5 py-0.5 rounded-full leading-none">0</span>
                     </button>
-                    <button id="btn-sh-batch-remarks" onclick="requireAccess(['010625', '111111', '050205'], openBatchRemarksModal)" class="hidden bg-violet-600 hover:bg-violet-700 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition shadow-sm">
-                        <i data-lucide="message-square-plus" class="w-4 h-4"></i> Batch Remarks
-                    </button>
-                    <button id="btn-sh-batch-confirm" onclick="requireAccess(['110603', '111111'], openBatchConfirmModal)" class="hidden bg-sky-600 hover:bg-sky-700 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition shadow-sm">
-                        <i data-lucide="check-square" class="w-4 h-4"></i> Batch Kedatangan
-                    </button>
-                    <button id="btn-sh-batch-input" onclick="requireAccess(['110603', '111111'], openBatchShModal)" class="hidden bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition shadow-sm">
-                        <i data-lucide="layers" class="w-4 h-4"></i> Batch SH
-                    </button>
-                    <button id="btn-sh-single-input" onclick="requireAccess(['110603', '111111'], openShInputModal)" class="hidden bg-amber-500 hover:bg-amber-600 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition shadow-sm">
-                        <i data-lucide="plus-circle" class="w-4 h-4"></i> Single SH
-                    </button>
+
+                    <!-- Dropdown 2: Aksi Massal & Kelola -->
+                    <div id="btn-sh-manage-menu-wrap" class="sh-menu-dropdown-wrap hidden relative">
+                        <button type="button" onclick="toggleShActionDropdown('sh-menu-manage', event)" class="bg-sky-600 hover:bg-sky-700 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition shadow-sm">
+                            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+                            <span>Kelola &amp; Batch</span>
+                            <i data-lucide="chevron-down" class="w-3.5 h-3.5 opacity-80"></i>
+                        </button>
+                        <div id="sh-menu-manage" class="sh-menu-dropdown-panel hidden right-0 mt-1.5 w-64">
+                            <button id="btn-sh-batch-confirm" onclick="closeAllShDropdowns(); requireAccess(['110603', '111111'], openBatchConfirmModal)" class="hidden sh-menu-dropdown-item">
+                                <span class="sh-menu-icon bg-sky-100 text-sky-700"><i data-lucide="check-square" class="w-4 h-4"></i></span>
+                                <span class="sh-menu-copy">
+                                    <strong>Batch Kedatangan</strong>
+                                    <small>Close banyak SH sekaligus</small>
+                                </span>
+                            </button>
+                            <button id="btn-sh-batch-remarks" onclick="closeAllShDropdowns(); requireAccess(['010625', '111111', '050205'], openBatchRemarksModal)" class="hidden sh-menu-dropdown-item">
+                                <span class="sh-menu-icon bg-violet-100 text-violet-700"><i data-lucide="message-square-plus" class="w-4 h-4"></i></span>
+                                <span class="sh-menu-copy">
+                                    <strong>Batch Remarks</strong>
+                                    <small>Update Remarks &amp; Konfirm. MCL</small>
+                                </span>
+                            </button>
+                            <button id="btn-sh-refresh-all" onclick="closeAllShDropdowns(); requireAccess(['110603', '111111'], refreshAllOpenShImpact)" class="hidden sh-menu-dropdown-item">
+                                <span class="sh-menu-icon bg-gray-100 text-gray-700"><i data-lucide="refresh-cw" class="w-4 h-4"></i></span>
+                                <span class="sh-menu-copy">
+                                    <strong>Refresh All Open SH</strong>
+                                    <small>Sinkronkan ulang dampak Assy Open</small>
+                                </span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Dropdown 3: Export & Sync -->
+                    <div id="btn-sh-export-menu-wrap" class="sh-menu-dropdown-wrap relative">
+                        <button type="button" onclick="toggleShActionDropdown('sh-menu-export', event)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition shadow-sm">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span>Export &amp; Sync</span>
+                            <i data-lucide="chevron-down" class="w-3.5 h-3.5 opacity-80"></i>
+                        </button>
+                        <div id="sh-menu-export" class="sh-menu-dropdown-panel hidden right-0 mt-1.5 w-60">
+                            <button onclick="closeAllShDropdowns(); exportTabShToExcel()" class="sh-menu-dropdown-item">
+                                <span class="sh-menu-icon bg-emerald-100 text-emerald-700"><i data-lucide="file-down" class="w-4 h-4"></i></span>
+                                <span class="sh-menu-copy">
+                                    <strong>Export Excel</strong>
+                                    <small>Download daftar SH (.xlsx)</small>
+                                </span>
+                            </button>
+                            <button id="btn-sh-sync-gsheet" onclick="closeAllShDropdowns(); triggerManualShGsheetSync()" class="hidden sh-menu-dropdown-item">
+                                <span class="sh-menu-icon bg-teal-100 text-teal-700"><i data-lucide="sheet" class="w-4 h-4"></i></span>
+                                <span class="sh-menu-copy">
+                                    <strong>Sync GSheet</strong>
+                                    <small>Sinkronkan ke Google Sheets sekarang</small>
+                                </span>
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
             <!-- RINGKASAN DASHBOARD SH -->
@@ -919,6 +1033,24 @@
                     <span id="sh-sum-no-mcl" class="text-[9px] text-gray-500 font-bold">Belum Konfirm. MCL: 0</span>
                 </div>
             </div>
+            <!-- BANNER DETEKSI DUPLIKAT SH OPEN -->
+            <div id="sh-duplicate-alert-banner" class="hidden mx-2 px-3.5 py-2.5 rounded-lg border border-rose-300 bg-rose-50 flex flex-wrap items-center justify-between gap-2.5 shrink-0 shadow-sm">
+                <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                    <div class="bg-rose-600 text-white p-1.5 rounded-md shrink-0 mt-0.5">
+                        <i data-lucide="copy-x" class="w-4 h-4"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div id="sh-dup-banner-title" class="text-xs font-black text-rose-900">Terdeteksi Duplikat SH OPEN</div>
+                        <div id="sh-dup-banner-list" class="flex flex-wrap items-center gap-1.5 mt-1"></div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" id="btn-filter-sh-dup" onclick="toggleFilterShDuplicates()" class="px-3 py-1.5 rounded-md text-[11px] font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition flex items-center gap-1.5">
+                        <i data-lucide="filter" class="w-3.5 h-3.5"></i>
+                        <span id="btn-filter-sh-dup-label">Filter Duplikat OPEN</span>
+                    </button>
+                </div>
+            </div>
             <div class="flex-1 overflow-auto bg-gray-50/30 p-2 mx-2 border border-gray-200 rounded-lg shadow-sm">
                 <table class="w-full text-xs whitespace-nowrap border-collapse text-left">
                     <thead class="bg-gray-100 text-gray-600 sticky top-0 shadow-sm z-10 font-bold uppercase tracking-wider text-[10px]">
@@ -944,6 +1076,7 @@
                                 <select id="filter-sh-status" onchange="renderShMaterials()" class="bg-transparent border-b border-gray-300 outline-none cursor-pointer focus:border-amber-500 py-0.5">
                                     <option value="ALL">STATUS (SEMUA)</option>
                                     <option value="OPEN">OPEN</option>
+                                    <option value="DUPLIKAT_OPEN">DUPLIKAT OPEN</option>
                                     <option value="ARRIVED">ARRIVED</option>
                                 </select>
                             </th>
@@ -1291,6 +1424,13 @@
                             </div>
                         </div>
                     </div>
+                    <div id="sh-duplicate-open-banner" class="hidden rounded-lg border border-red-300 bg-red-50 px-3.5 py-2.5 flex items-start gap-2.5 text-left">
+                        <i data-lucide="shield-x" class="w-4 h-4 text-red-600 shrink-0 mt-0.5"></i>
+                        <div class="text-[11px] text-red-800 leading-snug">
+                            <span class="font-black block">DITOLAK — Duplikat SH OPEN Terdeteksi!</span>
+                            <span id="sh-duplicate-open-msg" class="font-semibold"></span>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="flex-1 overflow-auto p-0 bg-gray-50">
@@ -1306,7 +1446,7 @@
                 
                 <div class="p-4 border-t border-gray-200 bg-white flex justify-between items-center shrink-0">
                     <div id="sh-validation-summary" class="text-[10px] font-bold text-gray-500">Total Validasi: 0 Assy</div>
-                    <button onclick="confirmSaveSh()" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-6 rounded-lg shadow-md transition flex items-center gap-2"><i data-lucide="shield-alert" class="w-4 h-4"></i> Tetapkan sebagai SH (Shortage)</button>
+                    <button id="btn-save-single-sh" onclick="confirmSaveSh()" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-6 rounded-lg shadow-md transition flex items-center gap-2"><i data-lucide="shield-alert" class="w-4 h-4"></i> Tetapkan sebagai SH (Shortage)</button>
                 </div>
             </div>
         </div>
@@ -1559,6 +1699,76 @@
         </div>
     </div>
 
+    <!-- MODAL INPUT SH (TANPA WHERE USED) -->
+    <div id="sh-no-wu-modal" class="fixed inset-0 bg-gray-900/80 z-[9999] hidden flex flex-col items-center justify-center p-4 lg:p-10 backdrop-blur-sm transition-opacity">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-6xl h-full max-h-[90vh] flex flex-col overflow-hidden border border-gray-200">
+            <div class="px-5 py-4 border-b border-amber-200 flex justify-between items-center bg-amber-50 shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="bg-amber-500 text-white p-2 rounded-lg"><i data-lucide="search-check" class="w-5 h-5"></i></div>
+                    <div>
+                        <h3 class="font-bold text-lg text-gray-800 tracking-tight leading-none">Input SH (Tanpa WhereUsed)</h3>
+                        <span class="text-[10px] text-amber-800 font-bold bg-amber-100 px-2 py-0.5 rounded mt-1 inline-block">Cari 1 atau lebih Part langsung dari Database Master Where-Used</span>
+                    </div>
+                </div>
+                <button onclick="closeNoWuShModal()" class="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <div class="p-4 bg-white border-b border-gray-100 shrink-0 flex flex-col gap-3">
+                <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+                    <div class="relative flex-1" id="nwu-search-wrapper">
+                        <i data-lucide="search" class="w-4 h-4 text-amber-600 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <input type="text" id="nwu-part-search" autocomplete="off" oninput="filterNoWuSearchResults()" onfocus="filterNoWuSearchResults()" onkeydown="handleNoWuSearchKeydown(event)" placeholder="Cari &amp; pilih Part Name / Item Id (ketik untuk filter dropdown otomatis)..." class="w-full text-xs pl-9 pr-28 py-2.5 border border-amber-300 rounded-lg focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none bg-amber-50/30 font-bold text-gray-800 shadow-inner">
+                        <div class="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                            <button type="button" id="nwu-clear-search-btn" onclick="clearNoWuSearchInput()" class="hidden text-gray-400 hover:text-gray-700 p-1 rounded transition" title="Kosongkan pencarian">
+                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button type="button" onclick="addMatchingNoWuPartsBulk()" class="text-[10px] font-bold bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1 rounded-md shadow-sm transition" title="Tambah semua Part yang cocok dengan ketikan / paste">
+                                + Tambah Cocok
+                            </button>
+                        </div>
+                        <div id="nwu-search-dropdown" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border border-gray-200 rounded-xl shadow-2xl z-50 max-h-72 overflow-y-auto divide-y divide-gray-100"></div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span id="nwu-db-status" class="text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-3 py-2 rounded-lg whitespace-nowrap">0 Part di Master Where-Used</span>
+                    </div>
+                </div>
+                <p class="text-[10px] text-gray-500">Ketik untuk memfilter daftar Part di dropdown, lalu klik item untuk memindahkannya ke tabel bawah (kotak cari otomatis dikosongkan lagi). Part yang masih berstatus <strong>SH OPEN</strong> otomatis ditolak.</p>
+                <div id="nwu-duplicate-banner" class="hidden rounded-lg border border-red-300 bg-red-50 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 text-[11px] font-bold text-red-800">
+                        <i data-lucide="shield-x" class="w-4 h-4 text-red-600 shrink-0"></i>
+                        <span id="nwu-duplicate-banner-text">Ada Part yang masih berstatus SH OPEN.</span>
+                    </div>
+                    <button type="button" onclick="removeNoWuDuplicateOpenParts()" class="text-[10px] font-bold bg-red-600 hover:bg-red-700 text-white px-2.5 py-1 rounded shadow-sm transition">Hapus Duplikat OPEN</button>
+                </div>
+            </div>
+
+            <div class="flex-1 overflow-auto p-0 bg-gray-50">
+                <table class="excel-table w-full whitespace-nowrap bg-white">
+                    <thead class="sticky top-0 shadow-sm z-10 bg-gray-100">
+                        <tr>
+                            <th class="w-12 text-center">AKSI</th>
+                            <th class="min-w-[170px] text-left">PART NO</th>
+                            <th class="w-36 text-left">KATEGORI</th>
+                            <th class="w-44 text-left">RENTANG AWAL</th>
+                            <th class="w-44 text-left">RENTANG AKHIR</th>
+                            <th class="w-28 text-center">ASSY AKTIF</th>
+                            <th class="w-32 text-right text-pink-700">NEED MATERIAL</th>
+                            <th class="w-32 text-right text-red-600">TOTAL CCT</th>
+                        </tr>
+                    </thead>
+                    <tbody id="nwu-validation-tbody">
+                        <tr><td colspan="8" class="text-center p-8 text-gray-400 font-medium">Cari &amp; pilih satu atau lebih Part di kolom pencarian atas untuk langsung memvalidasi dampak Assy.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="p-4 border-t border-gray-200 bg-white flex justify-between items-center shrink-0">
+                <div id="nwu-validation-summary" class="text-[10px] font-bold text-gray-500">Belum ada Part dipilih</div>
+                <button onclick="confirmNoWuSh()" id="btn-save-no-wu-sh" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-6 rounded-lg shadow-md transition flex items-center gap-2"><i data-lucide="shield-alert" class="w-4 h-4"></i> Tetapkan sebagai SH (Shortage)</button>
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL BATCH INPUT SH -->
     <div id="sh-batch-input-modal" class="fixed inset-0 bg-gray-900/80 z-[9999] hidden flex flex-col items-center justify-center p-4 lg:p-10 backdrop-blur-sm transition-opacity">
         <div class="bg-white rounded-xl shadow-2xl w-full max-w-6xl h-full max-h-[90vh] flex flex-col overflow-hidden border border-gray-200">
@@ -1573,13 +1783,20 @@
                 <button onclick="closeBatchShModal()" class="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
             
-            <div class="p-4 bg-white border-b border-gray-100 shrink-0">
+            <div class="p-4 bg-white border-b border-gray-100 shrink-0 flex flex-col gap-2.5">
                 <div class="border border-indigo-200/80 rounded-lg p-3.5 bg-indigo-50/40 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
                     <div>
                         <label class="block text-sm font-black text-indigo-700 mb-0.5"><i data-lucide="file-spreadsheet" class="w-4 h-4 inline mr-1"></i> 1. Import Where Used (Batch)</label>
-                        <p class="text-[10px] text-gray-600">Upload file Excel Where Used (kolom <strong>Item Id / Part No</strong>, <strong>Assy No</strong>, dan <strong>Bom Qty / Usage</strong>). Daftar part langsung muncul di tabel bawah untuk diisi Kategori &amp; Rentang masing-masing.</p>
+                        <p class="text-[10px] text-gray-600">Upload file Excel Where Used (kolom <strong>Item Id / Part No</strong>, <strong>Assy No</strong>, dan <strong>Bom Qty / Usage</strong>). Daftar part langsung muncul di tabel bawah dengan Rentang Awal &amp; Akhir otomatis terisi.</p>
                     </div>
                     <input type="file" id="sh-batch-excel" accept=".xlsx, .xls, .csv" class="text-xs text-gray-600 file:py-2 file:px-4 file:rounded-lg file:border-0 file:font-black file:bg-indigo-600 file:text-white hover:file:bg-indigo-700 cursor-pointer shadow-sm w-full md:w-auto shrink-0" onclick="this.value=null;" onchange="handleBatchShExcel(event)">
+                </div>
+                <div id="bsh-duplicate-banner" class="hidden rounded-lg border border-red-300 bg-red-50 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 text-[11px] font-bold text-red-800">
+                        <i data-lucide="shield-x" class="w-4 h-4 text-red-600 shrink-0"></i>
+                        <span id="bsh-duplicate-banner-text">Terdapat Part yang masih berstatus SH OPEN (ditolak).</span>
+                    </div>
+                    <button type="button" onclick="removeBatchDuplicateOpenParts()" class="text-[10px] font-bold bg-red-600 hover:bg-red-700 text-white px-2.5 py-1 rounded shadow-sm transition">Hapus Semua Duplikat OPEN</button>
                 </div>
             </div>
 
@@ -1764,6 +1981,6 @@
 
     <!-- Separated Pure JavaScript Modules (No Frameworks) -->
     <script src="js/themes.js?v=20261216c"></script>
-    <script src="js/app.js?v=20261216c"></script>
+    <script src="js/app.js?v=20261217c"></script>
 </body>
 </html>
