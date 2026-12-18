@@ -7352,7 +7352,9 @@
             { id: 'rocket',    group: 'Navigasi Modul', icon: 'rocket',    tone: 'is-pink',    label: 'Assy Rocket — Priority Dispatch',      keys: 'rocket assy prioritas urgent',          run: () => window.macosSidebarNav('rocket') },
             { id: 'input',     group: 'Navigasi Modul', icon: 'input',     tone: 'is-sky',     label: 'WIP Input — Upload Report Harian',     keys: 'wip input upload harian excel',         run: () => window.macosSidebarNav('input') },
             { id: 'master',    group: 'Navigasi Modul', icon: 'master',    tone: 'is-graphite',label: 'Master Data — MPP Repository (Admin)', keys: 'master data mpp admin lock',            run: () => window.macosSidebarNav('master') },
-            { id: 'chat',      group: 'Aksi Cepat',     icon: 'chat',      tone: 'is-green',   label: 'Forum & Chat Tim',                     keys: 'chat forum pesan diskusi',              run: () => { if (typeof openChatModal === 'function') openChatModal(); } },
+            ...(typeof window.canAccessAiWip === 'function' && window.canAccessAiWip()
+                ? [{ id: 'chat', group: 'Aksi Cepat', icon: 'chat', tone: 'is-green', label: 'AI-WIP — Asisten Otomatis', keys: 'ai wip chat agent asisten otomatis export sh', run: () => { if (typeof openAiWipModal === 'function') openAiWipModal(); } }]
+                : []),
             { id: 'stwc',      group: 'Aksi Cepat',     icon: 'action',    tone: 'is-indigo',  label: 'Setting STWC Controller',              keys: 'stwc tanggal setting controller',       run: () => { if (typeof openStwcModal === 'function') openStwcModal(); } },
             { id: 'export',    group: 'Aksi Cepat',     icon: 'action',    tone: 'is-blue',    label: 'Export Dashboard Overview (PNG)',      keys: 'export download gambar png dashboard',  run: () => { if (typeof switchTab === 'function') switchTab('overview'); if (typeof downloadOverviewImage === 'function') downloadOverviewImage(); } },
             { id: 'copy',      group: 'Aksi Cepat',     icon: 'action',    tone: 'is-teal',    label: 'Copy Report Text ke Clipboard',        keys: 'copy salin teks laporan report',        run: () => { if (typeof copyReportText === 'function') copyReportText(); } },
@@ -7549,13 +7551,11 @@
                 masterSide.classList.toggle('hidden', masterNav.classList.contains('hidden'));
             }
 
-            // Sync Chat unread badge with #chat-badge
-            const srcBadge = document.getElementById('chat-badge');
-            const sideBadge = document.getElementById('ewip-macos-side-chat-badge');
-            if (sideBadge && srcBadge) {
-                const isHidden = srcBadge.classList.contains('hidden');
-                sideBadge.classList.toggle('hidden', isHidden);
-                sideBadge.textContent = srcBadge.textContent || '0';
+            // Sync AI-WIP sidebar visibility with login role
+            const sideAi = document.getElementById('ewip-macos-side-ai-wip');
+            if (sideAi) {
+                const canAi = typeof window.canAccessAiWip === 'function' && window.canAccessAiWip();
+                sideAi.classList.toggle('hidden', !canAi);
             }
 
             // Sync Threshold Drawer state
@@ -7769,10 +7769,9 @@
                         </button>
 
                         <div class="ewip-macos-side-section">Workspace</div>
-                        <button type="button" class="ewip-macos-side-item" onclick="window.closeMacosMobileSidebar(); openChatModal()">
+                        <button type="button" id="ewip-macos-side-ai-wip" class="ewip-macos-side-item hidden" onclick="window.closeMacosMobileSidebar(); openAiWipModal()">
                             <span class="ewip-macos-side-ico is-green">${getMacosIconSvg('chat')}</span>
-                            <span class="ewip-macos-side-lbl">Forum &amp; Chat</span>
-                            <span id="ewip-macos-side-chat-badge" class="ewip-macos-side-badge hidden">0</span>
+                            <span class="ewip-macos-side-lbl">AI-WIP Agent</span>
                         </button>
                         <button type="button" class="ewip-macos-side-item" data-macos-tab="input" onclick="window.macosSidebarNav('input')">
                             <span class="ewip-macos-side-ico is-sky">${getMacosIconSvg('input')}</span>

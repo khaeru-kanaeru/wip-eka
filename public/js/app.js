@@ -746,12 +746,13 @@ window.closeAuthModal = function() {
 window.submitAuth = function() {
     let pin = document.getElementById('auth-pin-input').value;
     if (pendingAllowedPins.includes(pin)) {
+        const cb = pendingAuthCallback;
         activeUserPin = pin;
         let userName = AUTH_PROFILES[pin];
         showToast(`Akses Diberikan. Halo, ${userName}!`, 'success');
         closeAuthModal();
         updateGreetings();
-        if (pendingAuthCallback) pendingAuthCallback();
+        if (typeof cb === 'function') cb();
     } else {
         showToast('PIN Salah atau Akses Ditolak!', 'error');
     }
@@ -2037,6 +2038,9 @@ window.updateGreetings = function() {
     safeSetHTML('greet-control', greetHtml);
     window.updateMasterMenuVisibility();
     window.updateShActionButtonsVisibility();
+    if (typeof window.updateAiWipAccessUI === 'function') {
+        window.updateAiWipAccessUI();
+    }
     const shView = document.getElementById('view-sh');
     if (shView && !shView.classList.contains('hidden') && typeof window.renderShMaterials === 'function') {
         window.renderShMaterials();
@@ -4582,132 +4586,26 @@ window.showPaylaterDetailPopup = function(uid, assyName) {
 };
 
 // ==========================================
-// MANAJEMEN REVIEW (SISTEM CHAT & NOTIF)
+// AI-WIP COMPATIBILITY ALIASES (Menggantikan Manajemen Review & Komunikasi)
 // ==========================================
-function initChatListener() {
-    if (!isFirebaseActive) return;
-    db.collection("management_chat").orderBy("timestamp", "asc").onSnapshot((snapshot) => {
-        globalChatData = [];
-        snapshot.forEach((doc) => { globalChatData.push({ id: doc.id, ...doc.data() }); });
-        
-        renderChatMessages();
-        
-        const isModalOpen = !document.getElementById('chat-modal').classList.contains('hidden');
-        if (isModalOpen) {
-            lastReadChatCount = globalChatData.length;
-            saveDB('last_read_chat', lastReadChatCount); 
-        }
-        updateChatBadge();
-    });
-}
+function initChatListener() {}
+function updateChatBadge() {}
 
 window.openChatModal = function() {
-    document.getElementById('chat-modal').classList.remove('hidden');
-    lastReadChatCount = globalChatData.length;
-    saveDB('last_read_chat', lastReadChatCount);
-    updateChatBadge();
-    setTimeout(() => { scrollToBottomChat(); document.getElementById('chat-message-input').focus(); }, 100);
+    if (typeof window.openAiWipModal === 'function') {
+        window.openAiWipModal();
+    } else {
+        const modal = document.getElementById('chat-modal');
+        if (modal) modal.classList.remove('hidden');
+    }
 };
 
 window.closeChatModal = function() {
-    document.getElementById('chat-modal').classList.add('hidden');
-};
-
-function updateChatBadge() {
-    const badge = document.getElementById('chat-badge');
-    const unread = globalChatData.length - lastReadChatCount;
-    if (unread > 0) {
-        badge.innerText = unread > 99 ? '99+' : unread;
-        badge.classList.remove('hidden');
+    if (typeof window.closeAiWipModal === 'function') {
+        window.closeAiWipModal();
     } else {
-        badge.classList.add('hidden');
-    }
-    if (typeof window.syncMacosSpecialDockState === 'function') window.syncMacosSpecialDockState();
-}
-
-function renderChatMessages() {
-    const container = document.getElementById('chat-log-container');
-    if (!container) return;
-    
-    if (globalChatData.length === 0) {
-        container.innerHTML = '<div class="text-center text-gray-400 text-xs font-medium mt-10 flex flex-col items-center gap-2"><i data-lucide="message-square-dashed" class="w-10 h-10 opacity-30"></i> Belum ada percakapan terdata.</div>';
-        lucide.createIcons();
-        return;
-    }
-    
-    let html = '';
-    let lastDate = '';
-    
-    globalChatData.forEach(msg => {
-        let dateObj = new Date(msg.timestamp);
-        let dateStr = dateObj.toLocaleDateString('id-ID', { day:'numeric', month:'long', year:'numeric' });
-        let timeStr = dateObj.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-        
-        if(dateStr !== lastDate) {
-            html += `<div class="flex justify-center my-5"><span class="bg-sky-100 text-sky-800 text-[9px] font-black px-3 py-1 rounded-full uppercase tracking-widest shadow-sm">${dateStr}</span></div>`;
-            lastDate = dateStr;
-        }
-        
-        let initial = (msg.sender || 'U').charAt(0).toUpperCase();
-        
-        html += `
-        <div class="flex flex-col gap-1 items-start w-full">
-            <div class="flex items-end gap-2.5 max-w-[85%]">
-                <div class="w-8 h-8 rounded-full bg-gradient-to-br from-sky-500 to-sky-700 shrink-0 flex items-center justify-center text-white font-black text-sm shadow-md border border-white">
-                    ${initial}
-                </div>
-                <div class="bg-white p-3.5 rounded-2xl rounded-bl-sm shadow-sm border border-gray-200 flex flex-col relative group">
-                    <span class="text-[10px] font-black text-sky-700 mb-1">${msg.sender || 'Unknown'}</span>
-                    <p class="text-xs text-gray-800 whitespace-pre-wrap leading-relaxed">${msg.message}</p>
-                    <span class="text-[8px] text-gray-400 font-bold mt-2 text-right">${timeStr}</span>
-                </div>
-            </div>
-        </div>`;
-    });
-    
-    container.innerHTML = html;
-    lucide.createIcons();
-    
-    if (!document.getElementById('chat-modal').classList.contains('hidden')) {
-        scrollToBottomChat();
-    }
-}
-
-function scrollToBottomChat() {
-    const container = document.getElementById('chat-log-container');
-    if (container) container.scrollTop = container.scrollHeight;
-}
-
-window.sendChatMessage = async function() {
-    if (!isFirebaseActive) { showToast('Firebase belum aktif', 'error'); return; }
-    
-    const senderInput = document.getElementById('chat-sender-input');
-    const messageInput = document.getElementById('chat-message-input');
-    const sender = senderInput.value.trim();
-    const message = messageInput.value.trim();
-    const btn = document.getElementById('btn-send-chat');
-    
-    if (!sender) { showToast('Nama pengirim (Signature) wajib diisi', 'warning'); senderInput.focus(); return; }
-    if (!message) { showToast('Pesan tidak boleh kosong', 'warning'); messageInput.focus(); return; }
-    
-    btn.disabled = true;
-    btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Mengirim...';
-    lucide.createIcons();
-    
-    try {
-        await db.collection("management_chat").add({
-            sender: sender,
-            message: message,
-            timestamp: Date.now()
-        });
-        messageInput.value = '';
-        scrollToBottomChat();
-    } catch(e) {
-        showToast('Gagal mengirim pesan', 'error');
-    } finally {
-        btn.disabled = false;
-        btn.innerHTML = '<i data-lucide="send" class="w-4 h-4"></i> Kirim Pesan';
-        lucide.createIcons();
+        const modal = document.getElementById('chat-modal');
+        if (modal) modal.classList.add('hidden');
     }
 };
 
@@ -4724,7 +4622,7 @@ const RANDOM_NOTES = [
     "Fitur Assy Rocket memungkinkan Override STWC khusus untuk list produksi yang mendesak.",
     "Hindari penulisan spasi berlebih pada file Excel untuk mengurangi potensi error pembacaan.",
     "Sinkronisasi Cloud memastikan semua user melihat data yang sama secara Real-Time.",
-    "Tips: Menekan Ctrl+Enter di menu Manajemen Review akan langsung mengirim pesan chat.",
+    "Tips: Gunakan AI-WIP di pojok atas untuk export laporan, cek data siap copy, atau input & close SH lewat chat.",
     "Fitur Delay & Cut-Off secara pintar menyeleksi Assy mana yang masih valid diproduksi."
 ];
 
@@ -5910,10 +5808,7 @@ window.onload = async function() {
     masterHeaders.forEach(h => masterHeadersSet.add(h));
     globalAssyRocket = (await loadDB('assy_rocket')) || [];
 
-    setLoaderState('Memuat Chat Log...', 'Sinkronisasi riwayat obrolan', 85, 'Fetching Chat');
-    let readChat = await loadDB('last_read_chat');
-    lastReadChatCount = readChat ? parseInt(readChat) : 0;
-    initChatListener();
+    setLoaderState('Menyiapkan AI-WIP...', 'Sinkronisasi modul asisten', 85, 'Initializing');
 
     let savedLastPeriodeWpp = await loadDB('last_wip_periode_wpp');
     globalLastUniquePeriodeWPP = (Array.isArray(savedLastPeriodeWpp) && savedLastPeriodeWpp.length > 0)
