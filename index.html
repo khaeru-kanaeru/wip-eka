@@ -68,10 +68,10 @@
     </script>
 
     <!-- Separated Pure CSS Architecture (No Frameworks) -->
-    <link rel="stylesheet" href="css/base.css?v=20261217h">
-    <link rel="stylesheet" href="css/themes.css?v=20261216c">
+    <link rel="stylesheet" href="css/base.css?v=20261227f">
+    <link rel="stylesheet" href="css/themes.css?v=20261227f">
 </head>
-<body class="ewip-app flex flex-col h-screen overflow-hidden font-sans text-sm relative" data-theme="royal-batik" data-theme-mode="dark">
+<body class="ewip-app ewip-login-gate-open flex flex-col h-screen overflow-hidden font-sans text-sm relative" data-theme="royal-batik" data-theme-mode="dark">
 
     <!-- Shared SVG Gradient Defs for Traditional Gunungan Crests -->
     <svg class="hidden" width="0" height="0" aria-hidden="true">
@@ -103,16 +103,242 @@
         <div id="theme-picker-list" class="p-2.5 flex flex-col gap-1.5 max-h-[75vh] overflow-y-auto"></div>
     </div>
 
-    <!-- AUTH PIN MODAL -->
+    <!-- BLURRED MAIN-PAGE SKELETON BACKDROP (Visible behind semi-transparent Login & Loading Splashes) -->
+    <div id="ewip-splash-skeleton-bg" class="ewip-splash-skeleton-bg" aria-hidden="true" data-html2canvas-ignore="true">
+        <div class="ewip-skel-canvas">
+            <!-- Navbar Skeleton -->
+            <div class="ewip-skel-navbar">
+                <div class="ewip-skel-brand">
+                    <div class="ewip-skel-box w-24 h-7 rounded-lg"></div>
+                    <div class="flex flex-col gap-1.5">
+                        <div class="ewip-skel-bar w-14 h-3"></div>
+                        <div class="ewip-skel-bar w-24 h-2 opacity-60"></div>
+                    </div>
+                </div>
+                <div class="ewip-skel-nav-pills hidden md:flex items-center gap-2">
+                    <div class="ewip-skel-bar w-20 h-6 rounded-md ewip-skel-accent"></div>
+                    <div class="ewip-skel-bar w-24 h-6 rounded-md"></div>
+                    <div class="ewip-skel-bar w-24 h-6 rounded-md"></div>
+                    <div class="ewip-skel-bar w-20 h-6 rounded-md"></div>
+                    <div class="ewip-skel-bar w-20 h-6 rounded-md"></div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="ewip-skel-box w-8 h-8 rounded-full"></div>
+                    <div class="ewip-skel-box w-28 h-8 rounded-full"></div>
+                </div>
+            </div>
+
+            <!-- Threshold Strip Skeleton -->
+            <div class="ewip-skel-subbar">
+                <div class="ewip-skel-bar w-40 h-3"></div>
+                <div class="hidden sm:flex items-center gap-3">
+                    <div class="ewip-skel-box w-44 h-6 rounded-md"></div>
+                    <div class="ewip-skel-box w-44 h-6 rounded-md"></div>
+                </div>
+            </div>
+
+            <!-- Dashboard Body Skeleton -->
+            <div class="ewip-skel-body">
+                <!-- KPI 5-Card Row -->
+                <div class="ewip-skel-kpi-grid">
+                    <div class="ewip-skel-card ewip-skel-hero-card">
+                        <div class="ewip-skel-bar w-24 h-2.5 opacity-70"></div>
+                        <div class="ewip-skel-bar w-20 h-8 mt-3"></div>
+                        <div class="ewip-skel-bar w-32 h-2.5 mt-3 opacity-60"></div>
+                    </div>
+                    <div class="ewip-skel-card">
+                        <div class="ewip-skel-bar w-20 h-2.5"></div>
+                        <div class="ewip-skel-bar w-16 h-7 mt-3"></div>
+                        <div class="ewip-skel-bar w-28 h-2 mt-3 opacity-60"></div>
+                    </div>
+                    <div class="ewip-skel-card">
+                        <div class="ewip-skel-bar w-20 h-2.5"></div>
+                        <div class="ewip-skel-bar w-16 h-7 mt-3"></div>
+                        <div class="ewip-skel-bar w-24 h-2 mt-3 opacity-60"></div>
+                    </div>
+                    <div class="ewip-skel-card">
+                        <div class="ewip-skel-bar w-24 h-2.5"></div>
+                        <div class="ewip-skel-bar w-16 h-7 mt-3"></div>
+                        <div class="ewip-skel-bar w-28 h-2 mt-3 opacity-60"></div>
+                    </div>
+                    <div class="ewip-skel-card">
+                        <div class="ewip-skel-bar w-20 h-2.5"></div>
+                        <div class="ewip-skel-bar w-16 h-7 mt-3"></div>
+                        <div class="ewip-skel-bar w-24 h-2 mt-3 opacity-60"></div>
+                    </div>
+                </div>
+
+                <!-- 3-Column List Panels -->
+                <div class="ewip-skel-trio-grid">
+                    <div class="ewip-skel-panel">
+                        <div class="ewip-skel-panel-head"><div class="ewip-skel-bar w-32 h-3"></div></div>
+                        <div class="ewip-skel-rows">
+                            <div class="ewip-skel-bar w-full h-3"></div>
+                            <div class="ewip-skel-bar w-11/12 h-3"></div>
+                            <div class="ewip-skel-bar w-10/12 h-3"></div>
+                            <div class="ewip-skel-bar w-9/12 h-3"></div>
+                        </div>
+                    </div>
+                    <div class="ewip-skel-panel">
+                        <div class="ewip-skel-panel-head"><div class="ewip-skel-bar w-28 h-3"></div></div>
+                        <div class="ewip-skel-rows">
+                            <div class="ewip-skel-bar w-full h-3"></div>
+                            <div class="ewip-skel-bar w-10/12 h-3"></div>
+                            <div class="ewip-skel-bar w-11/12 h-3"></div>
+                            <div class="ewip-skel-bar w-8/12 h-3"></div>
+                        </div>
+                    </div>
+                    <div class="ewip-skel-panel">
+                        <div class="ewip-skel-panel-head"><div class="ewip-skel-bar w-36 h-3"></div></div>
+                        <div class="ewip-skel-rows">
+                            <div class="ewip-skel-bar w-full h-3"></div>
+                            <div class="ewip-skel-bar w-9/12 h-3"></div>
+                            <div class="ewip-skel-bar w-11/12 h-3"></div>
+                            <div class="ewip-skel-bar w-10/12 h-3"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Chart Area Skeleton -->
+                <div class="ewip-skel-chart-panel">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="ewip-skel-bar w-52 h-3.5"></div>
+                        <div class="flex gap-2">
+                            <div class="ewip-skel-bar w-16 h-6 rounded-md"></div>
+                            <div class="ewip-skel-bar w-16 h-6 rounded-md"></div>
+                            <div class="ewip-skel-bar w-20 h-6 rounded-md"></div>
+                        </div>
+                    </div>
+                    <div class="ewip-skel-chart-bars">
+                        <div class="ewip-skel-col" style="height: 54%"></div>
+                        <div class="ewip-skel-col" style="height: 78%"></div>
+                        <div class="ewip-skel-col" style="height: 62%"></div>
+                        <div class="ewip-skel-col" style="height: 88%"></div>
+                        <div class="ewip-skel-col" style="height: 70%"></div>
+                        <div class="ewip-skel-col" style="height: 95%"></div>
+                        <div class="ewip-skel-col" style="height: 66%"></div>
+                        <div class="ewip-skel-col" style="height: 82%"></div>
+                        <div class="ewip-skel-col" style="height: 58%"></div>
+                        <div class="ewip-skel-col" style="height: 74%"></div>
+                        <div class="ewip-skel-col" style="height: 48%"></div>
+                        <div class="ewip-skel-col" style="height: 64%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- STARTUP LOGIN GATE PAGE (Semi-Transparent Theme-Aware Loading Splash Style) -->
+    <div id="startup-login-gate" class="ewip-login-gate ewip-splash-glass-active fixed inset-0 z-[100005] flex flex-col justify-center transition-opacity duration-500 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="login-gate-heading" data-html2canvas-ignore="true">
+        <div class="ewip-splash-tint" aria-hidden="true"></div>
+
+        <!-- Center Flex Wrapper (Docked Left & Right — mirrors Loading Splash) -->
+        <div class="relative z-10 flex-1 flex flex-col lg:flex-row items-center justify-between w-full px-6 sm:px-10 md:px-16 lg:px-20 xl:px-28 py-10 gap-10 lg:gap-14">
+            
+            <!-- Left: Gunungan Crest, Logos & Monumental Title -->
+            <div class="ewip-login-hero-col flex flex-col items-start gap-5 w-full lg:w-auto shrink-0">
+                <div class="flex items-center gap-3">
+                    <svg class="ewip-batik-crest w-11 h-13 md:w-12 md:h-14 shrink-0 drop-shadow-[0_0_12px_rgba(244,212,124,0.45)]" viewBox="0 0 64 76" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path d="M32 3 C43 18 57 34 55 56 C54 64 46 69 32 71 C18 69 10 64 9 56 C7 34 21 18 32 3 Z" fill="#23140a" stroke="url(#batikGoldMetal)" stroke-width="2.2"/>
+                        <path d="M32 10 C40 22 49 35 48 53 C47 60 41 64 32 65 C23 64 17 60 16 53 C15 35 24 22 32 10 Z" fill="none" stroke="#d4a843" stroke-width="1" stroke-dasharray="2 2"/>
+                        <path d="M32 18 L32 62 M32 32 C24 30 21 38 26 42 M32 32 C40 30 43 38 38 42 M32 45 C23 43 19 52 25 56 M32 45 C41 43 45 52 39 56" stroke="#f4d47c" stroke-width="1.5" stroke-linecap="round"/>
+                        <circle cx="32" cy="24" r="2.8" fill="#fff2bf"/>
+                        <circle cx="32" cy="54" r="2.4" fill="#d4a843"/>
+                    </svg>
+                    <img src="assets/banshu-logo.webp" alt="Banshu Logo" onerror="this.style.display='none'" class="h-10 md:h-12 w-auto object-contain drop-shadow-md">
+                    <img src="assets/kinenta.webp" alt="Kinenta Logo" onerror="this.style.display='none'" class="h-10 md:h-12 w-auto object-contain drop-shadow-md">
+                    <img src="assets/ewip.webp" alt="E-WIP Logo" onerror="this.style.display='none'" class="h-10 md:h-12 w-auto object-contain drop-shadow-md">
+                </div>
+
+                <h1 id="login-gate-heading" class="ewip-splash-hero-title font-batik-display font-black tracking-wide drop-shadow-lg">
+                    <span class="ewip-loading-accent">E-WIP</span>
+                    <span class="ewip-login-hero-mid whitespace-nowrap">MONITORING FIFO</span>
+                    <span class="ewip-loading-accent opacity-90">&amp; SHORTAGE</span>
+                </h1>
+
+                <p class="ewip-login-hero-desc ewip-loading-sub text-xs sm:text-sm md:text-[15px] leading-relaxed font-medium">
+                    Portal pemantauan WIP harian, analisis loading PP CCT, shortage material, dan prioritas Assy Rocket secara real-time.
+                </p>
+            </div>
+
+            <!-- Right: Login Card Adopting .ewip-loading-card Material -->
+            <div class="ewip-loading-card ewip-login-card max-w-[450px] w-full shrink-0 p-6 sm:p-8 rounded-2xl shadow-2xl">
+                <div class="ewip-login-form-head">
+                    <h2 class="font-batik-display ewip-loading-accent text-xl sm:text-2xl font-extrabold tracking-tight leading-tight">
+                        Masuk ke Portal E-WIP
+                    </h2>
+                    <p class="ewip-login-form-sub">
+                        Masukkan kode PIN akses Anda untuk membuka menu dan kontrol sesuai peran akun.
+                    </p>
+                </div>
+
+                <form id="startup-login-form" class="ewip-login-form" onsubmit="event.preventDefault(); submitStartupLogin();">
+                    <div class="ewip-login-field">
+                        <label for="startup-pin-input" class="ewip-login-label">Kode PIN Akses</label>
+                        <div class="ewip-login-input-wrap">
+                            <i data-lucide="key-round" class="ewip-login-input-ico w-4 h-4"></i>
+                            <input
+                                type="password"
+                                id="startup-pin-input"
+                                inputmode="numeric"
+                                autocomplete="off"
+                                placeholder="Masukkan PIN Anda"
+                                oninput="clearStartupLoginError()"
+                                class="ewip-login-pin-input"
+                            >
+                            <button type="button" id="btn-toggle-startup-pin" onclick="toggleStartupPinVisibility()" class="ewip-login-eye-btn" title="Tampilkan / sembunyikan PIN" aria-label="Tampilkan atau sembunyikan PIN">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <p id="startup-login-error" class="ewip-login-error hidden" role="alert"></p>
+                    </div>
+
+                    <button type="submit" id="btn-startup-login-submit" class="ewip-login-primary-btn">
+                        <i data-lucide="unlock" class="w-4 h-4"></i>
+                        <span>Masuk dengan PIN</span>
+                    </button>
+                </form>
+
+                <div class="ewip-login-divider" aria-hidden="true">
+                    <span>atau lanjutkan tanpa login</span>
+                </div>
+
+                <button type="button" id="btn-enter-spectator" onclick="enterSpectatorMode()" class="ewip-login-spectator-btn">
+                    <i data-lucide="eye" class="w-4 h-4"></i>
+                    <span>Masuk Mode Spectator (Read-Only)</span>
+                </button>
+                <p class="ewip-login-spectator-hint">
+                    Hanya menampilkan filter dan export Excel. Tombol <strong>Login</strong> tetap tersedia kapan saja untuk membuka akses akun.
+                </p>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- WELCOME BACK LOGIN TRANSITION SPLASH -->
+    <div id="ewip-welcome-splash" class="ewip-welcome-splash hidden" role="status" aria-live="polite" onclick="skipWelcomeBackTransition()" data-html2canvas-ignore="true">
+        <div class="ewip-splash-tint" aria-hidden="true"></div>
+        <div class="ewip-welcome-stage relative z-10">
+            <div id="welcome-splash-avatar" class="ewip-welcome-avatar" aria-hidden="true">U</div>
+            <p class="ewip-welcome-kicker">Welcome Back,</p>
+            <h2 id="welcome-splash-name" class="ewip-welcome-name font-batik-display ewip-loading-accent">User</h2>
+            <p id="welcome-splash-role" class="ewip-welcome-role ewip-loading-sub"></p>
+            <div class="ewip-welcome-line-track" aria-hidden="true">
+                <div class="ewip-welcome-line-fill"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AUTH PIN MODAL (Login dari Spectator / Verifikasi Akses) -->
     <div id="auth-modal" class="fixed inset-0 bg-gray-900/80 z-[10005] hidden flex items-center justify-center p-4 backdrop-blur-sm transition-opacity">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xs overflow-hidden border border-gray-200">
             <div class="px-5 py-4 border-b border-gray-200 bg-gray-50 flex justify-between items-center">
-                <h3 class="font-black text-gray-800 flex items-center gap-2"><i data-lucide="lock" class="w-5 h-5 text-brand-500"></i> Otorisasi Akses</h3>
+                <h3 id="auth-modal-title" class="font-black text-gray-800 flex items-center gap-2"><i data-lucide="lock" class="w-5 h-5 text-brand-500"></i> Login Akses Akun</h3>
                 <button onclick="closeAuthModal()" class="text-gray-400 hover:text-red-500 transition p-1 rounded-md hover:bg-white border border-transparent hover:border-gray-200"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
             <div class="p-6 flex flex-col gap-4 text-center bg-white">
-                <p class="text-[10px] text-gray-500 font-bold">Masukkan PIN Verifikasi / User ID untuk mengelola data pada menu ini.</p>
-                <input type="password" id="auth-pin-input" placeholder="••••••" onkeydown="if(event.key === 'Enter') submitAuth()" class="w-full text-center text-2xl tracking-[0.5em] font-black border border-gray-300 px-3 py-3 rounded-xl focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none text-gray-800 bg-gray-50 shadow-inner">
+                <p id="auth-modal-desc" class="text-[11px] text-gray-500 font-semibold leading-relaxed">Masukkan kode PIN akses Anda untuk membuka fitur sesuai akun.</p>
+                <input type="password" id="auth-pin-input" inputmode="numeric" autocomplete="off" placeholder="••••••" onkeydown="if(event.key === 'Enter') submitAuth()" class="w-full text-center text-2xl tracking-[0.4em] font-black border border-gray-300 px-3 py-3 rounded-xl focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none text-gray-800 bg-gray-50 shadow-inner">
             </div>
             <div class="p-4 border-t border-gray-100 bg-gray-50 flex justify-end gap-2">
                 <button onclick="closeAuthModal()" class="px-4 py-2 rounded-lg text-xs font-bold text-gray-500 hover:bg-gray-200 transition">Batal</button>
@@ -121,11 +347,12 @@
         </div>
     </div>
 
-    <!-- Loading Screen Overlay (Theme-Aware Splash) -->
-    <div id="loading-overlay" class="fixed inset-0 z-[99999] flex flex-col justify-between transition-opacity duration-500">
+    <!-- Loading Screen Overlay (Semi-Transparent Theme-Aware Splash) -->
+    <div id="loading-overlay" class="ewip-splash-glass-active fixed inset-0 z-[99999] flex flex-col justify-between transition-opacity duration-500">
+        <div class="ewip-splash-tint" aria-hidden="true"></div>
         
         <!-- Center Flex Wrapper (Docked Left & Right) -->
-        <div class="flex-1 flex flex-col md:flex-row items-center justify-between w-full px-8 md:px-16 lg:px-24 xl:px-32 gap-16">
+        <div class="relative z-10 flex-1 flex flex-col md:flex-row items-center justify-between w-full px-8 md:px-16 lg:px-24 xl:px-32 gap-16">
             
             <!-- Left: Gunungan Crest (Batik themes), Logos & Titles -->
             <div class="flex flex-col items-start gap-4 shrink-0">
@@ -141,9 +368,9 @@
                     <img src="assets/kinenta.webp" alt="Logo 2" onerror="this.style.display='none'" class="h-12 w-auto object-contain drop-shadow-md">
                     <img src="assets/ewip.webp" alt="Logo 3" onerror="this.style.display='none'" class="h-12 w-auto object-contain drop-shadow-md">
                 </div>
-                <h1 class="font-batik-display text-4xl md:text-5xl lg:text-6xl font-black leading-[1.12] tracking-wide drop-shadow-lg">
-                    <span class="ewip-loading-accent">E-WIP</span><br>
-                    <span class="text-white">MONITORING FIFO</span><br>
+                <h1 class="ewip-splash-hero-title font-batik-display font-black tracking-wide drop-shadow-lg">
+                    <span class="ewip-loading-accent">E-WIP</span>
+                    <span class="ewip-login-hero-mid whitespace-nowrap">MONITORING FIFO</span>
                     <span class="ewip-loading-accent opacity-90">&amp; SHORTAGE</span>
                 </h1>
             </div>
@@ -169,7 +396,7 @@
         </div>
 
         <!-- Bottom: Progress Bar Area -->
-        <div class="w-full px-8 md:px-16 pb-10 pt-4 flex flex-col gap-2 relative">
+        <div class="relative z-10 w-full px-8 md:px-16 pb-10 pt-4 flex flex-col gap-2">
             <div class="flex flex-col mb-1 drop-shadow-md">
                 <span id="loading-title" class="font-batik-display ewip-loading-accent font-bold text-sm tracking-wider">Inisialisasi Sistem...</span>
                 <span id="loading-rows" class="ewip-loading-sub text-[10px] uppercase font-bold tracking-widest mt-0.5">Memuat UI...</span>
@@ -284,12 +511,39 @@
             <button id="btn-tab-master" onclick="requireAccess(['111111'], () => switchTab('master'))" class="hidden px-3 py-1.5 rounded-md text-xs font-bold transition flex items-center gap-1.5 shadow-sm whitespace-nowrap shrink-0">
                 <i data-lucide="lock" class="w-3.5 h-3.5"></i> Master Data (MPP)
             </button>
-            <button id="btn-tab-input" onclick="requireAccess(['110603', '111111'], () => switchTab('input'))" class="px-3 py-1.5 rounded-md text-xs font-bold transition flex items-center gap-1.5 shadow-md whitespace-nowrap shrink-0">
+            <button id="btn-tab-input" onclick="requireAccess(['110603', '111111'], () => switchTab('input'))" class="hidden px-3 py-1.5 rounded-md text-xs font-bold transition flex items-center gap-1.5 shadow-md whitespace-nowrap shrink-0">
                 <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i> WIP Input (Harian)
             </button>
             <button id="btn-theme-switcher" type="button" onclick="window.toggleThemePopover(event)" class="ewip-nav-icon-btn w-8 h-8 rounded-md transition flex items-center justify-center shadow-sm shrink-0" title="Ganti Tema Tampilan" aria-label="Ganti Tema Tampilan">
                 <i data-lucide="palette" class="w-4 h-4"></i>
             </button>
+            <!-- Mode Spectator: Unified Read-Only Dock + Login CTA -->
+            <div id="navbar-spectator-controls" class="hidden ewip-nav-spectator-dock shrink-0">
+                <div class="ewip-nav-spectator-meta hidden md:flex items-center gap-1.5">
+                    <i data-lucide="eye" class="w-3.5 h-3.5 ewip-nav-spectator-ico shrink-0"></i>
+                    <span class="ewip-nav-spectator-text whitespace-nowrap">Spectator</span>
+                </div>
+                <span class="ewip-nav-dock-divider hidden md:block" aria-hidden="true"></span>
+                <button id="btn-spectator-login" type="button" onclick="openSpectatorLoginModal()" class="ewip-nav-login-btn transition flex items-center gap-1.5 whitespace-nowrap shrink-0" title="Masuk dengan PIN untuk membuka akses akun">
+                    <i data-lucide="key-round" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span>Login</span>
+                </button>
+            </div>
+            <!-- Logged-in Session Dock: Monogram Avatar + Name/Role + Refined Logout -->
+            <div id="navbar-user-session" class="hidden ewip-nav-session-dock shrink-0">
+                <div class="ewip-nav-user-identity">
+                    <span id="navbar-user-avatar" class="ewip-nav-user-avatar" aria-hidden="true">U</span>
+                    <div class="ewip-nav-user-meta">
+                        <span id="navbar-user-name" class="ewip-nav-user-name"></span>
+                        <span id="navbar-user-role" class="ewip-nav-user-role"></span>
+                    </div>
+                </div>
+                <span class="ewip-nav-dock-divider" aria-hidden="true"></span>
+                <button type="button" onclick="logoutAuth()" class="ewip-nav-logout-btn transition flex items-center gap-1.5 whitespace-nowrap shrink-0" title="Keluar dari sesi akun">
+                    <i data-lucide="log-out" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span class="hidden sm:inline">Logout</span>
+                </button>
+            </div>
         </div>
     </nav>
 
@@ -769,7 +1023,7 @@
                         </div>
                         <div class="flex items-center gap-2 flex-wrap justify-end">
                                 <button onclick="exportControlDataXLSX()" class="text-[10px] bg-emerald-50 hover:bg-emerald-100 text-emerald-700 px-3 py-1 border border-emerald-200 rounded font-bold shadow-sm transition flex items-center gap-1"><i data-lucide="download" class="w-3 h-3"></i> Export Excel</button>
-                                <button onclick="openStwcModal()" class="text-[10px] bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-3 py-1 border border-indigo-200 rounded font-bold shadow-sm transition flex items-center gap-1"><i data-lucide="calendar" class="w-3 h-3"></i> Setting STWC Date</button>
+                                <button id="btn-control-stwc" onclick="openStwcModal()" class="text-[10px] bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-3 py-1 border border-indigo-200 rounded font-bold shadow-sm transition flex items-center gap-1"><i data-lucide="calendar" class="w-3 h-3"></i> Setting STWC Date</button>
                                 <button onclick="clearAllFilters()" class="text-[10px] bg-red-50 hover:bg-red-100 text-red-600 px-3 py-1 border border-red-200 rounded font-bold shadow-sm transition flex items-center gap-1"><i data-lucide="filter-x" class="w-3 h-3"></i> Clear All Filter</button>
                                 <div id="control-counter" class="text-[10px] font-bold font-mono tabular-nums text-brand-700 bg-brand-50 px-2.5 py-1 rounded-md border border-brand-100 shadow-sm">Total 0 Baris</div>
                             </div>
@@ -943,7 +1197,12 @@
                         </div>
                     </div>
 
-                    <!-- Dropdown 3: Export & Sync -->
+                    <!-- Direct Export Excel Button for Spectator Mode -->
+                    <button id="btn-sh-export-direct" type="button" onclick="exportTabShToExcel()" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition shadow-sm">
+                        <i data-lucide="download" class="w-4 h-4"></i> Export Excel
+                    </button>
+
+                    <!-- Dropdown 3: Export & Sync (Logged-in Users) -->
                     <div id="btn-sh-export-menu-wrap" class="sh-menu-dropdown-wrap relative">
                         <button type="button" onclick="toggleShActionDropdown('sh-menu-export', event)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition shadow-sm">
                             <i data-lucide="download" class="w-4 h-4"></i>
@@ -1118,7 +1377,7 @@
                     <button id="btn-py-login" onclick="requireAccess(Object.keys(AUTH_PROFILES), () => {})" class="bg-gray-800 hover:bg-gray-900 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition shadow-sm" title="Login untuk Sync Google Sheet Paylater">
                         <i data-lucide="lock" class="w-3.5 h-3.5"></i> Login Akses
                     </button>
-                    <a href="https://docs.google.com/spreadsheets/d/1IPeMlVaYPXzCYjjqiSfHeGPO7ynI-bfZ/edit?gid=720561273#gid=720561273" target="_blank" rel="noopener noreferrer" class="bg-white hover:bg-purple-50 text-purple-700 border border-purple-300 px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition shadow-sm" title="Buka Google Sheet Sumber Data Paylater di tab baru">
+                    <a id="btn-py-open-gsheet" href="https://docs.google.com/spreadsheets/d/1IPeMlVaYPXzCYjjqiSfHeGPO7ynI-bfZ/edit?gid=720561273#gid=720561273" target="_blank" rel="noopener noreferrer" class="bg-white hover:bg-purple-50 text-purple-700 border border-purple-300 px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition shadow-sm" title="Buka Google Sheet Sumber Data Paylater di tab baru">
                         <i data-lucide="external-link" class="w-4 h-4"></i> Buka GSheet
                     </a>
                     <button onclick="exportPaylaterToExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition shadow-sm">
@@ -1271,7 +1530,7 @@
                     <h2 class="text-lg font-black text-pink-700 flex items-center gap-2 tracking-tight"><i data-lucide="rocket" class="w-5 h-5"></i> Manajemen Assy Rocket</h2>
                     <p class="text-[10px] text-gray-500 font-medium">Prioritas STWC & Produksi khusus (Otomatis ditandai Pink di Database Bersih).</p>
                 </div>
-                <div class="flex items-center gap-3">
+                <div class="flex flex-wrap items-center gap-2">
                     <div id="greet-rocket"></div>
                     <select id="filter-rocket-status" onchange="renderRocketTable()" class="text-xs border border-pink-200 bg-pink-50 text-pink-800 font-bold px-3 py-2 rounded-lg outline-none cursor-pointer focus:border-pink-500">
                         <option value="ALL">Semua Status (Urgent, Rocket)</option>
@@ -1279,7 +1538,10 @@
                         <option value="Top Urgent">Top Urgent</option>
                         <option value="Rocket">Rocket</option>
                     </select>
-                    <button onclick="requireAccess(['110603', '010625', '111111'], openRocketModal)" class="bg-pink-600 hover:bg-pink-700 text-white px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition shadow-sm">
+                    <button id="btn-rocket-export" type="button" onclick="exportRocketToExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition shadow-sm">
+                        <i data-lucide="download" class="w-4 h-4"></i> Export Excel
+                    </button>
+                    <button id="btn-rocket-add" onclick="requireAccess(['110603', '010625', '111111'], openRocketModal)" class="bg-pink-600 hover:bg-pink-700 text-white px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition shadow-sm">
                         <i data-lucide="plus-circle" class="w-4 h-4"></i> Tetapkan Assy Rocket
                     </button>
                 </div>
@@ -1347,7 +1609,7 @@
                 <table class="w-full text-xs whitespace-nowrap border-collapse text-left">
                     <thead class="bg-pink-50 text-pink-900 sticky top-0 shadow-sm z-10 font-bold uppercase tracking-wider text-[10px]">
                         <tr>
-                            <th class="p-3 border-b border-pink-200 text-center w-10">Aksi</th>
+                            <th id="rocket-th-aksi" class="p-3 border-b border-pink-200 text-center w-10">Aksi</th>
                             <th class="p-3 border-b border-pink-200 text-center">Prioritas</th>
                             <th class="p-3 border-b border-pink-200 text-center">Tgl Rocket (Target)</th>
                             <th class="p-3 border-b border-pink-200 text-center">Periode</th>
@@ -1961,25 +2223,25 @@
     </button>
 
     <!-- QUICK ACTIONS RADIAL MENU (BOTTOM-RIGHT) -->
-    <div id="qa-radial-root" class="qa-radial-root" data-html2canvas-ignore>
+    <div id="qa-radial-root" class="qa-radial-root hidden" data-html2canvas-ignore>
         <div class="qa-radial-backdrop" onclick="toggleQuickActionsMenu(false)"></div>
 
-        <button type="button" class="qa-radial-item bg-amber-500 hover:bg-amber-600" data-slot="0" onclick="qaActionCreateSh()" aria-label="Buat SH Baru" title="Buat SH Baru">
+        <button id="qa-item-create-sh" type="button" class="qa-radial-item bg-amber-500 hover:bg-amber-600" data-slot="0" onclick="qaActionCreateSh()" aria-label="Buat SH Baru" title="Buat SH Baru">
             <i data-lucide="shield-plus" class="w-5 h-5"></i>
             <span class="qa-radial-label">Create New SH</span>
         </button>
 
-        <button type="button" class="qa-radial-item bg-violet-600 hover:bg-violet-700" data-slot="1" onclick="qaActionExportReport()" aria-label="Export Report Lengkap" title="Download Resume Tabel, Grand Total Loading Trend (PP CCT), &amp; Copy Report Text">
+        <button id="qa-item-export-report" type="button" class="qa-radial-item bg-violet-600 hover:bg-violet-700" data-slot="1" onclick="qaActionExportReport()" aria-label="Export Report Lengkap" title="Download Resume Tabel, Grand Total Loading Trend (PP CCT), &amp; Copy Report Text">
             <i data-lucide="file-down" class="w-5 h-5"></i>
             <span class="qa-radial-label">Export Report</span>
         </button>
 
-        <button type="button" class="qa-radial-item bg-emerald-600 hover:bg-emerald-700" data-slot="2" onclick="qaActionExportView()" aria-label="Export Tampilan Saat Ini" title="Export Tampilan Saat Ini">
+        <button id="qa-item-export-view" type="button" class="qa-radial-item bg-emerald-600 hover:bg-emerald-700" data-slot="2" onclick="qaActionExportView()" aria-label="Export Tampilan Saat Ini" title="Export Tampilan Saat Ini">
             <i data-lucide="download" class="w-5 h-5"></i>
             <span class="qa-radial-label">Export Current View</span>
         </button>
 
-        <button type="button" class="qa-radial-item bg-sky-600 hover:bg-sky-700" data-slot="3" onclick="qaActionRefreshDatabase()" aria-label="Refresh Database" title="Refresh Database">
+        <button id="qa-item-refresh-db" type="button" class="qa-radial-item bg-sky-600 hover:bg-sky-700" data-slot="3" onclick="qaActionRefreshDatabase()" aria-label="Refresh Database" title="Refresh Database">
             <i id="qa-refresh-icon" data-lucide="refresh-cw" class="w-5 h-5"></i>
             <span class="qa-radial-label">Refresh Database</span>
         </button>
@@ -1990,8 +2252,8 @@
     </div>
 
     <!-- Separated Pure JavaScript Modules (No Frameworks) -->
-    <script src="js/themes.js?v=20261217h"></script>
-    <script src="js/app.js?v=20261217h"></script>
-    <script src="js/ai-wip.js?v=20261217h"></script>
+    <script src="js/themes.js?v=20261227f"></script>
+    <script src="js/app.js?v=20261227f"></script>
+    <script src="js/ai-wip.js?v=20261227c"></script>
 </body>
 </html>

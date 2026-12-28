@@ -376,9 +376,19 @@
             if (typeof requireAccess === 'function' && typeof AUTH_PROFILES !== 'undefined') {
                 requireAccess(Object.keys(AUTH_PROFILES), () => {
                     syncAiWipModeUI();
+                    if (typeof window.canAccessTab === 'function' && !window.canAccessTab(window.currentActiveTab)) {
+                        if (typeof switchTab === 'function' && typeof window.getDefaultTabForRole === 'function') {
+                            switchTab(window.getDefaultTabForRole());
+                        }
+                    } else if (typeof switchTab === 'function' && window.currentActiveTab) {
+                        switchTab(window.currentActiveTab);
+                    }
                     if (getAiWipAccessState() === 'allowed') {
                         window.openAiWipModal();
                     }
+                }, {
+                    title: 'Login Akses Akun',
+                    description: 'Masukkan kode PIN Anda untuk keluar dari Mode Spectator dan membuka akses akun.'
                 });
             }
             return;

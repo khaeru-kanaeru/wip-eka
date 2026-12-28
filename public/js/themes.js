@@ -5149,6 +5149,270 @@
                 recapText: 'text-[#1d1d1f]',
                 recapMuted: 'text-[#6e6e73]'
             }
+        },
+
+        'vogue-magazine': {
+            id: 'vogue-magazine',
+            name: 'VOGUE Magazine',
+            shortName: 'VOGUE',
+            subtitle: 'Haute Couture Editorial — Crisp White, Champagne Gold, Serif & Script',
+            badge: 'Special',
+            mode: 'light',
+            useBatikPatterns: false,
+            showGunungan: false,
+            showVogueOverlays: true,
+            swatches: ['#ffffff', '#faf8f4', '#b8923a', '#11100f'],
+            chart: {
+                plotBgTop: 'rgba(255, 255, 255, 0.96)',
+                plotBgBottom: 'rgba(250, 248, 244, 0.92)',
+                plotWatermark: null,
+                plotCorners: 'rgba(184, 146, 58, 0.42)',
+                gridColor: 'rgba(184, 146, 58, 0.14)',
+                borderColor: 'rgba(17, 16, 15, 0.22)',
+                tickColor: '#4a433b',
+                tooltipBg: 'rgba(17, 16, 15, 0.95)',
+                tooltipBorder: 'rgba(212, 175, 55, 0.65)',
+                tooltipTitle: '#f3dfb0',
+                tooltipBody: '#faf8f4',
+                delayZoneBg: 'rgba(142, 27, 34, 0.045)',
+                delayZoneHatch: 'rgba(184, 146, 58, 0.11)',
+                delayDivider: '#b8923a',
+                delayLabel: '#8e1b22',
+                donutCenterBg: '#ffffff',
+                donutRingOuter: 'rgba(184, 146, 58, 0.42)',
+                donutRingInner: 'rgba(17, 16, 15, 0.14)',
+                donutRays: null,
+                donutPctColor: '#11100f',
+                donutSubColor: '#8e6b20',
+                trendLine: '#b8923a',
+                trendAreaTop: 'rgba(184, 146, 58, 0.22)',
+                trendAreaBottom: 'rgba(255, 255, 255, 0.01)',
+                trendRegression: '#11100f',
+                barTrend: '#11100f',
+                pointBg: '#ffffff',
+                pointBorder: '#b8923a',
+                sliceBorder: '#ffffff',
+                sliceHoverBorder: '#b8923a',
+                datalabelText: '#11100f',
+                datalabelBg: 'rgba(255, 255, 255, 0.94)',
+                series: {
+                    sched: { fill: '#23533d', border: '#173a2a' },
+                    shOnsched: { fill: '#c9a24b', border: '#8e6b20' },
+                    delay: { fill: '#8e1b22', border: '#611016' },
+                    shDelay: { fill: '#5b3256', border: '#3d1f3a' }
+                },
+                legendCaption: 'VOGUE Editorial Plate • Emerald On-Sched • Gold Potensi SH • Crimson Delay • Plum Delay SH'
+            },
+            export: {
+                bg: '#faf8f4',
+                border: '#b8923a',
+                title: '#11100f',
+                subtitle: '#746b60',
+                thBg: '#11100f',
+                thText: '#f3dfb0',
+                bodyText: '#11100f',
+                tableBg: '#ffffff',
+                cellBorder: '#e6dcc8'
+            },
+            ui: {
+                navInactive: 'px-3 py-1.5 rounded-[2px] text-[11px] font-semibold uppercase tracking-[0.14em] transition text-[#574f46] hover:text-[#11100f] border-b-2 border-transparent whitespace-nowrap shrink-0',
+                navInactivePaylater: 'px-3 py-1.5 rounded-[2px] text-[11px] font-semibold uppercase tracking-[0.14em] transition text-[#574f46] hover:text-[#5b3256] border-b-2 border-transparent flex items-center gap-1 whitespace-nowrap shrink-0',
+                navInactiveRocket: 'px-3 py-1.5 rounded-[2px] text-[11px] font-semibold uppercase tracking-[0.14em] transition text-[#574f46] hover:text-[#8e1b22] border-b-2 border-transparent flex items-center gap-1 whitespace-nowrap shrink-0',
+                navActive: 'px-3 py-1.5 rounded-[2px] text-[11px] font-bold uppercase tracking-[0.16em] transition bg-transparent text-[#11100f] border-b-2 border-[#b8923a] whitespace-nowrap shrink-0',
+                navActivePaylater: 'px-3 py-1.5 rounded-[2px] text-[11px] font-bold uppercase tracking-[0.16em] transition bg-transparent text-[#5b3256] border-b-2 border-[#b8923a] flex items-center gap-1 whitespace-nowrap shrink-0',
+                navActiveRocket: 'px-3 py-1.5 rounded-[2px] text-[11px] font-bold uppercase tracking-[0.16em] transition bg-transparent text-[#8e1b22] border-b-2 border-[#b8923a] flex items-center gap-1 whitespace-nowrap shrink-0',
+                navMasterIdle: 'px-3 py-1.5 rounded-[2px] text-[10px] font-bold uppercase tracking-[0.14em] transition text-[#11100f] bg-white hover:bg-[#faf6ec] border border-[#11100f]/25 hover:border-[#b8923a] flex items-center gap-1.5 whitespace-nowrap shrink-0',
+                navInputIdle: 'px-3.5 py-1.5 rounded-[2px] text-[10px] font-bold uppercase tracking-[0.15em] transition text-[#faf8f4] bg-[#11100f] hover:bg-[#2a2521] border border-[#b8923a] flex items-center gap-1.5 whitespace-nowrap shrink-0',
+                navActionActive: 'px-3.5 py-1.5 rounded-[2px] text-[10px] font-bold uppercase tracking-[0.15em] transition text-[#11100f] bg-[#f5ebd2] border border-[#b8923a] flex items-center gap-1.5 whitespace-nowrap shrink-0',
+                catActive: 'bg-[#11100f] text-[#f3dfb0] border border-[#b8923a] font-bold rounded-[2px]',
+                catInactive: 'text-[#574f46] hover:text-[#11100f] hover:bg-[#faf6ec] border border-transparent rounded-[2px] font-semibold',
+                closedCard: 'border-[#e6dcc8] bg-white hover:border-[#b8923a] hover:bg-[#fdfbf7]',
+                closedTitle: 'text-[#11100f]',
+                closedSub: 'text-[#23533d]',
+                closedChip: 'bg-[#faf8f4] border-[#e6dcc8] text-[#746b60]',
+                closedChipVal: 'text-[#11100f]',
+                cnd3Card: 'bg-[#fff9f9] border-[#8e1b22]/30 text-[#8e1b22] hover:border-[#8e1b22]',
+                cnd2Card: 'bg-[#fdfaf2] border-[#b8923a]/40 text-[#8e6b20] hover:border-[#b8923a]',
+                cndTitle: 'text-[#11100f]',
+                shArrivedCard: 'bg-[#faf8f4] border-[#e6dcc8] opacity-85 hover:opacity-100',
+                shOpenCard: 'bg-[#fdfaf2] border-[#b8923a]/45 hover:border-[#b8923a]',
+                shArrivedBadge: 'text-[#23533d] bg-[#edf6f1] border-[#23533d]/30',
+                shOpenBadge: 'text-[#8e1b22] bg-[#fdf1f1] border-[#8e1b22]/30',
+                chartHeader: 'bg-white border-[#e6dcc8]',
+                chartTitle: 'text-[#11100f]',
+                chartSub: 'text-[#8e6b20]',
+                chartTotalBox: 'text-[#746b60] border-[#b8923a]/55 bg-[#fdfbf7]',
+                chartTotalVal: 'text-[#11100f]',
+                chartDivider: 'bg-[#b8923a]/35',
+                chartLegendBox: 'bg-[#fdfbf7] border-[#e6dcc8] hover:border-[#b8923a]',
+                legendSchedCard: 'text-[#23533d] bg-white border-[#e6dcc8] hover:border-[#23533d]',
+                legendSchedLabel: 'text-[#23533d]',
+                legendSchedVal: 'text-[#11100f]',
+                legendSchedSh: 'bg-[#fbf5e6] text-[#8e6b20] border-[#b8923a]/45',
+                legendSchedPct: 'bg-[#edf6f1] text-[#23533d] border-[#23533d]/30',
+                legendDelayCard: 'text-[#8e1b22] bg-white border-[#e6dcc8] hover:border-[#8e1b22]',
+                legendDelayLabel: 'text-[#8e1b22]',
+                legendDelayVal: 'text-[#11100f]',
+                legendDelaySh: 'bg-[#f6eff5] text-[#5b3256] border-[#5b3256]/35',
+                legendDelayPct: 'bg-[#fdf1f1] text-[#8e1b22] border-[#8e1b22]/30',
+                legendMeta: 'text-[#746b60]',
+                matrixPctCell: 'text-[#8e6b20] bg-[#fdfbf7] border-[#e6dcc8]',
+                matrixDelayRemark: 'text-[#ffffff] bg-[#8e1b22]',
+                matrixSchedRemark: 'text-[#ffffff] bg-[#23533d]',
+                matrixPeriodCell: 'text-[#574f46] bg-[#faf8f4] border-[#e6dcc8]',
+                matrixWppCell: 'text-[#11100f] bg-[#f7f2e7] border-[#e6dcc8]',
+                matrixOkLabel: 'text-[#23533d] bg-[#edf6f1] border-[#23533d]/30',
+                matrixOkCell: 'text-[#11100f] bg-white',
+                matrixOkTotal: 'bg-[#e3f1ea] text-[#173a2a]',
+                matrixShLabel: 'text-[#8e1b22] bg-[#fdf1f1] border-[#8e1b22]/30',
+                matrixShCell: 'text-[#8e1b22] bg-[#fffafa]',
+                matrixShTotal: 'bg-[#f7dada] text-[#611016]',
+                matrixRiwLabel: 'text-[#8e6b20] bg-[#fbf5e6] border-[#b8923a]/40',
+                matrixRiwCell: 'text-[#755616] bg-[#fdfaf2]',
+                matrixRiwTotal: 'bg-[#f4e6c2] text-[#5c420e]',
+                matrixFooterSched: 'text-[#23533d] bg-[#edf6f1]',
+                matrixFooterDelay: 'text-[#8e1b22] bg-[#fdf1f1]',
+                matrixFooterPct: 'text-[#8e6b20] bg-[#fbf5e6]',
+                matrixFooterPctVal: 'bg-[#11100f] text-[#f3dfb0]',
+                matrixEmptyCell: 'bg-[#faf8f4]',
+                recapWrap: 'bg-white border-[#e6dcc8]',
+                recapTh: 'bg-[#11100f] text-[#f3dfb0] border-[#b8923a]/45',
+                recapRow: 'border-[#eee6d8] hover:bg-[#fdfaf2]',
+                recapText: 'text-[#11100f]',
+                recapMuted: 'text-[#746b60]'
+            }
+        },
+
+        'newspaper-times': {
+            id: 'newspaper-times',
+            name: 'NEWSPAPER TIMES',
+            shortName: 'The Times',
+            subtitle: 'Antique Broadsheet — Old Newsprint Paper, Blackletter Masthead & Press Columns',
+            badge: 'Special',
+            mode: 'light',
+            useBatikPatterns: false,
+            showGunungan: false,
+            showNewspaperOverlays: true,
+            swatches: ['#efe8d8', '#f6f1e3', '#161411', '#8b1e1b'],
+            chart: {
+                plotBgTop: 'rgba(246, 241, 227, 0.96)',
+                plotBgBottom: 'rgba(235, 226, 206, 0.92)',
+                plotWatermark: null,
+                plotCorners: 'rgba(22, 20, 17, 0.45)',
+                gridColor: 'rgba(22, 20, 17, 0.14)',
+                borderColor: 'rgba(22, 20, 17, 0.72)',
+                tickColor: '#26221c',
+                tooltipBg: 'rgba(22, 20, 17, 0.96)',
+                tooltipBorder: '#c9bca0',
+                tooltipTitle: '#f4ecd8',
+                tooltipBody: '#e8dec6',
+                delayZoneBg: 'rgba(139, 30, 27, 0.08)',
+                delayZoneHatch: 'rgba(22, 20, 17, 0.12)',
+                delayDivider: '#8b1e1b',
+                delayLabel: '#8b1e1b',
+                donutCenterBg: '#f6f1e3',
+                donutRingOuter: 'rgba(22, 20, 17, 0.65)',
+                donutRingInner: 'rgba(22, 20, 17, 0.25)',
+                donutRays: null,
+                donutPctColor: '#161411',
+                donutSubColor: '#5c5243',
+                trendLine: '#161411',
+                trendAreaTop: 'rgba(22, 20, 17, 0.16)',
+                trendAreaBottom: 'rgba(239, 232, 216, 0.02)',
+                trendRegression: '#8b1e1b',
+                barTrend: '#161411',
+                pointBg: '#f6f1e3',
+                pointBorder: '#161411',
+                sliceBorder: '#f6f1e3',
+                sliceHoverBorder: '#161411',
+                datalabelText: '#161411',
+                datalabelBg: 'rgba(246, 241, 227, 0.94)',
+                series: {
+                    sched: { fill: '#2d4739', border: '#161411' },
+                    shOnsched: { fill: '#a67b36', border: '#161411' },
+                    delay: { fill: '#8b1e1b', border: '#161411' },
+                    shDelay: { fill: '#4a3d4f', border: '#161411' }
+                },
+                legendCaption: 'PRESS ENGRAVING • Ink Forest On-Sched • Sepia Ochre Potensi SH • Press Crimson Delay • Charcoal Plum Delay SH'
+            },
+            export: {
+                bg: '#efe8d8',
+                border: '#161411',
+                title: '#161411',
+                subtitle: '#4d4437',
+                thBg: '#e2d7be',
+                thText: '#161411',
+                bodyText: '#161411',
+                tableBg: '#f6f1e3',
+                cellBorder: '#26221c'
+            },
+            ui: {
+                navInactive: 'px-3 py-1 rounded-none text-[11px] font-bold uppercase tracking-[0.12em] transition text-[#3d362c] hover:text-[#161411] hover:bg-[#e5dbc4] border-r border-[#161411]/25 whitespace-nowrap shrink-0',
+                navInactivePaylater: 'px-3 py-1 rounded-none text-[11px] font-bold uppercase tracking-[0.12em] transition text-[#3d362c] hover:text-[#4a3d4f] hover:bg-[#e5dbc4] border-r border-[#161411]/25 flex items-center gap-1 whitespace-nowrap shrink-0',
+                navInactiveRocket: 'px-3 py-1 rounded-none text-[11px] font-bold uppercase tracking-[0.12em] transition text-[#3d362c] hover:text-[#8b1e1b] hover:bg-[#e5dbc4] border-r border-[#161411]/25 flex items-center gap-1 whitespace-nowrap shrink-0',
+                navActive: 'px-3 py-1 rounded-none text-[11px] font-black uppercase tracking-[0.13em] transition bg-[#161411] text-[#f5efe1] border-r border-[#161411] whitespace-nowrap shrink-0',
+                navActivePaylater: 'px-3 py-1 rounded-none text-[11px] font-black uppercase tracking-[0.13em] transition bg-[#4a3d4f] text-[#f5efe1] border-r border-[#161411] flex items-center gap-1 whitespace-nowrap shrink-0',
+                navActiveRocket: 'px-3 py-1 rounded-none text-[11px] font-black uppercase tracking-[0.13em] transition bg-[#8b1e1b] text-[#f5efe1] border-r border-[#161411] flex items-center gap-1 whitespace-nowrap shrink-0',
+                navMasterIdle: 'px-2.5 py-1 rounded-none text-[10px] font-bold uppercase tracking-[0.12em] transition text-[#161411] bg-[#f6f1e3] hover:bg-[#e4dac2] border border-[#161411] flex items-center gap-1.5 whitespace-nowrap shrink-0',
+                navInputIdle: 'px-3 py-1 rounded-none text-[10px] font-black uppercase tracking-[0.13em] transition text-[#f6f1e3] bg-[#161411] hover:bg-[#2f2a23] border border-[#161411] flex items-center gap-1.5 whitespace-nowrap shrink-0',
+                navActionActive: 'px-3 py-1 rounded-none text-[10px] font-black uppercase tracking-[0.13em] transition text-[#f6f1e3] bg-[#8b1e1b] border border-[#161411] flex items-center gap-1.5 whitespace-nowrap shrink-0',
+                catActive: 'bg-[#161411] text-[#f6f1e3] border border-[#161411] font-bold rounded-none',
+                catInactive: 'text-[#3d362c] hover:text-[#161411] hover:bg-[#e5dbc4] border border-transparent rounded-none font-bold',
+                closedCard: 'border-[#161411]/35 bg-[#f6f1e3] hover:border-[#161411] hover:bg-[#ece4d0]',
+                closedTitle: 'text-[#161411]',
+                closedSub: 'text-[#2d4739]',
+                closedChip: 'bg-[#ece4d0] border-[#161411]/30 text-[#4d4437]',
+                closedChipVal: 'text-[#161411]',
+                cnd3Card: 'bg-[#f7ece7] border-[#8b1e1b]/60 text-[#8b1e1b] hover:border-[#8b1e1b]',
+                cnd2Card: 'bg-[#f5ecd9] border-[#8c6421]/55 text-[#6e4c14] hover:border-[#6e4c14]',
+                cndTitle: 'text-[#161411]',
+                shArrivedCard: 'bg-[#ede5d2] border-[#161411]/25 opacity-85 hover:opacity-100',
+                shOpenCard: 'bg-[#f6eedc] border-[#8c6421]/60 hover:border-[#161411]',
+                shArrivedBadge: 'text-[#2d4739] bg-[#e2ece4] border-[#2d4739]/50',
+                shOpenBadge: 'text-[#8b1e1b] bg-[#f5e3e1] border-[#8b1e1b]/55',
+                chartHeader: 'bg-[#ece4d0] border-[#161411]',
+                chartTitle: 'text-[#161411]',
+                chartSub: 'text-[#4d4437]',
+                chartTotalBox: 'text-[#4d4437] border-[#161411] bg-[#f6f1e3]',
+                chartTotalVal: 'text-[#161411]',
+                chartDivider: 'bg-[#161411]',
+                chartLegendBox: 'bg-[#efe8d8] border-[#161411]',
+                legendSchedCard: 'text-[#2d4739] bg-[#f6f1e3] border-[#161411]/45 hover:border-[#161411]',
+                legendSchedLabel: 'text-[#2d4739]',
+                legendSchedVal: 'text-[#161411]',
+                legendSchedSh: 'bg-[#f2e6cc] text-[#6e4c14] border-[#6e4c14]/50',
+                legendSchedPct: 'bg-[#2d4739] text-[#f6f1e3] border-[#161411]',
+                legendDelayCard: 'text-[#8b1e1b] bg-[#f6f1e3] border-[#161411]/45 hover:border-[#8b1e1b]',
+                legendDelayLabel: 'text-[#8b1e1b]',
+                legendDelayVal: 'text-[#161411]',
+                legendDelaySh: 'bg-[#eae2ec] text-[#4a3d4f] border-[#4a3d4f]/50',
+                legendDelayPct: 'bg-[#8b1e1b] text-[#f6f1e3] border-[#161411]',
+                legendMeta: 'text-[#4d4437]',
+                matrixPctCell: 'text-[#161411] bg-[#ece4d0] border-[#161411]/45',
+                matrixDelayRemark: 'text-[#f6f1e3] bg-[#8b1e1b]',
+                matrixSchedRemark: 'text-[#f6f1e3] bg-[#2d4739]',
+                matrixPeriodCell: 'text-[#3d362c] bg-[#ece4d0] border-[#161411]/40',
+                matrixWppCell: 'text-[#161411] bg-[#e5dbc4] border-[#161411]/45',
+                matrixOkLabel: 'text-[#2d4739] bg-[#e6eee7] border-[#2d4739]/45',
+                matrixOkCell: 'text-[#161411] bg-[#f6f1e3]',
+                matrixOkTotal: 'bg-[#dce7de] text-[#1c3326]',
+                matrixShLabel: 'text-[#8b1e1b] bg-[#f5e4e2] border-[#8b1e1b]/45',
+                matrixShCell: 'text-[#8b1e1b] bg-[#f8efec]',
+                matrixShTotal: 'bg-[#edd2ce] text-[#5e100e]',
+                matrixRiwLabel: 'text-[#6e4c14] bg-[#f3e9d2] border-[#6e4c14]/45',
+                matrixRiwCell: 'text-[#5c3e0d] bg-[#f7f0df]',
+                matrixRiwTotal: 'bg-[#e8d9b5] text-[#422c07]',
+                matrixFooterSched: 'text-[#2d4739] bg-[#e4ede5]',
+                matrixFooterDelay: 'text-[#8b1e1b] bg-[#f4e2e0]',
+                matrixFooterPct: 'text-[#161411] bg-[#e5dbc4]',
+                matrixFooterPctVal: 'bg-[#161411] text-[#f6f1e3]',
+                matrixEmptyCell: 'bg-[#efe8d8]',
+                recapWrap: 'bg-[#f6f1e3] border-[#161411]',
+                recapTh: 'bg-[#e2d7be] text-[#161411] border-[#161411]',
+                recapRow: 'border-[#161411]/25 hover:bg-[#eae0c9]',
+                recapText: 'text-[#161411]',
+                recapMuted: 'text-[#4d4437]'
+            }
         }
     };
 
@@ -5851,6 +6115,8 @@
             'rolls-royce':       { bg: '#090b12', nav: '#151b2b', card: '#111520', border: '#cbd5e1', bar1: '#cbd5e1', bar2: '#D8B878', bar3: '#be123c', accent: '#D8B878', badge: '#1c2336', kind: 'rollsroyce' },
             'beige-script':      { bg: '#f4ece0', nav: '#fdf9f2', card: '#fdf9f2', border: '#b86343', bar1: '#5f7a58', bar2: '#c78f46', bar3: '#b54949', accent: '#b86343', badge: '#efe3d0', kind: 'beigescript' },
             'macos-special':     { bg: '#e9eef6', nav: '#f6f8fc', card: '#ffffff', border: '#007aff', bar1: '#34c759', bar2: '#007aff', bar3: '#ff3b30', accent: '#007aff', badge: '#e8f1ff', kind: 'macos' },
+            'vogue-magazine':    { bg: '#faf8f4', nav: '#ffffff', card: '#ffffff', border: '#b8923a', bar1: '#23533d', bar2: '#c9a24b', bar3: '#8e1b22', accent: '#b8923a', badge: '#11100f', kind: 'vogue' },
+            'newspaper-times':   { bg: '#efe8d8', nav: '#e5dbc4', card: '#f6f1e3', border: '#161411', bar1: '#2d4739', bar2: '#a67b36', bar3: '#8b1e1b', accent: '#161411', badge: '#e2d7be', kind: 'newspaper' },
             'princess-elsa':       { bg: '#eef7ff', nav: '#0c2442', card: '#ffffff', border: '#38bdf8', bar1: '#0284c7', bar2: '#38bdf8', bar3: '#e11d48', accent: '#7dd3fc', badge: '#e0f2fe', kind: 'p-elsa' },
             'princess-rapunzel':   { bg: '#faf5ff', nav: '#581c87', card: '#ffffff', border: '#c084fc', bar1: '#7e22ce', bar2: '#f59e0b', bar3: '#e11d48', accent: '#fbbf24', badge: '#f3e8ff', kind: 'p-rapunzel' },
             'princess-vanellope':  { bg: '#ecfdf9', nav: '#0f766e', card: '#ffffff', border: '#14b8a6', bar1: '#0d9488', bar2: '#f59e0b', bar3: '#ec4899', accent: '#f9a8d4', badge: '#ccfbf1', kind: 'p-vanellope' },
@@ -5958,6 +6224,20 @@
                     <path d="M22 6.5 Q27 4 31 6.5 T38 6" fill="none" stroke="#38281d" stroke-width="1" stroke-linecap="round"/>
                     <circle cx="45.5" cy="6" r="3.6" fill="none" stroke="#5f7a58" stroke-width="0.7" stroke-dasharray="1.5 1.2"/>
                 </g>`;
+        } else if (p.kind === 'vogue') {
+            motif = `
+                <g>
+                    <text x="27" y="8.2" text-anchor="middle" font-family="Georgia, serif" font-size="6.2" font-weight="700" letter-spacing="2.2" fill="#11100f">VOGUE</text>
+                    <line x1="6" y1="10.2" x2="48" y2="10.2" stroke="#b8923a" stroke-width="0.65"/>
+                    <path d="M44.5 4.2 L45.3 5.8 L47 6.3 L45.3 6.8 L44.5 8.4 L43.7 6.8 L42 6.3 L43.7 5.8 Z" fill="#b8923a"/>
+                </g>`;
+        } else if (p.kind === 'newspaper') {
+            motif = `
+                <g>
+                    <text x="27" y="8.1" text-anchor="middle" font-family="Georgia, Times New Roman, serif" font-size="5.6" font-weight="900" letter-spacing="0.6" fill="#161411">THE TIMES</text>
+                    <line x1="4" y1="9.9" x2="50" y2="9.9" stroke="#161411" stroke-width="0.9"/>
+                    <line x1="4" y1="11.2" x2="50" y2="11.2" stroke="#161411" stroke-width="0.45"/>
+                </g>`;
         } else if (p.kind === 'p-elsa') {
             motif = `<g stroke="#bae6fd" stroke-width="0.95" stroke-linecap="round"><line x1="45.5" y1="2.8" x2="45.5" y2="9.2"/><line x1="42.7" y1="4.4" x2="48.3" y2="7.6"/><line x1="48.3" y1="4.4" x2="42.7" y2="7.6"/><circle cx="45.5" cy="6" r="1.1" fill="#ffffff" stroke="none"/></g>`;
         } else if (p.kind === 'p-rapunzel') {
@@ -5991,7 +6271,7 @@
                 <rect x="0.75" y="0.75" width="52.5" height="38.5" rx="${rx}" fill="${p.bg}" stroke="${p.border}" stroke-width="${strokeW}"/>
                 <path d="${isWin98 ? 'M1 1 H53 V11 H1 Z' : 'M1.2 6.5 Q1.2 1.2 6.5 1.2 H47.5 Q52.8 1.2 52.8 6.5 V11.2 H1.2 Z'}" fill="${p.nav}"/>
                 ${isDoodle ? '<line x1="1" y1="11.2" x2="53" y2="11.2" stroke="#1e293b" stroke-width="1.3"/>' : `<line x1="1.2" y1="11.2" x2="52.8" y2="11.2" stroke="${p.accent}" stroke-width="0.9" opacity="0.8"/>`}
-                ${p.kind !== 'macos' ? `<rect x="5" y="4.5" width="14" height="3" rx="1.2" fill="${p.accent}" opacity="0.95"/>` : ''}
+                ${p.kind !== 'macos' && p.kind !== 'vogue' && p.kind !== 'newspaper' ? `<rect x="5" y="4.5" width="14" height="3" rx="1.2" fill="${p.accent}" opacity="0.95"/>` : ''}
                 ${motif}
                 <!-- Mini KPI Card -->
                 <rect x="4.5" y="14.5" width="19" height="10" rx="${cardRx}" fill="${p.card}" stroke="${p.border}" stroke-width="${isDoodle ? '1.1' : '0.65'}" stroke-opacity="0.85"/>
@@ -7322,6 +7602,9 @@
 
     window.macosSidebarNav = function(tabId, subTab) {
         window.closeMacosMobileSidebar();
+        if (typeof window.canAccessTab === 'function' && !window.canAccessTab(tabId)) {
+            return;
+        }
         if (tabId === 'master') {
             if (typeof requireAccess === 'function' && typeof switchTab === 'function') {
                 requireAccess(['111111'], () => switchTab('master'));
@@ -7342,26 +7625,46 @@
     };
 
     function getMacosSpotlightCommands() {
-        return [
-            { id: 'overview',  group: 'Navigasi Modul', icon: 'overview',  tone: 'is-blue',    label: 'Overview — Monitoring Dashboard',      keys: 'overview dashboard kpi home ringkasan', run: () => window.macosSidebarNav('overview', 'summary') },
-            { id: 'fifo',      group: 'Navigasi Modul', icon: 'fifo',      tone: 'is-sky',     label: 'Trend FIFO Daily — Rekap Per-Tanggal', keys: 'trend fifo daily harian rekap grafik',  run: () => window.macosSidebarNav('overview', 'trend-daily') },
-            { id: 'report',    group: 'Navigasi Modul', icon: 'report',    tone: 'is-indigo',  label: 'Resume Analisis — PP CCT Matrix',      keys: 'resume analisis report matrix cct pp',  run: () => window.macosSidebarNav('report') },
-            { id: 'control',   group: 'Navigasi Modul', icon: 'control',   tone: 'is-teal',    label: 'Database Bersih — Master Validation',  keys: 'database bersih control tabel validasi', run: () => window.macosSidebarNav('control') },
-            { id: 'sh',        group: 'Navigasi Modul', icon: 'sh',        tone: 'is-orange',  label: 'SH Material — Shortage Inspector',     keys: 'sh material shortage eta mcl',          run: () => window.macosSidebarNav('sh') },
-            { id: 'paylater',  group: 'Navigasi Modul', icon: 'paylater',  tone: 'is-purple',  label: 'Assy Paylater — GSheet Sync Queue',    keys: 'paylater assy gsheet sync',             run: () => window.macosSidebarNav('paylater') },
-            { id: 'rocket',    group: 'Navigasi Modul', icon: 'rocket',    tone: 'is-pink',    label: 'Assy Rocket — Priority Dispatch',      keys: 'rocket assy prioritas urgent',          run: () => window.macosSidebarNav('rocket') },
-            { id: 'input',     group: 'Navigasi Modul', icon: 'input',     tone: 'is-sky',     label: 'WIP Input — Upload Report Harian',     keys: 'wip input upload harian excel',         run: () => window.macosSidebarNav('input') },
-            { id: 'master',    group: 'Navigasi Modul', icon: 'master',    tone: 'is-graphite',label: 'Master Data — MPP Repository (Admin)', keys: 'master data mpp admin lock',            run: () => window.macosSidebarNav('master') },
-            ...(typeof window.canAccessAiWip === 'function' && window.canAccessAiWip()
-                ? [{ id: 'chat', group: 'Aksi Cepat', icon: 'chat', tone: 'is-green', label: 'AI-WIP — Asisten Otomatis', keys: 'ai wip chat agent asisten otomatis export sh', run: () => { if (typeof openAiWipModal === 'function') openAiWipModal(); } }]
-                : []),
-            { id: 'stwc',      group: 'Aksi Cepat',     icon: 'action',    tone: 'is-indigo',  label: 'Setting STWC Controller',              keys: 'stwc tanggal setting controller',       run: () => { if (typeof openStwcModal === 'function') openStwcModal(); } },
-            { id: 'export',    group: 'Aksi Cepat',     icon: 'action',    tone: 'is-blue',    label: 'Export Dashboard Overview (PNG)',      keys: 'export download gambar png dashboard',  run: () => { if (typeof switchTab === 'function') switchTab('overview'); if (typeof downloadOverviewImage === 'function') downloadOverviewImage(); } },
-            { id: 'copy',      group: 'Aksi Cepat',     icon: 'action',    tone: 'is-teal',    label: 'Copy Report Text ke Clipboard',        keys: 'copy salin teks laporan report',        run: () => { if (typeof copyReportText === 'function') copyReportText(); } },
-            { id: 'sidebar',   group: 'Aksi Cepat',     icon: 'sidebar',   tone: 'is-graphite',label: 'Toggle Sidebar Navigasi',              keys: 'sidebar menu kiri sembunyikan lebar',   run: () => window.toggleMacosSidebar() },
-            { id: 'cc',        group: 'Aksi Cepat',     icon: 'controls',  tone: 'is-silver',  label: 'Toggle Global Threshold Control Bar',  keys: 'threshold cutoff delay control center', run: () => window.toggleMacosControlCenter() },
-            { id: 'themes',    group: 'Aksi Cepat',     icon: 'themes',    tone: 'is-rainbow', label: 'Ganti Tema Tampilan',                  keys: 'tema theme appearance ganti warna',     run: () => { if (typeof window.toggleThemePopover === 'function') window.toggleThemePopover(); } }
-        ];
+        const canTab = (t) => (typeof window.canAccessTab === 'function' ? window.canAccessTab(t) : true);
+        const canEdit = typeof window.canEditSettings === 'function' ? window.canEditSettings() : false;
+        const isSpectator = typeof window.isSpectatorSession === 'function' ? window.isSpectatorSession() : false;
+        const cmds = [];
+        if (canTab('overview')) {
+            cmds.push(
+                { id: 'overview',  group: 'Navigasi Modul', icon: 'overview',  tone: 'is-blue',    label: 'Overview — Monitoring Dashboard',      keys: 'overview dashboard kpi home ringkasan', run: () => window.macosSidebarNav('overview', 'summary') },
+                { id: 'fifo',      group: 'Navigasi Modul', icon: 'fifo',      tone: 'is-sky',     label: 'Trend FIFO Daily — Rekap Per-Tanggal', keys: 'trend fifo daily harian rekap grafik',  run: () => window.macosSidebarNav('overview', 'trend-daily') }
+            );
+        }
+        if (canTab('report'))   cmds.push({ id: 'report',   group: 'Navigasi Modul', icon: 'report',   tone: 'is-indigo',   label: 'Resume Analisis — PP CCT Matrix',      keys: 'resume analisis report matrix cct pp',  run: () => window.macosSidebarNav('report') });
+        if (canTab('control'))  cmds.push({ id: 'control',  group: 'Navigasi Modul', icon: 'control',  tone: 'is-teal',     label: 'Database Bersih — Master Validation',  keys: 'database bersih control tabel validasi', run: () => window.macosSidebarNav('control') });
+        if (canTab('sh'))       cmds.push({ id: 'sh',       group: 'Navigasi Modul', icon: 'sh',       tone: 'is-orange',   label: 'SH Material — Shortage Inspector',     keys: 'sh material shortage eta mcl',          run: () => window.macosSidebarNav('sh') });
+        if (canTab('paylater')) cmds.push({ id: 'paylater', group: 'Navigasi Modul', icon: 'paylater', tone: 'is-purple',   label: 'Assy Paylater — GSheet Sync Queue',    keys: 'paylater assy gsheet sync',             run: () => window.macosSidebarNav('paylater') });
+        if (canTab('rocket'))   cmds.push({ id: 'rocket',   group: 'Navigasi Modul', icon: 'rocket',   tone: 'is-pink',     label: 'Assy Rocket — Priority Dispatch',      keys: 'rocket assy prioritas urgent',          run: () => window.macosSidebarNav('rocket') });
+        if (canTab('input'))    cmds.push({ id: 'input',    group: 'Navigasi Modul', icon: 'input',    tone: 'is-sky',      label: 'WIP Input — Upload Report Harian',     keys: 'wip input upload harian excel',         run: () => window.macosSidebarNav('input') });
+        if (canTab('master'))   cmds.push({ id: 'master',   group: 'Navigasi Modul', icon: 'master',   tone: 'is-graphite', label: 'Master Data — MPP Repository (Admin)', keys: 'master data mpp admin lock',            run: () => window.macosSidebarNav('master') });
+
+        if (typeof window.canAccessAiWip === 'function' && window.canAccessAiWip()) {
+            cmds.push({ id: 'chat', group: 'Aksi Cepat', icon: 'chat', tone: 'is-green', label: 'AI-WIP — Asisten Otomatis', keys: 'ai wip chat agent asisten otomatis export sh', run: () => { if (typeof openAiWipModal === 'function') openAiWipModal(); } });
+        }
+        if (canEdit) {
+            cmds.push({ id: 'stwc', group: 'Aksi Cepat', icon: 'action', tone: 'is-indigo', label: 'Setting STWC Controller', keys: 'stwc tanggal setting controller', run: () => { if (typeof openStwcModal === 'function') openStwcModal(); } });
+        }
+        if (canTab('overview')) {
+            cmds.push(
+                { id: 'export', group: 'Aksi Cepat', icon: 'action', tone: 'is-blue', label: 'Export Dashboard Overview (PNG)', keys: 'export download gambar png dashboard', run: () => { if (typeof switchTab === 'function') switchTab('overview'); if (typeof downloadOverviewImage === 'function') downloadOverviewImage(); } },
+                { id: 'copy',   group: 'Aksi Cepat', icon: 'action', tone: 'is-teal', label: 'Copy Report Text ke Clipboard',   keys: 'copy salin teks laporan report',        run: () => { if (typeof copyReportText === 'function') copyReportText(); } }
+            );
+        }
+        cmds.push({ id: 'sidebar', group: 'Aksi Cepat', icon: 'sidebar', tone: 'is-graphite', label: 'Toggle Sidebar Navigasi', keys: 'sidebar menu kiri sembunyikan lebar', run: () => window.toggleMacosSidebar() });
+        if (canEdit) {
+            cmds.push({ id: 'cc', group: 'Aksi Cepat', icon: 'controls', tone: 'is-silver', label: 'Toggle Global Threshold Control Bar', keys: 'threshold cutoff delay control center', run: () => window.toggleMacosControlCenter() });
+        }
+        if (!isSpectator) {
+            cmds.push({ id: 'themes', group: 'Aksi Cepat', icon: 'themes', tone: 'is-rainbow', label: 'Ganti Tema Tampilan', keys: 'tema theme appearance ganti warna', run: () => { if (typeof window.toggleThemePopover === 'function') window.toggleThemePopover(); } });
+        } else {
+            cmds.push({ id: 'login', group: 'Aksi Cepat', icon: 'master', tone: 'is-blue', label: 'Login Akses Akun (Masukkan PIN)', keys: 'login masuk pin gembok akses', run: () => { if (typeof window.openSpectatorLoginModal === 'function') window.openSpectatorLoginModal(); } });
+        }
+        return cmds;
     }
 
     function renderMacosSpotlightList(query) {
@@ -7531,9 +7834,15 @@
             : (MACOS_TAB_META[activeTab] || MACOS_TAB_META.overview);
 
         if (sidebar) {
+            const canTab = (t) => (typeof window.canAccessTab === 'function' ? window.canAccessTab(t) : true);
+            const canEdit = typeof window.canEditSettings === 'function' ? window.canEditSettings() : false;
+            const isSpectator = typeof window.isSpectatorSession === 'function' ? window.isSpectatorSession() : false;
+
             sidebar.querySelectorAll('.ewip-macos-side-item[data-macos-tab]').forEach(btn => {
                 const btnTab = btn.getAttribute('data-macos-tab');
                 const btnSub = btn.getAttribute('data-macos-subtab') || '';
+                const allowed = canTab(btnTab);
+                btn.classList.toggle('hidden', !allowed);
                 let isAct = false;
                 if (btnTab === 'overview' && btnSub) {
                     isAct = activeTab === 'overview' && activeSub === btnSub;
@@ -7544,13 +7853,6 @@
                 btn.setAttribute('aria-current', isAct ? 'page' : 'false');
             });
 
-            // Sync Master Data visibility with #btn-tab-master
-            const masterNav = document.getElementById('btn-tab-master');
-            const masterSide = document.getElementById('ewip-macos-side-master');
-            if (masterSide && masterNav) {
-                masterSide.classList.toggle('hidden', masterNav.classList.contains('hidden'));
-            }
-
             // Sync AI-WIP sidebar visibility with login role
             const sideAi = document.getElementById('ewip-macos-side-ai-wip');
             if (sideAi) {
@@ -7558,13 +7860,44 @@
                 sideAi.classList.toggle('hidden', !canAi);
             }
 
-            // Sync Threshold Drawer state
+            // Hide empty sidebar section headers
+            const navEl = sidebar.querySelector('.ewip-macos-side-nav');
+            if (navEl) {
+                const sections = navEl.querySelectorAll('.ewip-macos-side-section');
+                sections.forEach(sec => {
+                    let hasVisibleItem = false;
+                    let sib = sec.nextElementSibling;
+                    while (sib && !sib.classList.contains('ewip-macos-side-section')) {
+                        if (sib.classList.contains('ewip-macos-side-item') && !sib.classList.contains('hidden')) {
+                            hasVisibleItem = true;
+                            break;
+                        }
+                        sib = sib.nextElementSibling;
+                    }
+                    sec.classList.toggle('hidden', !hasVisibleItem);
+                });
+            }
+
+            // Sync Threshold Drawer state & visibility
             const bar = document.getElementById('global-threshold-bar');
             const isOpen = bar ? !bar.classList.contains('ewip-macos-cc-collapsed') : false;
             const sideCcBtn = document.getElementById('ewip-macos-side-cc');
-            if (sideCcBtn) sideCcBtn.classList.toggle('is-active', isOpen);
+            if (sideCcBtn) {
+                sideCcBtn.classList.toggle('hidden', !canEdit);
+                sideCcBtn.classList.toggle('is-active', isOpen);
+            }
             const ccBtn = document.getElementById('ewip-macos-cc-btn');
-            if (ccBtn) ccBtn.classList.toggle('is-active', isOpen);
+            if (ccBtn) {
+                ccBtn.classList.toggle('hidden', !canEdit);
+                ccBtn.classList.toggle('is-active', isOpen);
+            }
+            const sideFooter = sidebar.querySelector('.ewip-macos-side-footer');
+            if (sideFooter) {
+                const themeFootBtn = sideFooter.querySelector('button[onclick*="toggleThemePopover"]');
+                if (themeFootBtn) themeFootBtn.classList.toggle('hidden', isSpectator);
+                const anyFootVisible = Array.from(sideFooter.children).some(el => !el.classList.contains('hidden'));
+                sideFooter.classList.toggle('hidden', !anyFootVisible);
+            }
         }
 
         const ccLabel = document.getElementById('ewip-macos-cc-label');
@@ -7820,6 +8153,176 @@
     };
     window.syncMacosSpecialDockState = syncMacosSpecialShellState;
 
+    function syncVogueMagazineOverlays(theme) {
+        const showVogue = !!(theme && theme.showVogueOverlays);
+        if (showVogue) {
+            // 1. Editorial Issue Masthead Ribbon at top of Overview Summary
+            const summaryPanel = document.getElementById('overview-panel-summary');
+            if (summaryPanel) {
+                let masthead = summaryPanel.querySelector(':scope > .ewip-vogue-issue-bar');
+                if (!masthead) {
+                    const issueDate = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' }).toUpperCase();
+                    masthead = document.createElement('div');
+                    masthead.className = 'ewip-vogue-overlay-el ewip-vogue-issue-bar';
+                    masthead.setAttribute('aria-hidden', 'true');
+                    masthead.innerHTML = `
+                        <span class="ewip-vogue-issue-meta">NO. 01 &bull; ${issueDate}</span>
+                        <span class="ewip-vogue-issue-script">Haute Couture Edition</span>
+                        <span class="ewip-vogue-issue-meta">E-WIP ARCHIVE</span>
+                    `;
+                    summaryPanel.insertBefore(masthead, summaryPanel.firstChild);
+                }
+                masthead.classList.remove('hidden');
+            }
+
+            // 2. Hero Cover Kicker & Signature Script Accent inside #kpi-card-master-total
+            const heroCard = document.getElementById('kpi-card-master-total');
+            if (heroCard) {
+                let heroTag = heroCard.querySelector(':scope > .ewip-vogue-hero-kicker');
+                if (!heroTag) {
+                    heroTag = document.createElement('div');
+                    heroTag.className = 'ewip-vogue-overlay-el ewip-vogue-hero-kicker';
+                    heroTag.setAttribute('aria-hidden', 'true');
+                    heroTag.innerHTML = `
+                        <span class="ewip-vogue-kicker-rule"></span>
+                        <span class="ewip-vogue-kicker-script">The Master Collection</span>
+                        <span class="ewip-vogue-kicker-rule"></span>
+                    `;
+                    heroCard.appendChild(heroTag);
+                }
+                heroTag.classList.remove('hidden');
+            }
+
+            // 3. Editorial Plate Number & Script Folio Kicker on Loading Trend Chart Cards
+            document.querySelectorAll('#overview-charts-container > .bento-box').forEach((card, idx) => {
+                let plateTag = card.querySelector(':scope > .ewip-vogue-plate-ribbon');
+                if (!plateTag) {
+                    const plateNo = String(idx + 1).padStart(2, '0');
+                    plateTag = document.createElement('div');
+                    plateTag.className = 'ewip-vogue-overlay-el ewip-vogue-plate-ribbon';
+                    plateTag.setAttribute('aria-hidden', 'true');
+                    plateTag.innerHTML = `
+                        <span class="ewip-vogue-plate-num">PLATE ${plateNo}</span>
+                        <span class="ewip-vogue-plate-line"></span>
+                        <span class="ewip-vogue-plate-script">Editorial Analytics</span>
+                    `;
+                    card.insertBefore(plateTag, card.firstChild);
+                }
+                plateTag.classList.remove('hidden');
+            });
+
+            // 4. Subtle Gold Script Subtitle under Navbar Brand Title
+            document.querySelectorAll('.ewip-brand-box').forEach(box => {
+                let vogueSub = box.querySelector('.ewip-vogue-brand-script');
+                if (!vogueSub) {
+                    vogueSub = document.createElement('span');
+                    vogueSub.className = 'ewip-vogue-overlay-el ewip-vogue-brand-script';
+                    vogueSub.setAttribute('aria-hidden', 'true');
+                    vogueSub.textContent = 'Couture';
+                    box.appendChild(vogueSub);
+                }
+                vogueSub.classList.remove('hidden');
+            });
+        } else {
+            document.querySelectorAll('.ewip-vogue-overlay-el').forEach(el => {
+                el.classList.add('hidden');
+            });
+        }
+    }
+
+    window.syncVogueMagazineOverlays = function() {
+        const theme = getThemeConfig(getActiveThemeId());
+        syncVogueMagazineOverlays(theme);
+    };
+
+    function syncNewspaperTimesOverlays(theme) {
+        const showPaper = !!(theme && theme.showNewspaperOverlays);
+        if (showPaper) {
+            const now = new Date();
+            const dateLong = now.toLocaleDateString('en-US', {
+                weekday: 'long',
+                month: 'long',
+                day: 'numeric',
+                year: 'numeric'
+            }).toUpperCase();
+
+            // 1. Authentic Broadsheet Front-Page Masthead at top of Overview Summary
+            const summaryPanel = document.getElementById('overview-panel-summary');
+            if (summaryPanel) {
+                let masthead = summaryPanel.querySelector(':scope > .ewip-times-frontpage-masthead');
+                if (!masthead) {
+                    masthead = document.createElement('div');
+                    masthead.className = 'ewip-times-overlay-el ewip-times-frontpage-masthead';
+                    masthead.setAttribute('aria-hidden', 'true');
+                    masthead.innerHTML = `
+                        <div class="ewip-times-masthead-top">
+                            <div class="ewip-times-ear">
+                                <span>"All The WIP</span>
+                                <span>That's Fit To Print"</span>
+                            </div>
+                            <div class="ewip-times-nameplate">The E-WIP Times</div>
+                            <div class="ewip-times-ear">
+                                <span>LATE CITY EDITION</span>
+                                <span>PRODUCTION PRESS</span>
+                            </div>
+                        </div>
+                        <div class="ewip-times-dateline">
+                            <span>VOL. CXVI . . . NO. 42,819</span>
+                            <span>${dateLong}</span>
+                            <span>FIFTY CENTS &bull; TELEGRAPH WIRE</span>
+                        </div>
+                    `;
+                    summaryPanel.insertBefore(masthead, summaryPanel.firstChild);
+                }
+                masthead.classList.remove('hidden');
+            }
+
+            // 2. Front-Page Lead Story Kicker inside #kpi-card-master-total
+            const heroCard = document.getElementById('kpi-card-master-total');
+            if (heroCard) {
+                let kicker = heroCard.querySelector(':scope > .ewip-times-lead-kicker');
+                if (!kicker) {
+                    kicker = document.createElement('div');
+                    kicker.className = 'ewip-times-overlay-el ewip-times-lead-kicker';
+                    kicker.setAttribute('aria-hidden', 'true');
+                    kicker.innerHTML = `
+                        <span class="ewip-times-extra-stamp">EXTRA &bull; LEAD DISPATCH</span>
+                        <span class="ewip-times-byline">By The Production Desk</span>
+                    `;
+                    heroCard.insertBefore(kicker, heroCard.firstChild);
+                }
+                kicker.classList.remove('hidden');
+            }
+
+            // 3. Broadsheet Section Banner & Figure Tag on each Loading Trend Chart Card
+            document.querySelectorAll('#overview-charts-container > .bento-box').forEach((card, idx) => {
+                let sectionBar = card.querySelector(':scope > .ewip-times-plate-banner');
+                if (!sectionBar) {
+                    const figNo = String(idx + 1).padStart(2, '0');
+                    sectionBar = document.createElement('div');
+                    sectionBar.className = 'ewip-times-overlay-el ewip-times-plate-banner';
+                    sectionBar.setAttribute('aria-hidden', 'true');
+                    sectionBar.innerHTML = `
+                        <span>SECTION B &bull; FACTORY TELEGRAPH</span>
+                        <span>FIG. ${figNo} &mdash; STATISTICAL ENGRAVING</span>
+                        <span>PAGE B${idx + 2}</span>
+                    `;
+                    card.insertBefore(sectionBar, card.firstChild);
+                }
+                sectionBar.classList.remove('hidden');
+            });
+        } else {
+            document.querySelectorAll('.ewip-times-overlay-el').forEach(el => {
+                el.classList.add('hidden');
+            });
+        }
+    }
+
+    window.syncNewspaperTimesOverlays = function() {
+        const theme = getThemeConfig(getActiveThemeId());
+        syncNewspaperTimesOverlays(theme);
+    };
+
     function updateThemeTriggerBadge(theme) {
         const btn = document.getElementById('btn-theme-switcher');
         if (btn) {
@@ -7843,6 +8346,12 @@
 
         // Toggle macOS Special desktop OS overlays & Floating Dock across UI
         syncMacosSpecialOverlays(theme);
+
+        // Toggle VOGUE Magazine editorial issue bars & script folios across UI
+        syncVogueMagazineOverlays(theme);
+
+        // Toggle NEWSPAPER TIMES antique broadsheet masthead & press banners across UI
+        syncNewspaperTimesOverlays(theme);
     }
 
     function closeThemePopoverSmooth() {
@@ -7914,6 +8423,8 @@
                 } finally {
                     window.__ewipThemeSwitching = false;
                 }
+            } else if (typeof window.syncLoginGateThemeStyle === 'function') {
+                window.syncLoginGateThemeStyle();
             }
         };
 

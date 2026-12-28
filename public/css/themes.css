@@ -12067,3 +12067,1766 @@ body[data-theme="princess-aurora"] .bento-card {
     box-shadow: var(--shadow-card), inset 0 2px 0 rgba(79, 70, 229, 0.16);
 }
 
+/* =====================================================================
+   SPECIAL THEME: VOGUE MAGAZINE
+   Haute Couture Editorial — Pure Gallery White, Champagne Gold,
+   Noir Ink, High-Contrast Playfair Serif & Calligraphic Script Accents
+   + Complete Magazine Spread Layout Rearrangement
+   ===================================================================== */
+body[data-theme="vogue-magazine"] {
+    --app-bg: #faf8f4;
+    --app-bg-pattern:
+        radial-gradient(ellipse 90% 55% at 50% -10%, rgba(212, 175, 55, 0.10), transparent 65%),
+        radial-gradient(circle at 92% 88%, rgba(184, 146, 58, 0.07), transparent 45%),
+        linear-gradient(180deg, #ffffff 0%, #faf8f4 42%, #f6f2ea 100%);
+    --app-bg-size: 100% 100%;
+    --surface: #ffffff;
+    --surface-2: #fdfbf7;
+    --surface-inset: #f6f2e9;
+    --surface-hover: #fbf6eb;
+    --border-subtle: #e7decb;
+    --border-strong: #c8a85c;
+    --text-primary: #11100f;
+    --text-secondary: #3d3730;
+    --text-muted: #746b60;
+    --accent-main: #b8923a;
+    --accent-bright: #d4af37;
+    --accent-soft-bg: #fbf5e6;
+    --accent-on: #ffffff;
+    --shadow-card: 0 10px 30px -18px rgba(17, 16, 15, 0.14), 0 1px 2px rgba(184, 146, 58, 0.12);
+    --scroll-track: #f5f1e8;
+    --scroll-thumb: #cbb070;
+
+    --nav-bg: rgba(255, 255, 255, 0.96);
+    --nav-border: #11100f;
+    --nav-title: #11100f;
+    --nav-subtitle: #8e6b20;
+    --nav-group-bg: transparent;
+    --nav-group-border: transparent;
+    --nav-icon-bg: #ffffff;
+    --nav-icon-border: rgba(17, 16, 15, 0.20);
+    --nav-icon-text: #11100f;
+    --nav-icon-hover-bg: #11100f;
+    --nav-icon-hover-text: #f3dfb0;
+
+    --kpi-hero-bg: #11100f;
+    --kpi-hero-border: #b8923a;
+    --kpi-hero-label: #d9ba6c;
+    --kpi-hero-val: #f7e6bc;
+    --kpi-hero-sub: rgba(247, 230, 188, 0.72);
+    --kpi-hero-ghost: rgba(212, 175, 55, 0.10);
+    --kpi-onsched: #23533d;
+    --kpi-cnd2: #8e6b20;
+    --kpi-cnd3: #8e1b22;
+    --kpi-closed: #23533d;
+
+    --panel-head-bg: #fdfbf7;
+    --head-overdue-bg: #ffffff;
+    --head-closed-bg: #ffffff;
+    --head-sh-bg: #ffffff;
+    --badge-overdue-bg: #fdf1f1;
+    --badge-overdue-text: #8e1b22;
+    --badge-overdue-border: rgba(142, 27, 34, 0.35);
+    --badge-closed-bg: #edf6f1;
+    --badge-closed-text: #23533d;
+    --badge-closed-border: rgba(35, 83, 61, 0.35);
+    --badge-sh-bg: #fbf5e6;
+    --badge-sh-text: #8e6b20;
+    --badge-sh-border: rgba(184, 146, 58, 0.45);
+
+    --mid-load-bg: #ffffff;
+    --mid-load-border: #e6dcc8;
+    --mid-load-label: #746b60;
+    --mid-load-val: #11100f;
+    --mid-onsched-bg: #ffffff;
+    --mid-onsched-border: #d5e4dc;
+    --mid-onsched-label: #23533d;
+    --mid-onsched-val: #173a2a;
+    --mid-delay-bg: #ffffff;
+    --mid-delay-border: #ebd1d3;
+    --mid-delay-label: #8e1b22;
+    --mid-delay-val: #6e141a;
+    --mid-sh-bg: #fdfbf6;
+    --mid-sh-border: #e5d2a4;
+    --mid-sh-label: #8e6b20;
+    --mid-sh-val: #6d5014;
+    --mid-paylater-bg: #ffffff;
+    --mid-paylater-border: #dfd1de;
+    --mid-paylater-label: #5b3256;
+    --mid-paylater-val: #42213e;
+
+    --btn-primary-bg: #11100f;
+    --btn-primary-hover: #292521;
+    --btn-primary-text: #f7e6bc;
+    --btn-primary-border: #b8923a;
+    --btn-secondary-bg: #ffffff;
+    --btn-secondary-hover: #fbf5e6;
+    --btn-secondary-text: #11100f;
+    --btn-secondary-border: rgba(17, 16, 15, 0.22);
+
+    --input-bg: #ffffff;
+    --input-border: #d8ccb4;
+    --input-text: #11100f;
+    --input-placeholder: #8c8276;
+    --table-head-bg: #11100f;
+    --table-head-text: #f3dfb0;
+    --table-row-hover: #fdfaf2;
+    --table-row-border: #ede5d6;
+    --modal-backdrop: rgba(17, 16, 15, 0.52);
+    --modal-bg: #ffffff;
+    --modal-head-bg: #fdfbf7;
+
+    --loading-bg: rgba(250, 248, 244, 0.90);
+    --loading-card-bg: rgba(255, 255, 255, 0.96);
+    --loading-card-border: rgba(184, 146, 58, 0.55);
+    --loading-bar: linear-gradient(90deg, #8e6b20, #d4af37, #f3dfb0, #b8923a);
+    --upload-strip: linear-gradient(90deg, #b8923a 0%, #f3dfb0 48%, #b8923a 100%);
+    --sh-banner-bg: #ffffff;
+    --sh-banner-border: #c8a85c;
+    --paylater-banner-bg: #ffffff;
+    --paylater-banner-border: #c8a85c;
+    --rocket-banner-bg: #ffffff;
+    --rocket-banner-border: #c8a85c;
+
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    letter-spacing: 0.005em;
+}
+
+/* ── 1. EDITORIAL TYPOGRAPHY (PLAYFAIR SERIF + GREAT VIBES SCRIPT) ── */
+body[data-theme="vogue-magazine"] .font-batik-display,
+body[data-theme="vogue-magazine"] h1,
+body[data-theme="vogue-magazine"] h2,
+body[data-theme="vogue-magazine"] h3,
+body[data-theme="vogue-magazine"] h4 {
+    font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif !important;
+    letter-spacing: 0.045em;
+}
+
+/* Editorial Script Accent Elements */
+body[data-theme="vogue-magazine"] .ewip-vogue-issue-script,
+body[data-theme="vogue-magazine"] .ewip-vogue-kicker-script,
+body[data-theme="vogue-magazine"] .ewip-vogue-plate-script,
+body[data-theme="vogue-magazine"] .ewip-vogue-brand-script {
+    font-family: 'Great Vibes', 'Dancing Script', cursive !important;
+    font-weight: 400 !important;
+    letter-spacing: 0.03em;
+    line-height: 1.05;
+    pointer-events: none;
+    user-select: none;
+}
+
+/* Sharp Architectural Magazine Framing across all cards & controls */
+body[data-theme="vogue-magazine"] .bento-box,
+body[data-theme="vogue-magazine"] .bento-card {
+    background: #ffffff;
+    border: 1px solid #e6dcc8;
+    border-radius: 2px !important;
+    box-shadow: 0 14px 32px -24px rgba(17, 16, 15, 0.22), 0 1px 0 rgba(184, 146, 58, 0.16);
+    transition: border-color 0.24s ease, box-shadow 0.24s ease, transform 0.22s ease;
+}
+body[data-theme="vogue-magazine"] .bento-box:hover {
+    border-color: rgba(184, 146, 58, 0.65);
+}
+
+/* ── 2. HAUTE COUTURE MASTHEAD NAVBAR ── */
+body[data-theme="vogue-magazine"] .ewip-navbar {
+    background: rgba(255, 255, 255, 0.97) !important;
+    border-bottom: 1.5px solid #11100f !important;
+    box-shadow: 0 4px 0 -1px #ffffff, 0 5px 0 -1px rgba(184, 146, 58, 0.58), 0 10px 26px -18px rgba(17, 16, 15, 0.18) !important;
+    padding-top: 0.55rem !important;
+    padding-bottom: 0.55rem !important;
+    backdrop-filter: blur(10px);
+}
+body[data-theme="vogue-magazine"] .ewip-brand-box {
+    position: relative;
+    gap: 0.65rem;
+}
+body[data-theme="vogue-magazine"] .ewip-brand-title {
+    font-family: 'Playfair Display', Georgia, serif !important;
+    font-weight: 800 !important;
+    font-size: 1.28rem !important;
+    letter-spacing: 0.26em !important;
+    color: #11100f !important;
+    line-height: 1 !important;
+}
+body[data-theme="vogue-magazine"] .ewip-brand-sub {
+    font-size: 0.56rem !important;
+    letter-spacing: 0.22em !important;
+    color: #8e6b20 !important;
+    text-transform: uppercase;
+    margin-top: 3px;
+}
+body[data-theme="vogue-magazine"] .ewip-vogue-brand-script {
+    display: inline-flex;
+    align-items: center;
+    font-size: 1.25rem;
+    color: #b8923a;
+    margin-left: 0.1rem;
+    padding-left: 0.55rem;
+    border-left: 1px solid rgba(184, 146, 58, 0.45);
+    transform: translateY(2px);
+}
+@media (max-width: 1180px) {
+    body[data-theme="vogue-magazine"] .ewip-vogue-brand-script {
+        display: none;
+    }
+}
+
+body[data-theme="vogue-magazine"] .ewip-nav-group {
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    gap: 0.35rem;
+    padding: 0 !important;
+}
+body[data-theme="vogue-magazine"] .ewip-nav-icon-btn {
+    border-radius: 2px !important;
+    border: 1px solid rgba(17, 16, 15, 0.18) !important;
+    background: #ffffff !important;
+    color: #11100f !important;
+}
+body[data-theme="vogue-magazine"] .ewip-nav-icon-btn:hover {
+    background: #11100f !important;
+    color: #f3dfb0 !important;
+    border-color: #b8923a !important;
+}
+
+/* Account & Spectator Dock in Vogue Gold Hairline Style */
+body[data-theme="vogue-magazine"] .ewip-account-dock {
+    border-radius: 2px !important;
+    background: #fdfbf7 !important;
+    border: 1px solid rgba(184, 146, 58, 0.58) !important;
+    box-shadow: none !important;
+}
+body[data-theme="vogue-magazine"] .ewip-account-avatar {
+    border-radius: 2px !important;
+    background: #11100f !important;
+    color: #f3dfb0 !important;
+    border: 1px solid #b8923a;
+    font-family: 'Playfair Display', serif;
+}
+body[data-theme="vogue-magazine"] .ewip-account-logout-btn {
+    border-radius: 2px !important;
+}
+body[data-theme="vogue-magazine"] .ewip-spectator-dock {
+    border-radius: 2px !important;
+    background: #fdfbf7 !important;
+    border: 1px solid rgba(184, 146, 58, 0.52) !important;
+}
+body[data-theme="vogue-magazine"] .ewip-spectator-login-btn {
+    border-radius: 2px !important;
+    background: #11100f !important;
+    color: #f3dfb0 !important;
+    border: 1px solid #b8923a !important;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+}
+body[data-theme="vogue-magazine"] .ewip-spectator-login-btn:hover {
+    background: #292521 !important;
+}
+
+/* Buttons & Inputs — Crisp Editorial Rectangles */
+body[data-theme="vogue-magazine"] .ewip-btn-primary {
+    background: #11100f !important;
+    color: #f7e6bc !important;
+    border: 1px solid #b8923a !important;
+    border-radius: 2px !important;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    box-shadow: none !important;
+}
+body[data-theme="vogue-magazine"] .ewip-btn-primary:hover {
+    background: #27231f !important;
+    border-color: #d4af37 !important;
+}
+body[data-theme="vogue-magazine"] .ewip-btn-secondary {
+    background: #ffffff !important;
+    color: #11100f !important;
+    border: 1px solid rgba(17, 16, 15, 0.24) !important;
+    border-radius: 2px !important;
+    letter-spacing: 0.05em;
+    box-shadow: none !important;
+}
+body[data-theme="vogue-magazine"] .ewip-btn-secondary:hover {
+    background: #fbf5e6 !important;
+    border-color: #b8923a !important;
+    color: #11100f !important;
+}
+body[data-theme="vogue-magazine"] .ewip-input,
+body[data-theme="vogue-magazine"] .ewip-trend-select {
+    border-radius: 2px !important;
+    border-color: #d8ccb4 !important;
+    background: #ffffff !important;
+    color: #11100f !important;
+}
+body[data-theme="vogue-magazine"] .ewip-input:focus,
+body[data-theme="vogue-magazine"] .ewip-trend-select:focus {
+    border-color: #b8923a !important;
+    box-shadow: 0 0 0 2px rgba(184, 146, 58, 0.18) !important;
+}
+
+/* ── 3. VOGUE EDITORIAL ISSUE BAR & SECTION REORDERING ── */
+body[data-theme="vogue-magazine"] .ewip-vogue-issue-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.55rem 0.4rem 0.65rem;
+    border-top: 1.5px solid #11100f;
+    border-bottom: 1px solid rgba(184, 146, 58, 0.58);
+    background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(251,245,230,0.68) 50%, rgba(255,255,255,0) 100%);
+    order: 0;
+}
+body[data-theme="vogue-magazine"] .ewip-vogue-issue-meta {
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: #746b60;
+    white-space: nowrap;
+}
+body[data-theme="vogue-magazine"] .ewip-vogue-issue-script {
+    font-size: 1.65rem;
+    color: #8e6b20;
+    text-align: center;
+    padding: 0 0.5rem;
+}
+
+/* Top Overview Toolbar styled as Clean Editorial Edition Strip */
+body[data-theme="vogue-magazine"] #overview-export-buttons-hide {
+    background: #ffffff !important;
+    border: none !important;
+    border-top: 1px solid #e6dcc8 !important;
+    border-bottom: 1.5px solid #11100f !important;
+    box-shadow: none !important;
+    padding: 0.75rem 1rem !important;
+}
+
+/* Rearrange Entire Overview Section Choreography (Magazine Spread Flow):
+   0. Issue Masthead Ribbon
+   1. STWC Alert (if visible)
+   2. Cover Feature KPI Spread (Full-Width Noir Cover + 4 Architectural Gallery Columns)
+   3. Analisis Loading & Outstanding (Elevated 2+3 Editorial Feature Ledger!)
+   4. Exhibition Health Trend (Full-Width Lead) + 3-Column Directory Spread
+   5. Editorial Analytics Plates (Chart Cards with Reversed Left-Donut / Right-Chart) */
+body[data-theme="vogue-magazine"] #overview-panel-summary {
+    gap: 1.5rem !important;
+}
+body[data-theme="vogue-magazine"] #overview-panel-summary > #overview-stwc-alert {
+    order: 1;
+    border-radius: 2px !important;
+    border: 1px solid #8e1b22 !important;
+    background: #fff9f9 !important;
+}
+body[data-theme="vogue-magazine"] #overview-panel-summary > .grid.md\:grid-cols-5 {
+    order: 2;
+}
+body[data-theme="vogue-magazine"] #overview-panel-summary > .bento-box {
+    order: 3;
+    margin-top: 0 !important;
+}
+body[data-theme="vogue-magazine"] #overview-panel-summary > .grid.lg\:grid-cols-5 {
+    order: 4;
+}
+body[data-theme="vogue-magazine"] #overview-panel-summary > #overview-charts-container {
+    order: 5;
+}
+
+/* ── 4. REARRANGED LAYOUT A: TOP KPI COVER FEATURE SPREAD ── */
+/* Desktop: 4 columns with Hero spanning Full Top Width (1 / -1) as a Couture Noir Cover Banner
+   and 4 Architectural Gallery Cards standing in crisp symmetry underneath */
+@media (min-width: 768px) {
+    body[data-theme="vogue-magazine"] #overview-panel-summary > .grid.md\:grid-cols-5 {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 1rem !important;
+    }
+    body[data-theme="vogue-magazine"] #kpi-card-master-total {
+        grid-column: 1 / -1 !important;
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) auto !important;
+        grid-template-rows: auto auto auto !important;
+        align-items: center !important;
+        column-gap: 2rem !important;
+        padding: 1.5rem 2rem !important;
+        min-height: 122px;
+    }
+    body[data-theme="vogue-magazine"] #kpi-card-master-total > .ewip-vogue-hero-kicker {
+        grid-column: 1 / 2;
+        grid-row: 1;
+        margin-bottom: 0.25rem;
+    }
+    body[data-theme="vogue-magazine"] #kpi-card-master-total > .flex.justify-between {
+        grid-column: 1 / 2;
+        grid-row: 2;
+        margin-bottom: 0.15rem !important;
+    }
+    body[data-theme="vogue-magazine"] #kpi-card-master-total > p {
+        grid-column: 1 / 2;
+        grid-row: 3;
+        margin-top: 0.15rem !important;
+    }
+    body[data-theme="vogue-magazine"] #kpi-card-master-total > #ov-master-total {
+        grid-column: 2 / 3;
+        grid-row: 1 / span 3;
+        text-align: right;
+        font-size: 3.4rem !important;
+        line-height: 0.95 !important;
+        padding-left: 2rem;
+        border-left: 1px solid rgba(212, 175, 55, 0.36);
+    }
+}
+
+body[data-theme="vogue-magazine"] #kpi-card-master-total {
+    background: linear-gradient(135deg, #11100f 0%, #1c1916 58%, #11100f 100%) !important;
+    border: 1.5px solid #b8923a !important;
+    box-shadow:
+        inset 0 0 0 6px #11100f,
+        inset 0 0 0 7px rgba(212, 175, 55, 0.45),
+        0 18px 36px -22px rgba(17, 16, 15, 0.62) !important;
+    color: #f7e6bc !important;
+}
+body[data-theme="vogue-magazine"] #kpi-card-master-total:hover {
+    transform: translateY(-2px) !important;
+    border-color: #d4af37 !important;
+}
+body[data-theme="vogue-magazine"] #kpi-card-master-total .ewip-upload-strip {
+    height: 3px !important;
+    background: linear-gradient(90deg, transparent 0%, #d4af37 30%, #f7e6bc 50%, #d4af37 70%, transparent 100%) !important;
+}
+body[data-theme="vogue-magazine"] #kpi-card-master-total .ewip-kpi-label {
+    color: #d9ba6c !important;
+    font-size: 0.72rem !important;
+    letter-spacing: 0.26em !important;
+}
+body[data-theme="vogue-magazine"] #kpi-card-master-total #ov-master-total {
+    font-family: 'Playfair Display', Georgia, serif !important;
+    font-variant-numeric: lining-nums tabular-nums;
+    font-weight: 700 !important;
+    background: linear-gradient(180deg, #fff6db 0%, #e4c36d 55%, #b8923a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent !important;
+}
+body[data-theme="vogue-magazine"] #kpi-card-master-total .ewip-kpi-sub {
+    color: rgba(243, 223, 176, 0.72) !important;
+    font-size: 0.68rem !important;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+body[data-theme="vogue-magazine"] #kpi-card-master-total .ewip-kpi-ghost {
+    color: rgba(212, 175, 55, 0.08) !important;
+    right: 1.5rem !important;
+}
+body[data-theme="vogue-magazine"] .ewip-vogue-hero-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+body[data-theme="vogue-magazine"] .ewip-vogue-kicker-rule {
+    width: 24px;
+    height: 1px;
+    background: rgba(212, 175, 55, 0.65);
+    display: inline-block;
+}
+body[data-theme="vogue-magazine"] .ewip-vogue-kicker-script {
+    font-size: 1.45rem;
+    color: #e4c36d;
+}
+
+/* Secondary 4 Architectural Gallery KPI Tiles */
+body[data-theme="vogue-magazine"] .ewip-kpi-tile {
+    background: #ffffff !important;
+    border: 1px solid #e6dcc8 !important;
+    border-top: 2.5px solid #11100f !important;
+    padding: 1.25rem 1.3rem !important;
+    text-align: left;
+}
+body[data-theme="vogue-magazine"] .ewip-kpi-tile:hover {
+    transform: translateY(-2px) !important;
+    border-color: #b8923a !important;
+    border-top-color: #b8923a !important;
+    box-shadow: 0 16px 32px -20px rgba(184, 146, 58, 0.35) !important;
+}
+body[data-theme="vogue-magazine"] .ewip-kpi-tile > div.absolute.top-0 {
+    display: none;
+}
+body[data-theme="vogue-magazine"] .ewip-kpi-tile h3 {
+    font-size: 0.64rem !important;
+    letter-spacing: 0.2em !important;
+    border-bottom: 1px solid #f0e8d8;
+    padding-bottom: 0.45rem;
+    margin-bottom: 0.55rem;
+    width: 100%;
+}
+body[data-theme="vogue-magazine"] .ewip-kpi-tile .text-3xl {
+    font-family: 'Playfair Display', Georgia, serif !important;
+    font-variant-numeric: lining-nums tabular-nums;
+    font-size: 2.35rem !important;
+    font-weight: 700 !important;
+    line-height: 1.05 !important;
+    letter-spacing: -0.01em !important;
+}
+body[data-theme="vogue-magazine"] .ewip-kpi-tile .ewip-kpi-sub {
+    font-size: 0.64rem !important;
+    color: #746b60 !important;
+    margin-top: 0.45rem !important;
+    letter-spacing: 0.03em;
+}
+body[data-theme="vogue-magazine"] #kpi-card-master-onsched { border-top-color: #23533d !important; }
+body[data-theme="vogue-magazine"] #kpi-card-master-cnd2 { border-top-color: #b8923a !important; }
+body[data-theme="vogue-magazine"] #kpi-card-master-cnd3 { border-top-color: #8e1b22 !important; }
+body[data-theme="vogue-magazine"] #kpi-card-master-closed { border-top-color: #11100f !important; }
+
+/* ── 5. REARRANGED LAYOUT B: ANALISIS LOADING & OUTSTANDING (2 + 3 EDITORIAL LEDGER) ── */
+body[data-theme="vogue-magazine"] #overview-panel-summary > .bento-box {
+    background: #ffffff !important;
+    border: 1px solid #e6dcc8 !important;
+    border-top: 2px solid #b8923a !important;
+    padding: 1.5rem 1.75rem !important;
+}
+body[data-theme="vogue-magazine"] #overview-panel-summary > .bento-box > .ewip-section-divider {
+    border-bottom: 1px solid #e6dcc8 !important;
+    padding-bottom: 1rem !important;
+    margin-bottom: 1.25rem !important;
+}
+body[data-theme="vogue-magazine"] #overview-panel-summary > .bento-box > .ewip-section-divider h2 {
+    font-size: 1.35rem !important;
+    color: #11100f !important;
+    letter-spacing: 0.08em !important;
+    text-transform: uppercase;
+}
+body[data-theme="vogue-magazine"] #overview-panel-summary > .bento-box > .ewip-section-divider h2::after {
+    content: '— Performance Index';
+    font-family: 'Great Vibes', 'Dancing Script', cursive;
+    font-size: 1.45rem;
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: 0.02em;
+    color: #b8923a;
+    margin-left: 0.55rem;
+}
+@media (max-width: 767px) {
+    body[data-theme="vogue-magazine"] #overview-panel-summary > .bento-box > .ewip-section-divider h2::after {
+        display: none;
+    }
+}
+
+/* 6-Column Magazine Ledger: Top 2 Lead Columns (span 3 each) + Bottom 3 Index Columns (span 2 each) */
+@media (min-width: 1024px) {
+    body[data-theme="vogue-magazine"] #overview-panel-summary > .bento-box > div:nth-child(2) {
+        display: grid !important;
+        grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+        gap: 1rem !important;
+    }
+    body[data-theme="vogue-magazine"] #kpi-card-load {
+        grid-column: span 3 / span 3 !important;
+        padding: 1.25rem 1.4rem !important;
+        border-top: 2.5px solid #11100f !important;
+    }
+    body[data-theme="vogue-magazine"] #kpi-card-onsched {
+        grid-column: span 3 / span 3 !important;
+        padding: 1.25rem 1.4rem !important;
+        border-top: 2.5px solid #23533d !important;
+    }
+    body[data-theme="vogue-magazine"] #kpi-card-delay {
+        grid-column: span 2 / span 2 !important;
+        border-top: 2px solid #8e1b22 !important;
+    }
+    body[data-theme="vogue-magazine"] #kpi-card-sh {
+        grid-column: span 2 / span 2 !important;
+        border-top: 2px solid #b8923a !important;
+    }
+    body[data-theme="vogue-magazine"] #kpi-card-paylater {
+        grid-column: span 2 / span 2 !important;
+        border-top: 2px solid #5b3256 !important;
+    }
+    body[data-theme="vogue-magazine"] #kpi-card-load .ewip-mid-val,
+    body[data-theme="vogue-magazine"] #kpi-card-onsched .ewip-mid-val {
+        font-size: 2.65rem !important;
+    }
+}
+body[data-theme="vogue-magazine"] #overview-panel-summary > .bento-box > div:nth-child(2) > div {
+    border-radius: 2px !important;
+    box-shadow: none !important;
+    background: #fdfbf7 !important;
+    transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+body[data-theme="vogue-magazine"] #overview-panel-summary > .bento-box > div:nth-child(2) > div:hover {
+    background: #ffffff !important;
+    border-color: #b8923a !important;
+    transform: translateY(-2px) !important;
+}
+body[data-theme="vogue-magazine"] .ewip-mid-val {
+    font-family: 'Playfair Display', Georgia, serif !important;
+    font-variant-numeric: lining-nums tabular-nums;
+    font-weight: 700 !important;
+}
+body[data-theme="vogue-magazine"] .kpi-sparkline-delta {
+    border-radius: 2px !important;
+    font-size: 0.62rem !important;
+    letter-spacing: 0.08em;
+}
+
+/* ── 6. REARRANGED LAYOUT C: EXHIBITION HEALTH TREND + 3-COLUMN DIRECTORY ── */
+/* Desktop: Full-Width Health Trend Chart on Top (order 1, span all 3 cols, height 360px)
+   + Warning & Overdue, Closed Hari Ini, Riwayat SH in 3 equal Editorial Columns beneath! */
+@media (min-width: 1024px) {
+    body[data-theme="vogue-magazine"] #overview-panel-summary > .grid.lg\:grid-cols-5 {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 1.15rem !important;
+    }
+    body[data-theme="vogue-magazine"] #overview-panel-summary > .grid.lg\:grid-cols-5 > :nth-child(3) {
+        order: 1;
+        grid-column: 1 / -1 !important;
+        height: 360px !important;
+        padding: 1.5rem 1.75rem !important;
+        border-top: 2px solid #11100f !important;
+    }
+    body[data-theme="vogue-magazine"] #overview-panel-summary > .grid.lg\:grid-cols-5 > :nth-child(1) {
+        order: 2;
+        height: 335px !important;
+        border-top: 2px solid #8e1b22 !important;
+    }
+    body[data-theme="vogue-magazine"] #overview-panel-summary > .grid.lg\:grid-cols-5 > :nth-child(2) {
+        order: 3;
+        height: 335px !important;
+        border-top: 2px solid #23533d !important;
+    }
+    body[data-theme="vogue-magazine"] #overview-panel-summary > .grid.lg\:grid-cols-5 > :nth-child(4) {
+        order: 4;
+        height: 335px !important;
+        border-top: 2px solid #b8923a !important;
+    }
+}
+
+body[data-theme="vogue-magazine"] .ewip-head-overdue,
+body[data-theme="vogue-magazine"] .ewip-head-closed,
+body[data-theme="vogue-magazine"] .ewip-head-sh {
+    background: #fdfbf7 !important;
+    border-bottom: 1px solid #e6dcc8 !important;
+    padding: 0.85rem 1rem !important;
+}
+body[data-theme="vogue-magazine"] .ewip-head-overdue h2,
+body[data-theme="vogue-magazine"] .ewip-head-closed h2,
+body[data-theme="vogue-magazine"] .ewip-head-sh h2 {
+    text-transform: uppercase;
+    letter-spacing: 0.12em !important;
+    font-size: 0.75rem !important;
+    color: #11100f !important;
+}
+body[data-theme="vogue-magazine"] .ewip-badge-overdue,
+body[data-theme="vogue-magazine"] .ewip-badge-closed,
+body[data-theme="vogue-magazine"] .ewip-badge-sh {
+    border-radius: 2px !important;
+    letter-spacing: 0.06em;
+}
+body[data-theme="vogue-magazine"] #overview-overdue-list > div,
+body[data-theme="vogue-magazine"] #overview-closed-list > div,
+body[data-theme="vogue-magazine"] #overview-sh-list > div {
+    border-radius: 2px !important;
+}
+
+/* ── 7. REARRANGED LAYOUT D: LOADING TREND EDITORIAL ANALYTICS PLATES ── */
+/* Plate Ribbon on top + Reversed Left-Donut Runway Column / Right-Gallery Bar Plot on XL! */
+body[data-theme="vogue-magazine"] #overview-charts-container {
+    gap: 1.5rem !important;
+}
+body[data-theme="vogue-magazine"] #overview-charts-container > .bento-box {
+    border: 1px solid #e6dcc8 !important;
+    border-top: 2px solid #11100f !important;
+    background: #ffffff !important;
+}
+body[data-theme="vogue-magazine"] .ewip-vogue-plate-ribbon {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.45rem 1.25rem;
+    background: #fdfbf7;
+    border-bottom: 1px solid rgba(184, 146, 58, 0.36);
+}
+body[data-theme="vogue-magazine"] .ewip-vogue-plate-num {
+    font-size: 0.6rem;
+    font-weight: 800;
+    letter-spacing: 0.24em;
+    color: #11100f;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+body[data-theme="vogue-magazine"] .ewip-vogue-plate-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(184, 146, 58, 0.65), rgba(184, 146, 58, 0.14));
+}
+body[data-theme="vogue-magazine"] .ewip-vogue-plate-script {
+    font-size: 1.28rem;
+    color: #8e6b20;
+    white-space: nowrap;
+}
+body[data-theme="vogue-magazine"] #overview-charts-container > .bento-box > div.rounded-t-xl {
+    border-radius: 0 !important;
+    background: #ffffff !important;
+    border-bottom: 1px solid #ece3d2 !important;
+    padding: 0.9rem 1.35rem !important;
+}
+body[data-theme="vogue-magazine"] #overview-charts-container > .bento-box > div.rounded-t-xl h2 {
+    font-size: 1.08rem !important;
+    letter-spacing: 0.08em !important;
+    text-transform: uppercase;
+}
+body[data-theme="vogue-magazine"] #overview-charts-container > .bento-box > div:last-child {
+    padding: 1.35rem !important;
+}
+@media (min-width: 1280px) {
+    body[data-theme="vogue-magazine"] #overview-charts-container > .bento-box > div:last-child {
+        flex-direction: row-reverse !important;
+        gap: 1.75rem !important;
+    }
+}
+body[data-theme="vogue-magazine"] #overview-charts-container > .bento-box > div:last-child > div:last-child {
+    border-radius: 2px !important;
+    box-shadow: none !important;
+    border: 1px solid #e6dcc8 !important;
+    background: #fdfbf7 !important;
+}
+body[data-theme="vogue-magazine"] #overview-charts-container > .bento-box > div:last-child > div:last-child > div:last-child > div {
+    border-radius: 2px !important;
+    box-shadow: none !important;
+}
+
+/* ── 8. REARRANGED LAYOUT E: TAB SUMMARY TRIPTYCH & MASTER DATA GALLERY ── */
+@media (min-width: 1024px) {
+    body[data-theme="vogue-magazine"] .tab-summary-grid {
+        grid-template-columns: 1.45fr 1fr 1fr !important;
+        gap: 1rem !important;
+    }
+    body[data-theme="vogue-magazine"] #view-master > div.w-full {
+        max-width: 1120px !important;
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 1.5rem !important;
+        align-items: start !important;
+    }
+}
+body[data-theme="vogue-magazine"] .tab-summary-grid > :first-child {
+    background: linear-gradient(135deg, #11100f 0%, #1f1c18 100%) !important;
+    border: 1.5px solid #b8923a !important;
+    box-shadow: inset 0 0 0 4px #11100f, inset 0 0 0 5px rgba(212, 175, 55, 0.35) !important;
+    color: #f7e6bc !important;
+}
+body[data-theme="vogue-magazine"] .tab-summary-grid > :first-child * {
+    color: #f3dfb0 !important;
+}
+body[data-theme="vogue-magazine"] .tab-summary-grid > :not(:first-child) {
+    background: #ffffff !important;
+    border: 1px solid #e6dcc8 !important;
+    border-top: 2px solid #b8923a !important;
+}
+body[data-theme="vogue-magazine"] .tab-summary-grid .font-mono.font-black,
+body[data-theme="vogue-magazine"] .tab-summary-grid .text-2xl,
+body[data-theme="vogue-magazine"] .tab-summary-grid .text-3xl {
+    font-family: 'Playfair Display', Georgia, serif !important;
+    font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Module Banners (SH Material, Paylater, Assy Rocket) */
+body[data-theme="vogue-magazine"] .ewip-sh-banner,
+body[data-theme="vogue-magazine"] .ewip-paylater-banner,
+body[data-theme="vogue-magazine"] .ewip-rocket-banner {
+    background: #ffffff !important;
+    border: 1px solid #e6dcc8 !important;
+    border-top: 2.5px solid #11100f !important;
+    border-bottom: 1.5px solid #b8923a !important;
+    border-radius: 2px !important;
+}
+
+/* ── 9. HAUTE COUTURE TABLES (MATTE NOIR HEADER + CHAMPAGNE GOLD INK) ── */
+body[data-theme="vogue-magazine"] .excel-table th {
+    background: #11100f !important;
+    color: #f3dfb0 !important;
+    border-color: rgba(184, 146, 58, 0.35) !important;
+    font-family: 'Playfair Display', Georgia, serif;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 700;
+}
+body[data-theme="vogue-magazine"] .excel-table td {
+    border-color: #eee6d8 !important;
+}
+body[data-theme="vogue-magazine"] .excel-table tbody tr:hover td {
+    background-color: #fdfaf2 !important;
+}
+
+/* ── 10. MODALS, THEME PICKER, AI-WIP FLOATING DRAWER & QUICK ACTIONS FAB ── */
+body[data-theme="vogue-magazine"] .ewip-modal-panel,
+body[data-theme="vogue-magazine"] #theme-picker-popover {
+    border-radius: 2px !important;
+    border: 1.5px solid #b8923a !important;
+    background: #ffffff !important;
+    box-shadow: 0 28px 64px -20px rgba(17, 16, 15, 0.35) !important;
+}
+body[data-theme="vogue-magazine"] .ewip-modal-head {
+    background: #fdfbf7 !important;
+    border-bottom: 1px solid #e6dcc8 !important;
+}
+body[data-theme="vogue-magazine"] .theme-option-card {
+    border-radius: 2px !important;
+}
+body[data-theme="vogue-magazine"] .theme-option-card.is-active {
+    border-color: #b8923a !important;
+    background: #fbf5e6 !important;
+}
+
+/* Floating AI-WIP Drawer & Trigger Button in Noir & Gold Couture Style */
+body[data-theme="vogue-magazine"] #ai-wip-floating-btn {
+    border-radius: 2px !important;
+    background: #11100f !important;
+    color: #f3dfb0 !important;
+    border: 1.5px solid #b8923a !important;
+    box-shadow: 0 14px 28px -12px rgba(17, 16, 15, 0.55) !important;
+}
+body[data-theme="vogue-magazine"] #ai-wip-floating-btn:hover {
+    background: #27231f !important;
+    border-color: #d4af37 !important;
+}
+body[data-theme="vogue-magazine"] .ai-wip-panel {
+    border-radius: 2px !important;
+    border: 1.5px solid #b8923a !important;
+    background: #ffffff !important;
+}
+body[data-theme="vogue-magazine"] .ai-wip-header {
+    background: #11100f !important;
+    color: #f3dfb0 !important;
+    border-bottom: 1px solid #b8923a !important;
+}
+body[data-theme="vogue-magazine"] .qa-radial-fab {
+    border-radius: 2px !important;
+    background: #11100f !important;
+    color: #f3dfb0 !important;
+    border: 1.5px solid #b8923a !important;
+}
+body[data-theme="vogue-magazine"] .qa-radial-item {
+    border-radius: 2px !important;
+    border: 1px solid rgba(212, 175, 55, 0.65) !important;
+}
+
+/* ── 11. LOADING SPLASH, STARTUP LOGIN PAGE & WELCOME BACK IN VOGUE COVER STYLE ── */
+body[data-theme="vogue-magazine"] #loading-overlay,
+body[data-theme="vogue-magazine"] #startup-login-gate,
+body[data-theme="vogue-magazine"] #ewip-welcome-splash {
+    background: rgba(250, 248, 244, 0.86) !important;
+}
+body[data-theme="vogue-magazine"] #loading-overlay .ewip-splash-hero-top,
+body[data-theme="vogue-magazine"] #startup-login-gate .ewip-splash-hero-top {
+    font-family: 'Playfair Display', Georgia, serif !important;
+    letter-spacing: 0.22em !important;
+    color: #8e6b20 !important;
+}
+body[data-theme="vogue-magazine"] #loading-overlay .ewip-splash-hero-mid,
+body[data-theme="vogue-magazine"] #startup-login-gate .ewip-splash-hero-mid {
+    font-family: 'Playfair Display', Georgia, serif !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.14em !important;
+    color: #11100f !important;
+}
+body[data-theme="vogue-magazine"] #loading-overlay .ewip-splash-hero-bot,
+body[data-theme="vogue-magazine"] #startup-login-gate .ewip-splash-hero-bot {
+    font-family: 'Great Vibes', 'Dancing Script', cursive !important;
+    font-weight: 400 !important;
+    font-size: 3.1rem !important;
+    letter-spacing: 0.04em !important;
+    color: #b8923a !important;
+    text-transform: none !important;
+}
+body[data-theme="vogue-magazine"] #startup-login-gate .ewip-login-card,
+body[data-theme="vogue-magazine"] #loading-overlay .ewip-loading-card {
+    background: rgba(255, 255, 255, 0.96) !important;
+    border: 1.5px solid #b8923a !important;
+    border-radius: 2px !important;
+    box-shadow:
+        inset 0 0 0 6px #ffffff,
+        inset 0 0 0 7px rgba(184, 146, 58, 0.32),
+        0 30px 64px -24px rgba(17, 16, 15, 0.28) !important;
+}
+body[data-theme="vogue-magazine"] #startup-login-gate .ewip-login-card-title {
+    font-family: 'Playfair Display', Georgia, serif !important;
+    color: #11100f !important;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+body[data-theme="vogue-magazine"] #startup-login-gate .ewip-login-submit-btn {
+    border-radius: 2px !important;
+    background: #11100f !important;
+    color: #f3dfb0 !important;
+    border: 1px solid #b8923a !important;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+body[data-theme="vogue-magazine"] #startup-login-gate .ewip-login-spectator-btn {
+    border-radius: 2px !important;
+    border-color: rgba(17, 16, 15, 0.28) !important;
+    color: #11100f !important;
+}
+body[data-theme="vogue-magazine"] #startup-login-gate .ewip-login-pin-input {
+    border-radius: 2px !important;
+    border-color: #d8ccb4 !important;
+    background: #fdfbf7 !important;
+    color: #11100f !important;
+}
+body[data-theme="vogue-magazine"] #ewip-welcome-splash .ewip-welcome-kicker {
+    font-family: 'Great Vibes', 'Dancing Script', cursive !important;
+    font-size: 2.35rem !important;
+    text-transform: none !important;
+    letter-spacing: 0.03em !important;
+    color: #b8923a !important;
+}
+body[data-theme="vogue-magazine"] #ewip-welcome-splash .ewip-welcome-name {
+    font-family: 'Playfair Display', Georgia, serif !important;
+    color: #11100f !important;
+    letter-spacing: 0.08em !important;
+}
+body[data-theme="vogue-magazine"] #ewip-welcome-splash .ewip-welcome-rule {
+    background: linear-gradient(90deg, transparent, #b8923a, transparent) !important;
+}
+
+/* =====================================================================
+   SPECIAL THEME: NEWSPAPER TIMES
+   Antique Broadsheet — Aged Old Newsprint Paper, Blackletter Masthead,
+   Eccentric Vintage Woodcut & Press Typography, Continuous Column Rules
+   + Complete Authentic Broadsheet Newspaper Layout Overhaul
+   ===================================================================== */
+body[data-theme="newspaper-times"] {
+    --app-bg: #ebe2ce;
+    --app-bg-pattern:
+        radial-gradient(ellipse 100% 65% at 50% 0%, rgba(255, 250, 236, 0.55), transparent 68%),
+        radial-gradient(circle at 12% 85%, rgba(122, 95, 58, 0.13), transparent 46%),
+        radial-gradient(circle at 88% 18%, rgba(112, 86, 52, 0.11), transparent 44%),
+        repeating-linear-gradient(0deg, rgba(22, 20, 17, 0.018) 0px, rgba(22, 20, 17, 0.018) 1px, transparent 1px, transparent 4px),
+        repeating-linear-gradient(90deg, rgba(94, 72, 42, 0.014) 0px, rgba(94, 72, 42, 0.014) 1px, transparent 1px, transparent 5px),
+        linear-gradient(180deg, #f3ecdc 0%, #ebe2ce 52%, #e3d8bf 100%);
+    --app-bg-size: 100% 100%;
+    --surface: #f5efe1;
+    --surface-2: #ede4d0;
+    --surface-inset: #e4dac2;
+    --surface-hover: #e7dec8;
+    --border-subtle: rgba(22, 20, 17, 0.34);
+    --border-strong: #161411;
+    --text-primary: #161411;
+    --text-secondary: #383228;
+    --text-muted: #5c5345;
+    --accent-main: #8b1e1b;
+    --accent-bright: #a62622;
+    --accent-soft-bg: #efe3d2;
+    --accent-on: #f6f1e3;
+    --shadow-card: none;
+    --scroll-track: #e4dac2;
+    --scroll-thumb: #6f6350;
+
+    --nav-bg: #ede4d0;
+    --nav-border: #161411;
+    --nav-title: #161411;
+    --nav-subtitle: #4d4437;
+    --nav-group-bg: transparent;
+    --nav-group-border: #161411;
+    --nav-icon-bg: #f6f1e3;
+    --nav-icon-border: #161411;
+    --nav-icon-text: #161411;
+    --nav-icon-hover-bg: #161411;
+    --nav-icon-hover-text: #f6f1e3;
+
+    --kpi-hero-bg: #f6f1e3;
+    --kpi-hero-border: #161411;
+    --kpi-hero-label: #161411;
+    --kpi-hero-val: #161411;
+    --kpi-hero-sub: #4d4437;
+    --kpi-hero-ghost: rgba(22, 20, 17, 0.05);
+    --kpi-onsched: #234232;
+    --kpi-cnd2: #755013;
+    --kpi-cnd3: #8b1e1b;
+    --kpi-closed: #161411;
+
+    --panel-head-bg: #e7dec8;
+    --head-overdue-bg: #ede4d0;
+    --head-closed-bg: #ede4d0;
+    --head-sh-bg: #ede4d0;
+    --badge-overdue-bg: #8b1e1b;
+    --badge-overdue-text: #f6f1e3;
+    --badge-overdue-border: #161411;
+    --badge-closed-bg: #234232;
+    --badge-closed-text: #f6f1e3;
+    --badge-closed-border: #161411;
+    --badge-sh-bg: #755013;
+    --badge-sh-text: #f6f1e3;
+    --badge-sh-border: #161411;
+
+    --mid-load-bg: #f6f1e3;
+    --mid-load-border: #161411;
+    --mid-load-label: #3d362c;
+    --mid-load-val: #161411;
+    --mid-onsched-bg: #f6f1e3;
+    --mid-onsched-border: #161411;
+    --mid-onsched-label: #234232;
+    --mid-onsched-val: #1b3628;
+    --mid-delay-bg: #f6f1e3;
+    --mid-delay-border: #161411;
+    --mid-delay-label: #8b1e1b;
+    --mid-delay-val: #701412;
+    --mid-sh-bg: #f6f1e3;
+    --mid-sh-border: #161411;
+    --mid-sh-label: #6e4c14;
+    --mid-sh-val: #593b0d;
+    --mid-paylater-bg: #f6f1e3;
+    --mid-paylater-border: #161411;
+    --mid-paylater-label: #4a3d4f;
+    --mid-paylater-val: #342938;
+
+    --btn-primary-bg: #161411;
+    --btn-primary-hover: #2d2821;
+    --btn-primary-text: #f6f1e3;
+    --btn-primary-border: #161411;
+    --btn-secondary-bg: #f6f1e3;
+    --btn-secondary-hover: #e5dbc4;
+    --btn-secondary-text: #161411;
+    --btn-secondary-border: #161411;
+
+    --input-bg: #f8f3e6;
+    --input-border: #161411;
+    --input-text: #161411;
+    --input-placeholder: #6e6353;
+    --table-head-bg: #e2d7be;
+    --table-head-text: #161411;
+    --table-row-hover: #eae0c9;
+    --table-row-border: rgba(22, 20, 17, 0.28);
+    --modal-backdrop: rgba(22, 20, 17, 0.62);
+    --modal-bg: #f5efe1;
+    --modal-head-bg: #e7dec8;
+
+    --loading-bg: rgba(235, 226, 206, 0.90);
+    --loading-card-bg: rgba(246, 241, 227, 0.97);
+    --loading-card-border: #161411;
+    --loading-bar: repeating-linear-gradient(90deg, #161411 0 10px, #8b1e1b 10px 16px, #161411 16px 26px);
+    --upload-strip: repeating-linear-gradient(90deg, #161411 0 12px, #ebe2ce 12px 15px, #8b1e1b 15px 21px, #ebe2ce 21px 24px);
+    --sh-banner-bg: #f5efe1;
+    --sh-banner-border: #161411;
+    --paylater-banner-bg: #f5efe1;
+    --paylater-banner-border: #161411;
+    --rocket-banner-bg: #f5efe1;
+    --rocket-banner-border: #161411;
+
+    font-family: 'IM Fell English', Georgia, 'Times New Roman', serif;
+    color: #161411;
+}
+
+/* ── 1. ECCENTRIC ANTIQUE PRESS TYPOGRAPHY ── */
+body[data-theme="newspaper-times"] .font-batik-display,
+body[data-theme="newspaper-times"] h1,
+body[data-theme="newspaper-times"] h2,
+body[data-theme="newspaper-times"] h3,
+body[data-theme="newspaper-times"] h4 {
+    font-family: 'Abril Fatface', 'IM Fell English', Georgia, serif !important;
+    font-weight: 400 !important;
+    letter-spacing: 0.03em;
+}
+body[data-theme="newspaper-times"] p,
+body[data-theme="newspaper-times"] li,
+body[data-theme="newspaper-times"] td {
+    font-family: 'IM Fell English', Georgia, 'Times New Roman', serif;
+}
+body[data-theme="newspaper-times"] .font-mono,
+body[data-theme="newspaper-times"] .kpi-sparkline-delta,
+body[data-theme="newspaper-times"] .ewip-times-dateline,
+body[data-theme="newspaper-times"] .ewip-times-plate-banner,
+body[data-theme="newspaper-times"] .ewip-times-extra-stamp {
+    font-family: 'Special Elite', 'JetBrains Mono', monospace !important;
+}
+
+/* Newsprint Paper Sheet — ZERO Modern Rounded Bubbles, Stark Ink Hairlines */
+body[data-theme="newspaper-times"] .bento-box,
+body[data-theme="newspaper-times"] .bento-card {
+    background: #f5efe1 !important;
+    border: 1.5px solid #161411 !important;
+    border-radius: 0px !important;
+    box-shadow: none !important;
+    transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+/* ── 2. BLACKLETTER BROADSHEET MASTHEAD NAVBAR ── */
+body[data-theme="newspaper-times"] .ewip-navbar {
+    background: #ede4d0 !important;
+    border-bottom: 3px solid #161411 !important;
+    box-shadow: 0 3px 0 #ede4d0, 0 4.5px 0 #161411 !important;
+    padding-top: 0.45rem !important;
+    padding-bottom: 0.45rem !important;
+}
+body[data-theme="newspaper-times"] .ewip-brand-title {
+    font-family: 'UnifrakturMaguntia', 'Abril Fatface', Georgia, serif !important;
+    font-size: 1.65rem !important;
+    font-weight: 400 !important;
+    letter-spacing: 0.04em !important;
+    color: #161411 !important;
+    line-height: 0.95 !important;
+    text-transform: none !important;
+}
+body[data-theme="newspaper-times"] .ewip-brand-sub {
+    font-family: 'Special Elite', monospace !important;
+    font-size: 0.56rem !important;
+    letter-spacing: 0.16em !important;
+    color: #4d4437 !important;
+    border-top: 1px solid rgba(22, 20, 17, 0.4);
+    padding-top: 2px;
+    margin-top: 2px;
+}
+body[data-theme="newspaper-times"] .ewip-nav-group {
+    background: #f5efe1 !important;
+    border: 1.5px solid #161411 !important;
+    border-radius: 0px !important;
+    padding: 0 !important;
+    gap: 0 !important;
+}
+body[data-theme="newspaper-times"] .ewip-nav-icon-btn {
+    border-radius: 0px !important;
+    border: 1.5px solid #161411 !important;
+    background: #f6f1e3 !important;
+    color: #161411 !important;
+}
+body[data-theme="newspaper-times"] .ewip-nav-icon-btn:hover {
+    background: #161411 !important;
+    color: #f6f1e3 !important;
+}
+
+/* Account & Spectator Press Pass Badge */
+body[data-theme="newspaper-times"] .ewip-account-dock,
+body[data-theme="newspaper-times"] .ewip-spectator-dock {
+    border-radius: 0px !important;
+    background: #f6f1e3 !important;
+    border: 1.5px solid #161411 !important;
+    box-shadow: 2px 2px 0 #161411 !important;
+}
+body[data-theme="newspaper-times"] .ewip-account-avatar {
+    border-radius: 0px !important;
+    background: #161411 !important;
+    color: #f6f1e3 !important;
+    font-family: 'UnifrakturMaguntia', Georgia, serif !important;
+    font-size: 0.95rem !important;
+}
+body[data-theme="newspaper-times"] .ewip-account-logout-btn,
+body[data-theme="newspaper-times"] .ewip-spectator-login-btn {
+    border-radius: 0px !important;
+    font-family: 'Special Elite', monospace !important;
+}
+body[data-theme="newspaper-times"] .ewip-spectator-login-btn {
+    background: #161411 !important;
+    color: #f6f1e3 !important;
+    border: 1px solid #161411 !important;
+}
+
+/* Press Buttons & Vintage Inputs */
+body[data-theme="newspaper-times"] .ewip-btn-primary {
+    background: #161411 !important;
+    color: #f6f1e3 !important;
+    border: 1.5px solid #161411 !important;
+    border-radius: 0px !important;
+    font-family: 'Special Elite', monospace !important;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    box-shadow: 2px 2px 0 rgba(22, 20, 17, 0.35) !important;
+}
+body[data-theme="newspaper-times"] .ewip-btn-primary:hover {
+    background: #8b1e1b !important;
+    border-color: #8b1e1b !important;
+}
+body[data-theme="newspaper-times"] .ewip-btn-secondary {
+    background: #f6f1e3 !important;
+    color: #161411 !important;
+    border: 1.5px solid #161411 !important;
+    border-radius: 0px !important;
+    font-family: 'Special Elite', monospace !important;
+    box-shadow: 2px 2px 0 rgba(22, 20, 17, 0.25) !important;
+}
+body[data-theme="newspaper-times"] .ewip-btn-secondary:hover {
+    background: #161411 !important;
+    color: #f6f1e3 !important;
+}
+body[data-theme="newspaper-times"] .ewip-input,
+body[data-theme="newspaper-times"] .ewip-trend-select {
+    border-radius: 0px !important;
+    border: 1.5px solid #161411 !important;
+    background: #f8f3e6 !important;
+    color: #161411 !important;
+    font-family: 'Special Elite', monospace !important;
+}
+
+/* ── 3. AUTHENTIC FRONT-PAGE NEWSPAPER MASTHEAD ("The E-WIP Times") ── */
+body[data-theme="newspaper-times"] #view-overview-export-wrapper {
+    max-width: 1460px;
+    margin: 0 auto;
+    background: #f5efe1 !important;
+    border: 2px solid #161411;
+    border-radius: 0px !important;
+    padding: 1.25rem 1.5rem 2rem !important;
+    box-shadow:
+        0 0 0 4px #ebe2ce,
+        0 0 0 5.5px #161411,
+        0 18px 40px -22px rgba(22, 20, 17, 0.45);
+}
+body[data-theme="newspaper-times"] #overview-export-buttons-hide {
+    background: #ede4d0 !important;
+    border: none !important;
+    border-top: 1px solid #161411 !important;
+    border-bottom: 1.5px solid #161411 !important;
+    padding: 0.55rem 0.75rem !important;
+    margin-bottom: 0.25rem;
+}
+
+body[data-theme="newspaper-times"] .ewip-times-frontpage-masthead {
+    width: 100%;
+    padding: 0.5rem 0 0.25rem;
+    border-bottom: 3px double #161411;
+    margin-bottom: 0.35rem;
+    order: 0;
+}
+body[data-theme="newspaper-times"] .ewip-times-masthead-top {
+    display: grid;
+    grid-template-columns: 165px minmax(0, 1fr) 165px;
+    align-items: center;
+    gap: 1rem;
+    padding-bottom: 0.65rem;
+}
+body[data-theme="newspaper-times"] .ewip-times-nameplate {
+    font-family: 'UnifrakturMaguntia', 'Abril Fatface', Georgia, serif !important;
+    font-size: clamp(2.1rem, 4.4vw, 3.65rem);
+    line-height: 1.02;
+    text-align: center;
+    color: #161411;
+    letter-spacing: 0.02em;
+    text-shadow: 0.5px 0.5px 0 rgba(22, 20, 17, 0.25);
+}
+body[data-theme="newspaper-times"] .ewip-times-ear {
+    border: 1.5px solid #161411;
+    padding: 0.4rem 0.55rem;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    background: #efe7d5;
+    box-shadow: inset 0 0 0 2px #f5efe1, inset 0 0 0 3px rgba(22, 20, 17, 0.35);
+    font-family: 'IM Fell English', Georgia, serif;
+    font-style: italic;
+    font-size: 0.72rem;
+    line-height: 1.2;
+    color: #161411;
+}
+body[data-theme="newspaper-times"] .ewip-times-dateline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.4rem 0.25rem;
+    border-top: 2px solid #161411;
+    border-bottom: 1px solid #161411;
+    font-size: 0.64rem;
+    letter-spacing: 0.14em;
+    color: #2c261f;
+    text-transform: uppercase;
+}
+@media (max-width: 767px) {
+    body[data-theme="newspaper-times"] .ewip-times-masthead-top {
+        grid-template-columns: 1fr;
+    }
+    body[data-theme="newspaper-times"] .ewip-times-ear {
+        display: none;
+    }
+    body[data-theme="newspaper-times"] .ewip-times-dateline {
+        flex-wrap: wrap;
+        justify-content: center;
+        text-align: center;
+    }
+}
+
+/* ── 4. REARRANGED LAYOUT A: 3-COLUMN BROADSHEET FRONT-PAGE HEADLINE GRID ── */
+/* Classic NYT Front Page: Towering CENTER LEAD STORY (#kpi-card-master-total)
+   flanked by 2 stacked newspaper columns on the LEFT & 2 stacked columns on the RIGHT,
+   joined seamlessly as a continuous ruled sheet with ZERO modern card gaps! */
+body[data-theme="newspaper-times"] #overview-panel-summary {
+    gap: 1.25rem !important;
+}
+body[data-theme="newspaper-times"] #overview-panel-summary > .grid.md\:grid-cols-5 {
+    border-top: 2px solid #161411;
+    border-bottom: 3px double #161411;
+    background: #f5efe1;
+    gap: 0 !important;
+}
+@media (min-width: 768px) {
+    body[data-theme="newspaper-times"] #overview-panel-summary > .grid.md\:grid-cols-5 {
+        grid-template-columns: 1.25fr 1.85fr 1.25fr !important;
+        grid-template-rows: 1fr 1fr !important;
+    }
+    body[data-theme="newspaper-times"] #kpi-card-master-total {
+        grid-column: 2 / 3 !important;
+        grid-row: 1 / span 2 !important;
+        border: none !important;
+        border-left: 1.5px solid #161411 !important;
+        border-right: 1.5px solid #161411 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+        align-items: center !important;
+        text-align: center !important;
+        padding: 1.6rem 1.75rem !important;
+        background: #efe7d5 !important;
+    }
+    body[data-theme="newspaper-times"] #kpi-card-master-onsched {
+        grid-column: 1 / 2 !important;
+        grid-row: 1 / 2 !important;
+        border: none !important;
+        border-bottom: 1px solid #161411 !important;
+    }
+    body[data-theme="newspaper-times"] #kpi-card-master-cnd2 {
+        grid-column: 1 / 2 !important;
+        grid-row: 2 / 3 !important;
+        border: none !important;
+    }
+    body[data-theme="newspaper-times"] #kpi-card-master-cnd3 {
+        grid-column: 3 / 4 !important;
+        grid-row: 1 / 2 !important;
+        border: none !important;
+        border-bottom: 1px solid #161411 !important;
+    }
+    body[data-theme="newspaper-times"] #kpi-card-master-closed {
+        grid-column: 3 / 4 !important;
+        grid-row: 2 / 3 !important;
+        border: none !important;
+    }
+}
+
+body[data-theme="newspaper-times"] #kpi-card-master-total:hover,
+body[data-theme="newspaper-times"] .ewip-kpi-tile:hover {
+    transform: none !important;
+    background: #e9dfc9 !important;
+}
+body[data-theme="newspaper-times"] #kpi-card-master-total .ewip-upload-strip,
+body[data-theme="newspaper-times"] .ewip-kpi-tile > div.absolute.top-0 {
+    display: none !important;
+}
+body[data-theme="newspaper-times"] .ewip-times-lead-kicker {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    margin-bottom: 0.55rem;
+}
+body[data-theme="newspaper-times"] .ewip-times-extra-stamp {
+    display: inline-block;
+    background: #8b1e1b;
+    color: #f6f1e3;
+    padding: 0.16rem 0.6rem;
+    font-size: 0.62rem;
+    letter-spacing: 0.16em;
+    border: 1px solid #161411;
+}
+body[data-theme="newspaper-times"] .ewip-times-byline {
+    font-family: 'IM Fell English', Georgia, serif;
+    font-style: italic;
+    font-size: 0.76rem;
+    color: #4d4437;
+}
+body[data-theme="newspaper-times"] #kpi-card-master-total .ewip-kpi-label {
+    font-family: 'Abril Fatface', Georgia, serif !important;
+    font-size: 1.25rem !important;
+    letter-spacing: 0.04em !important;
+    text-transform: uppercase;
+    color: #161411 !important;
+    border-top: 2px solid #161411;
+    border-bottom: 1px solid #161411;
+    padding: 0.25rem 0.85rem;
+}
+body[data-theme="newspaper-times"] #kpi-card-master-total #ov-master-total {
+    font-family: 'Abril Fatface', Georgia, serif !important;
+    font-size: 4.1rem !important;
+    font-weight: 400 !important;
+    line-height: 1.02 !important;
+    color: #161411 !important;
+    margin: 0.45rem 0 0.25rem;
+    text-shadow: 1px 1px 0 rgba(22, 20, 17, 0.14);
+}
+body[data-theme="newspaper-times"] #kpi-card-master-total .ewip-kpi-sub {
+    font-family: 'IM Fell English', Georgia, serif !important;
+    font-style: italic;
+    font-size: 0.8rem !important;
+    color: #3d362c !important;
+}
+body[data-theme="newspaper-times"] .ewip-kpi-tile {
+    padding: 1rem 1.2rem !important;
+}
+body[data-theme="newspaper-times"] .ewip-kpi-tile h3 {
+    font-family: 'Abril Fatface', Georgia, serif !important;
+    font-size: 0.82rem !important;
+    letter-spacing: 0.04em !important;
+    border-bottom: 1px dashed rgba(22, 20, 17, 0.45);
+    padding-bottom: 0.3rem;
+}
+body[data-theme="newspaper-times"] .ewip-kpi-tile .text-3xl {
+    font-family: 'Abril Fatface', Georgia, serif !important;
+    font-size: 2.35rem !important;
+    font-weight: 400 !important;
+    line-height: 1.08 !important;
+    margin-top: 0.3rem;
+}
+body[data-theme="newspaper-times"] .ewip-kpi-tile .ewip-kpi-sub {
+    font-family: 'IM Fell English', Georgia, serif !important;
+    font-style: italic;
+    font-size: 0.72rem !important;
+    color: #4d4437 !important;
+}
+
+/* ── 5. REARRANGED LAYOUT B: 4-COLUMN BROADSHEET WIRE DISPATCH & TELEGRAPH ── */
+/* Continuous 4-column newspaper spread: 3 Wire Dispatch columns on Left/Center +
+   Wide Telegraph Engraving Health Chart on the Right — joined with 1.5px ink column rules! */
+@media (min-width: 1024px) {
+    body[data-theme="newspaper-times"] #overview-panel-summary > .grid.lg\:grid-cols-5 {
+        grid-template-columns: 1.05fr 1.05fr 1.05fr 1.85fr !important;
+        gap: 0 !important;
+        border: 2px solid #161411 !important;
+        background: #f5efe1 !important;
+    }
+    body[data-theme="newspaper-times"] #overview-panel-summary > .grid.lg\:grid-cols-5 > :nth-child(1) {
+        order: 1;
+        height: 365px !important;
+        border: none !important;
+        border-right: 1px solid #161411 !important;
+    }
+    body[data-theme="newspaper-times"] #overview-panel-summary > .grid.lg\:grid-cols-5 > :nth-child(2) {
+        order: 2;
+        height: 365px !important;
+        border: none !important;
+        border-right: 1px solid #161411 !important;
+    }
+    body[data-theme="newspaper-times"] #overview-panel-summary > .grid.lg\:grid-cols-5 > :nth-child(4) {
+        order: 3;
+        height: 365px !important;
+        border: none !important;
+        border-right: 1.5px solid #161411 !important;
+    }
+    body[data-theme="newspaper-times"] #overview-panel-summary > .grid.lg\:grid-cols-5 > :nth-child(3) {
+        order: 4;
+        grid-column: auto !important;
+        height: 365px !important;
+        border: none !important;
+        background: #efe7d5 !important;
+    }
+}
+body[data-theme="newspaper-times"] .ewip-head-overdue,
+body[data-theme="newspaper-times"] .ewip-head-closed,
+body[data-theme="newspaper-times"] .ewip-head-sh {
+    background: #e7dec8 !important;
+    border-bottom: 2px double #161411 !important;
+}
+body[data-theme="newspaper-times"] .ewip-head-overdue h2,
+body[data-theme="newspaper-times"] .ewip-head-closed h2,
+body[data-theme="newspaper-times"] .ewip-head-sh h2 {
+    font-size: 0.92rem !important;
+    text-transform: uppercase;
+    letter-spacing: 0.04em !important;
+}
+body[data-theme="newspaper-times"] .ewip-badge-overdue,
+body[data-theme="newspaper-times"] .ewip-badge-closed,
+body[data-theme="newspaper-times"] .ewip-badge-sh {
+    border-radius: 0px !important;
+}
+body[data-theme="newspaper-times"] #overview-overdue-list > div,
+body[data-theme="newspaper-times"] #overview-closed-list > div,
+body[data-theme="newspaper-times"] #overview-sh-list > div {
+    border-radius: 0px !important;
+    border-style: dashed !important;
+}
+
+/* ── 6. REARRANGED LAYOUT C: STOCK & COMMODITY QUOTATION LEDGER (ANALISIS LOADING) ── */
+/* Zero-gap 5-column ruled newspaper quotation board framed by double black press rules */
+body[data-theme="newspaper-times"] #overview-panel-summary > .bento-box {
+    border: 2px solid #161411 !important;
+    border-top: 4px double #161411 !important;
+    border-bottom: 4px double #161411 !important;
+    padding: 1.15rem 1.35rem !important;
+}
+body[data-theme="newspaper-times"] #overview-panel-summary > .bento-box > .ewip-section-divider {
+    border-bottom: 2px solid #161411 !important;
+    padding-bottom: 0.7rem !important;
+    margin-bottom: 0.9rem !important;
+}
+body[data-theme="newspaper-times"] #overview-panel-summary > .bento-box > .ewip-section-divider h2 {
+    font-size: 1.45rem !important;
+    color: #161411 !important;
+    text-transform: uppercase;
+}
+@media (min-width: 1024px) {
+    body[data-theme="newspaper-times"] #overview-panel-summary > .bento-box > div:nth-child(2) {
+        display: grid !important;
+        grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+        gap: 0 !important;
+        border: 1.5px solid #161411 !important;
+    }
+    body[data-theme="newspaper-times"] #overview-panel-summary > .bento-box > div:nth-child(2) > div {
+        border: none !important;
+        border-right: 1px solid #161411 !important;
+        border-radius: 0px !important;
+        box-shadow: none !important;
+    }
+    body[data-theme="newspaper-times"] #overview-panel-summary > .bento-box > div:nth-child(2) > div:last-child {
+        border-right: none !important;
+    }
+}
+body[data-theme="newspaper-times"] #overview-panel-summary > .bento-box > div:nth-child(2) > div {
+    border-radius: 0px !important;
+    background: #f6f1e3 !important;
+}
+body[data-theme="newspaper-times"] #overview-panel-summary > .bento-box > div:nth-child(2) > div:hover {
+    transform: none !important;
+    background: #eae0c9 !important;
+}
+body[data-theme="newspaper-times"] .ewip-mid-val {
+    font-family: 'Abril Fatface', Georgia, serif !important;
+    font-weight: 400 !important;
+}
+body[data-theme="newspaper-times"] .kpi-sparkline-delta {
+    border-radius: 0px !important;
+    border: 1px solid #161411 !important;
+}
+
+/* ── 7. REARRANGED LAYOUT D: BROADSHEET ENGRAVING CHART PLATES ── */
+/* Stacked Broadsheet Plate: Statistical Inset Strip (Donut + Summary Ledger) ON TOP,
+   Full-Width Telegraph Bar Engraving UNDERNEATH! */
+body[data-theme="newspaper-times"] .ewip-times-plate-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.35rem 1rem;
+    background: #161411;
+    color: #f5efe1;
+    font-size: 0.62rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+body[data-theme="newspaper-times"] #overview-charts-container > .bento-box > div.rounded-t-xl {
+    border-radius: 0px !important;
+    background: #e9e0ca !important;
+    border-bottom: 2px double #161411 !important;
+}
+body[data-theme="newspaper-times"] #overview-charts-container > .bento-box > div.rounded-t-xl h2 {
+    font-size: 1.25rem !important;
+    text-transform: uppercase;
+}
+body[data-theme="newspaper-times"] #overview-charts-container > .bento-box > div:last-child {
+    flex-direction: column-reverse !important;
+    align-items: stretch !important;
+    gap: 1.15rem !important;
+    padding: 1.15rem 1.35rem !important;
+}
+body[data-theme="newspaper-times"] #overview-charts-container > .bento-box > div:last-child > div.w-px {
+    display: block !important;
+    width: 100% !important;
+    height: 1.5px !important;
+    margin: 0 !important;
+    background: #161411 !important;
+}
+body[data-theme="newspaper-times"] #overview-charts-container > .bento-box > div:last-child > div:last-child {
+    width: 100% !important;
+    border-radius: 0px !important;
+    box-shadow: none !important;
+    border: 1.5px solid #161411 !important;
+    background: #ede4d0 !important;
+    padding: 0.85rem 1.25rem !important;
+}
+@media (min-width: 1024px) {
+    body[data-theme="newspaper-times"] #overview-charts-container > .bento-box > div:last-child > div:last-child > div:last-child {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 0.85rem !important;
+    }
+}
+body[data-theme="newspaper-times"] #overview-charts-container > .bento-box > div:last-child > div:last-child > div:last-child > div {
+    border-radius: 0px !important;
+    box-shadow: none !important;
+}
+
+/* ── 8. REARRANGED LAYOUT E: TAB SUMMARY NEWSPAPER LEDGER & CLASSIFIED TABLES ── */
+@media (min-width: 1024px) {
+    body[data-theme="newspaper-times"] .tab-summary-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 0 !important;
+        border: 2px solid #161411 !important;
+        padding: 0 !important;
+        margin: 0 0.5rem !important;
+    }
+    body[data-theme="newspaper-times"] .tab-summary-grid > div {
+        border: none !important;
+        border-right: 1.5px solid #161411 !important;
+    }
+    body[data-theme="newspaper-times"] .tab-summary-grid > div:last-child {
+        border-right: none !important;
+    }
+    body[data-theme="newspaper-times"] .tab-summary-grid > div:nth-child(2) {
+        background: #e9dfc9 !important;
+    }
+}
+body[data-theme="newspaper-times"] .tab-summary-grid .font-mono.font-black,
+body[data-theme="newspaper-times"] .tab-summary-grid .text-2xl,
+body[data-theme="newspaper-times"] .tab-summary-grid .text-3xl {
+    font-family: 'Abril Fatface', Georgia, serif !important;
+    font-weight: 400 !important;
+}
+
+/* Antique Newspaper Classified / Financial Table */
+body[data-theme="newspaper-times"] .excel-table {
+    border-top: 3px double #161411 !important;
+    border-bottom: 2px solid #161411 !important;
+}
+body[data-theme="newspaper-times"] .excel-table th {
+    background: #e2d7be !important;
+    color: #161411 !important;
+    border-color: #161411 !important;
+    font-family: 'Special Elite', 'IM Fell English', serif !important;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 700;
+}
+body[data-theme="newspaper-times"] .excel-table td {
+    border-color: rgba(22, 20, 17, 0.28) !important;
+    background-color: #f6f1e3;
+}
+body[data-theme="newspaper-times"] .excel-table tbody tr:hover td {
+    background-color: #e7dec8 !important;
+}
+
+/* ── 9. MODALS, AI-WIP TELEGRAPH DRAWER & QUICK ACTION PRESS STAMPS ── */
+body[data-theme="newspaper-times"] .ewip-modal-panel,
+body[data-theme="newspaper-times"] #theme-picker-popover {
+    border-radius: 0px !important;
+    border: 2px solid #161411 !important;
+    background: #f5efe1 !important;
+    box-shadow: 6px 6px 0 rgba(22, 20, 17, 0.35) !important;
+}
+body[data-theme="newspaper-times"] .ewip-modal-head {
+    background: #e7dec8 !important;
+    border-bottom: 2px double #161411 !important;
+}
+body[data-theme="newspaper-times"] .theme-option-card {
+    border-radius: 0px !important;
+}
+body[data-theme="newspaper-times"] .theme-option-card.is-active {
+    border-color: #161411 !important;
+    background: #e5dbc4 !important;
+}
+body[data-theme="newspaper-times"] #ai-wip-floating-btn,
+body[data-theme="newspaper-times"] .qa-radial-fab,
+body[data-theme="newspaper-times"] .qa-radial-item {
+    border-radius: 0px !important;
+    border: 2px solid #161411 !important;
+    box-shadow: 3px 3px 0 #161411 !important;
+}
+body[data-theme="newspaper-times"] #ai-wip-floating-btn,
+body[data-theme="newspaper-times"] .qa-radial-fab {
+    background: #161411 !important;
+    color: #f6f1e3 !important;
+}
+body[data-theme="newspaper-times"] .ai-wip-panel {
+    border-radius: 0px !important;
+    border: 2px solid #161411 !important;
+    background: #f5efe1 !important;
+    box-shadow: 6px 6px 0 rgba(22, 20, 17, 0.35) !important;
+}
+body[data-theme="newspaper-times"] .ai-wip-header {
+    background: #161411 !important;
+    color: #f6f1e3 !important;
+    border-bottom: 2px solid #8b1e1b !important;
+}
+
+/* ── 10. ANTIQUE FRONT-PAGE SPLASH, LOGIN CLIPPING & WELCOME BACK ── */
+body[data-theme="newspaper-times"] #loading-overlay,
+body[data-theme="newspaper-times"] #startup-login-gate,
+body[data-theme="newspaper-times"] #ewip-welcome-splash {
+    background: rgba(235, 226, 206, 0.88) !important;
+}
+body[data-theme="newspaper-times"] #loading-overlay .ewip-splash-hero-top,
+body[data-theme="newspaper-times"] #startup-login-gate .ewip-splash-hero-top {
+    font-family: 'UnifrakturMaguntia', Georgia, serif !important;
+    font-weight: 400 !important;
+    text-transform: none !important;
+    letter-spacing: 0.04em !important;
+    color: #161411 !important;
+}
+body[data-theme="newspaper-times"] #loading-overlay .ewip-splash-hero-mid,
+body[data-theme="newspaper-times"] #startup-login-gate .ewip-splash-hero-mid {
+    font-family: 'Abril Fatface', Georgia, serif !important;
+    font-weight: 400 !important;
+    letter-spacing: 0.04em !important;
+    color: #161411 !important;
+    border-top: 3px double #161411;
+    border-bottom: 2px solid #161411;
+    padding: 0.15rem 0;
+}
+body[data-theme="newspaper-times"] #loading-overlay .ewip-splash-hero-bot,
+body[data-theme="newspaper-times"] #startup-login-gate .ewip-splash-hero-bot {
+    font-family: 'Special Elite', monospace !important;
+    font-weight: 400 !important;
+    color: #8b1e1b !important;
+    letter-spacing: 0.08em !important;
+}
+body[data-theme="newspaper-times"] #startup-login-gate .ewip-login-card,
+body[data-theme="newspaper-times"] #loading-overlay .ewip-loading-card {
+    background: rgba(246, 241, 227, 0.97) !important;
+    border: 2px solid #161411 !important;
+    border-radius: 0px !important;
+    box-shadow:
+        inset 0 0 0 4px #f6f1e3,
+        inset 0 0 0 5.5px #161411,
+        8px 8px 0 rgba(22, 20, 17, 0.28) !important;
+}
+body[data-theme="newspaper-times"] #startup-login-gate .ewip-login-card-title {
+    font-family: 'Abril Fatface', Georgia, serif !important;
+    font-weight: 400 !important;
+    color: #161411 !important;
+    text-transform: uppercase;
+    border-bottom: 2px double #161411;
+    padding-bottom: 0.45rem;
+}
+body[data-theme="newspaper-times"] #startup-login-gate .ewip-login-pin-input {
+    border-radius: 0px !important;
+    border: 1.5px solid #161411 !important;
+    background: #fbf7ec !important;
+    color: #161411 !important;
+    font-family: 'Special Elite', monospace !important;
+}
+body[data-theme="newspaper-times"] #startup-login-gate .ewip-login-submit-btn {
+    border-radius: 0px !important;
+    background: #161411 !important;
+    color: #f6f1e3 !important;
+    border: 1.5px solid #161411 !important;
+    font-family: 'Special Elite', monospace !important;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+}
+body[data-theme="newspaper-times"] #startup-login-gate .ewip-login-spectator-btn {
+    border-radius: 0px !important;
+    border: 1.5px dashed #161411 !important;
+    color: #161411 !important;
+    font-family: 'Special Elite', monospace !important;
+}
+body[data-theme="newspaper-times"] #ewip-welcome-splash .ewip-welcome-kicker {
+    font-family: 'UnifrakturMaguntia', Georgia, serif !important;
+    font-size: 2rem !important;
+    text-transform: none !important;
+    letter-spacing: 0.04em !important;
+    color: #8b1e1b !important;
+}
+body[data-theme="newspaper-times"] #ewip-welcome-splash .ewip-welcome-name {
+    font-family: 'Abril Fatface', Georgia, serif !important;
+    font-weight: 400 !important;
+    color: #161411 !important;
+}
+body[data-theme="newspaper-times"] #ewip-welcome-splash .ewip-welcome-rule {
+    height: 3px !important;
+    background: #161411 !important;
+}
+
+
+

@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@600;700&family=Dancing+Script:wght@600;700&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&family=Nunito:wght@500;600;700;800&family=Oswald:wght@600;700&family=Patrick+Hand&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Caveat:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Dancing+Script:wght@600;700&family=Great+Vibes&family=IM+Fell+English:ital@0;1&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&family=Nunito:wght@500;600;700;800&family=Oswald:wght@600;700&family=Patrick+Hand&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;0,900;1,500;1,600;1,700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Special+Elite&family=UnifrakturMaguntia&display=swap');
 
 /* =========================================================
    E-WIP BASE STRUCTURAL STYLES (PURE CSS — FRAMEWORK FREE)
@@ -3268,6 +3268,888 @@ body[data-theme-mode="dark"] .ai-wip-modal.is-floating .ai-wip-shell {
 
 body[data-theme-mode="dark"] .ai-wip-fab-dot {
     border-color: #0f172a;
+}
+
+/* ==========================================
+   BLURRED MAIN-PAGE SKELETON BACKDROP
+   (Shown behind semi-transparent Login & Loading Splashes)
+   ========================================== */
+.ewip-splash-skeleton-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 99990;
+    pointer-events: none;
+    overflow: hidden;
+    background-color: var(--app-bg, #0f172a);
+    background-image: var(--app-bg-pattern, none);
+    background-size: var(--app-bg-size, auto);
+    opacity: 1;
+    transition: opacity 0.36s ease;
+}
+
+.ewip-splash-skeleton-bg.hidden {
+    display: none !important;
+}
+
+.ewip-skel-canvas {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    filter: blur(5.5px) saturate(1.06);
+    transform: scale(1.018);
+    transform-origin: center;
+}
+
+.ewip-skel-navbar {
+    height: 56px;
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: var(--surface, rgba(30, 41, 59, 0.92));
+    border-bottom: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.22));
+    flex-shrink: 0;
+}
+
+.ewip-skel-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.ewip-skel-nav-pills {
+    padding: 5px 8px;
+    border-radius: 12px;
+    background: var(--surface-inset, rgba(15, 23, 42, 0.25));
+    border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.2));
+}
+
+.ewip-skel-subbar {
+    height: 40px;
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface-2, rgba(30, 41, 59, 0.72));
+    border-bottom: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.16));
+    flex-shrink: 0;
+}
+
+.ewip-skel-body {
+    flex: 1;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow: hidden;
+}
+
+.ewip-skel-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+}
+
+@media (max-width: 900px) {
+    .ewip-skel-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.ewip-skel-card {
+    padding: 16px;
+    border-radius: 14px;
+    background: var(--surface, rgba(30, 41, 59, 0.85));
+    border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.22));
+    min-height: 98px;
+}
+
+.ewip-skel-hero-card {
+    background: linear-gradient(135deg, var(--accent-main, #4f46e5), var(--accent-bright, #0ea5e9));
+    border-color: transparent;
+}
+
+.ewip-skel-trio-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+@media (max-width: 900px) {
+    .ewip-skel-trio-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.ewip-skel-panel {
+    border-radius: 14px;
+    background: var(--surface, rgba(30, 41, 59, 0.84));
+    border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.2));
+    overflow: hidden;
+}
+
+.ewip-skel-panel-head {
+    padding: 12px 14px;
+    background: var(--surface-2, rgba(15, 23, 42, 0.22));
+    border-bottom: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.16));
+}
+
+.ewip-skel-rows {
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.ewip-skel-chart-panel {
+    flex: 1;
+    min-height: 180px;
+    padding: 16px;
+    border-radius: 14px;
+    background: var(--surface, rgba(30, 41, 59, 0.84));
+    border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.2));
+    display: flex;
+    flex-direction: column;
+}
+
+.ewip-skel-chart-bars {
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    padding-top: 12px;
+}
+
+.ewip-skel-col {
+    flex: 1;
+    border-radius: 8px 8px 3px 3px;
+    background: linear-gradient(180deg, var(--accent-main, #4f46e5) 0%, var(--surface-inset, rgba(148, 163, 184, 0.25)) 100%);
+    opacity: 0.55;
+    animation: ewipSkelPulse 2.8s ease-in-out infinite;
+}
+
+.ewip-skel-col:nth-child(2n) { animation-delay: 0.35s; }
+.ewip-skel-col:nth-child(3n) { animation-delay: 0.7s; }
+
+.ewip-skel-bar,
+.ewip-skel-box {
+    border-radius: 6px;
+    background: var(--border-strong, rgba(148, 163, 184, 0.32));
+    animation: ewipSkelPulse 2.4s ease-in-out infinite;
+}
+
+.ewip-skel-hero-card .ewip-skel-bar {
+    background: rgba(255, 255, 255, 0.36);
+}
+
+.ewip-skel-accent {
+    background: var(--accent-main, #4f46e5);
+    opacity: 0.78;
+}
+
+@keyframes ewipSkelPulse {
+    0%, 100% { opacity: 0.48; }
+    50% { opacity: 0.82; }
+}
+
+/* ==========================================
+   SEMI-TRANSPARENT SPLASH TINT LAYER
+   (Shared by Startup Login, Loading Overlay & Welcome Back)
+   ========================================== */
+.ewip-splash-glass-active {
+    background: transparent !important;
+    background-image: none !important;
+    backdrop-filter: blur(6px) saturate(118%) !important;
+    -webkit-backdrop-filter: blur(6px) saturate(118%) !important;
+}
+
+.ewip-splash-tint {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: rgba(15, 23, 42, 0.92);
+    opacity: 0.72;
+    transition: opacity 0.35s ease;
+}
+
+#loading-overlay .ewip-splash-tint {
+    opacity: 0.74;
+}
+
+body.ewip-login-gate-open #loading-overlay {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+
+/* ==========================================
+   STARTUP LOGIN GATE PAGE (LOADING SPLASH STYLE)
+   ========================================== */
+.ewip-login-gate {
+    opacity: 1;
+}
+
+.ewip-login-gate.hidden {
+    display: none !important;
+}
+
+.ewip-splash-hero-title {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.12em;
+    font-size: clamp(1.85rem, 3.6vw, 3.45rem);
+    line-height: 1.12;
+    margin: 0;
+}
+
+.ewip-splash-hero-title > span {
+    display: block;
+    line-height: 1.12;
+}
+
+.ewip-login-hero-mid {
+    color: #ffffff;
+}
+
+.ewip-login-gate[data-splash-tone="light"] .ewip-login-hero-mid,
+#loading-overlay[data-splash-tone="light"] .ewip-login-hero-mid {
+    color: #0f172a;
+}
+
+.ewip-login-hero-desc {
+    max-width: 48ch;
+}
+
+/* Right Login Card — inherits .ewip-loading-card from active theme */
+.ewip-login-card {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    position: relative;
+}
+
+.ewip-login-form-head {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.ewip-login-form-sub {
+    font-size: 13px;
+    line-height: 1.5;
+    color: rgba(226, 232, 240, 0.82);
+    margin: 0;
+}
+
+.ewip-login-gate[data-card-tone="light"] .ewip-login-form-sub {
+    color: #475569;
+}
+
+.ewip-login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.ewip-login-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.ewip-login-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: rgba(248, 250, 252, 0.92);
+}
+
+.ewip-login-gate[data-card-tone="light"] .ewip-login-label {
+    color: #1e293b;
+}
+
+.ewip-login-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.ewip-login-input-ico {
+    position: absolute;
+    left: 14px;
+    color: rgba(226, 232, 240, 0.65);
+    pointer-events: none;
+}
+
+.ewip-login-gate[data-card-tone="light"] .ewip-login-input-ico {
+    color: #64748b;
+}
+
+.ewip-login-pin-input {
+    width: 100%;
+    height: 48px;
+    padding: 0 46px 0 42px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(255, 255, 255, 0.22);
+    background: rgba(15, 23, 42, 0.42);
+    color: #ffffff;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.26em;
+    outline: none;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+.ewip-login-pin-input::placeholder {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    letter-spacing: normal;
+    font-weight: 500;
+    font-size: 13px;
+    color: rgba(226, 232, 240, 0.58);
+}
+
+.ewip-login-pin-input:focus {
+    border-color: var(--accent-bright, #38bdf8);
+    background: rgba(15, 23, 42, 0.58);
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.24);
+}
+
+.ewip-login-gate[data-card-tone="light"] .ewip-login-pin-input {
+    background: #f8fafc;
+    color: #0f172a;
+    border-color: #cbd5e1;
+}
+
+.ewip-login-gate[data-card-tone="light"] .ewip-login-pin-input::placeholder {
+    color: #94a3b8;
+}
+
+.ewip-login-gate[data-card-tone="light"] .ewip-login-pin-input:focus {
+    background: #ffffff;
+    border-color: var(--accent-main, #2563eb);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+}
+
+.ewip-login-pin-input.is-invalid {
+    border-color: #f87171 !important;
+    animation: ewipLoginShake 0.32s ease;
+}
+
+@keyframes ewipLoginShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    50% { transform: translateX(6px); }
+    75% { transform: translateX(-4px); }
+}
+
+.ewip-login-eye-btn {
+    position: absolute;
+    right: 8px;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    border: none;
+    background: transparent;
+    color: rgba(226, 232, 240, 0.72);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.ewip-login-eye-btn:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.ewip-login-gate[data-card-tone="light"] .ewip-login-eye-btn {
+    color: #64748b;
+}
+
+.ewip-login-gate[data-card-tone="light"] .ewip-login-eye-btn:hover {
+    color: #0f172a;
+    background: rgba(15, 23, 42, 0.06);
+}
+
+.ewip-login-error {
+    font-size: 12px;
+    font-weight: 600;
+    color: #fda4af;
+    margin: 0;
+}
+
+.ewip-login-gate[data-card-tone="light"] .ewip-login-error {
+    color: #dc2626;
+}
+
+.ewip-login-primary-btn {
+    height: 46px;
+    padding: 0 20px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: linear-gradient(135deg, var(--accent-main, #007aff), var(--accent-bright, #38bdf8));
+    color: var(--accent-on, #ffffff);
+    font-size: 13.5px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), filter 0.15s ease, box-shadow 0.15s ease;
+    box-shadow: 0 12px 24px -10px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.ewip-login-primary-btn:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+}
+
+.ewip-login-primary-btn:active {
+    transform: translateY(0);
+}
+
+.ewip-login-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+}
+
+.ewip-login-divider::before,
+.ewip-login-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.18);
+}
+
+.ewip-login-divider span {
+    font-size: 11px;
+    font-weight: 600;
+    color: rgba(226, 232, 240, 0.72);
+    white-space: nowrap;
+}
+
+.ewip-login-gate[data-card-tone="light"] .ewip-login-divider::before,
+.ewip-login-gate[data-card-tone="light"] .ewip-login-divider::after {
+    background: rgba(15, 23, 42, 0.14);
+}
+
+.ewip-login-gate[data-card-tone="light"] .ewip-login-divider span {
+    color: #64748b;
+}
+
+.ewip-login-spectator-btn {
+    height: 44px;
+    padding: 0 18px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    background: rgba(255, 255, 255, 0.08);
+    color: #f8fafc;
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.15s ease;
+}
+
+.ewip-login-spectator-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.45);
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.ewip-login-gate[data-card-tone="light"] .ewip-login-spectator-btn {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+    color: #0f172a;
+}
+
+.ewip-login-gate[data-card-tone="light"] .ewip-login-spectator-btn:hover {
+    background: #e2e8f0;
+    border-color: #94a3b8;
+}
+
+.ewip-login-spectator-hint {
+    margin: -8px 0 0;
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: rgba(226, 232, 240, 0.72);
+}
+
+.ewip-login-gate[data-card-tone="light"] .ewip-login-spectator-hint {
+    color: #64748b;
+}
+
+/* ==========================================
+   WELCOME BACK LOGIN TRANSITION SPLASH
+   ========================================== */
+.ewip-welcome-splash {
+    position: fixed;
+    inset: 0;
+    z-index: 100010;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    cursor: pointer;
+    background: transparent;
+    backdrop-filter: blur(12px) saturate(125%);
+    -webkit-backdrop-filter: blur(12px) saturate(125%);
+    opacity: 0;
+    transition: opacity 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ewip-welcome-splash.hidden {
+    display: none !important;
+}
+
+.ewip-welcome-splash .ewip-splash-tint {
+    opacity: 0.72;
+}
+
+.ewip-welcome-splash.is-visible {
+    opacity: 1;
+}
+
+.ewip-welcome-splash.is-leaving {
+    opacity: 0;
+    transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ewip-welcome-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+    max-width: 520px;
+    width: 100%;
+    transform: translateY(18px) scale(0.96);
+    opacity: 0;
+    transition: transform 0.52s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.44s ease;
+}
+
+.ewip-welcome-splash.is-visible .ewip-welcome-stage {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+}
+
+.ewip-welcome-splash.is-leaving .ewip-welcome-stage {
+    transform: translateY(-10px) scale(1.025);
+    opacity: 0;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease;
+}
+
+.ewip-welcome-avatar {
+    width: 68px;
+    height: 68px;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: 0.03em;
+    background: linear-gradient(135deg, var(--accent-main, #4f46e5), var(--accent-bright, #38bdf8));
+    color: var(--accent-on, #ffffff);
+    box-shadow:
+        0 18px 40px -12px rgba(0, 0, 0, 0.55),
+        0 0 0 6px rgba(255, 255, 255, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.42);
+    margin-bottom: 6px;
+}
+
+.ewip-welcome-kicker {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: rgba(241, 245, 249, 0.82);
+}
+
+.ewip-welcome-splash[data-splash-tone="light"] .ewip-welcome-kicker {
+    color: #334155;
+}
+
+.ewip-welcome-name {
+    margin: 0;
+    font-size: clamp(2rem, 4.2vw, 3.1rem);
+    font-weight: 900;
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+    text-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
+}
+
+.ewip-welcome-role {
+    margin: 2px 0 0;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    opacity: 0.88;
+}
+
+.ewip-welcome-line-track {
+    width: 148px;
+    height: 3px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.18);
+    overflow: hidden;
+    margin-top: 14px;
+}
+
+.ewip-welcome-splash[data-splash-tone="light"] .ewip-welcome-line-track {
+    background: rgba(15, 23, 42, 0.14);
+}
+
+.ewip-welcome-line-fill {
+    width: 100%;
+    height: 100%;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, var(--accent-main, #4f46e5), var(--accent-bright, #38bdf8));
+    transform-origin: left center;
+    transform: scaleX(0);
+}
+
+.ewip-welcome-splash.is-visible .ewip-welcome-line-fill {
+    animation: ewipWelcomeLineSweep 1.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes ewipWelcomeLineSweep {
+    0% { transform: scaleX(0); }
+    100% { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ewip-skel-col,
+    .ewip-skel-bar,
+    .ewip-skel-box {
+        animation: none;
+    }
+    .ewip-welcome-splash,
+    .ewip-welcome-stage {
+        transition-duration: 0.15s;
+    }
+    .ewip-welcome-splash.is-visible .ewip-welcome-line-fill {
+        animation: none;
+        transform: scaleX(1);
+    }
+}
+
+/* ==========================================
+   POLISHED NAVBAR ACCOUNT & SPECTATOR DOCKS
+   ========================================== */
+.ewip-nav-session-dock,
+.ewip-nav-spectator-dock {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 3px 4px 3px 5px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 2px 10px -4px rgba(2, 6, 23, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.ewip-nav-session-dock.hidden,
+.ewip-nav-spectator-dock.hidden {
+    display: none !important;
+}
+
+body[data-navbar-tone="light"] .ewip-nav-session-dock,
+body[data-navbar-tone="light"] .ewip-nav-spectator-dock {
+    background: rgba(248, 250, 252, 0.9);
+    border-color: rgba(15, 23, 42, 0.12);
+    box-shadow: 0 2px 8px -3px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+body[data-theme="macos-glass"] .ewip-nav-session-dock,
+body[data-theme="macos-glass"] .ewip-nav-spectator-dock {
+    border-radius: 9999px;
+    padding: 3px 4px 3px 5px;
+    background: rgba(255, 255, 255, 0.68);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 4px 14px -6px rgba(15, 23, 42, 0.12), inset 0 1px 0 #ffffff;
+}
+
+.ewip-nav-user-identity {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding-left: 2px;
+    min-width: 0;
+}
+
+.ewip-nav-user-avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    background: linear-gradient(135deg, var(--accent-main, #4f46e5), var(--accent-bright, #38bdf8));
+    color: var(--accent-on, #ffffff);
+    box-shadow: 0 2px 6px -2px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+}
+
+.ewip-nav-user-meta {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    line-height: 1.15;
+}
+
+.ewip-nav-user-name {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #f8fafc;
+    white-space: nowrap;
+    max-width: 124px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ewip-nav-user-role {
+    font-size: 9.5px;
+    font-weight: 600;
+    color: rgba(226, 232, 240, 0.72);
+    white-space: nowrap;
+    max-width: 124px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+body[data-navbar-tone="light"] .ewip-nav-user-name {
+    color: #0f172a;
+}
+
+body[data-navbar-tone="light"] .ewip-nav-user-role {
+    color: #64748b;
+}
+
+.ewip-nav-dock-divider {
+    width: 1px;
+    height: 18px;
+    flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.18);
+}
+
+body[data-navbar-tone="light"] .ewip-nav-dock-divider {
+    background: rgba(15, 23, 42, 0.12);
+}
+
+.ewip-nav-logout-btn {
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: rgba(241, 245, 249, 0.82);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.ewip-nav-logout-btn:hover,
+.ewip-nav-logout-btn:focus-visible {
+    background: rgba(239, 68, 68, 0.22);
+    border-color: rgba(248, 113, 113, 0.42);
+    color: #fecaca;
+    outline: none;
+}
+
+body[data-navbar-tone="light"] .ewip-nav-logout-btn {
+    color: #475569;
+}
+
+body[data-navbar-tone="light"] .ewip-nav-logout-btn:hover,
+body[data-navbar-tone="light"] .ewip-nav-logout-btn:focus-visible {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #dc2626;
+}
+
+body[data-theme="macos-glass"] .ewip-nav-logout-btn {
+    border-radius: 9999px;
+    padding: 0 11px;
+}
+
+/* Spectator Dock */
+.ewip-nav-spectator-meta {
+    padding-left: 7px;
+    padding-right: 2px;
+}
+
+.ewip-nav-spectator-ico {
+    color: rgba(226, 232, 240, 0.78);
+}
+
+.ewip-nav-spectator-text {
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(241, 245, 249, 0.88);
+    letter-spacing: 0.01em;
+}
+
+body[data-navbar-tone="light"] .ewip-nav-spectator-ico {
+    color: #64748b;
+}
+
+body[data-navbar-tone="light"] .ewip-nav-spectator-text {
+    color: #334155;
+}
+
+.ewip-nav-login-btn {
+    height: 28px;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: linear-gradient(135deg, var(--accent-main, #4f46e5), var(--accent-bright, #0ea5e9));
+    color: var(--accent-on, #ffffff);
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    transition: filter 0.15s ease, transform 0.15s ease;
+}
+
+.ewip-nav-login-btn:hover {
+    filter: brightness(1.08);
+    transform: translateY(-0.5px);
+}
+
+body[data-theme="macos-glass"] .ewip-nav-login-btn {
+    border-radius: 9999px;
+    padding: 0 13px;
+}
+
+/* Spectator mode: when + Quick Actions is hidden, dock Lock FAB cleanly at bottom-right */
+body.ewip-mode-spectator .ai-wip-fab.is-locked {
+    bottom: 24px;
 }
 
 

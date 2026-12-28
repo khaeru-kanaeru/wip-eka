@@ -716,8 +716,389 @@ const AUTH_PROFILES = {
 };
 
 let activeUserPin = null;
+let isSpectatorMode = false;
+let hasCompletedInitialGate = false;
+window.__ewipDataLoaded = false;
 let pendingAuthCallback = null;
 let pendingAllowedPins = [];
+
+window.getAccessRole = function() {
+    const pin = activeUserPin ? String(activeUserPin).trim() : '';
+    if (!pin) return 'spectator';
+    if (pin === '050205') return 'mcl';
+    if (pin === '010625') return 'ppc';
+    if (pin === '111111') return 'superadmin';
+    return 'staff';
+};
+
+window.isSpectatorSession = function() {
+    return !activeUserPin;
+};
+
+window.canEditSettings = function() {
+    const role = window.getAccessRole();
+    return role === 'staff' || role === 'superadmin';
+};
+
+window.getAllowedTabsForCurrentRole = function() {
+    const role = window.getAccessRole();
+    if (role === 'mcl') return ['sh'];
+    if (role === 'ppc') return ['rocket'];
+    if (role === 'superadmin') return ['overview', 'report', 'control', 'sh', 'paylater', 'rocket', 'input', 'master'];
+    if (role === 'staff') return ['overview', 'report', 'control', 'sh', 'paylater', 'rocket', 'input'];
+    // Spectator: read-only monitoring tabs only (no input, no master)
+    return ['overview', 'report', 'control', 'sh', 'paylater', 'rocket'];
+};
+
+window.canAccessTab = function(tabId) {
+    return window.getAllowedTabsForCurrentRole().includes(tabId);
+};
+
+window.getDefaultTabForRole = function() {
+    const role = window.getAccessRole();
+    if (role === 'mcl') return 'sh';
+    if (role === 'ppc') return 'rocket';
+    if (role === 'superadmin' && Array.isArray(globalMasterData) && globalMasterData.length === 0) {
+        return 'master';
+    }
+    return 'overview';
+};
+
+function getCssColorLuminance(colorStr) {
+    if (!colorStr || typeof colorStr !== 'string') return null;
+    const match = colorStr.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/i);
+    if (!match) return null;
+    const alpha = match[4] !== undefined ? parseFloat(match[4]) : 1;
+    if (alpha < 0.08) return null;
+    const r = parseFloat(match[1]) / 255;
+    const g = parseFloat(match[2]) / 255;
+    const b = parseFloat(match[3]) / 255;
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function getUserInitials(name) {
+    const clean = String(name || '').trim();
+    if (!clean) return 'U';
+    const parts = clean.split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+    return clean.slice(0, 2).toUpperCase();
+}
+
+function getRoleDisplayLabel(role) {
+    const map = {
+        superadmin: 'Super Admin',
+        staff: 'Tim Produksi',
+        mcl: 'Tim MCL',
+        ppc: 'Tim PPIC',
+        spectator: 'Mode Spectator'
+    };
+    return map[role] || 'User';
+}
+
+window.syncSplashSkeletonBackdrop = function() {
+    const skel = document.getElementById('ewip-splash-skeleton-bg');
+    const gate = document.getElementById('startup-login-gate');
+    const overlay = document.getElementById('loading-overlay');
+    const gateVisible = Boolean(gate && !gate.classList.contains('hidden'));
+    const overlayVisible = Boolean(overlay && !overlay.classList.contains('hidden') && overlay.style.opacity !== '0');
+    if (document.body) {
+        document.body.classList.toggle('ewip-login-gate-open', gateVisible);
+    }
+    if (!skel) return;
+    // Show blurred main-page skeleton behind login/loading overlays while either splash is active
+    skel.classList.toggle('hidden', !(gateVisible || overlayVisible));
+};
+
+window.syncLoginGateThemeStyle = function() {
+    const gate = document.getElementById('startup-login-gate');
+    const overlay = document.getElementById('loading-overlay');
+    const welcome = document.getElementById('ewip-welcome-splash');
+    const themeId = document.body ? (document.body.getAttribute('data-theme') || '') : '';
+    const themeMode = document.body ? (document.body.getAttribute('data-theme-mode') || 'dark') : 'dark';
+
+    // 1. Detect Navbar Luminance (handles light themes that have dark colored navbars like Princess/Spring)
+    const navbar = document.querySelector('.ewip-navbar');
+    if (navbar && document.body) {
+        const navStyle = window.getComputedStyle(navbar);
+        const navBgLum = getCssColorLuminance(navStyle.backgroundColor);
+        const navBgImg = navStyle.backgroundImage || '';
+        let navbarTone = themeMode === 'light' ? 'light' : 'dark';
+        if (navBgLum !== null && navBgImg === 'none') {
+            navbarTone = navBgLum > 0.56 ? 'light' : 'dark';
+        } else {
+            const titleEl = navbar.querySelector('.ewip-brand-title');
+            const titleLum = titleEl ? getCssColorLuminance(window.getComputedStyle(titleEl).color) : null;
+            if (titleLum !== null) {
+                navbarTone = titleLum < 0.45 ? 'light' : 'dark';
+            }
+        }
+        document.body.setAttribute('data-navbar-tone', navbarTone);
+    }
+
+    if (!overlay) return;
+
+    // 2. Synchronously sample #loading-overlay's native theme background (removing glass class for 1 tick)
+    const hadGlass = overlay.classList.contains('ewip-splash-glass-active');
+    if (hadGlass) overlay.classList.remove('ewip-splash-glass-active');
+    const overlayStyle = window.getComputedStyle(overlay);
+    const sampledBgColor = overlayStyle.backgroundColor || 'rgba(15, 23, 42, 0.92)';
+    const sampledBgImage = overlayStyle.backgroundImage || 'none';
+    const sampledBgSize = overlayStyle.backgroundSize || 'auto';
+    if (hadGlass) overlay.classList.add('ewip-splash-glass-active');
+
+    // 3. Apply sampled theme gradient/color to semi-transparent .ewip-splash-tint layers
+    [overlay, gate, welcome].forEach(container => {
+        if (!container) return;
+        const tint = container.querySelector(':scope > .ewip-splash-tint');
+        if (tint) {
+            tint.style.backgroundColor = sampledBgColor;
+            tint.style.backgroundImage = sampledBgImage;
+            tint.style.backgroundSize = sampledBgSize;
+        }
+    });
+
+    // 4. Detect Splash & Card surface luminance for guaranteed AA contrast across all themes
+    const lightSplashThemes = new Set(['doodle-paint', 'beige-editorial', 'editorial-paper', 'vogue-magazine', 'newspaper-times']);
+    const lightCardThemes = new Set(['doodle-paint', 'windows-98', 'beige-editorial', 'editorial-paper', 'vogue-magazine', 'newspaper-times']);
+    const overlayLum = getCssColorLuminance(sampledBgColor);
+    const splashIsLight = lightSplashThemes.has(themeId) || (overlayLum !== null && overlayLum > 0.62 && (!sampledBgImage || sampledBgImage === 'none'));
+    const splashTone = splashIsLight ? 'light' : 'dark';
+    overlay.setAttribute('data-splash-tone', splashTone);
+    if (gate) gate.setAttribute('data-splash-tone', splashTone);
+    if (welcome) welcome.setAttribute('data-splash-tone', splashTone);
+
+    if (gate) {
+        const cardEl = gate.querySelector('.ewip-login-card');
+        let cardIsLight = lightCardThemes.has(themeId);
+        if (cardEl && !cardIsLight) {
+            const cardStyle = window.getComputedStyle(cardEl);
+            const cardLum = getCssColorLuminance(cardStyle.backgroundColor);
+            const cardMatch = (cardStyle.backgroundColor || '').match(/rgba?\(\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+(?:\s*,\s*([\d.]+))?\s*\)/i);
+            const cardAlpha = cardMatch && cardMatch[1] !== undefined ? parseFloat(cardMatch[1]) : 1;
+            if (cardLum !== null && cardLum > 0.65 && cardAlpha >= 0.72) {
+                cardIsLight = true;
+            }
+        }
+        gate.setAttribute('data-card-tone', cardIsLight ? 'light' : 'dark');
+    }
+
+    window.syncSplashSkeletonBackdrop();
+};
+
+window.setStartupLoginSyncStatus = function() {
+    // Progress bar intentionally hidden on Startup Login Page; sync completes silently in background.
+};
+
+window.clearStartupLoginError = function() {
+    const errEl = document.getElementById('startup-login-error');
+    const inp = document.getElementById('startup-pin-input');
+    if (errEl) {
+        errEl.textContent = '';
+        errEl.classList.add('hidden');
+    }
+    if (inp) inp.classList.remove('is-invalid');
+};
+
+window.toggleStartupPinVisibility = function() {
+    const inp = document.getElementById('startup-pin-input');
+    const btn = document.getElementById('btn-toggle-startup-pin');
+    if (!inp || !btn) return;
+    const isHidden = inp.type === 'password';
+    inp.type = isHidden ? 'text' : 'password';
+    btn.innerHTML = isHidden
+        ? '<i data-lucide="eye-off" class="w-4 h-4"></i>'
+        : '<i data-lucide="eye" class="w-4 h-4"></i>';
+    if (typeof window.refreshLucideIcons === 'function') window.refreshLucideIcons(btn);
+};
+
+let welcomeBackFadeTimer = null;
+let welcomeBackHideTimer = null;
+
+window.skipWelcomeBackTransition = function() {
+    const el = document.getElementById('ewip-welcome-splash');
+    if (!el || el.classList.contains('hidden')) return;
+    if (welcomeBackFadeTimer) { clearTimeout(welcomeBackFadeTimer); welcomeBackFadeTimer = null; }
+    if (welcomeBackHideTimer) { clearTimeout(welcomeBackHideTimer); welcomeBackHideTimer = null; }
+    el.classList.remove('is-visible');
+    el.classList.add('is-leaving');
+    welcomeBackHideTimer = setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('is-leaving');
+        welcomeBackHideTimer = null;
+    }, 340);
+};
+
+window.playWelcomeBackTransition = function(userName, roleKey) {
+    const el = document.getElementById('ewip-welcome-splash');
+    if (!el) return;
+    if (welcomeBackFadeTimer) { clearTimeout(welcomeBackFadeTimer); welcomeBackFadeTimer = null; }
+    if (welcomeBackHideTimer) { clearTimeout(welcomeBackHideTimer); welcomeBackHideTimer = null; }
+
+    window.syncLoginGateThemeStyle();
+
+    const nameEl = document.getElementById('welcome-splash-name');
+    const roleEl = document.getElementById('welcome-splash-role');
+    const avatarEl = document.getElementById('welcome-splash-avatar');
+    const lineFill = el.querySelector('.ewip-welcome-line-fill');
+
+    if (nameEl) nameEl.textContent = userName || 'User';
+    if (roleEl) roleEl.textContent = getRoleDisplayLabel(roleKey || window.getAccessRole());
+    if (avatarEl) avatarEl.textContent = getUserInitials(userName);
+
+    // Reset animation state cleanly
+    el.classList.remove('hidden', 'is-visible', 'is-leaving');
+    if (lineFill) {
+        lineFill.style.animation = 'none';
+        void lineFill.offsetWidth;
+        lineFill.style.animation = '';
+    }
+    void el.offsetWidth;
+
+    requestAnimationFrame(() => {
+        el.classList.add('is-visible');
+    });
+
+    const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const holdDuration = reducedMotion ? 900 : 1520;
+    const fadeOutDuration = reducedMotion ? 180 : 480;
+
+    welcomeBackFadeTimer = setTimeout(() => {
+        el.classList.remove('is-visible');
+        el.classList.add('is-leaving');
+        welcomeBackFadeTimer = null;
+
+        welcomeBackHideTimer = setTimeout(() => {
+            el.classList.add('hidden');
+            el.classList.remove('is-leaving');
+            welcomeBackHideTimer = null;
+        }, fadeOutDuration);
+    }, holdDuration);
+};
+
+window.openStartupLoginGate = function() {
+    const gate = document.getElementById('startup-login-gate');
+    if (!gate) return;
+    hasCompletedInitialGate = false;
+    gate.classList.remove('hidden');
+    window.syncLoginGateThemeStyle();
+    window.syncSplashSkeletonBackdrop();
+    window.clearStartupLoginError();
+    const inp = document.getElementById('startup-pin-input');
+    if (inp) {
+        inp.value = '';
+        inp.type = 'password';
+        setTimeout(() => inp.focus(), 80);
+    }
+    const eyeBtn = document.getElementById('btn-toggle-startup-pin');
+    if (eyeBtn) {
+        eyeBtn.innerHTML = '<i data-lucide="eye" class="w-4 h-4"></i>';
+    }
+    if (typeof window.refreshLucideIcons === 'function') window.refreshLucideIcons(gate);
+};
+
+// Observe visibility changes on Login Gate & Loading Overlay to keep Blurred Skeleton Backdrop synced automatically
+function initSplashSkeletonObserver() {
+    if (typeof MutationObserver === 'undefined') return;
+    const targets = [
+        document.getElementById('startup-login-gate'),
+        document.getElementById('loading-overlay')
+    ].filter(Boolean);
+    if (!targets.length) return;
+    const obs = new MutationObserver(() => {
+        window.syncSplashSkeletonBackdrop();
+    });
+    targets.forEach(t => obs.observe(t, { attributes: true, attributeFilter: ['class', 'style'] }));
+}
+
+// Sync startup login splash, blurred skeleton backdrop & navbar contrast immediately once app.js loads
+if (document.body) {
+    window.syncLoginGateThemeStyle();
+    initSplashSkeletonObserver();
+}
+
+window.closeStartupLoginGate = function() {
+    const gate = document.getElementById('startup-login-gate');
+    if (gate) gate.classList.add('hidden');
+    hasCompletedInitialGate = true;
+    window.syncSplashSkeletonBackdrop();
+};
+
+function completeAccessTransition(targetTab) {
+    window.closeStartupLoginGate();
+    if (typeof window.updateGreetings === 'function') window.updateGreetings();
+    const desiredTab = targetTab && window.canAccessTab(targetTab)
+        ? targetTab
+        : window.getDefaultTabForRole();
+    if (window.__ewipDataLoaded && typeof switchTab === 'function') {
+        switchTab(desiredTab);
+    } else {
+        window.currentActiveTab = desiredTab;
+    }
+}
+
+window.submitStartupLogin = function() {
+    const inp = document.getElementById('startup-pin-input');
+    const errEl = document.getElementById('startup-login-error');
+    const pin = String(inp ? inp.value : '').trim();
+
+    if (!pin) {
+        if (errEl) {
+            errEl.textContent = 'Silakan masukkan kode PIN terlebih dahulu.';
+            errEl.classList.remove('hidden');
+        }
+        if (inp) {
+            inp.classList.remove('is-invalid');
+            void inp.offsetWidth;
+            inp.classList.add('is-invalid');
+            inp.focus();
+        }
+        return;
+    }
+
+    if (AUTH_PROFILES[pin]) {
+        activeUserPin = pin;
+        isSpectatorMode = false;
+        const userName = AUTH_PROFILES[pin];
+        const roleKey = window.getAccessRole();
+        window.clearStartupLoginError();
+        completeAccessTransition(window.getDefaultTabForRole());
+        window.playWelcomeBackTransition(userName, roleKey);
+    } else {
+        if (errEl) {
+            errEl.textContent = 'Kode PIN tidak dikenal. Periksa kembali PIN Anda atau masuk Mode Spectator.';
+            errEl.classList.remove('hidden');
+        }
+        if (inp) {
+            inp.classList.remove('is-invalid');
+            void inp.offsetWidth;
+            inp.classList.add('is-invalid');
+            inp.select();
+        }
+    }
+};
+
+window.enterSpectatorMode = function() {
+    activeUserPin = null;
+    isSpectatorMode = true;
+    window.clearStartupLoginError();
+    completeAccessTransition('overview');
+    showToast('Masuk sebagai Mode Spectator (Read-Only).', 'info');
+};
+
+window.openSpectatorLoginModal = function() {
+    window.requireAccess(Object.keys(AUTH_PROFILES), () => {
+        const defaultTab = window.getDefaultTabForRole();
+        if (!window.canAccessTab(window.currentActiveTab)) {
+            switchTab(defaultTab);
+        } else {
+            // Re-render active view so newly unlocked action buttons appear immediately
+            switchTab(window.currentActiveTab);
+        }
+    }, {
+        title: 'Login Akses Akun',
+        description: 'Masukkan kode PIN akun Anda untuk keluar dari Mode Spectator dan membuka fitur sesuai peran.'
+    });
+};
 
 window.requireAccess = function(allowedPins, callback, options = {}) {
     // Mewariskan Hak Akses Adysti E.A ke Tim Baru secara dinamis (kecuali strict: true)
@@ -731,6 +1112,18 @@ window.requireAccess = function(allowedPins, callback, options = {}) {
     } else {
         pendingAllowedPins = finalAllowed;
         pendingAuthCallback = callback;
+        const titleEl = document.getElementById('auth-modal-title');
+        const descEl = document.getElementById('auth-modal-desc');
+        if (titleEl) {
+            const titleText = (options && options.title) ? options.title : 'Login Akses Akun';
+            titleEl.innerHTML = `<i data-lucide="lock" class="w-5 h-5 text-brand-500"></i> ${titleText}`;
+            if (typeof window.refreshLucideIcons === 'function') window.refreshLucideIcons(titleEl);
+        }
+        if (descEl) {
+            descEl.textContent = (options && options.description)
+                ? options.description
+                : 'Masukkan kode PIN akses Anda untuk mengelola data pada menu ini.';
+        }
         document.getElementById('auth-pin-input').value = '';
         document.getElementById('auth-modal').classList.remove('hidden');
         setTimeout(() => document.getElementById('auth-pin-input').focus(), 100);
@@ -744,15 +1137,25 @@ window.closeAuthModal = function() {
 };
 
 window.submitAuth = function() {
-    let pin = document.getElementById('auth-pin-input').value;
+    let pin = String(document.getElementById('auth-pin-input').value || '').trim();
     if (pendingAllowedPins.includes(pin)) {
         const cb = pendingAuthCallback;
+        const wasLoggedOut = !activeUserPin || isSpectatorMode;
         activeUserPin = pin;
+        isSpectatorMode = false;
         let userName = AUTH_PROFILES[pin];
-        showToast(`Akses Diberikan. Halo, ${userName}!`, 'success');
+        let roleKey = window.getAccessRole();
         closeAuthModal();
         updateGreetings();
+        if (!window.canAccessTab(window.currentActiveTab)) {
+            switchTab(window.getDefaultTabForRole());
+        }
         if (typeof cb === 'function') cb();
+        if (wasLoggedOut) {
+            window.playWelcomeBackTransition(userName, roleKey);
+        } else {
+            showToast(`Akses Diberikan. Halo, ${userName}!`, 'success');
+        }
     } else {
         showToast('PIN Salah atau Akses Ditolak!', 'error');
     }
@@ -760,8 +1163,18 @@ window.submitAuth = function() {
 
 window.logoutAuth = function() {
     activeUserPin = null;
+    isSpectatorMode = false;
+    if (typeof window.closeAiWipModal === 'function') window.closeAiWipModal();
+    if (typeof window.closeAllShDropdowns === 'function') window.closeAllShDropdowns();
+    if (typeof window.toggleQuickActionsMenu === 'function') window.toggleQuickActionsMenu(false);
+    if (typeof window.closeShDetailModal === 'function') window.closeShDetailModal();
+    if (typeof window.closePaylaterDetailModal === 'function') window.closePaylaterDetailModal();
+    if (typeof closeStwcModal === 'function') closeStwcModal();
+    if (typeof closeRocketModal === 'function') closeRocketModal();
+    const themePop = document.getElementById('theme-picker-popover');
+    if (themePop) themePop.classList.add('hidden');
     updateGreetings();
-    switchTab('overview');
+    window.openStartupLoginGate();
     showToast('Sesi diakhiri.', 'info');
 };
 
@@ -1932,9 +2345,11 @@ const SH_BATCH_REMARKS_PINS = ['010625', '111111', '050205'];
 window.updatePaylaterActionButtonsVisibility = function() {
     const isLoggedIn = Boolean(activeUserPin);
     const loginBtn = document.getElementById('btn-py-login');
-    if (loginBtn) loginBtn.classList.toggle('hidden', isLoggedIn);
+    if (loginBtn) loginBtn.classList.add('hidden'); // Global Login button lives in Navbar
     const syncBtn = document.getElementById('btn-py-sync-gsheet');
     if (syncBtn) syncBtn.classList.toggle('hidden', !isLoggedIn);
+    const openGsheetBtn = document.getElementById('btn-py-open-gsheet');
+    if (openGsheetBtn) openGsheetBtn.classList.toggle('hidden', !isLoggedIn);
 };
 
 window.closeAllShDropdowns = function() {
@@ -1984,7 +2399,7 @@ window.updateShActionButtonsVisibility = function() {
     const canUseBatchRemarks = Boolean(activeUserPin && SH_BATCH_REMARKS_PINS.includes(activeUserPin));
 
     const loginBtn = document.getElementById('btn-sh-login');
-    if (loginBtn) loginBtn.classList.toggle('hidden', isLoggedIn);
+    if (loginBtn) loginBtn.classList.add('hidden'); // Global Login button lives in Navbar
 
     ['btn-sh-no-wu-input', 'btn-sh-refresh-all', 'btn-sh-batch-confirm', 'btn-sh-batch-input', 'btn-sh-single-input'].forEach(id => {
         const el = document.getElementById(id);
@@ -1998,6 +2413,13 @@ window.updateShActionButtonsVisibility = function() {
     if (chatRespBtn) chatRespBtn.classList.toggle('hidden', !isMclUser);
     const shSyncGsheetBtn = document.getElementById('btn-sh-sync-gsheet');
     if (shSyncGsheetBtn) shSyncGsheetBtn.classList.toggle('hidden', !isLoggedIn);
+
+    // Spectator: direct Export Excel button only (no Export & Sync dropdown)
+    const shDirectExportBtn = document.getElementById('btn-sh-export-direct');
+    const shExportMenuWrap = document.getElementById('btn-sh-export-menu-wrap');
+    if (shDirectExportBtn) shDirectExportBtn.classList.toggle('hidden', isLoggedIn);
+    if (shExportMenuWrap) shExportMenuWrap.classList.toggle('hidden', !isLoggedIn);
+
     if (!isMclUser && typeof window.closeMclChatResponseModal === 'function') {
         window.closeMclChatResponseModal();
     }
@@ -2019,24 +2441,115 @@ window.updateShActionButtonsVisibility = function() {
     }
 };
 
+window.applyRoleAccessUI = function() {
+    const role = window.getAccessRole();
+    const isSpectator = role === 'spectator';
+    const canEdit = window.canEditSettings();
+    const allowedTabs = window.getAllowedTabsForCurrentRole();
+
+    document.body.classList.toggle('ewip-mode-spectator', isSpectator);
+    document.body.dataset.accessRole = role;
+
+    // 1. Toggle top navbar tabs strictly per role
+    ['overview', 'report', 'control', 'sh', 'paylater', 'rocket', 'input', 'master'].forEach(id => {
+        const btn = document.getElementById(`btn-tab-${id}`);
+        if (btn) btn.classList.toggle('hidden', !allowedTabs.includes(id));
+    });
+
+    // 2. Theme switcher hidden in Spectator mode (no setting buttons)
+    const themeBtn = document.getElementById('btn-theme-switcher');
+    if (themeBtn) themeBtn.classList.toggle('hidden', isSpectator);
+    if (isSpectator) {
+        const pop = document.getElementById('theme-picker-popover');
+        if (pop) pop.classList.add('hidden');
+    }
+
+    // 3. Navbar Spectator Dock vs Logged-In Account Dock
+    const specNav = document.getElementById('navbar-spectator-controls');
+    const userNav = document.getElementById('navbar-user-session');
+    const userNameEl = document.getElementById('navbar-user-name');
+    const userRoleEl = document.getElementById('navbar-user-role');
+    const userAvatarEl = document.getElementById('navbar-user-avatar');
+    if (specNav) specNav.classList.toggle('hidden', !isSpectator);
+    if (userNav) userNav.classList.toggle('hidden', isSpectator);
+    const fullName = activeUserPin ? (AUTH_PROFILES[activeUserPin] || 'User') : '';
+    const roleLabelMap = {
+        superadmin: 'Super Admin',
+        staff: 'Tim Produksi',
+        mcl: 'Tim MCL',
+        ppc: 'Tim PPIC',
+        spectator: 'Read-Only'
+    };
+    if (userNameEl) {
+        userNameEl.textContent = fullName;
+        userNameEl.title = fullName;
+    }
+    if (userRoleEl) {
+        userRoleEl.textContent = roleLabelMap[role] || 'User';
+    }
+    if (userAvatarEl && fullName) {
+        const parts = fullName.trim().split(/\s+/).filter(Boolean);
+        const initials = parts.length >= 2
+            ? (parts[0][0] + parts[1][0]).toUpperCase()
+            : fullName.slice(0, 2).toUpperCase();
+        userAvatarEl.textContent = initials || 'U';
+    }
+    if (typeof window.syncLoginGateThemeStyle === 'function') {
+        window.syncLoginGateThemeStyle();
+    }
+
+    // 4. Global Threshold Control Bar (settings -> only Staff & SuperAdmin)
+    const thresholdBar = document.getElementById('global-threshold-bar');
+    if (thresholdBar) thresholdBar.classList.toggle('hidden', !canEdit);
+
+    // 5. Database Bersih: hide Setting STWC Date button for Spectator / non-editors
+    const stwcBtn = document.getElementById('btn-control-stwc');
+    if (stwcBtn) stwcBtn.classList.toggle('hidden', !canEdit);
+    const stwcAlert = document.getElementById('overview-stwc-alert');
+    if (stwcAlert && !canEdit) stwcAlert.classList.add('hidden');
+
+    // 6. Assy Rocket: hide "Tetapkan Assy Rocket" button & "Aksi" header for Spectator
+    const canManageRocket = role === 'ppc' || role === 'staff' || role === 'superadmin';
+    const rocketAddBtn = document.getElementById('btn-rocket-add');
+    if (rocketAddBtn) rocketAddBtn.classList.toggle('hidden', !canManageRocket);
+    const rocketThAksi = document.getElementById('rocket-th-aksi');
+    if (rocketThAksi) rocketThAksi.classList.toggle('hidden', !canManageRocket);
+
+    // 7. Quick Actions (+) Radial Menu:
+    //    - Spectator: hidden completely (no input / refresh / settings FAB)
+    //    - MCL & PPC: show only Export Current View & Refresh Database
+    //    - Staff & Admin: show all items
+    const qaRoot = document.getElementById('qa-radial-root');
+    if (qaRoot) {
+        qaRoot.classList.toggle('hidden', isSpectator);
+        if (isSpectator && typeof window.toggleQuickActionsMenu === 'function') {
+            window.toggleQuickActionsMenu(false);
+        }
+    }
+    const qaCreateSh = document.getElementById('qa-item-create-sh');
+    const qaExportReport = document.getElementById('qa-item-export-report');
+    if (qaCreateSh) qaCreateSh.classList.toggle('hidden', !canEdit);
+    if (qaExportReport) qaExportReport.classList.toggle('hidden', !canEdit);
+
+    if (typeof window.syncMacosSpecialDockState === 'function') {
+        window.syncMacosSpecialDockState();
+    }
+    if (typeof window.refreshLucideIcons === 'function') {
+        window.refreshLucideIcons(document.querySelector('.ewip-navbar'));
+    }
+};
+
 window.updateMasterMenuVisibility = function() {
-    const isSuperAdmin = activeUserPin === '111111';
-    const masterBtn = document.getElementById('btn-tab-master');
-    if (masterBtn) masterBtn.classList.toggle('hidden', !isSuperAdmin);
-    if (typeof window.syncMacosSpecialDockState === 'function') window.syncMacosSpecialDockState();
+    window.applyRoleAccessUI();
 };
 
 window.updateGreetings = function() {
-    const userName = activeUserPin ? AUTH_PROFILES[activeUserPin] : null;
-    const greetHtml = userName ? `<div class="flex items-center gap-2 bg-white border border-gray-200 px-3 py-1.5 rounded-lg shadow-sm"><span class="text-[10px] text-gray-700 font-bold">Halo, <span class="text-brand-600">${userName}</span></span><button onclick="logoutAuth()" class="text-[9px] bg-red-50 text-red-600 px-2 py-0.5 rounded hover:bg-red-100 font-bold transition shadow-sm">Logout</button></div>` : '';
-    
-    safeSetHTML('greet-master', greetHtml);
-    safeSetHTML('greet-input', greetHtml);
-    safeSetHTML('greet-sh', greetHtml);
-    safeSetHTML('greet-paylater', greetHtml);
-    safeSetHTML('greet-rocket', greetHtml);
-    safeSetHTML('greet-control', greetHtml);
-    window.updateMasterMenuVisibility();
+    // Session user & Logout button are rendered cleanly in the top navbar (#navbar-user-session)
+    ['greet-master', 'greet-input', 'greet-sh', 'greet-paylater', 'greet-rocket', 'greet-control'].forEach(id => {
+        safeSetHTML(id, '');
+    });
+
+    window.applyRoleAccessUI();
     window.updateShActionButtonsVisibility();
     if (typeof window.updateAiWipAccessUI === 'function') {
         window.updateAiWipAccessUI();
@@ -2044,6 +2557,10 @@ window.updateGreetings = function() {
     const shView = document.getElementById('view-sh');
     if (shView && !shView.classList.contains('hidden') && typeof window.renderShMaterials === 'function') {
         window.renderShMaterials();
+    }
+    const rocketView = document.getElementById('view-rocket');
+    if (rocketView && !rocketView.classList.contains('hidden') && typeof window.renderRocketTable === 'function') {
+        window.renderRocketTable();
     }
     const shDetailModal = document.getElementById('sh-detail-modal');
     if (shDetailModal && !shDetailModal.classList.contains('hidden') && window.activeShDetailModalId !== null && window.activeShDetailModalId !== undefined && typeof window.openShDetailModal === 'function') {
@@ -3625,23 +4142,33 @@ const batikChartPlugin = {
 
         const isBeigeScript = window.getActiveThemeId && window.getActiveThemeId() === 'beige-script';
         const isMacosSpecial = window.getActiveThemeId && window.getActiveThemeId() === 'macos-special';
+        const isVogueMagazine = window.getActiveThemeId && window.getActiveThemeId() === 'vogue-magazine';
+        const isNewspaperTimes = window.getActiveThemeId && window.getActiveThemeId() === 'newspaper-times';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        const numFontSize = Math.max(12, Math.min(22, Math.round(innerR * (isBeigeScript ? 0.50 : 0.44))));
+        const numFontSize = Math.max(12, Math.min(22, Math.round(innerR * (isBeigeScript ? 0.50 : ((isVogueMagazine || isNewspaperTimes) ? 0.48 : 0.44)))));
         ctx.font = isBeigeScript
             ? `700 ${numFontSize}px "Caveat", "Nunito", cursive`
-            : (isMacosSpecial
-                ? `700 ${numFontSize}px -apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", sans-serif`
-                : `800 ${numFontSize}px "JetBrains Mono", monospace`);
+            : (isNewspaperTimes
+                ? `400 ${numFontSize}px "Abril Fatface", Georgia, serif`
+                : (isVogueMagazine
+                    ? `700 ${numFontSize}px "Playfair Display", Georgia, serif`
+                    : (isMacosSpecial
+                        ? `700 ${numFontSize}px -apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", sans-serif`
+                        : `800 ${numFontSize}px "JetBrains Mono", monospace`)));
         ctx.fillStyle = ct.donutPctColor;
         ctx.fillText(`${pct}%`, cx, cy - numFontSize * 0.14);
 
         const subFontSize = Math.max(7, Math.min(10, Math.round(innerR * 0.17)));
         ctx.font = isBeigeScript
             ? `700 ${subFontSize}px "Nunito", "Plus Jakarta Sans", sans-serif`
-            : (isMacosSpecial
-                ? `600 ${subFontSize}px -apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", sans-serif`
-                : `700 ${subFontSize}px "Plus Jakarta Sans", "Inter", sans-serif`);
+            : (isNewspaperTimes
+                ? `400 ${subFontSize}px "Special Elite", monospace`
+                : (isVogueMagazine
+                    ? `600 ${subFontSize}px "Playfair Display", Georgia, serif`
+                    : (isMacosSpecial
+                        ? `600 ${subFontSize}px -apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", sans-serif`
+                        : `700 ${subFontSize}px "Plus Jakarta Sans", "Inter", sans-serif`)));
         ctx.fillStyle = ct.donutSubColor;
         ctx.fillText('ON SCHED', cx, cy + numFontSize * 0.58);
 
@@ -3860,7 +4387,9 @@ function getTrendDisplayGradientColors(theme, ct) {
         'burberry':          ['#8c6d46', '#B91C1C'],
         'rolls-royce':       ['#E2E8F0', '#D8B878'],
         'beige-script':      ['#b86343', '#5f7a58'],
-        'macos-special':     ['#007aff', '#34c759']
+        'macos-special':     ['#007aff', '#34c759'],
+        'vogue-magazine':    ['#b8923a', '#11100f'],
+        'newspaper-times':   ['#161411', '#8b1e1b']
     };
     if (map[id]) return map[id];
     const c1 = (ct && (ct.donutPctColor || ct.trendLine)) || '#0284c7';
@@ -3885,6 +4414,8 @@ const trendCenterDisplayPlugin = {
         const isMinecraft = theme.id === 'minecraft';
         const isBeigeScript = theme.id === 'beige-script';
         const isMacosSpecial = theme.id === 'macos-special';
+        const isVogueMagazine = theme.id === 'vogue-magazine';
+        const isNewspaperTimes = theme.id === 'newspaper-times';
 
         const todayText = stats.todayPct !== null && stats.todayPct !== undefined
             ? `${Number(stats.todayPct).toFixed(1)}%`
@@ -3906,10 +4437,14 @@ const trendCenterDisplayPlugin = {
             ? '"JetBrains Mono", monospace'
             : (isBeigeScript
                 ? '"Caveat", "Dancing Script", cursive, sans-serif'
-                : (isMacosSpecial
-                    ? '-apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", sans-serif'
-                    : '"Anton", "Oswald", Impact, "Plus Jakarta Sans", sans-serif'));
-        const fontWeight = isMinecraft ? '900' : (isMacosSpecial ? '800' : '700');
+                : (isNewspaperTimes
+                    ? '"Abril Fatface", "IM Fell English", Georgia, serif'
+                    : (isVogueMagazine
+                        ? '"Playfair Display", "Cormorant Garamond", Georgia, serif'
+                        : (isMacosSpecial
+                            ? '-apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", sans-serif'
+                            : '"Anton", "Oswald", Impact, "Plus Jakarta Sans", sans-serif'))));
+        const fontWeight = isMinecraft ? '900' : (isNewspaperTimes ? '400' : (isMacosSpecial ? '800' : '700'));
 
         // Hitung ukuran font proporsional agar kedua baris muat rapi di tengah plot area
         let size1 = canvasId === 'chartFifoDailyTrend'
@@ -4402,7 +4937,9 @@ function createOrUpdateChart(ctxId, type, data, options) {
     const isMinecraft = theme && theme.id === 'minecraft';
     const isBeigeScript = theme && theme.id === 'beige-script';
     const isMacosSpecial = theme && theme.id === 'macos-special';
-    const isBlocky = isWin98 || isMinecraft;
+    const isVogueMagazine = theme && theme.id === 'vogue-magazine';
+    const isNewspaperTimes = theme && theme.id === 'newspaper-times';
+    const isBlocky = isWin98 || isMinecraft || isNewspaperTimes;
     const ct = getActiveChartTheme();
     if (isBlocky && data && Array.isArray(data.datasets)) {
         data.datasets.forEach(ds => {
@@ -4421,9 +4958,9 @@ function createOrUpdateChart(ctxId, type, data, options) {
         titleColor: ct.tooltipTitle,
         bodyColor: ct.tooltipBody,
         padding: isMacosSpecial ? 11 : 10,
-        cornerRadius: isBlocky ? 0 : (isBeigeScript ? 14 : (isMacosSpecial ? 12 : 8)),
-        titleFont: { family: isMinecraft ? 'JetBrains Mono, monospace' : (isWin98 ? 'Tahoma, sans-serif' : (isBeigeScript ? 'Caveat, Nunito, cursive' : (isMacosSpecial ? '-apple-system, BlinkMacSystemFont, Plus Jakarta Sans, sans-serif' : 'Plus Jakarta Sans, Inter, sans-serif'))), weight: '700', size: isBeigeScript ? 14 : 11 },
-        bodyFont: { family: isBeigeScript ? 'Nunito, JetBrains Mono, sans-serif' : (isMacosSpecial ? '-apple-system, BlinkMacSystemFont, JetBrains Mono, monospace' : 'JetBrains Mono, monospace'), weight: '600', size: 11 }
+        cornerRadius: isBlocky ? 0 : (isVogueMagazine ? 2 : (isBeigeScript ? 14 : (isMacosSpecial ? 12 : 8))),
+        titleFont: { family: isMinecraft ? 'JetBrains Mono, monospace' : (isWin98 ? 'Tahoma, sans-serif' : (isBeigeScript ? 'Caveat, Nunito, cursive' : (isNewspaperTimes ? 'Abril Fatface, Georgia, serif' : (isVogueMagazine ? 'Playfair Display, Georgia, serif' : (isMacosSpecial ? '-apple-system, BlinkMacSystemFont, Plus Jakarta Sans, sans-serif' : 'Plus Jakarta Sans, Inter, sans-serif'))))), weight: isNewspaperTimes ? '400' : '700', size: isBeigeScript ? 14 : ((isVogueMagazine || isNewspaperTimes) ? 12 : 11) },
+        bodyFont: { family: isNewspaperTimes ? 'Special Elite, monospace' : (isBeigeScript ? 'Nunito, JetBrains Mono, sans-serif' : (isMacosSpecial ? '-apple-system, BlinkMacSystemFont, JetBrains Mono, monospace' : 'JetBrains Mono, monospace')), weight: isNewspaperTimes ? '400' : '600', size: 11 }
     }, options.plugins.tooltip || {});
 
     if (options.scales) {
@@ -4431,7 +4968,7 @@ function createOrUpdateChart(ctxId, type, data, options) {
             if (options.scales[axis]) {
                 options.scales[axis].ticks = Object.assign({
                     color: ct.tickColor,
-                    font: { family: isBeigeScript ? 'Nunito, JetBrains Mono, sans-serif' : (isMacosSpecial ? '-apple-system, BlinkMacSystemFont, Plus Jakarta Sans, sans-serif' : 'JetBrains Mono, monospace'), size: 10, weight: '600' }
+                    font: { family: isNewspaperTimes ? 'Special Elite, monospace' : (isBeigeScript ? 'Nunito, JetBrains Mono, sans-serif' : (isVogueMagazine ? 'Plus Jakarta Sans, Georgia, sans-serif' : (isMacosSpecial ? '-apple-system, BlinkMacSystemFont, Plus Jakarta Sans, sans-serif' : 'JetBrains Mono, monospace'))), size: 10, weight: isNewspaperTimes ? '400' : '600' }
                 }, options.scales[axis].ticks || {});
                 options.scales[axis].grid = Object.assign({
                     color: ct.gridColor
@@ -5647,9 +6184,13 @@ window.refreshAllOpenShImpact = async function() {
 
 window.onload = async function() {
     applyNavTabClasses(window.currentActiveTab || 'overview');
-    if (typeof window.updateMasterMenuVisibility === 'function') window.updateMasterMenuVisibility();
+    if (typeof window.updateGreetings === 'function') window.updateGreetings();
     if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
-    window.updateShActionButtonsVisibility();
+    window.setStartupLoginSyncStatus('loading', 'Menyinkronkan data dari server...');
+    const startupPinEl = document.getElementById('startup-pin-input');
+    if (startupPinEl && !hasCompletedInitialGate) {
+        setTimeout(() => startupPinEl.focus(), 120);
+    }
     if (typeof Chart !== 'undefined' && typeof ChartDataLabels !== 'undefined') {
         Chart.register(ChartDataLabels);
         Chart.defaults.set('plugins.datalabels', { display: false });
@@ -5669,6 +6210,7 @@ window.onload = async function() {
 
     if (!isFirebaseActive) {
         stopLoadingNotes();
+        window.setStartupLoginSyncStatus('error', 'Koneksi server gagal — Anda dapat mencoba mode offline');
         if (overlay) overlay.classList.remove('hidden'); // Paksa overlay tetap muncul
         
         safeSetHTML('loading-notes-text', '<span class="text-red-400 font-bold">Koneksi Terputus / Sangat Lambat!</span>');
@@ -5901,8 +6443,13 @@ window.onload = async function() {
         updateWipDependencies(); updateInputStats(); updateGlobalThresholdUI(); renderUploadedFiles();
         try { setupControlHeaders(); } catch(e) { console.error(e); }
         let btnReset = document.getElementById('btn-reset'); if(btnReset) btnReset.classList.remove('hidden');
-        switchTab('overview');
-    } else { switchTab('master'); }
+    }
+
+    window.__ewipDataLoaded = true;
+    window.setStartupLoginSyncStatus('ready', 'Database siap diakses');
+    const initialTab = window.getDefaultTabForRole();
+    switchTab(initialTab);
+    if (typeof window.updateGreetings === 'function') window.updateGreetings();
     
     updateStaleWipBanner();
     await window.checkWeeklyConsolidation();
@@ -5997,7 +6544,7 @@ function applyNavTabClasses(tabId) {
         else if(tabId === 'paylater') activeBtn.className = ui.navActivePaylater;
         else activeBtn.className = ui.navActive;
     }
-    if (typeof window.updateMasterMenuVisibility === 'function') window.updateMasterMenuVisibility();
+    if (typeof window.applyRoleAccessUI === 'function') window.applyRoleAccessUI();
 }
 
 window.syncAppAfterThemeChange = function() {
@@ -6015,10 +6562,16 @@ window.syncAppAfterThemeChange = function() {
     if (typeof window.syncBeigeScriptOverlays === 'function') window.syncBeigeScriptOverlays();
     if (typeof window.syncDisneyPrincessOverlays === 'function') window.syncDisneyPrincessOverlays();
     if (typeof window.syncMacosSpecialOverlays === 'function') window.syncMacosSpecialOverlays();
+    if (typeof window.syncVogueMagazineOverlays === 'function') window.syncVogueMagazineOverlays();
+    if (typeof window.syncNewspaperTimesOverlays === 'function') window.syncNewspaperTimesOverlays();
+    if (typeof window.syncLoginGateThemeStyle === 'function') window.syncLoginGateThemeStyle();
     window.refreshLucideIcons(document.getElementById(`view-${activeTab}`));
 };
 
 function switchTab(tabId) {
+    if (typeof window.canAccessTab === 'function' && !window.canAccessTab(tabId)) {
+        tabId = typeof window.getDefaultTabForRole === 'function' ? window.getDefaultTabForRole() : 'overview';
+    }
     if (typeof window.closeAllShDropdowns === 'function') window.closeAllShDropdowns();
     window.currentActiveTab = tabId;
     window.__ewipDirtyTabs.delete(tabId);
@@ -6047,6 +6600,8 @@ function switchTab(tabId) {
     if (typeof window.syncBeigeScriptOverlays === 'function') window.syncBeigeScriptOverlays();
     if (typeof window.syncDisneyPrincessOverlays === 'function') window.syncDisneyPrincessOverlays();
     if (typeof window.syncMacosSpecialOverlays === 'function') window.syncMacosSpecialOverlays();
+    if (typeof window.syncVogueMagazineOverlays === 'function') window.syncVogueMagazineOverlays();
+    if (typeof window.syncNewspaperTimesOverlays === 'function') window.syncNewspaperTimesOverlays();
     window.refreshLucideIcons(viewActive);
 }
 
@@ -6165,6 +6720,7 @@ window.checkWeeklyConsolidation = async function() {
 };
 
 window.repairDatabase = async function() {
+    if (typeof window.canEditSettings === 'function' && !window.canEditSettings()) return;
     if(!confirm('Jalankan Data Repair Tool? Ini akan menormalkan galat pembacaan QTY dan CCT dari file Excel.')) return;
     setLoaderState('Memperbaiki Data...', 'Menormalkan kolom QTY & CCT...', 50, '');
     document.getElementById('loading-overlay').classList.remove('hidden');
@@ -8280,6 +8836,10 @@ async function processWIPFiles(files) {
 // STWC SETTING MODAL LOGIC
 // ==========================================
 function openStwcModal() {
+    if (typeof window.canEditSettings === 'function' && !window.canEditSettings()) {
+        showToast('Pengaturan STWC hanya tersedia untuk akun yang login.', 'info');
+        return;
+    }
     const tbody = document.getElementById('stwc-tbody');
     let html = '';
     
@@ -9143,7 +9703,8 @@ function renderOverviewDashboard() {
     });
     let alertEl = document.getElementById('overview-stwc-alert');
     let alertTextEl = document.getElementById('overview-stwc-alert-text');
-    if (missingStwcWpps.size > 0 && alertEl && alertTextEl) {
+    const canShowStwcAlert = typeof window.canEditSettings === 'function' ? window.canEditSettings() : Boolean(activeUserPin);
+    if (canShowStwcAlert && missingStwcWpps.size > 0 && alertEl && alertTextEl) {
         let missingArr = Array.from(missingStwcWpps).sort();
         let text = missingArr.slice(0, 3).join(', ');
         if(missingArr.length > 3) text += ` dan ${missingArr.length - 3} lainnya`;
@@ -9936,6 +10497,8 @@ function renderOverviewDashboard() {
         const activeThemeId = window.getActiveThemeId ? window.getActiveThemeId() : 'default';
         const isBeigeChart = activeThemeId === 'beige-script';
         const isMacosChart = activeThemeId === 'macos-special';
+        const isVogueChart = activeThemeId === 'vogue-magazine';
+        const isNewspaperChart = activeThemeId === 'newspaper-times';
         const fillSched = theme.useBatikPatterns
             ? createBatikPattern(sCfg.sched.motif, sCfg.sched.base, sCfg.sched.stroke, sCfg.sched.accent)
             : (isBeigeChart ? createBeigeJournalBarPattern('sched', sCfg.sched.fill, sCfg.sched.border) : sCfg.sched.fill);
@@ -9949,10 +10512,10 @@ function renderOverviewDashboard() {
             ? createBatikPattern(sCfg.shDelay.motif, sCfg.shDelay.base, sCfg.shDelay.stroke, sCfg.shDelay.accent)
             : (isBeigeChart ? createBeigeJournalBarPattern('shDelay', sCfg.shDelay.fill, sCfg.shDelay.border) : sCfg.shDelay.fill);
 
-        const topRadius = isBeigeChart ? 8 : (isMacosChart ? 7 : 4);
-        const barBorderW = isBeigeChart ? 1.6 : (isMacosChart ? 0 : 1);
-        const barPct = isBeigeChart ? 0.72 : (isMacosChart ? 0.74 : 0.9);
-        const catPct = isBeigeChart ? 0.84 : (isMacosChart ? 0.82 : 0.8);
+        const topRadius = isNewspaperChart ? 0 : (isBeigeChart ? 8 : (isMacosChart ? 7 : (isVogueChart ? 1 : 4)));
+        const barBorderW = isNewspaperChart ? 1.5 : (isBeigeChart ? 1.6 : (isMacosChart ? 0 : 1));
+        const barPct = isBeigeChart ? 0.72 : (isMacosChart ? 0.74 : ((isVogueChart || isNewspaperChart) ? 0.72 : 0.9));
+        const catPct = isBeigeChart ? 0.84 : (isMacosChart ? 0.82 : ((isVogueChart || isNewspaperChart) ? 0.80 : 0.8));
 
         createOrUpdateChart(`chartLine_${chartId}`, 'bar', {
             labels: activeLabels, datasets: [
@@ -10110,6 +10673,8 @@ function renderOverviewDashboard() {
     window.refreshLucideIcons(chartsContainer);
     if (typeof window.syncBeigeScriptOverlays === 'function') window.syncBeigeScriptOverlays();
     if (typeof window.syncDisneyPrincessOverlays === 'function') window.syncDisneyPrincessOverlays();
+    if (typeof window.syncVogueMagazineOverlays === 'function') window.syncVogueMagazineOverlays();
+    if (typeof window.syncNewspaperTimesOverlays === 'function') window.syncNewspaperTimesOverlays();
 }
 
 // ==========================================
@@ -10124,6 +10689,8 @@ window.downloadResumeImage = function(options = {}) {
     
     const themeCfg = window.getThemeConfig ? window.getThemeConfig() : null;
     const isBeigeScript = !!(themeCfg && themeCfg.id === 'beige-script');
+    const isVogueMagazine = !!(themeCfg && themeCfg.id === 'vogue-magazine');
+    const isNewspaperTimes = !!(themeCfg && themeCfg.id === 'newspaper-times');
     const exp = (themeCfg && themeCfg.export) || window.getThemeConfig().export;
     const overlay = document.getElementById('loading-overlay');
     setLoaderState('Mengekspor Matriks...', 'Menyusun Resolusi Tinggi & Font', 50, 'Mohon Tunggu');
@@ -10135,15 +10702,15 @@ window.downloadResumeImage = function(options = {}) {
     printBox.style.left = '-9999px'; 
     printBox.style.background = exp.bg; 
     printBox.style.padding = '44px';
-    printBox.style.border = isBeigeScript ? `4px dashed ${exp.border}` : `4px solid ${exp.border}`;
+    printBox.style.border = isBeigeScript ? `4px dashed ${exp.border}` : (isNewspaperTimes ? `6px double ${exp.border}` : `4px solid ${exp.border}`);
     printBox.style.width = 'max-content';
-    printBox.style.fontFamily = isBeigeScript ? "'Nunito', 'Plus Jakarta Sans', sans-serif" : "'Plus Jakarta Sans', 'Inter', sans-serif";
+    printBox.style.fontFamily = isBeigeScript ? "'Nunito', 'Plus Jakarta Sans', sans-serif" : (isNewspaperTimes ? "'IM Fell English', Georgia, serif" : "'Plus Jakarta Sans', 'Inter', sans-serif");
     
     const dateStr = new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
     
     const titleHtml = `
-        <div style="text-align: center; margin-bottom: 40px; padding-bottom: 20px; border-bottom: ${isBeigeScript ? '3px dashed' : '3px solid'} ${exp.border};">
-            <h1 style="font-family: ${isBeigeScript ? "'Caveat', 'Dancing Script', cursive" : "'Plus Jakarta Sans', 'Inter', sans-serif"}; font-size: ${isBeigeScript ? '68px' : '56px'}; font-weight: 900; color: ${exp.title}; margin: 0; padding: 0; letter-spacing: 1.5px;">RESUME MATRIKS LOADING WIP</h1>
+        <div style="text-align: center; margin-bottom: 40px; padding-bottom: 20px; border-bottom: ${isBeigeScript ? '3px dashed' : (isNewspaperTimes ? '4px double' : '3px solid')} ${exp.border};">
+            <h1 style="font-family: ${isBeigeScript ? "'Caveat', 'Dancing Script', cursive" : (isNewspaperTimes ? "'UnifrakturMaguntia', 'Abril Fatface', Georgia, serif" : (isVogueMagazine ? "'Playfair Display', Georgia, serif" : "'Plus Jakarta Sans', 'Inter', sans-serif"))}; font-size: ${isBeigeScript ? '68px' : (isNewspaperTimes ? '66px' : '56px')}; font-weight: ${isNewspaperTimes ? '400' : '900'}; color: ${exp.title}; margin: 0; padding: 0; letter-spacing: ${isVogueMagazine ? '4px' : '1.5px'};">RESUME MATRIKS LOADING WIP</h1>
             <p style="font-size: 26px; color: ${exp.subtitle}; font-weight: 600; margin: 12px 0 0 0; text-transform: uppercase; letter-spacing: 3px;">Update: ${dateStr}</p>
         </div>
     `;
@@ -11954,7 +12521,14 @@ window.openShDetailModal = function(id, options = {}) {
     let isArrived = sh.tanggalKedatangan !== null && sh.tanggalKedatangan !== undefined && String(sh.tanggalKedatangan).trim() !== '';
     let statusBadge = isArrived ? `<span class="bg-emerald-100 text-emerald-700 px-2 py-1 rounded font-black border border-emerald-200">ARRIVED (${sh.tanggalKedatangan})</span>` : `<span class="bg-red-100 text-red-600 px-2 py-1 rounded font-black border border-red-200 animate-pulse">OPEN</span>`;
     let estStr = sh.estimasiKedatangan ? sh.estimasiKedatangan.split('-').reverse().join('-') : '<span class="text-[9px] bg-red-100 text-red-600 px-1.5 py-0.5 rounded border border-red-200 animate-pulse uppercase tracking-wider">Belum Konfirmasi MCL</span>';
-    let editBtn = `<button onclick="requireAccess(['050205', '110603', '111111'], () => openEditShModal(${sh.id}))" class="text-amber-500 hover:text-amber-700 hover:bg-amber-100 p-1 rounded transition"><i data-lucide="edit" class="w-3.5 h-3.5"></i></button>`;
+    const isSpectator = !activeUserPin;
+    const isMclUser = activeUserPin === '050205';
+    const canFullShManage = Boolean(activeUserPin && SH_ACTION_PINS.includes(activeUserPin));
+    const canEditShMeta = Boolean(activeUserPin && (isMclUser || canFullShManage));
+    const canManageShImpact = Boolean(activeUserPin && (isMclUser || canFullShManage));
+    let editBtn = canEditShMeta
+        ? `<button onclick="requireAccess(['050205', '110603', '111111'], () => openEditShModal(${sh.id}))" class="text-amber-500 hover:text-amber-700 hover:bg-amber-100 p-1 rounded transition"><i data-lucide="edit" class="w-3.5 h-3.5"></i></button>`
+        : '';
     
     let impactDetailsHtml = '';
     let assyCount = sh.targetUids ? sh.targetUids.length : 0;
@@ -11981,11 +12555,10 @@ window.openShDetailModal = function(id, options = {}) {
         </div>`;
     }
     
-    const isMclUser = activeUserPin === '050205';
-    const canUndoClosed = !activeUserPin || activeUserPin === '111111' || activeUserPin === '110603';
+    const canUndoClosed = activeUserPin === '111111' || activeUserPin === '110603' || (activeUserPin && SH_ACTION_PINS.includes(activeUserPin));
     let btnAction = '';
     if (!isArrived) {
-        btnAction = isMclUser ? '' : `<button onclick="confirmArrival(${sh.id})" class="bg-emerald-500 hover:bg-emerald-600 text-white px-5 py-2.5 rounded-lg shadow-md font-bold text-xs flex items-center gap-2 transition-all transform hover:-translate-y-0.5"><i data-lucide="check-square" class="w-4 h-4"></i> Konfirmasi Kedatangan</button>`;
+        btnAction = canFullShManage ? `<button onclick="confirmArrival(${sh.id})" class="bg-emerald-500 hover:bg-emerald-600 text-white px-5 py-2.5 rounded-lg shadow-md font-bold text-xs flex items-center gap-2 transition-all transform hover:-translate-y-0.5"><i data-lucide="check-square" class="w-4 h-4"></i> Konfirmasi Kedatangan</button>` : '';
     } else if (canUndoClosed) {
         btnAction = `<button onclick="undoClosedSh(${sh.id})" class="bg-amber-500 hover:bg-amber-600 text-white px-5 py-2.5 rounded-lg shadow-md font-bold text-xs flex items-center gap-2 transition-all transform hover:-translate-y-0.5" title="Kembalikan status SH dari Closed menjadi OPEN"><i data-lucide="rotate-ccw" class="w-4 h-4"></i> Undo Closed SH</button>`;
     }
@@ -12014,7 +12587,7 @@ window.openShDetailModal = function(id, options = {}) {
     }
 
     let chatInputHtml = '';
-    if (activeUserPin) {
+    if (!isSpectator) {
         const safeShId = escapeShChatHtml(sh.id);
         chatInputHtml = `
             <input type="text" id="sh-reply-input" placeholder="Ketik pesan balasan/catatan..." class="flex-1 text-xs border border-gray-300 rounded-lg px-3 py-2 outline-none focus:border-sky-500 shadow-inner" onkeydown="if(event.key === 'Enter') sendShReply('${safeShId}')">
@@ -12022,9 +12595,7 @@ window.openShDetailModal = function(id, options = {}) {
         `;
     } else {
         chatInputHtml = `
-            <button onclick="requireAccess(['110603', '050205', '010625', '111111'], () => openShDetailModal(${sh.id}))" class="w-full bg-gray-100 hover:bg-gray-200 text-gray-500 border border-gray-300 border-dashed px-4 py-2.5 rounded-lg text-[10px] uppercase tracking-wider font-bold transition flex items-center justify-center gap-2">
-                <i data-lucide="lock" class="w-3.5 h-3.5 text-gray-400"></i> Login (Buka Gembok) untuk Membalas Interaksi
-            </button>
+            <div class="w-full text-center text-[10px] text-gray-400 font-semibold py-1.5">Mode Spectator (Read-Only) — Login untuk membalas interaksi.</div>
         `;
     }
 
@@ -12084,8 +12655,8 @@ window.openShDetailModal = function(id, options = {}) {
                 <span class="text-[10px] uppercase font-bold text-gray-400">Detail Assy Terdampak Shortage</span>
                 <div class="flex gap-2">
                     <button onclick="exportShImpactDetails(${sh.id})" class="text-[9px] bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-2 py-1 rounded shadow-sm font-bold transition flex items-center gap-1" title="Export Excel Assy Terdampak"><i data-lucide="download" class="w-3 h-3"></i> Export Excel</button>
-                    ${isArrived ? '' : `<button onclick="requireAccess(['110603', '050205', '111111'], () => refreshShImpact(${sh.id}))" class="text-[9px] bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-2 py-1 rounded shadow-sm font-bold transition flex items-center gap-1" title="Sinkronkan ulang data WIP terdampak dengan File Where Used asal"><i data-lucide="refresh-cw" class="w-3 h-3"></i> Refresh Data</button>`}
-                    ${isArrived ? '' : `<button onclick="requireAccess(['110603', '050205', '111111'], () => openAddAssyShModal(${sh.id}))" class="text-[9px] bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-2 py-1 rounded shadow-sm font-bold transition flex items-center gap-1"><i data-lucide="plus" class="w-3 h-3"></i> Edit List</button>`}
+                    ${(isArrived || !canManageShImpact) ? '' : `<button onclick="requireAccess(['110603', '050205', '111111'], () => refreshShImpact(${sh.id}))" class="text-[9px] bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-2 py-1 rounded shadow-sm font-bold transition flex items-center gap-1" title="Sinkronkan ulang data WIP terdampak dengan File Where Used asal"><i data-lucide="refresh-cw" class="w-3 h-3"></i> Refresh Data</button>`}
+                    ${(isArrived || !canManageShImpact) ? '' : `<button onclick="requireAccess(['110603', '050205', '111111'], () => openAddAssyShModal(${sh.id}))" class="text-[9px] bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-2 py-1 rounded shadow-sm font-bold transition flex items-center gap-1"><i data-lucide="plus" class="w-3 h-3"></i> Edit List</button>`}
                 </div>
             </div>
             <div>${impactDetailsHtml}</div>
@@ -12093,9 +12664,7 @@ window.openShDetailModal = function(id, options = {}) {
         
         <div class="flex justify-between items-center pt-5 mt-2 border-t border-gray-200 w-full">
             <div>
-                <button onclick="triggerDeleteSh(${sh.id})" class="text-gray-400 hover:text-red-600 bg-transparent hover:bg-red-50 px-3 py-2 rounded-lg font-bold text-[10px] transition-colors flex items-center gap-1.5 border border-transparent hover:border-red-200" title="Hapus seluruh data riwayat shortage ini">
-                    <i data-lucide="trash-2" class="w-4 h-4"></i> Hapus SH
-                </button>
+                ${canFullShManage ? `<button onclick="triggerDeleteSh(${sh.id})" class="text-gray-400 hover:text-red-600 bg-transparent hover:bg-red-50 px-3 py-2 rounded-lg font-bold text-[10px] transition-colors flex items-center gap-1.5 border border-transparent hover:border-red-200" title="Hapus seluruh data riwayat shortage ini"><i data-lucide="trash-2" class="w-4 h-4"></i> Hapus SH</button>` : ''}
             </div>
             <div class="flex items-center gap-3">
                 <button onclick="closeShDetailModal()" class="text-gray-600 hover:text-gray-900 bg-gray-100 hover:bg-gray-200 px-5 py-2.5 rounded-lg font-bold text-xs transition shadow-sm border border-gray-200">Tutup</button>
@@ -13283,6 +13852,11 @@ window.executeDeleteRocket = async function(id) {
 
 window.renderRocketTable = function() {
     if (typeof updateRocketSummaryDashboard === 'function') updateRocketSummaryDashboard();
+    const role = typeof window.getAccessRole === 'function' ? window.getAccessRole() : (activeUserPin ? 'staff' : 'spectator');
+    const canManageRocket = role === 'ppc' || role === 'staff' || role === 'superadmin';
+    const thAksi = document.getElementById('rocket-th-aksi');
+    if (thAksi) thAksi.classList.toggle('hidden', !canManageRocket);
+
     let html = '';
     let filterVal = document.getElementById('filter-rocket-status').value;
     let filterWip = document.getElementById('filter-rocket-wip') ? document.getElementById('filter-rocket-wip').value : 'ALL';
@@ -13300,7 +13874,7 @@ window.renderRocketTable = function() {
     }
 
     if(activeRocket.length === 0) {
-        html = '<tr><td colspan="9" class="text-center p-8 text-gray-400 font-medium">Data kosong.</td></tr>';
+        html = `<tr><td colspan="${canManageRocket ? 9 : 8}" class="text-center p-8 text-gray-400 font-medium">Data kosong.</td></tr>`;
     } else {
         let sorted = [...activeRocket].sort((a,b) => parseIndoDate(a.stwc) - parseIndoDate(b.stwc));
         sorted.forEach(r => {
@@ -13315,10 +13889,13 @@ window.renderRocketTable = function() {
                                  r.prioritas === 'Top Urgent' ? 'bg-orange-100 text-orange-700 border-orange-200' :
                                  'bg-amber-100 text-amber-700 border-amber-200';
             let prioritasBadge = `<span class="text-[9px] font-bold ${prioritasColor} border px-2 py-0.5 rounded shadow-sm">${r.prioritas || 'Urgent'}</span>`;
+            let aksiCell = canManageRocket
+                ? `<td class="p-2 text-center align-middle"><button onclick="requireAccess(['110603', '010625', '111111'], () => executeDeleteRocket('${r.id}'))" class="text-gray-400 hover:text-red-600 bg-white border px-2 py-1 rounded shadow-sm"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></td>`
+                : '';
 
             html += `
             <tr class="border-b border-gray-100 transition ${bgRow}">
-                <td class="p-2 text-center align-middle"><button onclick="requireAccess(['110603', '010625', '111111'], () => executeDeleteRocket('${r.id}'))" class="text-gray-400 hover:text-red-600 bg-white border px-2 py-1 rounded shadow-sm"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></td>
+                ${aksiCell}
                 <td class="p-2 text-center align-middle">${prioritasBadge}</td>
                 <td class="p-2 text-center text-pink-700 font-black align-middle"><i data-lucide="rocket" class="w-3 h-3 inline mr-1"></i> ${r.stwc}</td>
                 <td class="p-2 text-center font-bold text-gray-600 align-middle">${r.periode}</td>
@@ -14307,7 +14884,7 @@ window.openPaylaterDetailModal = function(id, options = {}) {
             <button onclick="sendPaylaterReply('${escapeHtmlPaylater(py.id)}')" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-sm"><i data-lucide="send" class="w-3 h-3"></i> Kirim</button>
         `;
     } else {
-        chatInputHtml = `<button onclick="requireAccess(Object.keys(AUTH_PROFILES), () => openPaylaterDetailModal('${escapeHtmlPaylater(py.id)}'))" class="w-full bg-gray-100 hover:bg-gray-200 text-gray-500 border border-gray-300 border-dashed px-4 py-2.5 rounded-lg text-[10px] uppercase tracking-wider font-bold transition flex items-center justify-center gap-2"><i data-lucide="lock" class="w-3.5 h-3.5 text-gray-400"></i> Login (Gembok) untuk Menambah Remarks</button>`;
+        chatInputHtml = `<div class="w-full text-center text-[10px] text-gray-400 font-semibold py-1.5">Mode Spectator (Read-Only) — Login untuk menambahkan remarks.</div>`;
     }
 
     let html = `
@@ -15162,13 +15739,15 @@ window.exportLoadingTrendPicture = function(chartId, options = {}) {
 
     const isDark = theme.mode === 'dark';
     const isBeigeScript = theme.id === 'beige-script';
-    const isBlocky = theme.id === 'windows-98' || theme.id === 'minecraft';
+    const isVogueMagazine = theme.id === 'vogue-magazine';
+    const isNewspaperTimes = theme.id === 'newspaper-times';
+    const isBlocky = theme.id === 'windows-98' || theme.id === 'minecraft' || isNewspaperTimes;
     const fontFamily = theme.id === 'minecraft'
         ? "'JetBrains Mono', monospace"
         : (theme.id === 'windows-98'
             ? "Tahoma, 'Segoe UI', sans-serif"
-            : (isBeigeScript ? "'Nunito', 'Plus Jakarta Sans', sans-serif" : "'Plus Jakarta Sans', 'Inter', sans-serif"));
-    const monoFamily = isBeigeScript ? "'Nunito', 'JetBrains Mono', sans-serif" : "'JetBrains Mono', ui-monospace, monospace";
+            : (isNewspaperTimes ? "'IM Fell English', Georgia, serif" : (isBeigeScript ? "'Nunito', 'Plus Jakarta Sans', sans-serif" : "'Plus Jakarta Sans', 'Inter', sans-serif")));
+    const monoFamily = isNewspaperTimes ? "'Special Elite', monospace" : (isBeigeScript ? "'Nunito', 'JetBrains Mono', sans-serif" : "'JetBrains Mono', ui-monospace, monospace");
 
     const bgMain = exp.bg || cssVar('--bg-app', isDark ? '#0f172a' : '#f8fafc');
     const surfaceCard = exp.tableBg || cssVar('--surface', isDark ? '#1e293b' : '#ffffff');
@@ -15177,8 +15756,8 @@ window.exportLoadingTrendPicture = function(chartId, options = {}) {
     const subColor = exp.subtitle || cssVar('--text-secondary', isDark ? '#cbd5e1' : '#475569');
     const bodyText = exp.bodyText || cssVar('--text-primary', isDark ? '#f8fafc' : '#0f172a');
     const accentColor = cssVar('--accent-main', ct.trendLine || '#0284c7');
-    const radiusLg = isBlocky ? '0px' : '16px';
-    const radiusMd = isBlocky ? '0px' : '12px';
+    const radiusLg = isBlocky ? '0px' : (isVogueMagazine ? '2px' : '16px');
+    const radiusMd = isBlocky ? '0px' : (isVogueMagazine ? '2px' : '12px');
 
     const stats = payload.stats || { load: 0, onsched: 0, delay: 0, sh_onsched: 0, sh_delay: 0, count_onsched: 0, count_delay: 0, avg_onsched: 0, avg_delay: 0 };
     const totalVal = Number(stats.load || 0);
@@ -15210,7 +15789,7 @@ window.exportLoadingTrendPicture = function(chartId, options = {}) {
         'padding: 28px 32px',
         'box-sizing: border-box',
         `background: ${bgMain}`,
-        `border: 4px ${isBeigeScript ? 'dashed' : 'solid'} ${borderMain}`,
+        `border: ${isNewspaperTimes ? '6px double' : (isBeigeScript ? '4px dashed' : '4px solid')} ${borderMain}`,
         `border-radius: ${radiusLg}`,
         `color: ${bodyText}`,
         `font-family: ${fontFamily}`,
@@ -15226,8 +15805,8 @@ window.exportLoadingTrendPicture = function(chartId, options = {}) {
         <div style="display:flex;justify-content:space-between;align-items:center;gap:20px;padding:18px 24px;background:${surfaceCard};border:2px ${isBeigeScript ? 'dashed' : 'solid'} ${borderMain};border-radius:${radiusMd};">
             <div style="display:flex;flex-direction:column;gap:4px;">
                 <div style="display:flex;align-items:center;gap:10px;">
-                    <span style="display:inline-block;padding:4px 10px;background:${accentColor};color:${cssVar('--accent-on', '#ffffff')};font-size:12px;font-weight:900;letter-spacing:1px;border-radius:${isBlocky ? '0px' : '6px'};text-transform:uppercase;">${catTag}</span>
-                    <h1 style="margin:0;font-family:${isBeigeScript ? "'Caveat', 'Dancing Script', cursive" : fontFamily};font-size:${isBeigeScript ? '36px' : '28px'};font-weight:900;color:${titleColor};letter-spacing:0.4px;line-height:1.15;">${payload.titleText}</h1>
+                    <span style="display:inline-block;padding:4px 10px;background:${accentColor};color:${cssVar('--accent-on', '#ffffff')};font-size:12px;font-weight:900;letter-spacing:1px;border-radius:${isBlocky ? '0px' : (isVogueMagazine ? '2px' : '6px')};text-transform:uppercase;">${catTag}</span>
+                    <h1 style="margin:0;font-family:${isBeigeScript ? "'Caveat', 'Dancing Script', cursive" : (isNewspaperTimes ? "'Abril Fatface', Georgia, serif" : (isVogueMagazine ? "'Playfair Display', Georgia, serif" : fontFamily))};font-size:${isBeigeScript ? '36px' : '28px'};font-weight:${isNewspaperTimes ? '400' : '900'};color:${titleColor};letter-spacing:${isVogueMagazine ? '1.8px' : '0.4px'};line-height:1.15;">${payload.titleText}</h1>
                 </div>
                 <p style="margin:0;font-size:14px;font-weight:600;color:${subColor};">Update: ${dateStr} &bull; Cut-Off: ${cutoffLabel} &bull; Batas Delay: ${delayLabel}</p>
             </div>
